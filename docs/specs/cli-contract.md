@@ -1215,12 +1215,20 @@ reports `session.dirty=null`, `session.source_of_truth="uncertain"`, and
 `session.discard_required=true`. The same uncertain session/state representation
 is used when recovery storage cannot be read safely; status does not fall back
 to `dirty=false` or `source_of_truth="saved_workbook"`.
+Successful `session status` output uses `workbook.saved=false` for the read-only
+operation. Its `session.dirty` and `session.source_of_truth` fields describe
+the observed session state.
 
 `state` contains:
 
 - `src_newer_than_workbook` — true when any workbook-affecting source file (`.bas`, `.cls`, `.frm`, `.frx`, plus sidecar code) has an mtime newer than the saved workbook mtime.
 - `live_session_newer_than_disk` — reported by the session probe when a live session workbook differs from the saved file on disk.
-- `workbook_saved` — true when no live session workbook is open with unsaved changes.
+- `workbook_saved` — outside recovery, false when an active session reports
+  `save_required=true` and true otherwise. This field describes the live
+  session's save state. `workbook_last_modified_at` records the saved file's
+  timestamp separately. During recovery or when recovery storage
+  cannot be read safely, `workbook_saved` is `null` because the live save state
+  is unknown.
 - `source_of_truth` — `"saved_workbook"`, `"live_workbook"`, `"unknown"`, or
   `"uncertain"` while recovery is required.
 - `workbook_last_modified_at` — ISO 8601 mtime of the saved workbook file (omitted when the file is missing).
