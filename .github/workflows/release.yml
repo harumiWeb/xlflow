@@ -94,8 +94,6 @@ jobs:
           args: release --clean --config .goreleaser.yaml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
-          WINGET_GITHUB_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
           CGO_ENABLED: "1"
           CC: ${{ steps.cgo.outputs.cc }}
 
@@ -162,6 +160,51 @@ jobs:
         uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
         with:
           subject-path: ${{ steps.artifacts.outputs.sbom_path }}
+
+      # The package jobs report a missing handoff artifact independently.
+      - name: Save generated package manifests
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-package-manifests
+          path: |
+            dist/scoop
+            dist/winget
+          if-no-files-found: error
+
+  publish-windows-packages:
+    needs: release-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [scoop, winget]
+
+    steps:
+      - name: Check out publishing script
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Download package manifests
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: windows-package-manifests
+          path: package-manifests
+
+      - name: Publish Scoop manifest
+        if: matrix.package == 'scoop'
+        env:
+          GH_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
+        run: bash scripts/publish-windows-package.sh scoop package-manifests
+
+      - name: Publish WinGet manifests
+        if: matrix.package == 'winget'
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+        run: bash scripts/publish-windows-package.sh winget package-manifests
 
   release-linux:
     runs-on: ubuntu-latest

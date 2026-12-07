@@ -61,15 +61,11 @@ changelog:
 
 scoops:
   - name: xlflow
-    commit_msg_template: "Scoop update for {{ .ProjectName }} version {{ .Tag }}"
-    commit_author:
-      name: github-actions[bot]
-      email: 41898282+github-actions[bot]@users.noreply.github.com
+    # The release workflow publishes these manifests in a downstream job.
+    skip_upload: "true"
     repository:
       owner: harumiWeb
       name: scoop-bucket
-      branch: main
-      token: "{{ .Env.SCOOP_BUCKET_GITHUB_TOKEN }}"
     directory: bucket
     homepage: https://github.com/harumiWeb/xlflow
     description: Excel VBA development framework for CLI-first humans and AI agents.
@@ -98,13 +94,4 @@ winget:
     repository:
       owner: harumiWeb
       name: winget-pkgs
-      branch: xlflow-{{ .Version }}
-      token: "{{ .Env.WINGET_GITHUB_TOKEN }}"
-      pull_request:
-        enabled: false
-        base:
-          owner: microsoft
-          name: winget-pkgs
-          branch: master
-    commit_msg_template: "{{ .PackageIdentifier }}: {{ .Tag }}"
-    skip_upload: "{{ if .Prerelease }}true{{ else }}false{{ end }}"
+    skip_upload: "true"

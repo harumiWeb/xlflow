@@ -4,6 +4,9 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Scoop or WinGet publishing failures no longer block the GitHub Release
+  archives, smoke checks, or attestations.
+
 ## v0.38.0
 
 - Native Linux can initialize projects from a supported saved `.xlsm` with
