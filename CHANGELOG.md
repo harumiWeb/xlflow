@@ -4,15 +4,19 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+## v0.38.0
+
+- Added eight offline VBA development guides to the CLI. Run `xlflow docs list`
+  to browse topics and `xlflow docs show <topic>` to read a guide without a
+  project or an Excel session.
+
 - Fixed `xlflow status --json` reporting a saved workbook during session
   recovery. It now reports `state.workbook_saved: null` when the save state is
   unknown during recovery.
 
-- Fixed `status --json` reporting an active Excel session as closed. Both
-  status commands now expose the same Excel and workbook liveness probes.
-
-- Added offline task guides to the CLI. Run `xlflow docs list` and
-  `xlflow docs show <topic>` to choose a VBA development workflow.
+- Fixed `xlflow status --json` reporting an active Excel session as closed.
+  `xlflow status --json` and `xlflow session status --json` now expose the same
+  Excel and workbook liveness probes.
 
 - Updated Excelize to v2.11.1 to address CVE-2026-107223
   (GHSA-fq3v-74gv-27gm), reported by Dependabot alert #102.
