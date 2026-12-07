@@ -50,6 +50,11 @@ A dirty session may report `save_required`. That warning means disk does not yet
 
 `session` uses the `.NET` bridge on Windows in `auto` mode for `start`, `attach`, `status`, `save`, and `stop`.
 
+In a regular `session status` result, `session.running` means xlflow reached
+Excel through the session record. `session.workbook_open` means the configured
+workbook was found in that Excel instance. `session.active` requires both.
+`session.save_required` signals that the live workbook needs to be saved.
+
 When `coordination.recovery_required` is true, xlflow cannot safely save the
 live workbook. Plain `session stop` and `save` are blocked. For a managed
 session, use `session stop --discard`; xlflow closes without saving and clears
@@ -65,7 +70,15 @@ Successful `--json` output uses the xlflow envelope plus command-specific fields
 {
   "status": "ok",
   "command": "session",
-  "session": { "name": "default", "running": true, "dirty": false },
+  "session": {
+    "active": true,
+    "running": true,
+    "workbook_open": null,
+    "dirty": null,
+    "save_required": false,
+    "source_of_truth": "uncertain",
+    "discard_required": true
+  },
   "coordination": {
     "busy": false,
     "recovery_required": true,

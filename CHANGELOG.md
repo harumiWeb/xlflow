@@ -8,6 +8,9 @@ All notable changes to xlflow will be documented in this file.
   recovery. It now reports `state.workbook_saved: null` when the save state is
   unknown during recovery.
 
+- Fixed `status --json` reporting an active Excel session as closed. Both
+  status commands now expose the same Excel and workbook liveness probes.
+
 - Added offline task guides to the CLI. Run `xlflow docs list` and
   `xlflow docs show <topic>` to choose a VBA development workflow.
 

@@ -35,6 +35,12 @@ AI agents should prefer `xlflow status --json` before pushing or running to avoi
 `src_newer_than_workbook` is a heuristic based on file modification times. Clock skew or manual copies can cause false results.
 :::
 
+Outside recovery, the session fields use the same probes as
+[session status](./session). `session.running` indicates a reachable Excel session and
+`session.workbook_open` indicates that the configured workbook was found in
+that Excel instance. When both are true, `session.active` is true. Use
+`session.save_required` to check whether an active workbook needs to be saved.
+
 `status` also distinguishes current lock ownership from recovery quarantine.
 `busy: true` means another xlflow operation owns the operating-system workbook
 lock. `recovery_required: true` means Excel-side completion is uncertain and

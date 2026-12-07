@@ -260,7 +260,7 @@ public sealed class ExcelSessionService : ISessionService
                 && string.Equals(metadata?.Owner, "external", StringComparison.OrdinalIgnoreCase);
             var needsSave = NeedsSaveForStatus(running, open, dirty, metadata);
             var logs = new[] { running && open ? "xlflow session is running" : "xlflow session is not running" };
-            var sessionPayload = ExcelBridgeSupport.BuildSessionPayload(workbookPath, running && open, mode, dirty, needsSave);
+            var sessionPayload = BuildStatusSessionPayload(workbookPath, running, open, mode, dirty, needsSave);
             sessionPayload["owner"] = metadata?.Owner ?? "managed";
             sessionPayload["discard_required"] = discardRequired;
             if (metadata is not null)
@@ -791,6 +791,15 @@ public sealed class ExcelSessionService : ISessionService
     internal static bool RequiresExplicitDiscard(SessionMetadata metadata, bool discardRequested)
     {
         return ShouldDiscardUnsavedChanges(metadata) && !discardRequested;
+    }
+
+    internal static Dictionary<string, object?> BuildStatusSessionPayload(
+        string workbookPath, bool running, bool open, string mode, bool? dirty, bool needsSave)
+    {
+        var payload = ExcelBridgeSupport.BuildSessionPayload(workbookPath, running && open, mode, dirty, needsSave);
+        payload["running"] = running;
+        payload["workbook_open"] = open;
+        return payload;
     }
 
     internal static bool NeedsSaveForStatus(
