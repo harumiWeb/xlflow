@@ -4,7 +4,8 @@ Use a new directory for each project.
 
 ## Native Linux
 
-Place your saved `.xlsm` in the new project directory and run
+If the workbook is open in Excel, save and close it first. Place your saved
+`.xlsm` in the new project directory and run
 `xlflow init Existing.xlsm --json`, using the workbook's actual filename.
 It creates a work copy under `build/` and exports VBA into `src/`. Run
 `xlflow docs show linux-saved-workbook` for the edit and publish steps.
