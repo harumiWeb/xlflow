@@ -154,11 +154,11 @@ VSCode 拡張機能では、UserForm Designer も提供しています。
 
 ## 動作要件
 
-| 要件                                                       | 必要になる場面                                                                                                                                                             |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows                                                    | Excel COM automation                                                                                                                                                       |
-| Microsoft Excel                                            | `new`, `init`, `list forms`, `inspect form`, `form snapshot`, `form build`, `form export-image`, `pull`, `push`, `run`, `export-image`, `edit`, `test`, `macros`, `doctor` |
-| VBA プロジェクト オブジェクト モデルへのアクセスを信頼する | VBA プロジェクトの読み書き                                                                                                                                                 |
+| 要件                                                       | 必要になる場面                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Windows                                                    | Excel COM automation                                                           |
+| Microsoft Excel                                            | ライブワークブックの操作、Excel 経由のプロジェクト作成、VBA のコンパイルと実行 |
+| VBA プロジェクト オブジェクト モデルへのアクセスを信頼する | VBA プロジェクトの読み書き                                                     |
 
 > [!NOTE]
 > `lint`、`fmt`、一部の `diff`、Go のユニットテストなど、Excel COM を使わない処理は非 Excel 環境でも検証できます。
@@ -177,9 +177,11 @@ VSCode 拡張機能では、UserForm Designer も提供しています。
 
 ## インストール
 
+Linux x64 で既存の `.xlsm` の VBA を編集する場合は、[保存済みワークブックのクイックスタート](vitepress/guides/linux-saved-workbook.md)を参照してください。インストールから作業コピーの更新、別ファイルの出力まで案内しています。
+
 ### Quick install
 
-人間と AI エージェント向けの最短導線:
+Windows では次のコマンドでインストールできます。
 
 ```powershell
 irm https://harumiweb.github.io/xlflow/install.ps1 | iex
@@ -224,9 +226,9 @@ Windows x64 と Linux x64 向けの事前ビルド済みバイナリは次のペ
 [https://github.com/harumiWeb/xlflow/releases](https://github.com/harumiWeb/xlflow/releases)
 
 > [!IMPORTANT]
-> Workbook を操作する command には、Windows 上の **Microsoft Excel**、Excel COM automation、**VBA プロジェクト オブジェクト モデルへのアクセスを信頼する** 設定が必要です。
+> Excel 経由のコマンドには、Windows 上の **Microsoft Excel**、Excel COM automation、**VBA プロジェクト オブジェクト モデルへのアクセスを信頼する** 設定が必要です。
 > Windows 向け release ZIP には `xlflow.exe` と `xlflow-excel-bridge.exe` の両方が含まれます。Workbook command は `auto` mode で同梱の `.NET` bridge を使います。
-> Linux x64 archive は WSL/frontend CLI のみを含み、Windows `.NET` bridge は含みません。
+> Linux x64 アーカイブの CLI は、ネイティブ Linux での保存済みファイル操作と WSL フロントエンドに対応します。Windows `.NET` bridge は Windows アーカイブに同梱されています。
 
 > [!WARNING]
 > `xlflow-excel-bridge.exe` は PowerShell execution policy の影響を受けませんが、AppLocker、WDAC、Defender / EDR policy、antivirus reputation、unsigned executable rule などでブロックされる可能性はあります。公開している checksum と GitHub attestation で確認できるのは artifact の integrity と provenance であり、Windows の Authenticode signing ではありません。
@@ -329,7 +331,7 @@ xlflow session stop --json
 
 `run`、`test`、bridge cleanup が Excel/VBA の停止を保証できない状態で戻った場合、xlflow は workbook を quarantine します。以後の workbook command は `workbook_recovery_required` を返し、`--wait` では回避できません。`xlflow status --json` を確認し、`session stop --discard`、対応する `process cleanup`、または `xlflow recovery clear` で復旧してください。
 
-`lint`、`fmt`、`analyze`、`diff` などの source-only command は WSL 内で実行できます。`new`、`init`、`pull`、`push`、`run`、`test`、`inspect`、`save`、`doctor` などの Excel-backed command は Windows へ自動委譲されます。
+`lint`、`fmt`、`analyze` などのソース操作は WSL 内で実行します。`new`、`init`、`run`、`doctor` などの Excel 経由の操作は Windows へ委譲します。WSL で `push` のバックエンドを省略した場合も、既定の Excel バックエンドを Windows へ委譲します。`pull --backend file` と `push --backend file` は WSL 内で保存済みファイルを扱います。ファイルバックエンドの `push` は必要に応じて Windows 側のライブセッションを確認します。
 
 ---
 

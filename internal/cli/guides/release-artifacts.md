@@ -7,7 +7,15 @@ also need to be saved.
 
 ## Pack without Excel
 
-Run a check, then publish to a separate `.xlsm`:
+If the saved workbook has no project yet, run
+`xlflow docs show linux-saved-workbook` for the configuration and initial VBA
+export.
+
+For a project created from a saved workbook, ensure that all configured source
+roots exist. With the defaults, run
+`mkdir -p src/modules src/classes src/forms src/workbook`. A workbook without
+UserForms can leave the forms root empty. Run a check, then publish to a
+separate `.xlsm`:
 
 ```sh
 xlflow pack --template templates/Base.xlsm --check --json

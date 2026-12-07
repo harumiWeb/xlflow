@@ -166,11 +166,11 @@ In addition, since the state of the UserForm is saved in YAML format internally,
 
 ## Requirements
 
-| Requirement                                  | Needed for                                                                                                                                                                 |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows                                      | Excel COM automation                                                                                                                                                       |
-| Microsoft Excel                              | `new`, `init`, `list forms`, `inspect form`, `form snapshot`, `form build`, `form export-image`, `pull`, `push`, `run`, `export-image`, `edit`, `test`, `macros`, `doctor` |
-| Trust access to the VBA project object model | Reading and writing VBA projects                                                                                                                                           |
+| Requirement                                  | Needed for                                                                  |
+| -------------------------------------------- | --------------------------------------------------------------------------- |
+| Windows                                      | Excel COM automation                                                        |
+| Microsoft Excel                              | Live workbook automation, Excel-backed setup, VBA compilation and execution |
+| Trust access to the VBA project object model | Reading and writing VBA projects through Excel                              |
 
 > [!NOTE]
 > Commands that do not require Excel COM, such as `lint`, `fmt`, `formulas pull`, parts of `diff`, and Go unit tests, can be verified in non-Excel environments.
@@ -189,9 +189,11 @@ In addition, since the state of the UserForm is saved in YAML format internally,
 
 ## Installation
 
+On Linux x64, start with the [saved-workbook quickstart](vitepress/guides/linux-saved-workbook.md) to install xlflow and edit VBA in an existing `.xlsm`.
+
 ### Quick install
 
-For the fastest path for humans and AI agents:
+On Windows:
 
 ```powershell
 irm https://harumiweb.github.io/xlflow/install.ps1 | iex
@@ -236,9 +238,9 @@ Download prebuilt Windows and Linux x64 binaries from:
 [https://github.com/harumiWeb/xlflow/releases](https://github.com/harumiWeb/xlflow/releases)
 
 > [!IMPORTANT]
-> Commands that interact with workbooks still require **Microsoft Excel**, Excel COM automation, and **Trust access to the VBA project object model** on Windows.
+> Excel-backed commands require **Microsoft Excel**, Excel COM automation, and **Trust access to the VBA project object model** on Windows.
 > The Windows release ZIP includes both `xlflow.exe` and `xlflow-excel-bridge.exe`. Workbook-backed commands use the bundled `.NET` bridge in `auto` mode.
-> The Linux x64 archive contains the WSL/frontend CLI only and does not include the Windows `.NET` bridge.
+> The Linux x64 archive supports saved-file operations on native Linux and serves as the WSL frontend. It contains the CLI. The Windows archive supplies the `.NET` bridge.
 > Release artifacts are built natively per OS because xlflow uses CGO for VBA source parsing: Windows releases use MSYS2 UCRT64 GCC, and Linux releases use the native Ubuntu GCC toolchain.
 
 > [!WARNING]
@@ -348,7 +350,7 @@ xlflow quarantines the workbook. Follow-up workbook commands return
 `xlflow status --json`, then recover with `session stop --discard`, matching
 `process cleanup`, or `xlflow recovery clear`.
 
-Source-only commands such as `lint`, `fmt`, `analyze`, and `diff` can run locally in WSL. Excel-backed commands such as `new`, `init`, `pull`, `push`, `run`, `test`, `inspect`, `save`, and `doctor` delegate to Windows automatically.
+Source-only commands such as `lint`, `fmt`, and `analyze` run locally in WSL. Excel-backed operations such as `new`, `init`, `run`, and `doctor` delegate to Windows. WSL `push` defaults to Excel and delegates. Explicit `pull --backend file` and `push --backend file` use the saved-workbook backend locally. File push probes Windows for a live session when applicable.
 
 ---
 

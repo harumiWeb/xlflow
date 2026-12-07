@@ -427,6 +427,9 @@ Version 2 adds `default_backend` and backend-specific `requires_excel`. Version
 3 adds backend `selection`; `pull` defaults to `auto`, publishes
 `auto.selection=dynamic`, and retains conservative `requires_excel=true` for
 auto while `file.requires_excel=false`.
+For `push`, the CLI reports a `default_backend` of `file` on native Linux and
+`excel` elsewhere. Read the selected backend's `requires_excel` for the
+effective requirement; the command-level value remains conservative.
 New commands and fields may be added, so consumers must ignore entries or fields
 they do not recognize. Older xlflow versions may not support the command; an
 unavailable, malformed, failed, or unsupported-version response means the

@@ -42,7 +42,7 @@ func TestDocsCatalogAndGuides(t *testing.T) {
 	catalog := docsTestPayload[struct {
 		Topics []docsTopic `json:"topics"`
 	}](t, "docs list", "--json", "docs", "list")
-	wantOrder := []string{"start-project", "validate-source", "trace-impact", "sync-workbook", "run-and-test", "inspect-workbook", "release-artifacts", "recover-workbook"}
+	wantOrder := []string{"start-project", "linux-saved-workbook", "validate-source", "trace-impact", "sync-workbook", "run-and-test", "inspect-workbook", "release-artifacts", "recover-workbook"}
 	var jsonOrder []string
 	var guides strings.Builder
 	for _, topic := range catalog.Topics {

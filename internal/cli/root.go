@@ -207,6 +207,11 @@ func (a *app) rootCommand() *cobra.Command {
 	if a.updateChecker == nil {
 		a.updateChecker = newGitHubReleaseChecker(nil)
 	}
+	nativeLinux := isNativeLinux(runtime.GOOS, isWSL())
+	pushDefault := "excel"
+	if nativeLinux {
+		pushDefault = "file"
+	}
 	root := &cobra.Command{
 		Use:           "xlflow",
 		Short:         "Agent-ready VBA development framework",
@@ -228,7 +233,7 @@ func (a *app) rootCommand() *cobra.Command {
 	root.PersistentFlags().BoolVar(&a.wait, "wait", false, "wait for a busy workbook before starting the command")
 	root.PersistentFlags().DurationVar(&a.waitTimeout, "wait-timeout", 30*time.Second, "maximum time to wait for workbook coordination")
 	root.AddCommand(
-		a.capabilitiesCommand(),
+		a.capabilitiesCommand(pushDefault),
 		a.docsCommand(),
 		a.rulesCommand(),
 		a.newCommand(),
@@ -240,7 +245,7 @@ func (a *app) rootCommand() *cobra.Command {
 		a.formCommand(),
 		a.formulasCommand(),
 		a.pullCommand(),
-		a.pushCommand(),
+		a.pushCommand(pushDefault),
 		a.buildCommand(),
 		a.packCommand(),
 		a.rollbackCommand(),
@@ -277,8 +282,31 @@ func (a *app) rootCommand() *cobra.Command {
 		a.processCommand(),
 		a.recoveryCommand(),
 	)
+	if nativeLinux {
+		prioritizeLinuxHelp(root)
+	}
 	a.wrapCoordinatedLeaves(root)
 	return root
+}
+
+func isNativeLinux(goos string, wsl bool) bool {
+	return goos == "linux" && !wsl
+}
+
+func prioritizeLinuxHelp(root *cobra.Command) {
+	root.Long = "Agent-ready VBA development framework. On Linux, run `xlflow docs show linux-saved-workbook` to set up a saved .xlsm project without Excel. Run `xlflow docs list` for other task guides."
+	root.AddGroup(
+		&cobra.Group{ID: "saved-workbook", Title: "Saved workbook and VBA source workflows:"},
+		&cobra.Group{ID: "windows-excel", Title: "Windows Excel commands:"},
+	)
+	for _, cmd := range root.Commands() {
+		switch cmd.Name() {
+		case "analyze", "diff", "docs", "inspect", "lint", "pack", "pull", "push", "status":
+			cmd.GroupID = "saved-workbook"
+		case "attach", "check", "doctor", "edit", "export-image", "init", "list", "macros", "new", "process", "run", "runner", "save", "ui":
+			cmd.GroupID = "windows-excel"
+		}
+	}
 }
 
 func (a *app) rulesCommand() *cobra.Command {
@@ -296,13 +324,16 @@ func (a *app) rulesCommand() *cobra.Command {
 	}
 }
 
-func (a *app) capabilitiesCommand() *cobra.Command {
+func (a *app) capabilitiesCommand(pushDefault string) *cobra.Command {
 	return &cobra.Command{
 		Use:   "capabilities",
 		Short: "Show machine-readable command coordination capabilities",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			capabilities := coordination.PublicCapabilities()
+			push := capabilities.Commands["push"]
+			push.DefaultBackend = pushDefault
+			capabilities.Commands["push"] = push
 			env := output.New("capabilities")
 			env.Capabilities = capabilities
 			env.Logs = []string{fmt.Sprintf("capability version: %d", capabilities.CapabilityVersion), fmt.Sprintf("commands: %d", len(capabilities.Commands))}
@@ -1664,6 +1695,7 @@ func (a *app) initCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "init <workbook>",
 		Short: "Create an xlflow project from an existing macro workbook or add-in",
+		Long:  "Create an xlflow project from an existing macro workbook or add-in using Windows Excel. For saved-file setup on Linux, run `xlflow docs show linux-saved-workbook`.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := a.writeScaffoldWelcome("init", noUpdateCheck); err != nil {
@@ -2817,7 +2849,7 @@ func (a *app) writePackEngineFailure(err error) error {
 	}
 }
 
-func (a *app) pushCommand() *cobra.Command {
+func (a *app) pushCommand(defaultBackend string) *cobra.Command {
 	var backupMode string
 	var backend string
 	var fast bool
@@ -2829,7 +2861,7 @@ func (a *app) pushCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "push",
 		Short: "Import source VBA components into the configured workbook",
-		Long:  "Import source VBA components into the configured workbook. Run `xlflow docs show sync-workbook` to choose a backend and save boundary.",
+		Long:  "Import source VBA into the configured workbook. The file backend updates the saved .xlsm in place. The excel backend uses Windows Excel and supports live sessions. Use `xlflow pack` to create a separate artifact or `xlflow docs show sync-workbook` for guidance.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			backend = strings.ToLower(strings.TrimSpace(backend))
@@ -2869,7 +2901,7 @@ func (a *app) pushCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&backupMode, "backup", "always", "backup policy: always or never")
-	cmd.Flags().StringVar(&backend, "backend", "excel", "push backend: excel or file")
+	cmd.Flags().StringVar(&backend, "backend", defaultBackend, "push backend: excel or file")
 	cmd.Flags().BoolVar(&fast, "fast", false, "use development-oriented fast push defaults")
 	cmd.Flags().BoolVar(&changedOnly, "changed-only", false, "skip workbook updates when source state has not changed")
 	cmd.Flags().BoolVar(&preserveDesigner, "preserve-designer", false, "preserve existing UserForm Designer state exactly (file backend only)")

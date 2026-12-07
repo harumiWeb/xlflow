@@ -3,6 +3,8 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/coordination"
@@ -51,6 +53,62 @@ func TestCapabilitiesCommandWritesV1JSONEnvelope(t *testing.T) {
 	pack, ok := got.Capabilities.Commands["pack"]
 	if !ok || len(pack.CLIPaths) != 1 || pack.CLIPaths[0] != "pack" || pack.ResourceScope != coordination.ResourceWorkbook || pack.OperationKind != coordination.OperationMutate || pack.ParallelSafe || !pack.RetryableWhenBusy || pack.DefaultWaitPolicy != coordination.WaitFail || pack.RecoveryBehavior != coordination.RecoveryBlock || pack.RequiresExcel {
 		t.Fatalf("pack capability = %#v", pack)
+	}
+}
+
+func TestPushHelpAndCapabilitiesUseHostDefault(t *testing.T) {
+	t.Cleanup(stubWSLDelegationGlobals(t))
+	for _, tc := range []struct {
+		name string
+		wsl  bool
+	}{
+		{name: "local host"},
+		{name: "WSL", wsl: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			isWSL = func() bool { return tc.wsl }
+			want := "excel"
+			nativeLinux := runtime.GOOS == "linux" && !tc.wsl
+			if nativeLinux {
+				want = "file"
+			}
+			help, err := executeDocsTestCommand(t, "push", "--help")
+			if err != nil || !strings.Contains(help, `(default "`+want+`")`) {
+				t.Fatalf("push help missing default %q: %v\n%s", want, err, help)
+			}
+			rootHelp, err := executeDocsTestCommand(t, "--help")
+			if err != nil {
+				t.Fatal(err)
+			}
+			start := strings.Index(rootHelp, "Saved workbook and VBA source workflows:")
+			windows := strings.Index(rootHelp, "Windows Excel commands:")
+			if nativeLinux && (start < 0 || windows <= start ||
+				!strings.Contains(rootHelp[start:windows], "pack") ||
+				!strings.Contains(rootHelp[windows:], "init") ||
+				!strings.Contains(rootHelp, "xlflow docs show linux-saved-workbook")) {
+				t.Fatalf("unexpected Linux command discovery:\n%s", rootHelp)
+			}
+			if !nativeLinux && (start >= 0 || windows >= 0) {
+				t.Fatalf("Linux command grouping on %s (WSL %t):\n%s", runtime.GOOS, tc.wsl, rootHelp)
+			}
+			stdout, err := executeDocsTestCommand(t, "capabilities", "--json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var env struct {
+				Capabilities coordination.Capabilities `json:"capabilities"`
+			}
+			if err := json.Unmarshal([]byte(stdout), &env); err != nil {
+				t.Fatal(err)
+			}
+			push := env.Capabilities.Commands["push"]
+			if push.DefaultBackend != want || push.Backends["file"].RequiresExcel || !push.Backends["excel"].RequiresExcel {
+				t.Fatalf("push capability = %#v, want default %q", push, want)
+			}
+			if len(env.Capabilities.Commands) != len(coordination.PublicCapabilities().Commands) {
+				t.Fatal("capabilities command inventory differs from registry")
+			}
+		})
 	}
 }
 

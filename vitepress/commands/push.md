@@ -10,16 +10,16 @@ xlflow push [--backend <excel|file>] [--backup <always|never>] [--fast] [--chang
 
 ## Options and Arguments
 
-| Option / argument          | Description                                                                                | Default |
-| -------------------------- | ------------------------------------------------------------------------------------------ | ------- |
-| `--backend <excel\|file>`  | Select the Excel/VBIDE `excel` backend or the pure-Go saved-workbook `file` backend.       | excel   |
-| `--backup <always\|never>` | Choose whether to create a rollback-capable workbook backup before modifying the workbook. | always  |
-| `--fast`                   | Use the faster import path when supported.                                                 | false   |
-| `--changed-only`           | Import only changed source files.                                                          | false   |
-| `--preserve-designer`      | Preserve existing UserForm Designer state exactly; requires `--backend file`.              | false   |
-| `--session`                | Push into the managed live workbook session.                                               | false   |
-| `--no-save`                | Leave the session workbook dirty after import.                                             | false   |
-| `--json`                   | Return import results and warnings.                                                        | false   |
+| Option / argument          | Description                                                                                | Default                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `--backend <excel\|file>`  | Select the Excel/VBIDE `excel` backend or the pure-Go saved-workbook `file` backend.       | `file` on native Linux, `excel` elsewhere |
+| `--backup <always\|never>` | Choose whether to create a rollback-capable workbook backup before modifying the workbook. | always                                    |
+| `--fast`                   | Use the faster import path when supported.                                                 | false                                     |
+| `--changed-only`           | Import only changed source files.                                                          | false                                     |
+| `--preserve-designer`      | Preserve existing UserForm Designer state exactly; requires `--backend file`.              | false                                     |
+| `--session`                | Push into the managed live workbook session.                                               | false                                     |
+| `--no-save`                | Leave the session workbook dirty after import.                                             | false                                     |
+| `--json`                   | Return import results and warnings.                                                        | false                                     |
 
 ## Examples
 
@@ -54,7 +54,7 @@ Add `--preserve-designer` when updating code on existing forms whose saved
 Designer state must remain byte-identical. The canonical FormSpec is validated
 against the saved form, but any new form, authored Designer change, or changed
 Designer stream/storage fails before publication. The option is file-backend
-only; the default and explicit Excel backends reject it during argument
+only. The Excel backend rejects it during argument
 preflight. `--changed-only` fingerprints this policy, so switching between
 strict and normal file pushes rebuilds; the versioned policy marker also makes
 older Excel bridge state comparison fail safely.
@@ -75,7 +75,7 @@ example through `xlflow run` or `xlflow test`).
 File-backend `--changed-only` fingerprints include FormSpecs and referenced
 asset contents. State from another backend justifies a skip only when its
 fingerprint covers the same effective inputs; otherwise file push rebuilds
-conservatively. `--backend file` cannot be combined with `--session` or
+conservatively. The file backend cannot be combined with `--session` or
 `--no-save`.
 
 ## Notes
@@ -146,7 +146,10 @@ Use `xlflow push` when the task matches the command description above. For a goa
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --json` before workbook-backed operations. Source-only commands can run without Excel; commands that read or mutate a workbook require Windows Excel and VBIDE access.
+Check the configured workbook path with `xlflow status --json`. For a
+saved-file workflow see the [Linux quickstart](../guides/linux-saved-workbook).
+For the Excel backend, run `xlflow doctor --json` to check Windows Excel and
+VBIDE access.
 
 ## What this command reads and changes
 

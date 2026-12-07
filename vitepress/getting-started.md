@@ -6,6 +6,9 @@ If that is all new to you, start with one idea: **the source folder is where you
 
 ## Requirements
 
+For a saved `.xlsm` on Linux, start with the [saved-workbook quickstart](./guides/linux-saved-workbook).
+The workflow below uses Windows Excel.
+
 - Windows
 - Microsoft Excel
 - PowerShell

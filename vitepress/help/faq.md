@@ -12,7 +12,7 @@ The newest intentional state is authoritative. Use `status` before choosing `pul
 
 ## Do I need Excel for linting?
 
-No. `fmt`, `lint`, `analyze`, and many inspection operations are source/file based. Push, run, test, sessions, and COM inspection require Windows Excel.
+No. `fmt`, `lint`, `analyze`, and many inspection operations are source/file based. The file backends for `pull` and `push` and the `pack` command work with [saved workbooks on Linux](../guides/linux-saved-workbook). VBA execution, sessions, and COM inspection require Windows Excel.
 
 ## Can an agent work from WSL?
 

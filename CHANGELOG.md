@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Native Linux now defaults to the saved-workbook backend for `xlflow push`.
+  The Linux quickstart and built-in project guide cover updating a work copy
+  or publishing a separate `.xlsm`. Windows and WSL still default to Excel.
+
 - Fixed `xlflow status --json` reporting a saved workbook during session
   recovery. It now reports `state.workbook_saved: null` when the save state is
   unknown during recovery.

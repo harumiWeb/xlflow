@@ -1,8 +1,11 @@
 # Installation
 
-The recommended install includes both the `xlflow` CLI and the Windows `.NET` Excel bridge. You need both for commands that open or change Excel. Installing only a Go binary is enough for source checks such as `lint`, but not for `push`, `run`, or sessions.
+On Linux x64, follow the [saved-workbook quickstart](./guides/linux-saved-workbook) to install the CLI and edit VBA in an existing `.xlsm`.
 
-After installing, do not start with a workbook operation. First prove that the command and Excel setup are available:
+## Recommended for Windows users
+
+Install both the CLI and the Windows `.NET` Excel bridge for Excel
+automation, VBE compilation, and macro execution. Verify the setup:
 
 ```powershell
 xlflow version
@@ -10,8 +13,6 @@ xlflow doctor --json
 ```
 
 `version` confirms the shell can find xlflow. `doctor` confirms Excel, the bridge, and VBA-project access. Its successful JSON result has `"status": "ok"`.
-
-## Recommended for Windows users
 
 ### Quick install
 
@@ -77,8 +78,6 @@ gh attestation verify .\xlflow_windows_x86_64.zip --repo harumiWeb/xlflow
 These checks validate artifact integrity and provenance metadata. They are not Windows Authenticode signing.
 
 The `.NET` bridge executable avoids PowerShell execution policy, but it can still be blocked by AppLocker, WDAC, Defender or EDR policy, antivirus reputation, or other unsigned-executable controls in managed Windows environments.
-
-Linux release archives are built separately with native CGO on Ubuntu and contain the Go CLI only. Verify `xlflow_linux_x86_64.tar.gz` against `checksums-linux.txt`; it does not include `xlflow-excel-bridge.exe`.
 
 ## WSL development frontend
 

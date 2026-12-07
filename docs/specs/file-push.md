@@ -7,16 +7,16 @@ xlflow push [--backend excel|file] [--backup always|never] [--changed-only]
             [--preserve-designer] [--fast] [--json]
 ```
 
-`excel` is the default backend and keeps the existing bridge/VBIDE contract:
-source is imported into the live (or freshly opened) project, the document
-modules are rewritten in place, and the workbook is saved by Excel.
+With no `--backend`, native Linux (including Linux containers detected as
+local) defaults to `file`. Windows, WSL and other hosts default to `excel`.
+The Excel backend imports source through the bridge into the live or freshly
+opened project, rewrites document modules in place, and saves via Excel.
 
 `--backend file` selects the pure-Go saved-workbook backend. Explicit backend
-requests never fall back. There is no `auto` for push. `--backend file`
-combined with `--session` or `--no-save` is rejected with `push_args_invalid`.
-`--preserve-designer` is available only with `--backend file`; the default and
-explicit Excel backends reject it with `push_args_invalid` before configuration
-or workbook preflight.
+requests never fall back. There is no `auto` for push. The file backend
+rejects `--session` and `--no-save` with `push_args_invalid`, including when
+selected by default. `--preserve-designer` requires the file backend. The
+Excel backend rejects it before loading configuration in the push handler.
 
 ## Authority and host requirements
 
@@ -307,27 +307,27 @@ result is established by these gates.
 
 ## Stable failures
 
-| Error code                             | Meaning                                                                                         |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `push_args_invalid`                    | Unknown backend, or `--backend file` with `--session`/`--no-save`.                              |
-| `workbook_format_unsupported`          | File backend was requested for a non-`.xlsm` workbook.                                          |
-| `push_workbook_open`                   | Lock file, Restart Manager open report, or indeterminate probe.                                 |
-| `push_active_session`                  | A matching xlflow session is recorded (or WSL probe failed).                                    |
-| `duplicate_module_name`                | Case-insensitive component-name collision across kinds.                                         |
-| `vba_line_number_safety_failed`        | Source is unsafe for Erl instrumentation.                                                       |
-| `push_backup_failed`                   | Pre-push backup could not be created.                                                           |
-| `push_protected_project`               | The saved VBA project is protected.                                                             |
-| `push_signed_project`                  | The saved VBA project is signed.                                                                |
-| `push_userform_generation_unsupported` | A requested UserForm generation or Designer resource is outside the supported pure-Go contract. |
-| `push_ambiguous_layout`                | Component set cannot be mapped unambiguously onto the project.                                  |
-| `push_output_busy`                     | The workbook cannot be replaced because it is in use.                                           |
-| `push_output_replace_failed`           | Atomic replacement of the workbook failed.                                                      |
-| `push_write_failed`                    | Publication failed for an uncategorized reason.                                                 |
-| `push_state_persist_failed` (warning)  | Workbook published but `push.json` could not be written.                                        |
-| `workbook_busy`                        | Another xlflow operation holds the workbook lease for the push window.                          |
-| `workbook_recovery_required`           | The workbook carries a recovery marker requiring explicit recovery.                             |
-| `coordination_recovery_check_failed`   | The workbook's recovery state could not be read safely.                                         |
-| `coordination_acquire_failed`          | The publish-window workbook lease could not be acquired.                                        |
-| `source_tree_busy`                     | Another process owns a managed source root.                                                     |
-| `source_tree_busy_timeout`             | Waiting for a managed source root timed out.                                                    |
-| `source_tree_busy_cancelled`           | Waiting for a managed source root was cancelled.                                                |
+| Error code                             | Meaning                                                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `push_args_invalid`                    | Unknown backend, file backend with `--session`/`--no-save`, or Excel backend with `--preserve-designer`. |
+| `workbook_format_unsupported`          | File backend was requested for a non-`.xlsm` workbook.                                                   |
+| `push_workbook_open`                   | Lock file, Restart Manager open report, or indeterminate probe.                                          |
+| `push_active_session`                  | A matching xlflow session is recorded (or WSL probe failed).                                             |
+| `duplicate_module_name`                | Case-insensitive component-name collision across kinds.                                                  |
+| `vba_line_number_safety_failed`        | Source is unsafe for Erl instrumentation.                                                                |
+| `push_backup_failed`                   | Pre-push backup could not be created.                                                                    |
+| `push_protected_project`               | The saved VBA project is protected.                                                                      |
+| `push_signed_project`                  | The saved VBA project is signed.                                                                         |
+| `push_userform_generation_unsupported` | A requested UserForm generation or Designer resource is outside the supported pure-Go contract.          |
+| `push_ambiguous_layout`                | Component set cannot be mapped unambiguously onto the project.                                           |
+| `push_output_busy`                     | The workbook cannot be replaced because it is in use.                                                    |
+| `push_output_replace_failed`           | Atomic replacement of the workbook failed.                                                               |
+| `push_write_failed`                    | Publication failed for an uncategorized reason.                                                          |
+| `push_state_persist_failed` (warning)  | Workbook published but `push.json` could not be written.                                                 |
+| `workbook_busy`                        | Another xlflow operation holds the workbook lease for the push window.                                   |
+| `workbook_recovery_required`           | The workbook carries a recovery marker requiring explicit recovery.                                      |
+| `coordination_recovery_check_failed`   | The workbook's recovery state could not be read safely.                                                  |
+| `coordination_acquire_failed`          | The publish-window workbook lease could not be acquired.                                                 |
+| `source_tree_busy`                     | Another process owns a managed source root.                                                              |
+| `source_tree_busy_timeout`             | Waiting for a managed source root timed out.                                                             |
+| `source_tree_busy_cancelled`           | Waiting for a managed source root was cancelled.                                                         |
