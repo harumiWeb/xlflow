@@ -15,6 +15,8 @@ func buildDescriptors() []Descriptor {
 
 	return []Descriptor{
 		cli("capabilities", "capabilities", sourceRead),
+		cli("docs.list", "docs list", sourceRead),
+		cli("docs.show", "docs show", sourceRead),
 		cli("rules", "rules", sourceRead),
 		cli("version", "version", sourceRead),
 		cli("update", "update", sourceMutate),

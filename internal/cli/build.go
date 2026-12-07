@@ -22,8 +22,8 @@ func (a *app) buildCommand() *cobra.Command {
 	var dryRun bool
 	cmd := &cobra.Command{
 		Use:   "build",
-		Short: "Plan an Excel-backed release workbook build",
-		Long:  "Plan an Excel-backed release workbook build. The base workbook is never modified; build writes a separate artifact. Excel is required for the future build pipeline. Use pack for the Excel-independent alternative.",
+		Short: "Build a separate release workbook with Excel",
+		Long:  "Apply source and compile VBA with Excel before publishing a separate release workbook. Use --dry-run to validate the plan without Excel or file writes. Run `xlflow docs show release-artifacts` for preparation and verification.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := a.loadConfig("build")

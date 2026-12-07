@@ -210,6 +210,7 @@ func (a *app) rootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "xlflow",
 		Short:         "Agent-ready VBA development framework",
+		Long:          "Agent-ready VBA development framework. Run `xlflow docs list` to find a guide for your task.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
@@ -228,6 +229,7 @@ func (a *app) rootCommand() *cobra.Command {
 	root.PersistentFlags().DurationVar(&a.waitTimeout, "wait-timeout", 30*time.Second, "maximum time to wait for workbook coordination")
 	root.AddCommand(
 		a.capabilitiesCommand(),
+		a.docsCommand(),
 		a.rulesCommand(),
 		a.newCommand(),
 		a.initCommand(),
@@ -1257,7 +1259,8 @@ func (a *app) formApplyCommand() *cobra.Command {
 	var noSave bool
 	cmd := &cobra.Command{
 		Use:    "apply <spec.json|spec.yaml|spec.yml>",
-		Short:  "Apply a persisted spec to an existing UserForm",
+		Short:  "Replace an existing UserForm from a persisted spec",
+		Long:   "Replace the existing UserForm component through VBIDE import. For property changes that must preserve the existing component instance, edit the property in the VBE Designer.",
 		Hidden: true,
 		Args:   cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -2196,6 +2199,7 @@ func (a *app) pullCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "pull",
 		Short: "Export VBA components from the configured workbook",
+		Long:  "Export VBA components from the configured workbook. Run `xlflow docs show sync-workbook` to choose saved-file or live Excel authority.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			backend = strings.ToLower(strings.TrimSpace(backend))
@@ -2585,8 +2589,9 @@ func (a *app) packCommand() *cobra.Command {
 	var check bool
 	var preserveDesigner bool
 	cmd := &cobra.Command{
-		Use:   "pack --out <path.xlsm>",
+		Use:   "pack (--out <path.xlsm> | --check)",
 		Short: "Build an .xlsm artifact from source",
+		Long:  "Build an .xlsm artifact from source. Run `xlflow docs show release-artifacts` for preparation and verification.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !check && (strings.TrimSpace(outPath) == "" || !strings.EqualFold(filepath.Ext(outPath), ".xlsm")) {
@@ -2824,6 +2829,7 @@ func (a *app) pushCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "push",
 		Short: "Import source VBA components into the configured workbook",
+		Long:  "Import source VBA components into the configured workbook. Run `xlflow docs show sync-workbook` to choose a backend and save boundary.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			backend = strings.ToLower(strings.TrimSpace(backend))

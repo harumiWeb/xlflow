@@ -11,6 +11,9 @@ All notable changes to xlflow will be documented in this file.
 - Fixed `status --json` reporting an active Excel session as closed. Both
   status commands now expose the same Excel and workbook liveness probes.
 
+- Added offline task guides to the CLI. Run `xlflow docs list` and
+  `xlflow docs show <topic>` to choose a VBA development workflow.
+
 - Updated Excelize to v2.11.1 to address CVE-2026-107223
   (GHSA-fq3v-74gv-27gm), reported by Dependabot alert #102.
 - Updated the Go patch baseline to 1.26.11 to address GO-2026-6859 in

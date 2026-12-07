@@ -445,6 +445,8 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `do_condition`
 - `do_statement`
 - `doc_comment`
+- `docs_read_failed`
+- `docs_topic_unknown`
 - `doctor_workbook_requires_project`
 - `doctor_workbook_skipped`
 - `document_changed_concurrently`

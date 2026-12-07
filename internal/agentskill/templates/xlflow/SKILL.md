@@ -13,16 +13,20 @@ For artifact-only work, validate the generated file and report that VBE compile
 and runtime validation were not performed. Behavioral claims need execution or
 workbook evidence; generating an artifact alone does not prove them.
 
-This Skill is an orchestration contract. Use xlflow help, structured output, and
-the command documentation for command syntax, flags, result schemas, and detailed
-diagnostics. Load a specialized reference before taking on the matching workflow.
+This Skill is an orchestration contract. Use `xlflow docs list` and
+`xlflow docs show <topic>` for task procedures bundled with the installed
+executable. Use command help for exact syntax, structured output for results,
+and `xlflow capabilities --json` for execution metadata. Load a specialized
+reference before taking on the matching workflow.
 
 ## Quick Orientation
 
 When xlflow is unfamiliar, a needed capability is not in this map, or installed
-behavior may differ from prior knowledge, run `xlflow --help` before choosing a
-command. Use command-specific help when the map identifies a command but its
-required inputs or safe options are unclear.
+behavior may differ from prior knowledge, start with `xlflow --help` and
+`xlflow docs list`. Read `xlflow docs show sync-workbook` when choosing between
+source, saved-file, and live Excel authority, `xlflow docs show release-artifacts`
+for pack or build, or `xlflow docs show inspect-workbook` for inspection and
+UserForm paths. Use command-specific help when inputs or options are unclear.
 
 Use this map to choose the first command for a goal. It is a discovery aid, not a
 complete CLI reference; read structured output and load the named reference for

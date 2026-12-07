@@ -5,6 +5,7 @@ const repo = path.resolve(".");
 const docs = path.join(repo, "vitepress");
 const requiredCommandPages = [
   "capabilities",
+  "docs",
   "rules",
   "new",
   "init",

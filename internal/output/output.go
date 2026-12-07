@@ -41,6 +41,8 @@ type Envelope struct {
 	Error   *Error   `json:"error"`
 	Logs    []string `json:"logs"`
 
+	Docs any `json:"docs,omitempty"`
+
 	Diagnostics     any `json:"diagnostics,omitempty"`
 	Workbook        any `json:"workbook,omitempty"`
 	Backup          any `json:"backup,omitempty"`
