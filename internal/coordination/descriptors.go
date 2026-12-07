@@ -39,7 +39,10 @@ func buildDescriptors() []Descriptor {
 		both("ui.button.list", "ui button list", workbookRead, bridgeArgs("ui", "Action", "list")),
 		both("ui.button.remove", "ui button remove", workbookMutate, bridgeArgs("ui", "Action", "remove")),
 		both("new", "new", workbookMutate, bridge("new")),
-		cli("init", "init", workbookRead),
+		withBackends(cliExcel("init", "init", workbookRead), "excel", map[string]BackendCapability{
+			"excel": {RequiresExcel: true},
+			"file":  {RequiresExcel: false},
+		}),
 		both("doctor", "doctor", excelRead, bridge("doctor")),
 		both("attach", "attach", withRecovery(excelMutate, RecoveryBlock), bridge("attach")),
 		withBackends(both("pull", "pull", workbookRead, bridge("pull")), "auto", map[string]BackendCapability{

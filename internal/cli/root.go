@@ -337,6 +337,7 @@ func (a *app) capabilitiesCommand(pushDefault string) *cobra.Command {
 			env := output.New("capabilities")
 			env.Capabilities = capabilities
 			env.Logs = []string{fmt.Sprintf("capability version: %d", capabilities.CapabilityVersion), fmt.Sprintf("commands: %d", len(capabilities.Commands))}
+			setInitCapabilities(&capabilities)
 			return a.write(env, output.ExitSuccess)
 		},
 	}
@@ -1795,6 +1796,12 @@ func (a *app) initCommand() *cobra.Command {
 				return a.write(env, output.ExitSuccess)
 			}
 		},
+	}
+	if usesSavedWorkbookInit() {
+		cmd.Long = "On native Linux, init creates an xlflow project and extracts VBA from a supported saved .xlsm using the file backend. Use Windows Excel for .xlam, .xlsb, --with-module, and --userform-code-source frm."
+		cmd.RunE = func(cmd *cobra.Command, args []string) error {
+			return a.initSavedWorkbook(cmd.Context(), args[0], userFormCodeSource, withModule, withSkill, skillAgent, noUpdateCheck)
+		}
 	}
 	cmd.Flags().BoolVar(&withSkill, "with-skill", false, "install the bundled xlflow AI agent skill")
 	cmd.Flags().BoolVar(&withModule, "with-module", false, "install bundled xlflow helper modules and push them to the workbook")

@@ -715,6 +715,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `incompressible_short_under_limit_roundtrips`
 - `incremental_parse_unavailable`
 - `infrastructure_failure`
+- `init_excel_required`
 - `init_failed`
 - `inline_statement_sequence`
 - `input_dependent`

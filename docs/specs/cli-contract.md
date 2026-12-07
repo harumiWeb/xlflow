@@ -10,7 +10,7 @@ xlflow is a Windows-first Go CLI that treats Excel VBA projects as source-contro
 
 ```text
 xlflow [--json] [--bridge <auto|dotnet>] new [workbook] [--with-skill] [--agent <provider>] [--no-update-check]
-xlflow [--json] [--bridge <auto|dotnet>] init <workbook> [--with-module] [--with-skill] [--agent <provider>] [--no-update-check]
+xlflow [--json] [--bridge <auto|dotnet>] init <workbook> [--userform-code-source frm|sidecar] [--with-module] [--with-skill] [--agent <provider>] [--no-update-check]
 xlflow [--json] capabilities
 xlflow [--json] docs list
 xlflow [--json] docs show <topic>
@@ -924,6 +924,22 @@ project-independent and source-only. Older CLI versions may not provide it, so
 integrations must treat an unavailable, invalid, failed, or unsupported-version
 response as unavailable advisory metadata, not infer safety from command names.
 See `docs/specs/workbook-coordination.md` for the complete capability contract.
+
+On native Linux, `init <workbook.xlsm>` initializes from a saved workbook that
+the file pull backend supports. It creates a copy under `build/`, extracts VBA
+into the standard source roots, and seeds `[pack.blank].code_page` from the
+workbook's VBA project. File extraction and optional skill installation finish
+in a temporary project before publication. Publication refuses existing
+workbook, config, and source file collisions and rolls back paths it created
+on failure. Existing `.gitignore` entries are preserved.
+
+`init` selects its backend by host. Native Linux advertises
+`default_backend="file"` and `requires_excel=false`. Windows and WSL advertise
+`default_backend="excel"` and `requires_excel=true`. Native Linux rejects
+`--with-module`, `--userform-code-source frm`, `--bridge dotnet`, and workbook
+extensions other than `.xlsm` with `init_excel_required` before project setup.
+Use Windows Excel for these modes. A workbook rejected by file extraction
+returns the corresponding file pull error code in the `init` envelope.
 
 `rules --json` returns top-level `rules` with `schema_version: 2` and an `items`
 array sorted by diagnostic ID. The command is project-independent and is
