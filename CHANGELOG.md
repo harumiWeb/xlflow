@@ -4,24 +4,28 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+## v0.38.0
+
 - Native Linux can initialize projects from a supported saved `.xlsm` with
   `xlflow init` and update the work copy with `xlflow push` using the file
-  backend by default. The Linux quickstart and built-in guide also show how
-  to use `pack` to publish a separate `.xlsm`. Windows and WSL use Excel by default.
+  backend by default. Windows and WSL use Excel by default.
+
+- Added nine offline VBA development guides, including `linux-saved-workbook`.
+  Run `xlflow docs list` to browse topics and `xlflow docs show <topic>` to read
+  a guide without a project or an Excel session. The Linux quickstart and
+  built-in guide cover setup and using `pack` to publish a separate `.xlsm`.
 
 - Fixed `xlflow status --json` reporting a saved workbook during session
   recovery. It now reports `state.workbook_saved: null` when the save state is
   unknown during recovery.
 
-- Fixed `status --json` reporting an active Excel session as closed. Both
-  status commands now expose the same Excel and workbook liveness probes.
+- Fixed `xlflow status --json` reporting an active Excel session as closed.
+  `xlflow status --json` and `xlflow session status --json` now expose the same
+  Excel and workbook liveness probes.
 
 - Added help hints for invalid flags and arguments. `xlflow --version` points
   to `xlflow version`, and file push preflight identifies the saved workbook
   operation.
-
-- Added offline task guides to the CLI. Run `xlflow docs list` and
-  `xlflow docs show <topic>` to choose a VBA development workflow.
 
 - Updated Excelize to v2.11.1 to address CVE-2026-107223
   (GHSA-fq3v-74gv-27gm), reported by Dependabot alert #102.
