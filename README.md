@@ -39,9 +39,11 @@
 
 # :surfing_man: xlflow
 
-**xlflow** is an Excel VBA development framework for the AI agent era.
+**xlflow** is an Excel VBA development framework for the AI agent era. It supports Windows and native Linux and lets you manage VBA source files in version control.
 
-It turns `.xlsm` workbooks, `.xlam` Excel add-ins, and `.xlsb` Excel Binary Workbooks into a source-controlled, CLI-driven development workflow where VBA can be exported, edited, linted, imported, tested, and executed from the command line.
+On native Linux, you can work with a supported, saved `.xlsm` without installing Excel. With the workbook closed, extract its VBA, edit and statically validate the source, then write the changes back to the work copy or produce a separate macro-enabled `.xlsm`. See [Native Linux installation (x86-64)](#native-linux-x86-64).
+
+With Windows desktop Excel, you can also work with live `.xlsm`, `.xlam`, and `.xlsb` files, compile VBA in the VBE, and run and test macros from the command line.
 
 ![Ai-Driven Development](docs/images/ai-drive-develop.gif)
 
@@ -131,7 +133,7 @@ xlflow formulas pull --src Book.xlsx --out formulas --json
 Inside an xlflow workspace, use `xlflow pull --formulas --json` to refresh formula snapshots after a successful VBA pull.
 
 > [!IMPORTANT]
-> xlflow is **Windows-first** for workbook execution. Workbook operations use **Microsoft Excel + COM** through the `.NET` Excel bridge by default on Windows. WSL can be used as the development frontend by delegating Excel-related commands to the Windows installation.
+> VBA compilation in the VBE and macro execution require Windows desktop Excel. xlflow uses **Microsoft Excel + COM** through the `.NET` bridge on Windows. WSL delegates Excel-backed commands to the Windows installation.
 
 ---
 
@@ -166,32 +168,56 @@ In addition, since the state of the UserForm is saved in YAML format internally,
 
 ## Requirements
 
-| Requirement                                  | Needed for                                                                                                                                                                 |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows                                      | Excel COM automation                                                                                                                                                       |
-| Microsoft Excel                              | `new`, `init`, `list forms`, `inspect form`, `form snapshot`, `form build`, `form export-image`, `pull`, `push`, `run`, `export-image`, `edit`, `test`, `macros`, `doctor` |
-| Trust access to the VBA project object model | Reading and writing VBA projects                                                                                                                                           |
+| Runtime                           | Workflow                                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Windows / Linux                   | Extract, edit, statically validate, and write VBA in a supported saved `.xlsm` without Excel. Use the `file` backend on Windows. |
+| Windows + desktop Microsoft Excel | Live workbook operations, Excel-backed project setup, VBA compilation in the VBE, and macro execution and testing.               |
 
-> [!NOTE]
-> Commands that do not require Excel COM, such as `lint`, `fmt`, `formulas pull`, parts of `diff`, and Go unit tests, can be verified in non-Excel environments.
-
-> [!NOTE]
-> xlflow uses the .NET bridge for Excel COM operations. The legacy PowerShell bridge was removed in v0.16.0; supported bridge modes are `auto` and `dotnet`.
+The Windows Excel workflow uses Excel COM through the .NET bridge (`auto` or `dotnet`). The legacy PowerShell bridge was removed in v0.16.0.
 
 > [!WARNING]
-> In Excel, enable **Trust access to the VBA project object model** before using commands that read or write VBA code. Without it, `pull`, `push`, `run`, and related commands may fail even when Excel itself is installed.
+> For Excel-backed VBA commands, enable **Trust access to the VBA project object model** in Excel under **Trust Center → Macro Settings**.
 >
-> Details
-> In Excel options, please enable "Trust Center" → "Macro Settings" → "Trust access to the VBA project object model".
 > ![Excel Trust Center macro settings showing the Trust access to the VBA project object model option](docs/images/trust_setting.png)
+
+`lint`, `fmt`, `formulas pull`, parts of `diff`, and Go unit tests can run without Excel.
 
 ---
 
 ## Installation
 
-### Quick install
+Choose [native Linux (x86-64)](#native-linux-x86-64), [Windows](#quick-install-on-windows), or [WSL with Windows Excel](#wsl-development).
 
-For the fastest path for humans and AI agents:
+### Native Linux (x86-64)
+
+Install the CLI from the latest published GitHub release. The installer verifies the archive checksum and installs to `~/.local/bin` by default.
+
+```sh
+curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
+export PATH="$HOME/.local/bin:$PATH"
+xlflow version
+```
+
+#### Edit VBA in a saved workbook
+
+In a fresh directory containing a closed, supported `.xlsm`, substitute its filename for `Existing.xlsm`:
+
+```sh
+xlflow init Existing.xlsm --json
+```
+
+`init` leaves the original in place, creates the work copy at `build/Existing.xlsm`, and extracts VBA into `src/`. Edit the files under `src/`, then validate the source:
+
+```sh
+xlflow lint --json
+```
+
+- Run `xlflow push --json` to update the work copy with the default `file` backend.
+- Run `xlflow pack --out Deliverable.xlsm --json` to produce a separate workbook and keep the work copy unchanged.
+
+Open the result in Windows desktop Excel to compile it in the VBE and run its macros. For supported inputs and verification steps, see the [Linux saved-workbook quickstart](vitepress/guides/linux-saved-workbook.md) or run `xlflow docs show linux-saved-workbook`.
+
+### Quick install on Windows
 
 ```powershell
 irm https://harumiweb.github.io/xlflow/install.ps1 | iex
@@ -236,9 +262,9 @@ Download prebuilt Windows and Linux x64 binaries from:
 [https://github.com/harumiWeb/xlflow/releases](https://github.com/harumiWeb/xlflow/releases)
 
 > [!IMPORTANT]
-> Commands that interact with workbooks still require **Microsoft Excel**, Excel COM automation, and **Trust access to the VBA project object model** on Windows.
+> Excel-backed commands require **Microsoft Excel**, Excel COM automation, and **Trust access to the VBA project object model** on Windows.
 > The Windows release ZIP includes both `xlflow.exe` and `xlflow-excel-bridge.exe`. Workbook-backed commands use the bundled `.NET` bridge in `auto` mode.
-> The Linux x64 archive contains the WSL/frontend CLI only and does not include the Windows `.NET` bridge.
+> The Linux x64 archive supports saved-file operations on native Linux and serves as the WSL frontend. It contains the CLI. The Windows archive supplies the `.NET` bridge.
 > Release artifacts are built natively per OS because xlflow uses CGO for VBA source parsing: Windows releases use MSYS2 UCRT64 GCC, and Linux releases use the native Ubuntu GCC toolchain.
 
 > [!WARNING]
@@ -348,11 +374,13 @@ xlflow quarantines the workbook. Follow-up workbook commands return
 `xlflow status --json`, then recover with `session stop --discard`, matching
 `process cleanup`, or `xlflow recovery clear`.
 
-Source-only commands such as `lint`, `fmt`, `analyze`, and `diff` can run locally in WSL. Excel-backed commands such as `new`, `init`, `pull`, `push`, `run`, `test`, `inspect`, `save`, and `doctor` delegate to Windows automatically.
+Source-only commands such as `lint`, `fmt`, and `analyze` run locally in WSL. Excel-backed operations such as `new`, `init`, `run`, and `doctor` delegate to Windows. WSL `push` defaults to Excel and delegates. Explicit `pull --backend file` and `push --backend file` use the saved-workbook backend locally. File push probes Windows for a live session when applicable.
 
 ---
 
 ## Quick start
+
+This workflow uses Windows Excel. To edit a saved `.xlsm` on native Linux, see [Native Linux (x86-64)](#native-linux-x86-64).
 
 ### 1. Create or initialize a project
 

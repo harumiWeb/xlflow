@@ -190,6 +190,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `classes_dir`
 - `clean_up`
 - `cleanup_confirmed`
+- `cli_args_invalid`
 - `cli_paths`
 - `client_height`
 - `client_width`
@@ -715,6 +716,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `incompressible_short_under_limit_roundtrips`
 - `incremental_parse_unavailable`
 - `infrastructure_failure`
+- `init_excel_required`
 - `init_failed`
 - `inline_statement_sequence`
 - `input_dependent`

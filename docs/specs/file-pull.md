@@ -120,7 +120,9 @@ cannot be mistaken for stale managed source.
 
 ## Publication contract
 
-Planning and validation complete before publication. Publication reconciles
+Planning and validation complete before publication. Publication creates the
+configured source roots, including roots for component types absent from the
+workbook, so commands such as `pack` can discover the exported tree. It reconciles
 managed `.bas` and `.cls` files under the module, class, and workbook roots,
 plus sidecar `.bas` and canonical `.yaml` form artifacts. Stale `.json` and
 `.yml` form specs are also removed when canonical YAML replaces them. New

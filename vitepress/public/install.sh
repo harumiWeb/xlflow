@@ -20,7 +20,7 @@ usage() {
   cat <<'EOF'
 Usage: install.sh [options]
 
-Install the xlflow Linux frontend binary for WSL development.
+Install the xlflow CLI for native Linux or WSL development.
 
 Options:
   --install-dir DIR   Install directory (default: $HOME/.local/bin)
@@ -286,7 +286,8 @@ install_xlflow() {
   "$install_dir/xlflow" version
 
   info "Install complete."
-  info "Next step: xlflow doctor --json"
+  info "Saved-workbook setup: https://harumiweb.github.io/xlflow/guides/linux-saved-workbook"
+  info "For Windows Excel delegation from WSL: xlflow doctor --json"
   info "Release source: $release_url"
 }
 

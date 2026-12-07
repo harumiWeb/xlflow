@@ -127,6 +127,34 @@ func TestShouldKeepFilePullLocalUnderWSL(t *testing.T) {
 	}
 }
 
+func TestShouldKeepOnlyFilePushLocalUnderWSL(t *testing.T) {
+	t.Cleanup(stubWSLDelegationGlobals(t))
+	isWSL = func() bool { return true }
+	for _, tc := range []struct {
+		name     string
+		args     []string
+		delegate bool
+	}{
+		{name: "default", delegate: true},
+		{name: "explicit Excel", args: []string{"--backend", "excel"}, delegate: true},
+		{name: "explicit file", args: []string{"--backend= File "}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := (&app{}).rootCommand()
+			push, _, err := root.Find([]string{"push"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := push.ParseFlags(tc.args); err != nil {
+				t.Fatal(err)
+			}
+			if got := shouldDelegateCommand(push, "push"); got != tc.delegate {
+				t.Fatalf("push %v delegates = %t, want %t", tc.args, got, tc.delegate)
+			}
+		})
+	}
+}
+
 func TestMatchingWSLLiveSessionUsesWindowsStatusProof(t *testing.T) {
 	restore := stubWSLDelegationGlobals(t)
 	defer restore()

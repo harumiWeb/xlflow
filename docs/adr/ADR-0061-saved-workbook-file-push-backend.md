@@ -28,10 +28,14 @@ past a live session with a warning, file push must refuse.
 
 ## Decision
 
-Add `xlflow push --backend file` as an explicit, opt-in backend. `--backend
-excel` remains the default and the only backend that can create new UserForm
-designer storage or claim VBE compile validation. Explicit backend requests
-never fall back; `auto` is not offered for push.
+Add `xlflow push --backend file` for pure-Go writes to saved workbooks.
+Issue #982 changes the default on native Linux hosts, where Excel is
+unavailable. An omitted `--backend` selects the file backend there so a
+closed saved workbook can be edited without Windows setup. Windows and WSL
+keep the Excel default and WSL retains Windows delegation for Excel push.
+Live-session options remain invalid for file push. The Excel backend can
+validate with VBE Compile. Explicit backend requests never fall back, and
+push has no `auto` backend.
 
 The file backend composes existing pieces:
 
@@ -66,9 +70,9 @@ the workbook lease while waiting on the source tree.
 A successful file push means the artifact was reconstructed and structurally
 validated — not that VBA compiled. Output reports `push.backend="file"`,
 `push.target="saved_workbook"`, `vbe_validation="not_performed"`, and a
-`vbe_validation_skipped` warning. Capabilities schema v3 keeps
-`default_backend="excel"` and publishes `requires_excel=false` for the `file`
-push backend. Backups record `backend="file"` in metadata.
+`vbe_validation_skipped` warning. Capabilities schema v3 reports the host's
+default backend and publishes `requires_excel=false` for the `file` backend.
+Backups record `backend="file"` in metadata.
 
 ## Consequences
 
@@ -100,17 +104,16 @@ push backend. Backups record `backend="file"` in metadata.
    publish window still takes the lease non-blockingly — review of the
    merged PR showed skipping it entirely bypassed the recovery quarantine
    and let a concurrent rollback race the atomic replace.
-4. **Offer `--backend auto` for push.** Deferred: auto-selection for a
-   _writing_ operation needs a defensible policy for preferring saved-file
-   over live Excel authority, which is a product decision rather than an
-   implementation detail. Explicit-only keeps the contract honest.
+4. **Offer `--backend auto` for push.** Deferred: a write operation has a
+   fixed default per host. A workbook probe cannot switch the selected
+   backend or grant permission to update a saved file.
 5. **Reimplement fingerprint/state in a Go-only schema.** Rejected: sharing
    the bridge schema is what makes `--changed-only` and diagnostics portable
    across backends and across WSL/Windows delegation boundaries.
 
 ## Related
 
-- Issue #895
+- Issue #895, Issue #982
 - Issue #892, Issue #871
 - ADR-0012, ADR-0016, ADR-0018, ADR-0020, ADR-0060
 - `docs/specs/file-push.md`

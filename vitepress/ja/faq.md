@@ -6,7 +6,7 @@
 
 ## Excel は必須ですか？
 
-`fmt`、`lint`、`analyze` などソース中心の操作には不要です。push、run、test、session、COM 検査には Windows Excel が必要です。
+`fmt`、`lint`、`analyze` などのソース操作や、保存済みブックを対象とする `pull` と `push` のファイルバックエンド、`pack` は Excel なしで動作します。VBA の実行、ライブセッション、COM 検査には Windows Excel が必要です。[Linux クイックスタート](../guides/linux-saved-workbook)を参照してください。
 
 ## `pull` と `push` はどちらを使いますか？
 

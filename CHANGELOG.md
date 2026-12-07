@@ -4,12 +4,21 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Native Linux can initialize projects from a supported saved `.xlsm` with
+  `xlflow init` and update the work copy with `xlflow push` using the file
+  backend by default. The Linux quickstart and built-in guide also show how
+  to use `pack` to publish a separate `.xlsm`. Windows and WSL use Excel by default.
+
 - Fixed `xlflow status --json` reporting a saved workbook during session
   recovery. It now reports `state.workbook_saved: null` when the save state is
   unknown during recovery.
 
 - Fixed `status --json` reporting an active Excel session as closed. Both
   status commands now expose the same Excel and workbook liveness probes.
+
+- Added help hints for invalid flags and arguments. `xlflow --version` points
+  to `xlflow version`, and file push preflight identifies the saved workbook
+  operation.
 
 - Added offline task guides to the CLI. Run `xlflow docs list` and
   `xlflow docs show <topic>` to choose a VBA development workflow.
@@ -21,6 +30,9 @@ All notable changes to xlflow will be documented in this file.
 
 - Updated the documentation toolchain's Vite dependency to the patched 6.4.5
   release.
+
+- Fixed file-backed `pull` to create empty source roots, allowing `pack` to
+  run after pulling a workbook without UserForms.
 
 ## v0.37.0
 

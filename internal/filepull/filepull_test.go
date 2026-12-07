@@ -783,11 +783,34 @@ func TestPublishRollbackRemovesNewDirectories(t *testing.T) {
 	publishArtifact = func(string, []byte, func(string) error) (coordination.PublishResult, error) {
 		return coordination.PublishResult{}, errors.New("injected publication failure")
 	}
-	if err := publish(plan{files: []plannedFile{{path: target, body: []byte("new")}}}); !errors.Is(err, ErrPublish) {
+	p := plan{
+		sourceDirs: []string{filepath.Join(root, "src", "forms")},
+		files:      []plannedFile{{path: target, body: []byte("new")}},
+	}
+	if err := publish(p); !errors.Is(err, ErrPublish) {
 		t.Fatalf("error = %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(root, "src")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("new source directories remain after rollback: %v", err)
+	}
+}
+
+func TestPublishRollbackKeepsDanglingSourceRootSymlink(t *testing.T) {
+	root := t.TempDir()
+	formsRoot := filepath.Join(root, "forms")
+	if err := os.Symlink(filepath.Join(root, "missing"), formsRoot); err != nil {
+		t.Skipf("symlink unavailable: %v", err)
+	}
+	modulesRoot := filepath.Join(root, "modules")
+	if err := publish(plan{sourceDirs: []string{modulesRoot, formsRoot}}); !errors.Is(err, ErrPublish) {
+		t.Fatalf("error = %v, want %v", err, ErrPublish)
+	}
+	info, err := os.Lstat(formsRoot)
+	if err != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("existing symlink was not preserved: %v, %v", info, err)
+	}
+	if _, err := os.Stat(modulesRoot); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("new source root remains after rollback: %v", err)
 	}
 }
 

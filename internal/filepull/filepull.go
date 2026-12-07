@@ -79,9 +79,10 @@ type plannedFile struct {
 }
 
 type plan struct {
-	result Result
-	files  []plannedFile
-	stale  []string
+	result     Result
+	sourceDirs []string
+	files      []plannedFile
+	stale      []string
 }
 
 type inspectedProject struct {
@@ -301,7 +302,10 @@ func buildProjectPlan(root string, cfg config.Config, workbookPath string, inspe
 		WorkbookDir:  roots.workbook,
 		CodePage:     project.Props.CodePage,
 	}
-	p := plan{result: result}
+	p := plan{
+		result:     result,
+		sourceDirs: []string{roots.modules, roots.classes, roots.forms, roots.workbook},
+	}
 	extractedForms, err := extractForms(inspection, cfg)
 	if err != nil {
 		return plan{}, err

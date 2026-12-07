@@ -1,6 +1,8 @@
 # はじめに
 
-新規プロジェクトは `xlflow new Book.xlsm`、既存ブックは `xlflow init Existing.xlsm` で開始します。
+v0.38.0 以降のネイティブ Linux では、保存済みの `.xlsm` を `xlflow init Existing.xlsm` で初期化します。`build/` に作業コピーを作成し、`src/` に VBA を展開します。インストールから編集までの手順は [Linux クイックスタート](../guides/linux-saved-workbook)を参照してください。
+
+Windows Excel を使う場合は、新規プロジェクトを `xlflow new Book.xlsm`、既存ブックのプロジェクトを `xlflow init Existing.xlsm` で開始します。
 
 ```powershell
 xlflow doctor --json

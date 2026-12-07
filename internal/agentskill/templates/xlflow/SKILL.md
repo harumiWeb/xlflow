@@ -168,9 +168,9 @@ can use the spec directly; operations that import the stale `.frm` still fail
 with `FRM201`. Use an Excel pull to refresh compatibility exports before that
 import path. See [forms](references/forms.md) before switching code authority.
 
-`push` has no auto backend: the default `excel` path mutates the live project
-through VBE and compiles it, while `push --backend file --json` rebuilds the
-saved `.xlsm` headlessly. Choose the file backend when Excel is unavailable or
+`push` defaults to `file` on native Linux and `excel` on Windows and WSL.
+The Excel backend imports VBA through VBE and compiles it. The file backend
+rebuilds the saved `.xlsm` headlessly. Choose the file backend when Excel is unavailable or
 the run is headless and the workbook is closed; it refuses to overwrite a
 workbook that is open or owned by a live session, and it reports
 `vbe_validation="not_performed"` because no compile happened — prove behavior
