@@ -7,8 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-
-	"github.com/harumiWeb/xlflow/internal/coordination"
 )
 
 // PublishStagedInit installs a completed init scaffold without replacing
@@ -102,8 +100,12 @@ func PublishStagedInit(cwd, stage string, scaffold InitResult, skillPath string)
 		return err
 	}
 	if addition := gitignoreAddition(string(body)); addition != "" {
-		_, err = coordination.PublishFile(filepath.Join(cwd, ".gitignore"), append(body, addition...), nil)
-		return err
+		file, err := target.OpenFile(".gitignore", os.O_WRONLY|os.O_APPEND, 0)
+		if err != nil {
+			return err
+		}
+		_, writeErr := file.WriteString(addition)
+		return errors.Join(writeErr, file.Close())
 	}
 	return nil
 }

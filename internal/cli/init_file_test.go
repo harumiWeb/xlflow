@@ -49,6 +49,11 @@ func TestNativeLinuxInitSavedWorkbook(t *testing.T) {
 	body := buildPackWorkbookFixture(t, readPackFixture(t, "testdata", "corpus", "p4_form.bin"))
 	writePackSourceModule(t, dir, "Original.xlsm", body)
 	writePackSourceModule(t, dir, ".gitignore", []byte("local-notes/\n"))
+	gitignorePath := filepath.Join(dir, ".gitignore")
+	originalGitignore, err := os.Stat(gitignorePath)
+	if err != nil {
+		t.Fatal(err)
+	}
 	writePackSourceModule(t, dir, "src/notes.txt", []byte("preserve me"))
 
 	env, err := runNativeLinuxInit(t, dir, "--with-skill", "--agent", "agents")
@@ -79,8 +84,11 @@ func TestNativeLinuxInitSavedWorkbook(t *testing.T) {
 			t.Fatalf("missing source root %s: %v", root, err)
 		}
 	}
-	if got := readFileForTest(t, filepath.Join(dir, ".gitignore")); !bytes.HasPrefix(got, []byte("local-notes/\n")) || !bytes.Contains(got, []byte("build/")) {
+	if got := readFileForTest(t, gitignorePath); !bytes.HasPrefix(got, []byte("local-notes/\n")) || !bytes.Contains(got, []byte("build/")) {
 		t.Fatalf("wrong .gitignore: %s", got)
+	}
+	if info, err := os.Stat(gitignorePath); err != nil || !os.SameFile(originalGitignore, info) {
+		t.Fatalf("init must append to the existing .gitignore: %v", err)
 	}
 	if got := readFileForTest(t, filepath.Join(dir, "src", "notes.txt")); string(got) != "preserve me" {
 		t.Fatalf("pre-existing file changed: %s", got)

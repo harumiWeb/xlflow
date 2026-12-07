@@ -1,9 +1,9 @@
 # Sync source, a saved workbook, and live Excel
 
-For a saved `.xlsm` with no project yet, run
-`xlflow docs show linux-saved-workbook`. On native Linux,
-start with the saved-workbook paths below. Live sessions require Windows
-Excel, directly or through WSL delegation.
+To set up a project from a saved `.xlsm`, use
+`xlflow docs show linux-saved-workbook` on native Linux or
+`xlflow docs show start-project` on Windows or WSL.
+Live sessions require Windows Excel, directly or through WSL delegation.
 
 Run `xlflow status --json` first. Identify the configured saved workbook, the
 source tree, and whether a matching live Excel session holds newer changes.
