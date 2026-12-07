@@ -39,9 +39,11 @@
 
 # :surfing_man: xlflow
 
-**xlflow** is an Excel VBA development framework for the AI agent era.
+**xlflow** is an Excel VBA development framework for the AI agent era. It supports Windows and native Linux and lets you manage VBA source files in version control.
 
-It turns `.xlsm` workbooks, `.xlam` Excel add-ins, and `.xlsb` Excel Binary Workbooks into a source-controlled, CLI-driven development workflow where VBA can be exported, edited, linted, imported, tested, and executed from the command line.
+Starting with v0.38.0, you can work with a supported, saved `.xlsm` on native Linux without installing Excel. With the workbook closed, extract its VBA, edit and statically validate the source, then write the changes back to the work copy or produce a separate macro-enabled `.xlsm`. See [Native Linux installation (x86-64)](#native-linux-x86-64).
+
+With Windows desktop Excel, you can also work with live `.xlsm`, `.xlam`, and `.xlsb` files, compile VBA in the VBE, and run and test macros from the command line.
 
 ![Ai-Driven Development](docs/images/ai-drive-develop.gif)
 
@@ -166,24 +168,19 @@ In addition, since the state of the UserForm is saved in YAML format internally,
 
 ## Requirements
 
-| Requirement                                  | Needed for                                                                  |
-| -------------------------------------------- | --------------------------------------------------------------------------- |
-| Windows                                      | Excel COM automation                                                        |
-| Microsoft Excel                              | Live workbook automation, Excel-backed setup, VBA compilation and execution |
-| Trust access to the VBA project object model | Reading and writing VBA projects through Excel                              |
+| Runtime                           | Workflow                                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Windows / Linux                   | Extract, edit, statically validate, and write VBA in a supported saved `.xlsm` without Excel. Use the `file` backend on Windows. |
+| Windows + desktop Microsoft Excel | Live workbook operations, Excel-backed project setup, VBA compilation in the VBE, and macro execution and testing.               |
 
-> [!NOTE]
-> Commands that do not require Excel COM, such as `lint`, `fmt`, `formulas pull`, parts of `diff`, and Go unit tests, can be verified in non-Excel environments.
-
-> [!NOTE]
-> xlflow uses the .NET bridge for Excel COM operations. The legacy PowerShell bridge was removed in v0.16.0; supported bridge modes are `auto` and `dotnet`.
+The Windows Excel workflow uses Excel COM through the .NET bridge (`auto` or `dotnet`). The legacy PowerShell bridge was removed in v0.16.0.
 
 > [!WARNING]
-> In Excel, enable **Trust access to the VBA project object model** before using commands that read or write VBA code. Without it, `pull`, `push`, `run`, and related commands may fail even when Excel itself is installed.
+> For Excel-backed VBA commands, enable **Trust access to the VBA project object model** in Excel under **Trust Center → Macro Settings**.
 >
-> Details
-> In Excel options, please enable "Trust Center" → "Macro Settings" → "Trust access to the VBA project object model".
 > ![Excel Trust Center macro settings showing the Trust access to the VBA project object model option](docs/images/trust_setting.png)
+
+`lint`, `fmt`, `formulas pull`, parts of `diff`, and Go unit tests can run without Excel.
 
 ---
 
