@@ -39,10 +39,11 @@
 
 # :surfing_man: xlflow
 
-**xlflow** は、AIエージェント時代のための Excel VBA 開発フレームワークです。
+**xlflow** は、AIエージェント時代のための Excel VBA 開発フレームワークです。Windows とネイティブ Linux に対応し、VBA をソースファイルとしてバージョン管理できます。
 
-`.xlsm` ブック、`.xlam` アドイン、`.xlsb` バイナリブックに閉じ込められがちな VBA を、ソース管理しやすく、CLI から扱いやすい開発ワークフローに変換します。
-VBA のエクスポート、編集、lint、インポート、テスト、デバッギング、実行、差分確認をコマンドラインから行えます。
+ネイティブ Linux では、対応する保存済みの `.xlsm` を Excel のインストールなしで扱えます。閉じたブックから VBA を抽出し、ソースを編集して静的に検証したあと、作業コピーに書き戻すか、別のマクロ有効ブック（`.xlsm`）として出力できます。[ネイティブ Linux (x86-64) のインストール手順](#ネイティブ-linux-x86-64)を参照してください。
+
+Windows デスクトップ版 Excel があれば、Excel 上の `.xlsm`、`.xlam`、`.xlsb` の操作や、VBE での VBA のコンパイル、マクロの実行とテストもコマンドラインから行えます。
 
 ![Ai-Driven Development](docs/images/ai-drive-develop.gif)
 
@@ -123,7 +124,7 @@ pull → fmt → edit → push → lint → test/run → inspect
 | [VS Code 拡張機能](editors/vscode/README.ja.md) | xlflowのあらゆる操作をGUI化し、LSPサーバーを利用した優れた開発体験                                                              |
 
 > [!IMPORTANT]
-> xlflow は workbook 実行について **Windows-first** のツールです。Workbook 操作には Windows 上の **Microsoft Excel + COM** と `.NET` Excel bridge を使用します。WSL は Windows 側の xlflow へ Excel 関連コマンドを委譲することで、開発 frontend として利用できます。
+> VBE での VBA コンパイルとマクロ実行には Windows デスクトップ版 Excel が必要です。Windows 上の xlflow は `.NET` bridge を介して **Microsoft Excel + COM** を使用します。WSL では Excel を使うコマンドを Windows 側に委譲します。
 
 ---
 
@@ -154,32 +155,56 @@ VSCode 拡張機能では、UserForm Designer も提供しています。
 
 ## 動作要件
 
-| 要件                                                       | 必要になる場面                                                                                                                                                             |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows                                                    | Excel COM automation                                                                                                                                                       |
-| Microsoft Excel                                            | `new`, `init`, `list forms`, `inspect form`, `form snapshot`, `form build`, `form export-image`, `pull`, `push`, `run`, `export-image`, `edit`, `test`, `macros`, `doctor` |
-| VBA プロジェクト オブジェクト モデルへのアクセスを信頼する | VBA プロジェクトの読み書き                                                                                                                                                 |
+| 動作環境                                 | ワークフロー                                                                                                                       |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Windows / Linux                          | Excel なしで、対応する保存済みの `.xlsm` 内の VBA を抽出、編集、静的検証、書き戻し。Windows では `file` バックエンドを使用します。 |
+| Windows + デスクトップ版 Microsoft Excel | Excel 上のブックの操作、Excel 経由のプロジェクト作成、VBE での VBA のコンパイル、マクロの実行とテスト。                            |
 
-> [!NOTE]
-> `lint`、`fmt`、一部の `diff`、Go のユニットテストなど、Excel COM を使わない処理は非 Excel 環境でも検証できます。
-
-> [!NOTE]
-> xlflow は COM 操作を .NET bridge で行います。レガシー PowerShell bridge は v0.16.0 で削除され、対応する bridge mode は `auto` と `dotnet` です。
+Windows Excel を使うワークフローでは、.NET bridge（`auto` または `dotnet`）を介して Excel COM を利用します。レガシー PowerShell bridge は v0.16.0 で削除されました。
 
 > [!WARNING]
-> Excel の設定で **VBA プロジェクト オブジェクト モデルへのアクセスを信頼する** を有効にしてください。これが無効だと、Excel がインストールされていても `pull` / `push` / `run` などが失敗する場合があります。
+> Excel 経由で VBA を扱うコマンドを使用する場合は、Excel の **トラスト センター → マクロの設定** で **VBA プロジェクト オブジェクト モデルへのアクセスを信頼する** を有効にしてください。
 >
-> 詳細
-> Excel のオプションで「トラスト センター」→「マクロの設定」→「VBA プロジェクト オブジェクト モデルへのアクセスを信頼する」を有効にしてください。
 > ![Excelのトラストセンター設定でVBAプロジェクトオブジェクトモデルへのアクセスを信頼する設定を有効にする画面](docs/images/trust_setting.ja.png)
+
+`lint`、`fmt`、`formulas pull`、`diff` の一部、Go のユニットテストは Excel なしで実行できます。
 
 ---
 
 ## インストール
 
-### Quick install
+[ネイティブ Linux (x86-64)](#ネイティブ-linux-x86-64)、[Windows](#windows-クイックインストール)、[Windows Excel と組み合わせる WSL](#wsl-で開発する) から選んでください。
 
-人間と AI エージェント向けの最短導線:
+### ネイティブ Linux (x86-64)
+
+インストーラーは GitHub の最新の公開リリースから CLI を取得し、アーカイブのチェックサムを検証して、既定で `~/.local/bin` にインストールします。
+
+```sh
+curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
+export PATH="$HOME/.local/bin:$PATH"
+xlflow version
+```
+
+#### 保存済みブックの VBA を編集する
+
+対応する `.xlsm` を閉じてから、新しいディレクトリに置いてください。`Existing.xlsm` を実際のファイル名に置き換えて実行します。
+
+```sh
+xlflow init Existing.xlsm --json
+```
+
+`init` は元のブックをそのまま残し、`build/Existing.xlsm` に作業コピーを作成して、VBA を `src/` に抽出します。`src/` 内のファイルを編集し、ソースを検証します。
+
+```sh
+xlflow lint --json
+```
+
+- `xlflow push --json` で、既定の `file` バックエンドを使って作業コピーを更新します。
+- `xlflow pack --out Deliverable.xlsm --json` で、作業コピーを変更せずに別のブックを出力します。
+
+VBE でのコンパイルとマクロ実行は、出力したブックを Windows デスクトップ版 Excel で開いて確認します。対応する入力や確認手順は、[Linux の保存済みブック向けクイックスタート](vitepress/guides/linux-saved-workbook.md) または `xlflow docs show linux-saved-workbook` を参照してください。
+
+### Windows クイックインストール
 
 ```powershell
 irm https://harumiweb.github.io/xlflow/install.ps1 | iex
@@ -224,9 +249,9 @@ Windows x64 と Linux x64 向けの事前ビルド済みバイナリは次のペ
 [https://github.com/harumiWeb/xlflow/releases](https://github.com/harumiWeb/xlflow/releases)
 
 > [!IMPORTANT]
-> Workbook を操作する command には、Windows 上の **Microsoft Excel**、Excel COM automation、**VBA プロジェクト オブジェクト モデルへのアクセスを信頼する** 設定が必要です。
+> Excel 経由のコマンドには、Windows 上の **Microsoft Excel**、Excel COM automation、**VBA プロジェクト オブジェクト モデルへのアクセスを信頼する** 設定が必要です。
 > Windows 向け release ZIP には `xlflow.exe` と `xlflow-excel-bridge.exe` の両方が含まれます。Workbook command は `auto` mode で同梱の `.NET` bridge を使います。
-> Linux x64 archive は WSL/frontend CLI のみを含み、Windows `.NET` bridge は含みません。
+> Linux x64 アーカイブの CLI は、ネイティブ Linux での保存済みファイル操作と WSL フロントエンドに対応します。Windows `.NET` bridge は Windows アーカイブに同梱されています。
 
 > [!WARNING]
 > `xlflow-excel-bridge.exe` は PowerShell execution policy の影響を受けませんが、AppLocker、WDAC、Defender / EDR policy、antivirus reputation、unsigned executable rule などでブロックされる可能性はあります。公開している checksum と GitHub attestation で確認できるのは artifact の integrity と provenance であり、Windows の Authenticode signing ではありません。
@@ -329,11 +354,13 @@ xlflow session stop --json
 
 `run`、`test`、bridge cleanup が Excel/VBA の停止を保証できない状態で戻った場合、xlflow は workbook を quarantine します。以後の workbook command は `workbook_recovery_required` を返し、`--wait` では回避できません。`xlflow status --json` を確認し、`session stop --discard`、対応する `process cleanup`、または `xlflow recovery clear` で復旧してください。
 
-`lint`、`fmt`、`analyze`、`diff` などの source-only command は WSL 内で実行できます。`new`、`init`、`pull`、`push`、`run`、`test`、`inspect`、`save`、`doctor` などの Excel-backed command は Windows へ自動委譲されます。
+`lint`、`fmt`、`analyze` などのソース操作は WSL 内で実行します。`new`、`init`、`run`、`doctor` などの Excel 経由の操作は Windows へ委譲します。WSL で `push` のバックエンドを省略した場合も、既定の Excel バックエンドを Windows へ委譲します。`pull --backend file` と `push --backend file` は WSL 内で保存済みファイルを扱います。ファイルバックエンドの `push` は必要に応じて Windows 側のライブセッションを確認します。
 
 ---
 
 ## クイックスタート
+
+以下の手順では Windows Excel を使います。ネイティブ Linux で保存済みの `.xlsm` を編集する場合は、[ネイティブ Linux (x86-64)](#ネイティブ-linux-x86-64) を参照してください。
 
 ### 1. プロジェクトを作成または初期化する
 

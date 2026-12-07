@@ -7,6 +7,10 @@ also need to be saved.
 
 ## Pack without Excel
 
+On native Linux, start an uninitialized saved `.xlsm` project with
+`xlflow init Existing.xlsm --json`. See `xlflow docs show linux-saved-workbook`
+for the edit workflow. Initialization and file pull create the configured
+source roots, including an empty forms root when there are no UserForms.
 Run a check, then publish to a separate `.xlsm`:
 
 ```sh

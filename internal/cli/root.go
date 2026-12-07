@@ -207,6 +207,11 @@ func (a *app) rootCommand() *cobra.Command {
 	if a.updateChecker == nil {
 		a.updateChecker = newGitHubReleaseChecker(nil)
 	}
+	nativeLinux := isNativeLinux(runtime.GOOS, isWSL())
+	pushDefault := "excel"
+	if nativeLinux {
+		pushDefault = "file"
+	}
 	root := &cobra.Command{
 		Use:           "xlflow",
 		Short:         "Agent-ready VBA development framework",
@@ -228,11 +233,11 @@ func (a *app) rootCommand() *cobra.Command {
 	root.PersistentFlags().BoolVar(&a.wait, "wait", false, "wait for a busy workbook before starting the command")
 	root.PersistentFlags().DurationVar(&a.waitTimeout, "wait-timeout", 30*time.Second, "maximum time to wait for workbook coordination")
 	root.AddCommand(
-		a.capabilitiesCommand(),
+		a.capabilitiesCommand(pushDefault, nativeLinux),
 		a.docsCommand(),
 		a.rulesCommand(),
 		a.newCommand(),
-		a.initCommand(),
+		a.initCommand(nativeLinux),
 		a.doctorCommand(),
 		a.attachCommand(),
 		a.backupCommand(),
@@ -240,7 +245,7 @@ func (a *app) rootCommand() *cobra.Command {
 		a.formCommand(),
 		a.formulasCommand(),
 		a.pullCommand(),
-		a.pushCommand(),
+		a.pushCommand(pushDefault),
 		a.buildCommand(),
 		a.packCommand(),
 		a.rollbackCommand(),
@@ -277,8 +282,32 @@ func (a *app) rootCommand() *cobra.Command {
 		a.processCommand(),
 		a.recoveryCommand(),
 	)
+	if nativeLinux {
+		prioritizeLinuxHelp(root)
+	}
 	a.wrapCoordinatedLeaves(root)
+	a.configureInvocationErrors(root)
 	return root
+}
+
+func isNativeLinux(goos string, wsl bool) bool {
+	return goos == "linux" && !wsl
+}
+
+func prioritizeLinuxHelp(root *cobra.Command) {
+	root.Long = "Agent-ready VBA development framework. On native Linux, start with `xlflow init <workbook.xlsm>` to copy a saved workbook and extract its VBA without Excel. See `xlflow docs show linux-saved-workbook` for the workflow and `xlflow docs list` for other task guides."
+	root.AddGroup(
+		&cobra.Group{ID: "saved-workbook", Title: "Saved workbook and VBA source workflows:"},
+		&cobra.Group{ID: "windows-excel", Title: "Windows Excel commands:"},
+	)
+	for _, cmd := range root.Commands() {
+		switch cmd.Name() {
+		case "analyze", "diff", "docs", "init", "inspect", "lint", "pack", "pull", "push", "status":
+			cmd.GroupID = "saved-workbook"
+		case "attach", "check", "doctor", "edit", "export-image", "list", "macros", "new", "process", "run", "runner", "save", "ui":
+			cmd.GroupID = "windows-excel"
+		}
+	}
 }
 
 func (a *app) rulesCommand() *cobra.Command {
@@ -296,13 +325,22 @@ func (a *app) rulesCommand() *cobra.Command {
 	}
 }
 
-func (a *app) capabilitiesCommand() *cobra.Command {
+func (a *app) capabilitiesCommand(pushDefault string, nativeLinux bool) *cobra.Command {
 	return &cobra.Command{
 		Use:   "capabilities",
 		Short: "Show machine-readable command coordination capabilities",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			capabilities := coordination.PublicCapabilities()
+			push := capabilities.Commands["push"]
+			push.DefaultBackend = pushDefault
+			capabilities.Commands["push"] = push
+			if nativeLinux {
+				init := capabilities.Commands["init"]
+				init.RequiresExcel = false
+				init.DefaultBackend = "file"
+				capabilities.Commands["init"] = init
+			}
 			env := output.New("capabilities")
 			env.Capabilities = capabilities
 			env.Logs = []string{fmt.Sprintf("capability version: %d", capabilities.CapabilityVersion), fmt.Sprintf("commands: %d", len(capabilities.Commands))}
@@ -1654,7 +1692,7 @@ func (a *app) newCommand() *cobra.Command {
 	return cmd
 }
 
-func (a *app) initCommand() *cobra.Command {
+func (a *app) initCommand(nativeLinux bool) *cobra.Command {
 	var withSkill bool
 	var withModule bool
 	var skillAgent string
@@ -1664,6 +1702,7 @@ func (a *app) initCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "init <workbook>",
 		Short: "Create an xlflow project from an existing macro workbook or add-in",
+		Long:  "Create an xlflow project from an existing macro workbook or add-in using Windows Excel.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := a.writeScaffoldWelcome("init", noUpdateCheck); err != nil {
@@ -1763,6 +1802,13 @@ func (a *app) initCommand() *cobra.Command {
 				return a.write(env, output.ExitSuccess)
 			}
 		},
+	}
+	if nativeLinux {
+		cmd.Short = "Initialize from a saved .xlsm and extract its VBA without Excel"
+		cmd.Long = "Copy a supported saved .xlsm into build/ and extract its VBA into src/ using the file backend. The input workbook stays unchanged. Run `xlflow docs show linux-saved-workbook` for the workflow. Use Windows Excel for .xlam, .xlsb, --with-module, and --userform-code-source frm."
+		cmd.RunE = func(cmd *cobra.Command, args []string) error {
+			return a.initSavedWorkbook(cmd.Context(), args[0], userFormCodeSource, withModule, withSkill, skillAgent, noUpdateCheck)
+		}
 	}
 	cmd.Flags().BoolVar(&withSkill, "with-skill", false, "install the bundled xlflow AI agent skill")
 	cmd.Flags().BoolVar(&withModule, "with-module", false, "install bundled xlflow helper modules and push them to the workbook")
@@ -2817,7 +2863,7 @@ func (a *app) writePackEngineFailure(err error) error {
 	}
 }
 
-func (a *app) pushCommand() *cobra.Command {
+func (a *app) pushCommand(defaultBackend string) *cobra.Command {
 	var backupMode string
 	var backend string
 	var fast bool
@@ -2829,7 +2875,7 @@ func (a *app) pushCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "push",
 		Short: "Import source VBA components into the configured workbook",
-		Long:  "Import source VBA components into the configured workbook. Run `xlflow docs show sync-workbook` to choose a backend and save boundary.",
+		Long:  "Import source VBA into the configured workbook. The file backend updates the saved .xlsm in place. The excel backend uses Windows Excel and supports live sessions. Use `xlflow pack` to create a separate artifact or `xlflow docs show sync-workbook` for guidance.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			backend = strings.ToLower(strings.TrimSpace(backend))
@@ -2869,7 +2915,7 @@ func (a *app) pushCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&backupMode, "backup", "always", "backup policy: always or never")
-	cmd.Flags().StringVar(&backend, "backend", "excel", "push backend: excel or file")
+	cmd.Flags().StringVar(&backend, "backend", defaultBackend, "push backend: excel or file")
 	cmd.Flags().BoolVar(&fast, "fast", false, "use development-oriented fast push defaults")
 	cmd.Flags().BoolVar(&changedOnly, "changed-only", false, "skip workbook updates when source state has not changed")
 	cmd.Flags().BoolVar(&preserveDesigner, "preserve-designer", false, "preserve existing UserForm Designer state exactly (file backend only)")
@@ -8377,13 +8423,13 @@ func (a *app) runSourcePreflightInternal(ctx context.Context, command string, cf
 	if len(blockingIssues) > 0 {
 		env := output.Failure(command, output.Error{
 			Code:    "lint_failed",
-			Message: fmt.Sprintf("%d source issue(s) must be fixed before %s to avoid a VBA editor dialog", len(blockingIssues), action),
+			Message: fmt.Sprintf("%d source issue(s) must be fixed before %s", len(blockingIssues), action),
 			Source:  "xlflow",
 			Phase:   "preflight",
 		})
 		env.Issues = blockingIssues
 		env.Warnings = lintResult.Warnings
-		env.Logs = []string{"blocked before Excel automation to avoid a VBA editor dialog"}
+		env.Logs = []string{"blocked by source preflight"}
 		return a.write(env, output.ExitValidation)
 	}
 	analyzeResult, err := a.analyzer(cfg, pathFilter).RunResultContext(ctx)
@@ -8413,7 +8459,7 @@ func (a *app) runSourcePreflightInternal(ctx context.Context, command string, cf
 	}
 	env := output.Failure(command, output.Error{
 		Code:    errorCode,
-		Message: fmt.Sprintf("%d source issue(s) must be fixed before %s to avoid a VBA editor dialog", count, action),
+		Message: fmt.Sprintf("%d source issue(s) must be fixed before %s", count, action),
 		Source:  "xlflow",
 		Phase:   "preflight",
 	})
@@ -8424,7 +8470,7 @@ func (a *app) runSourcePreflightInternal(ctx context.Context, command string, cf
 		env.Analysis = blockingFindings
 	}
 	env.Warnings = mergeWarningsUnique(lintResult.Warnings, analyzeResult.Warnings)
-	env.Logs = []string{"blocked before Excel automation to avoid a VBA editor dialog"}
+	env.Logs = []string{"blocked by source preflight"}
 	return a.write(env, output.ExitValidation)
 }
 

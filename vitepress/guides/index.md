@@ -2,6 +2,8 @@
 
 Use these guides when you know the outcome you want and need the shortest safe path.
 
+- [Edit VBA in a saved workbook on Linux](./linux-saved-workbook)
+
 ## Development tasks
 
 The same task guides are available offline through `xlflow docs list` and

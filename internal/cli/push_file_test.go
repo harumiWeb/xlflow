@@ -34,18 +34,23 @@ func writePushSourceTree(t *testing.T, dir string) {
 	writePackSourceModule(t, dir, filepath.Join("src", "workbook", "ThisWorkbook.bas"), readPackFixture(t, "testdata", "disk", "p1", "workbook", "ThisWorkbook.bas"))
 }
 
-func TestPushDefaultsToExcelBackend(t *testing.T) {
-	// The default must stay the Excel bridge; the file backend is opt-in only.
-	// Assert the flag contract directly instead of executing a push that would
-	// need Excel.
-	a := &app{cwd: t.TempDir()}
-	cmd := a.pushCommand()
-	flag := cmd.Flags().Lookup("backend")
-	if flag == nil || flag.DefValue != "excel" {
-		t.Fatalf("push --backend default = %+v, want excel", flag)
-	}
-	if cmd.Flags().Lookup("preserve-designer") == nil {
-		t.Fatal("push command is missing --preserve-designer")
+func TestIsNativeLinux(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		os   string
+		wsl  bool
+		want bool
+	}{
+		{name: "native Linux", os: "linux", want: true},
+		{name: "WSL", os: "linux", wsl: true},
+		{name: "Windows", os: "windows"},
+		{name: "Darwin", os: "darwin"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isNativeLinux(tc.os, tc.wsl); got != tc.want {
+				t.Fatalf("isNativeLinux(%q, %t) = %t, want %t", tc.os, tc.wsl, got, tc.want)
+			}
+		})
 	}
 }
 
@@ -54,6 +59,7 @@ func TestPushRejectsInvalidBackendAndSessionCombos(t *testing.T) {
 	writePackConfig(t, dir)
 	for _, args := range [][]string{
 		{"push", "--backend", "bogus"},
+		{"push", "--backend="},
 		{"push", "--backend", "auto"},
 		{"push", "--backend", "file", "--session"},
 		{"push", "--backend", "file", "--no-save"},
@@ -67,7 +73,6 @@ func TestPushRejectsInvalidBackendAndSessionCombos(t *testing.T) {
 
 func TestPushPreserveDesignerRejectsExcelBackendsBeforeConfigLoad(t *testing.T) {
 	for _, args := range [][]string{
-		{"push", "--preserve-designer"},
 		{"push", "--backend", "excel", "--preserve-designer"},
 	} {
 		dir := t.TempDir()
@@ -78,6 +83,54 @@ func TestPushPreserveDesignerRejectsExcelBackendsBeforeConfigLoad(t *testing.T) 
 		if _, statErr := os.Stat(filepath.Join(dir, config.FileName)); !errors.Is(statErr, os.ErrNotExist) {
 			t.Fatalf("%v was not rejected before config loading: %v", args, statErr)
 		}
+	}
+}
+
+func TestNativeLinuxDefaultPushWritesSavedWorkbook(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("native Linux default")
+	}
+	t.Cleanup(stubWSLDelegationGlobals(t))
+	isWSL = func() bool { return false }
+
+	dir := t.TempDir()
+	writePackConfig(t, dir)
+	writePushSourceTree(t, dir)
+	writePackTemplate(t, dir, readPackFixture(t, "testdata", "corpus", "p1_compiled.bin"))
+	workbook := filepath.Join(dir, "build", "Book.xlsm")
+	before, err := os.ReadFile(workbook)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, flag := range []string{"--session", "--no-save"} {
+		stdout, err := runBuildCommandForTest(dir, "push", flag, "--json")
+		if output.ExitCode(err) != output.ExitConfig || jsonErrorCode(t, stdout) != "push_args_invalid" {
+			t.Fatalf("push %s: %v\n%s", flag, err, stdout)
+		}
+	}
+	if current, err := os.ReadFile(workbook); err != nil || !bytes.Equal(current, before) {
+		t.Fatalf("workbook changed after invalid push: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".xlflow", "backups")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("backup directory created after invalid push: %v", err)
+	}
+	stdout, err := runBuildCommandForTest(dir, "push", "--json")
+	if err != nil {
+		t.Fatalf("push: %v\n%s", err, stdout)
+	}
+	var env output.Envelope
+	if err := json.Unmarshal([]byte(stdout), &env); err != nil {
+		t.Fatal(err)
+	}
+	if cliObjectMap(env.Push)["backend"] != "file" || cliObjectMap(env.Target)["path"] != "build/Book.xlsm" {
+		t.Fatalf("unexpected push result: %s", stdout)
+	}
+	if current, err := os.ReadFile(workbook); err != nil || bytes.Equal(current, before) {
+		t.Fatalf("workbook was not rebuilt: %v", err)
+	}
+	backup, err := os.ReadFile(filepath.Join(dir, stringValueFromMap(cliObjectMap(env.Backup), "path")))
+	if err != nil || !bytes.Equal(backup, before) {
+		t.Fatalf("backup differed from the pre-push workbook: %v", err)
 	}
 }
 

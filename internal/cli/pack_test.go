@@ -768,6 +768,38 @@ func TestCollectPackSourceModulesRejectsMissingConfiguredRoot(t *testing.T) {
 	}
 }
 
+func TestPackCommandAfterFilePullWithoutUserForms(t *testing.T) {
+	dir := t.TempDir()
+	cfg := config.Default()
+	if err := config.Write(filepath.Join(dir, config.FileName), cfg); err != nil {
+		t.Fatal(err)
+	}
+	writePackTemplate(t, dir, readPackFixture(t, "testdata", "corpus", "p1_compiled.bin"))
+	if stdout, err := runPackCommandForTest(dir, "--json", "pull", "--backend", "file"); err != nil {
+		t.Fatalf("pull --backend file: %v\n%s", err, stdout)
+	}
+	if stdout, err := runPackCommandForTest(dir, "--json", "pack", "--check"); err != nil {
+		t.Fatalf("pack --check: %v\n%s", err, stdout)
+	}
+	if stdout, err := runPackCommandForTest(dir, "--json", "pack", "--out", "Packed.xlsm"); err != nil {
+		t.Fatalf("pack: %v\n%s", err, stdout)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "Packed.xlsm")); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.Rename(filepath.Join(dir, cfg.Src.Workbook), filepath.Join(dir, "removed-workbook-source")); err != nil {
+		t.Fatal(err)
+	}
+	stdout, err := runPackCommandForTest(dir, "--json", "pack", "--out", "Invalid.xlsm")
+	if err == nil || errorCodeFromJSON(t, stdout) != "pack_ambiguous_layout" || !strings.Contains(stdout, "read document source root") {
+		t.Fatalf("pack with missing workbook root: %v\n%s", err, stdout)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "Invalid.xlsm")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("output stat = %v, want not exist", err)
+	}
+}
+
 func TestPackCommandEndToEndJSONAndWorkbook(t *testing.T) {
 	dir := t.TempDir()
 	writePackConfig(t, dir)

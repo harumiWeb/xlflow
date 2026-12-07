@@ -591,23 +591,9 @@ func ensureGitignore(path string) (bool, error) {
 		return false, err
 	}
 
-	missing := missingGitignoreSections(string(body))
-	if len(missing) == 0 {
+	appendBody := gitignoreAddition(string(body))
+	if appendBody == "" {
 		return false, nil
-	}
-
-	appendBody := strings.Join(missing, "\n\n") + "\n"
-	if len(body) > 0 {
-		lineEnding := "\n"
-		if strings.Contains(string(body), "\r\n") {
-			lineEnding = "\r\n"
-			appendBody = strings.ReplaceAll(appendBody, "\n", "\r\n")
-		}
-		if !strings.HasSuffix(string(body), "\n") {
-			appendBody = lineEnding + lineEnding + appendBody
-		} else if !strings.HasSuffix(string(body), "\n\n") {
-			appendBody = lineEnding + appendBody
-		}
 	}
 
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0o644)
@@ -622,6 +608,29 @@ func ensureGitignore(path string) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+func gitignoreAddition(body string) string {
+	missing := missingGitignoreSections(body)
+	if len(missing) == 0 {
+		return ""
+	}
+	addition := strings.Join(missing, "\n\n") + "\n"
+	if body == "" {
+		return addition
+	}
+	lineEnding := "\n"
+	if strings.Contains(body, "\r\n") {
+		lineEnding = "\r\n"
+		addition = strings.ReplaceAll(addition, "\n", "\r\n")
+	}
+	if !strings.HasSuffix(body, "\n") {
+		return lineEnding + lineEnding + addition
+	}
+	if !strings.HasSuffix(body, "\n\n") {
+		return lineEnding + addition
+	}
+	return addition
 }
 
 func missingGitignoreSections(body string) []string {

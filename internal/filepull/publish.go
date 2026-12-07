@@ -37,7 +37,6 @@ func publish(p plan) error {
 	paths = slices.Compact(paths)
 	originals := make([]originalFile, 0, len(paths))
 	var createdDirs []string
-	createdDirSet := map[string]bool{}
 	for _, path := range paths {
 		original, err := snapshot(path)
 		if err != nil {
@@ -49,16 +48,22 @@ func publish(p plan) error {
 		originals = append(originals, original)
 	}
 
-	for _, file := range p.files {
-		dirs, err := ensureParentDirectories(filepath.Dir(file.path))
-		for _, dir := range dirs {
-			if !createdDirSet[dir] {
-				createdDirs = append(createdDirs, dir)
-				createdDirSet[dir] = true
-			}
-		}
+	ensureSourceDirectory := func(path string) error {
+		dirs, err := ensureParentDirectories(path)
+		createdDirs = append(createdDirs, dirs...)
 		if err != nil {
-			return rollbackPublish(originals, createdDirs, fmt.Errorf("create source directory: %w", err))
+			return fmt.Errorf("create source directory: %w", err)
+		}
+		return nil
+	}
+	for _, dir := range p.sourceDirs {
+		if err := ensureSourceDirectory(dir); err != nil {
+			return rollbackPublish(nil, createdDirs, err)
+		}
+	}
+	for _, file := range p.files {
+		if err := ensureSourceDirectory(filepath.Dir(file.path)); err != nil {
+			return rollbackPublish(originals, createdDirs, err)
 		}
 		if _, err := publishArtifact(file.path, file.body, nil); err != nil {
 			return rollbackPublish(originals, createdDirs, err)
@@ -78,24 +83,29 @@ func ensureParentDirectories(path string) ([]string, error) {
 		info, err := os.Stat(current)
 		if err == nil {
 			if !info.IsDir() {
-				return missing, fmt.Errorf("source parent is not a directory: %s", current)
+				return nil, fmt.Errorf("source parent is not a directory: %s", current)
 			}
 			break
 		}
 		if !errors.Is(err, os.ErrNotExist) {
-			return missing, err
+			return nil, err
 		}
 		missing = append(missing, current)
 		parent := filepath.Dir(current)
 		if parent == current {
-			return missing, fmt.Errorf("no existing parent for %s", path)
+			return nil, fmt.Errorf("no existing parent for %s", path)
 		}
 	}
 	slices.Reverse(missing)
-	if err := os.MkdirAll(path, 0o755); err != nil {
-		return missing, err
+	var created []string
+	for _, dir := range missing {
+		if err := os.Mkdir(dir, 0o755); err == nil {
+			created = append(created, dir)
+		} else if info, statErr := os.Stat(dir); statErr != nil || !info.IsDir() {
+			return created, err
+		}
 	}
-	return missing, nil
+	return created, nil
 }
 
 func snapshot(path string) (originalFile, error) {

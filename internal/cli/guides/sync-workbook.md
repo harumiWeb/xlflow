@@ -1,5 +1,10 @@
 # Sync source, a saved workbook, and live Excel
 
+To set up a project from a saved `.xlsm`, use
+`xlflow docs show linux-saved-workbook` on native Linux or
+`xlflow docs show start-project` on Windows or WSL.
+Live sessions require Windows Excel, directly or through WSL delegation.
+
 Run `xlflow status --json` first. Identify the configured saved workbook, the
 source tree, and whether a matching live Excel session holds newer changes.
 If both sides contain edits, preserve and review them before choosing a
@@ -9,11 +14,6 @@ Diff does not inspect unsaved Excel state or reconcile changes.
 
 ## Workbook edits to keep
 
-- For unsaved VBA edits in the live workbook, use the matching xlflow session.
-  If it is already open in Excel, use `xlflow session attach --help` to select
-  that workbook. Then run `xlflow pull --backend excel --session --json`.
-  Review the exported source diff. Pull does not save the workbook, and
-  unsaved worksheet changes still require a separate save decision.
 - When the saved `.xlsm` is authoritative, run
   `xlflow pull --backend file --json`. It reads disk without Excel and writes
   managed source. It ignores unsaved live state and requires sidecar code mode
@@ -21,21 +21,25 @@ Diff does not inspect unsaved Excel state or reconcile changes.
 - Plain `xlflow pull --json` selects a backend dynamically. Use an explicit
   backend when the choice of authority matters. Formula snapshots requested
   with `--formulas` come from the saved file even when VBA comes from a session.
+- For unsaved VBA edits in the live workbook, use the matching xlflow session.
+  If it is already open in Excel, use `xlflow session attach --help` to select
+  that workbook. Then run `xlflow pull --backend excel --session --json`.
+  Review the exported source diff. Pull does not save the workbook, and
+  unsaved worksheet changes still require a separate save decision.
 
 ## Source edits to keep
 
-- For an iterative Windows Excel/VBIDE workflow, run `xlflow session start --json`
-  for a closed workbook or reuse the matching existing session. Validate source,
-  then run `xlflow push --fast --session --no-save --json`. This imports into
-  live Excel and leaves the saved workbook unchanged. Review imported components
-  and run the focused live checks before deciding to save. The default push
-  backend is Excel and normally saves the import unless you choose the session
-  no-save path.
 - To update a closed, supported saved `.xlsm` in place without Excel, run
-  `xlflow push --backend file --json`. Check workbook ownership and backup
-  policy first. This replaces the configured saved file and cannot target a
-  live session. Verify the reported output and backup. For a separate artifact,
-  use `xlflow docs show release-artifacts`.
+  `xlflow push --backend file --json`. Native Linux selects this backend
+  when you omit `--backend`. Check the configured path in `status` first and
+  verify the reported `target.path` and backup afterward. File push rejects
+  `--session` and `--no-save`. To publish a separate artifact and keep the
+  configured workbook unchanged, use `xlflow docs show release-artifacts`.
+- On Windows and WSL, `push` defaults to the Excel backend. For iteration,
+  run `xlflow session start --json` for a closed workbook or reuse the matching
+  session. Validate source, then run `xlflow push --fast --session --no-save --json`.
+  This imports into live Excel and leaves the saved workbook unchanged.
+  Review imported components and run focused live checks before saving.
 
 ## Finish a session deliberately
 

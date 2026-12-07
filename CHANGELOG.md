@@ -6,9 +6,14 @@ All notable changes to xlflow will be documented in this file.
 
 ## v0.38.0
 
-- Added eight offline VBA development guides to the CLI. Run `xlflow docs list`
-  to browse topics and `xlflow docs show <topic>` to read a guide without a
-  project or an Excel session.
+- Native Linux can initialize projects from a supported saved `.xlsm` with
+  `xlflow init` and update the work copy with `xlflow push` using the file
+  backend by default. Windows and WSL use Excel by default.
+
+- Added nine offline VBA development guides, including `linux-saved-workbook`.
+  Run `xlflow docs list` to browse topics and `xlflow docs show <topic>` to read
+  a guide without a project or an Excel session. The Linux quickstart and
+  built-in guide cover setup and using `pack` to publish a separate `.xlsm`.
 
 - Fixed `xlflow status --json` reporting a saved workbook during session
   recovery. It now reports `state.workbook_saved: null` when the save state is
@@ -18,6 +23,10 @@ All notable changes to xlflow will be documented in this file.
   `xlflow status --json` and `xlflow session status --json` now expose the same
   Excel and workbook liveness probes.
 
+- Added help hints for invalid flags and arguments. `xlflow --version` points
+  to `xlflow version`, and file push preflight identifies the saved workbook
+  operation.
+
 - Updated Excelize to v2.11.1 to address CVE-2026-107223
   (GHSA-fq3v-74gv-27gm), reported by Dependabot alert #102.
 - Updated the Go patch baseline to 1.26.11 to address GO-2026-6859 in
@@ -25,6 +34,9 @@ All notable changes to xlflow will be documented in this file.
 
 - Updated the documentation toolchain's Vite dependency to the patched 6.4.5
   release.
+
+- Fixed file-backed `pull` to create empty source roots, allowing `pack` to
+  run after pulling a workbook without UserForms.
 
 ## v0.37.0
 

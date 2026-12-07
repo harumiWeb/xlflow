@@ -20,6 +20,7 @@ type docsTopic struct {
 
 var docsTopics = []docsTopic{
 	{"start-project", "Start a project and check its state"},
+	{"linux-saved-workbook", "Edit VBA in a saved .xlsm on native Linux"},
 	{"validate-source", "Format, lint, analyze, and fix VBA source"},
 	{"trace-impact", "Understand call paths, dependencies, and change impact"},
 	{"sync-workbook", "Sync source, a saved workbook, and live Excel"},

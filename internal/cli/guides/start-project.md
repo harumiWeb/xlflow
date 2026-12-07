@@ -1,7 +1,19 @@
 # Start a project and check its state
 
-Use a new directory for each project. From Windows with desktop Excel, the
-xlflow bridge, and Trust Center access to the VBA project object model:
+Use a new directory for each project.
+
+## Native Linux
+
+If the workbook is open in Excel, save and close it first. Place your saved
+`.xlsm` in the new project directory and run
+`xlflow init Existing.xlsm --json`, using the workbook's actual filename.
+It creates a work copy under `build/` and exports VBA into `src/`. Run
+`xlflow docs show linux-saved-workbook` for the edit and publish steps.
+
+## Windows Excel or WSL with Windows delegation
+
+Use desktop Excel, the xlflow bridge, and Trust Center access to the VBA
+project object model:
 
 - Run `xlflow new --no-update-check --json` for a new workbook. It creates a
   macro-enabled workbook in `build/`, an `xlflow.toml` configuration, and a

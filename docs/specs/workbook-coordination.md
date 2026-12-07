@@ -93,10 +93,10 @@ normal JSON envelope. It does not require a project, workbook, Excel, or bridge.
 
 The v3 `pull` entry contains `"default_backend":"auto"` and
 `"backends":{"auto":{"requires_excel":true,"selection":"dynamic"},"excel":{"requires_excel":true},"file":{"requires_excel":false}}`.
-The v3 `push` entry contains `"default_backend":"excel"` and
+The v3 `push` entry reports `"default_backend":"file"` on native Linux and
+`"default_backend":"excel"` on Windows, WSL and other hosts, with
 `"backends":{"excel":{"requires_excel":true},"file":{"requires_excel":false}}`.
-Push offers no `auto` backend: writing to the workbook is always an explicit
-authority choice between the Excel/VBIDE path and the pure-Go saved-file path.
+Push uses a fixed host default with no `auto` selection or backend fallback.
 Command-level and auto `requires_excel` remain conservatively `true` because
 runtime state can select Excel; `selection=dynamic` prevents consumers from
 mistaking auto for a fixed Excel requirement.
@@ -108,7 +108,8 @@ vocabularies of `resource_scope`, `operation_kind`, `parallel_safe`,
 `requires_excel`. Version 2 adds optional `default_backend` and `backends`
 fields. Version 3 adds the optional backend `selection` field and changes pull's
 default to dynamic auto selection. Command-level `requires_excel` describes the
-safest host requirement; an explicit backend invocation uses its backend entry. The
+safest host requirement. Use the selected backend entry for the effective
+Excel requirement, using `default_backend` when no flag was supplied. The
 `capabilities` command itself is included with ID and path `capabilities`.
 
 `requires_excel` is an advisory field. `build` reports `true` for its
