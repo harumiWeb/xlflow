@@ -221,10 +221,13 @@ execution.
   or `xlflow form snapshot Login --out src/forms/specs/Login.yaml --session --json`.
 - Use `xlflow form build src/forms/specs/Login.yaml --session --json` for
   supported Excel creation, adding `--overwrite` only for intentional replacement.
-  Overwrite backs up, deletes, saves and rebuilds; failure restores the old form.
+  Overwrite exports a rollback copy, replaces the component through VBIDE
+  import, and normally saves the result. It attempts to restore the old form
+  if import fails.
   Sidecar mode reapplies its code or preserves old code when no sidecar exists;
   frm mode preserves old code without consulting sidecars. A same-name non-form
-  must not be deleted. `--overwrite --no-save` is invalid.
+  must not be deleted. Use `--session --no-save` to review the live result
+  before deciding to save.
 - `form apply` is hidden; use sidecar-aware `form build` for this workflow.
 - Inspect runtime-populated state with `xlflow inspect form Login --runtime --session --json`,
   optionally `--initializer <MethodName>`. Runtime inspection and

@@ -67,6 +67,7 @@ function commandSidebar() {
       items: [
         { text: "Overview", link: "/commands/" },
         { text: "capabilities", link: "/commands/capabilities" },
+        { text: "docs", link: "/commands/docs" },
         { text: "rules", link: "/commands/rules" },
         { text: "new", link: "/commands/new" },
         { text: "init", link: "/commands/init" },
@@ -159,6 +160,19 @@ function guideSidebar() {
         { text: "Manage UserForms", link: "/guides/userforms" },
         { text: "Inspect workbooks and formulas", link: "/guides/workbook-inspection" },
         { text: "CI and automation", link: "/guides/ci" },
+      ],
+    },
+    {
+      text: "Built-in development guides",
+      items: [
+        { text: "Start a project", link: "/guides/development/start-project" },
+        { text: "Validate source", link: "/guides/development/validate-source" },
+        { text: "Trace change impact", link: "/guides/development/trace-impact" },
+        { text: "Sync workbook state", link: "/guides/development/sync-workbook" },
+        { text: "Run and test macros", link: "/guides/development/run-and-test" },
+        { text: "Inspect workbooks and UserForms", link: "/guides/development/inspect-workbook" },
+        { text: "Produce release artifacts", link: "/guides/development/release-artifacts" },
+        { text: "Recover a workbook", link: "/guides/development/recover-workbook" },
       ],
     },
   ];

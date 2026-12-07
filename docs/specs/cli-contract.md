@@ -12,6 +12,8 @@ xlflow is a Windows-first Go CLI that treats Excel VBA projects as source-contro
 xlflow [--json] [--bridge <auto|dotnet>] new [workbook] [--with-skill] [--agent <provider>] [--no-update-check]
 xlflow [--json] [--bridge <auto|dotnet>] init <workbook> [--with-module] [--with-skill] [--agent <provider>] [--no-update-check]
 xlflow [--json] capabilities
+xlflow [--json] docs list
+xlflow [--json] docs show <topic>
 xlflow [--json] rules
 xlflow [--json] [--bridge <auto|dotnet>] doctor [--workbook]
 xlflow [--json] [--bridge <auto|dotnet>] attach --active
@@ -85,6 +87,13 @@ xlflow [--json] update check
 ```
 
 `--json` is a persistent global flag and can be used with every command, including `new` and `init`. With `--json`, stdout must contain exactly one complete JSON document for the final command result. Progress, human-readable logs, UI/debug streams, and warnings that are not part of the final JSON payload must go to stderr so editor integrations and agents can safely parse stdout with a single JSON decoder.
+
+`docs list` and `docs show` read the executable's embedded guides without
+project configuration, Excel, or network access. Text output from `docs show`
+is the raw Markdown. In JSON mode, `docs list` sets `docs.topics` to an ordered
+array of `{topic, description}`, and `docs show` sets `docs` to
+`{topic, description, markdown}`. Topic names are exact. An unknown topic
+uses exit code 2 and `error.code = "docs_topic_unknown"`.
 
 Unknown top-level commands fail loudly before any workbook or project configuration is loaded. In text mode, `xlflow <unknown-command>` writes an error to stderr, includes close command suggestions when Cobra finds them, points to `xlflow --help`, and exits with code `2`. With `xlflow --json <unknown-command>`, stdout contains a structured failure envelope with `error.code = "unknown_command"` and optional `error.suggestions`.
 
