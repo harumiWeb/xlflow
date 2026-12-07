@@ -1,6 +1,6 @@
 # Installation
 
-On Linux x64, follow the [saved-workbook quickstart](./guides/linux-saved-workbook) to install the CLI and edit VBA in an existing `.xlsm`.
+For the native Linux x64 workflow in v0.38.0 and later, follow the [saved-workbook quickstart](./guides/linux-saved-workbook) to install the CLI and edit VBA in an existing `.xlsm`.
 
 ## Recommended for Windows users
 

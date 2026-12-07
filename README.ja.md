@@ -123,7 +123,7 @@ pull → fmt → edit → push → lint → test/run → inspect
 | [VS Code 拡張機能](editors/vscode/README.ja.md) | xlflowのあらゆる操作をGUI化し、LSPサーバーを利用した優れた開発体験                                                              |
 
 > [!IMPORTANT]
-> xlflow は workbook 実行について **Windows-first** のツールです。Workbook 操作には Windows 上の **Microsoft Excel + COM** と `.NET` Excel bridge を使用します。WSL は Windows 側の xlflow へ Excel 関連コマンドを委譲することで、開発 frontend として利用できます。
+> v0.38.0 以降のネイティブ Linux では Excel を使わずに、保存済みの `.xlsm` 内の VBA を編集できます。VBE での VBA コンパイルとマクロ実行には Windows デスクトップ版 Excel が必要です。Windows 上の xlflow は `.NET` bridge を介して **Microsoft Excel + COM** を使用します。WSL では Excel を使うコマンドを Windows 側に委譲します。
 
 ---
 
@@ -177,11 +177,47 @@ VSCode 拡張機能では、UserForm Designer も提供しています。
 
 ## インストール
 
-Linux x64 で既存の `.xlsm` の VBA を編集する場合は、[保存済みワークブックのクイックスタート](vitepress/guides/linux-saved-workbook.md)を参照してください。インストールから作業コピーの更新、別ファイルの出力まで案内しています。
+[ネイティブ Linux (x86-64)](#ネイティブ-linux-x86-64)、[Windows](#windows-クイックインストール)、[Windows Excel と組み合わせる WSL](#wsl-で開発する) から選んでください。
 
-### Quick install
+### ネイティブ Linux (x86-64)
 
-Windows では次のコマンドでインストールできます。
+インストーラーは GitHub の最新の公開リリースから CLI を取得し、アーカイブのチェックサムを検証して、既定で `~/.local/bin` にインストールします。
+
+```sh
+curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
+export PATH="$HOME/.local/bin:$PATH"
+xlflow version
+```
+
+以下の手順は v0.38.0 向けです。最新の公開リリースが v0.37.0 の間は、インストーラーで入るのも v0.37.0 です。この版では、ネイティブ Linux で保存済みブックを `init` できません。公開前に試す場合は、この機能を含むソース（マージ後は最新の `main`）からビルドしてください。`go.mod` で指定されたバージョンの Go と C コンパイラーを用意し、リポジトリのルートで実行します。
+
+```sh
+mkdir -p "$HOME/.local/bin"
+CGO_ENABLED=1 go build -o "$HOME/.local/bin/xlflow" ./cmd/xlflow
+export PATH="$HOME/.local/bin:$PATH"
+xlflow docs show linux-saved-workbook
+```
+
+#### 保存済みブックの VBA を編集する
+
+対応する `.xlsm` を閉じてから、新しいディレクトリに置いてください。`Existing.xlsm` を実際のファイル名に置き換えて実行します。
+
+```sh
+xlflow init Existing.xlsm --json
+```
+
+`init` は元のブックをそのまま残し、`build/Existing.xlsm` に作業コピーを作成して、VBA を `src/` に抽出します。`src/` 内のファイルを編集し、ソースを検証します。
+
+```sh
+xlflow lint --json
+```
+
+- `xlflow push --json` で、既定の `file` バックエンドを使って作業コピーを更新します。
+- `xlflow pack --out Deliverable.xlsm --json` で、作業コピーを変更せずに別のブックを出力します。
+
+VBE でのコンパイルとマクロ実行は、出力したブックを Windows デスクトップ版 Excel で開いて確認します。対応する入力や確認手順は、[Linux の保存済みブック向けクイックスタート](vitepress/guides/linux-saved-workbook.md) または `xlflow docs show linux-saved-workbook` を参照してください。
+
+### Windows クイックインストール
 
 ```powershell
 irm https://harumiweb.github.io/xlflow/install.ps1 | iex
@@ -336,6 +372,8 @@ xlflow session stop --json
 ---
 
 ## クイックスタート
+
+以下の手順では Windows Excel を使います。ネイティブ Linux で保存済みの `.xlsm` を編集する場合は、[ネイティブ Linux (x86-64)](#ネイティブ-linux-x86-64) を参照してください。
 
 ### 1. プロジェクトを作成または初期化する
 

@@ -131,7 +131,7 @@ xlflow formulas pull --src Book.xlsx --out formulas --json
 Inside an xlflow workspace, use `xlflow pull --formulas --json` to refresh formula snapshots after a successful VBA pull.
 
 > [!IMPORTANT]
-> xlflow is **Windows-first** for workbook execution. Workbook operations use **Microsoft Excel + COM** through the `.NET` Excel bridge by default on Windows. WSL can be used as the development frontend by delegating Excel-related commands to the Windows installation.
+> Starting with v0.38.0, native Linux supports editing VBA in saved `.xlsm` files without Excel. VBA compilation in the VBE and macro execution require Windows desktop Excel. xlflow uses **Microsoft Excel + COM** through the `.NET` bridge on Windows. WSL delegates Excel-backed commands to the Windows installation.
 
 ---
 
@@ -189,11 +189,47 @@ In addition, since the state of the UserForm is saved in YAML format internally,
 
 ## Installation
 
-On Linux x64, start with the [saved-workbook quickstart](vitepress/guides/linux-saved-workbook.md) to install xlflow and edit VBA in an existing `.xlsm`.
+Choose [native Linux (x86-64)](#native-linux-x86-64), [Windows](#quick-install-on-windows), or [WSL with Windows Excel](#wsl-development).
 
-### Quick install
+### Native Linux (x86-64)
 
-On Windows:
+Install the CLI from the latest published GitHub release. The installer verifies the archive checksum and installs to `~/.local/bin` by default.
+
+```sh
+curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
+export PATH="$HOME/.local/bin:$PATH"
+xlflow version
+```
+
+The workflow below targets v0.38.0. While v0.37.0 is the latest published release, the installer still gives you v0.37.0, which lacks native Linux `init` for saved workbooks. To try the workflow before release, use a fresh build from a checkout that includes it (from `main` once merged). Build from the repository root with the Go version specified in `go.mod` and a C compiler:
+
+```sh
+mkdir -p "$HOME/.local/bin"
+CGO_ENABLED=1 go build -o "$HOME/.local/bin/xlflow" ./cmd/xlflow
+export PATH="$HOME/.local/bin:$PATH"
+xlflow docs show linux-saved-workbook
+```
+
+#### Edit VBA in a saved workbook
+
+In a fresh directory containing a closed, supported `.xlsm`, substitute its filename for `Existing.xlsm`:
+
+```sh
+xlflow init Existing.xlsm --json
+```
+
+`init` leaves the original in place, creates the work copy at `build/Existing.xlsm`, and extracts VBA into `src/`. Edit the files under `src/`, then validate the source:
+
+```sh
+xlflow lint --json
+```
+
+- Run `xlflow push --json` to update the work copy with the default `file` backend.
+- Run `xlflow pack --out Deliverable.xlsm --json` to produce a separate workbook and keep the work copy unchanged.
+
+Open the result in Windows desktop Excel to compile it in the VBE and run its macros. For supported inputs and verification steps, see the [Linux saved-workbook quickstart](vitepress/guides/linux-saved-workbook.md) or run `xlflow docs show linux-saved-workbook`.
+
+### Quick install on Windows
 
 ```powershell
 irm https://harumiweb.github.io/xlflow/install.ps1 | iex
@@ -355,6 +391,8 @@ Source-only commands such as `lint`, `fmt`, and `analyze` run locally in WSL. Ex
 ---
 
 ## Quick start
+
+This workflow uses Windows Excel. To edit a saved `.xlsm` on native Linux, see [Native Linux (x86-64)](#native-linux-x86-64).
 
 ### 1. Create or initialize a project
 

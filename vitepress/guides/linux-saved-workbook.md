@@ -1,14 +1,15 @@
 # Edit VBA in a saved workbook on Linux
 
-Use the Linux x64 release with a closed, supported `.xlsm`. Keep the original
+Use xlflow v0.38.0 or later on native Linux x64 with a closed, supported `.xlsm`. Keep the original
 and make a separate copy for editing. File operations run without Excel.
 Use Windows desktop Excel with VBA project access for VBE compilation and
 macro execution.
 
 ## Install the Linux x64 CLI
 
-Use the install script to fetch the latest Linux x64 release and verify its
-published checksum:
+While v0.37.0 is the latest published release, the installer downloads v0.37.0.
+Once v0.38.0 is available, use the install script to fetch the latest Linux x64
+release and verify its published checksum:
 
 ```sh
 curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh
@@ -23,6 +24,17 @@ installation, download `xlflow_linux_x86_64.tar.gz` and
 [GitHub Releases](https://github.com/harumiWeb/xlflow/releases). Verify with
 `sha256sum --ignore-missing -c checksums-linux.txt`, extract the archive,
 and put `xlflow` on your PATH.
+
+To try this workflow before v0.38.0 is released, build from a checkout that includes
+it. Use the Go version specified in `go.mod` and a C compiler, then run the following
+from the repository root:
+
+```sh
+mkdir -p "$HOME/.local/bin"
+CGO_ENABLED=1 go build -o "$HOME/.local/bin/xlflow" ./cmd/xlflow
+export PATH="$HOME/.local/bin:$PATH"
+xlflow version
+```
 
 ## Set up a work copy and inspect the VBA
 

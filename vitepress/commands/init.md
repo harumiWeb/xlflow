@@ -32,7 +32,7 @@ xlflow init LegacyBook.xlsm --with-skill --agent codex --json
 
 ## Notes
 
-On native Linux, run `xlflow init <workbook.xlsm>` with a saved workbook supported by [file pull](./pull). This creates `xlflow.toml`, copies the workbook into `build/`, and extracts its VBA into `src/` without Excel. Edit the copied project's sources and use `push` to update the copy or `pack --out` to create a separate artifact. See the [saved-workbook quickstart](../guides/linux-saved-workbook).
+On native Linux with v0.38.0 or later, run `xlflow init <workbook.xlsm>` with a saved workbook supported by [file pull](./pull). This creates `xlflow.toml`, copies the workbook into `build/`, and extracts its VBA into `src/` without Excel. Edit the copied project's sources and use `push` to update the copy or `pack --out` to create a separate artifact. See the [saved-workbook quickstart](../guides/linux-saved-workbook).
 
 Use Windows Excel or WSL delegation for `.xlam`, `.xlsb`, `--with-module`, or `--userform-code-source frm`. Native Linux init refuses collisions with existing project files. If file extraction fails, correct the input and rerun in the same directory.
 

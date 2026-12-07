@@ -32,6 +32,9 @@ xlflow push --backend file --preserve-designer --changed-only --json
 
 ## File backend
 
+Starting with v0.38.0, native Linux defaults to the file backend.
+On v0.37.0, select it explicitly with `--backend file`.
+
 `--backend file` rebuilds the saved `.xlsm` directly from the tracked source
 tree — no Excel, COM, VBIDE, or bridge process — so it works on Linux,
 containers, CI runners, WSL, and remote coding agents. It uses canonical
