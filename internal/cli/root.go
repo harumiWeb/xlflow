@@ -4544,7 +4544,9 @@ func (a *app) statusCommand() *cobra.Command {
 			if sourceOfTruth, ok := sessionState["source_of_truth"]; ok {
 				statePayload["source_of_truth"] = sourceOfTruth
 			}
-			if active := boolValueForCLI(sessionState, "active"); active {
+			if boolValueForCLI(sessionState, "recovery_required") {
+				statePayload["workbook_saved"] = nil
+			} else if boolValueForCLI(sessionState, "active") {
 				statePayload["workbook_saved"] = !boolValueForCLI(sessionState, "save_required")
 			}
 			env.Project = projectPayload

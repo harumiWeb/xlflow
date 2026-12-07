@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -220,12 +221,14 @@ func TestRunSessionStatusReturnsBridgeExecutionErrorAfterObservation(t *testing.
 	}
 }
 
-func TestBuildStatusSessionPreservesRecoveryUncertainty(t *testing.T) {
+func TestStatusJSONPreservesRecoveryUncertainty(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		t.Skip("Windows recovery coordination")
 	}
 	rootDir := t.TempDir()
-	manager, err := coordination.NewManager(filepath.Join(t.TempDir(), "coordination"))
+	createStatusCommandFixture(t, rootDir)
+	coordinationDir := filepath.Join(t.TempDir(), "coordination")
+	manager, err := coordination.NewManager(coordinationDir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,31 +240,92 @@ func TestBuildStatusSessionPreservesRecoveryUncertainty(t *testing.T) {
 	}
 	lease, err := manager.Acquire(t.Context(), coordination.AcquireRequest{
 		Identity:      identity,
-		Command:       "run",
-		OperationKind: coordination.OperationExecute,
+		Command:       "session stop",
+		OperationKind: coordination.OperationMutate,
 		ResourceScope: coordination.ResourceWorkbook,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() { _ = lease.Release() })
 	if _, err := lease.PublishRecovery(coordination.RecoveryPublication{
-		Reason:    "vba_may_still_be_running",
-		Operation: "run",
+		Reason:    "excel_cleanup_unconfirmed",
+		Operation: "session stop",
 		Session:   coordination.RecoverySession{Active: true, Owner: "managed"},
-		ExcelPID:  2147483000,
 	}); err != nil {
 		t.Fatal(err)
 	}
 	if err := lease.Release(); err != nil {
 		t.Fatal(err)
 	}
-	a := &app{cwd: rootDir, coordination: manager}
-	session := a.buildStatusSession(cfg, identity.CanonicalPath)
-	if session["dirty"] != nil ||
-		session["source_of_truth"] != "uncertain" ||
-		session["discard_required"] != true ||
-		session["recovery_required"] != true {
-		t.Fatalf("session = %#v", session)
+	recoveryPath := filepath.Join(coordinationDir, identity.LockID+".recovery.json")
+	type snapshot struct {
+		content string
+		mtime   time.Time
+	}
+	snapshotFile := func(path string) snapshot {
+		t.Helper()
+		content, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return snapshot{content: string(content), mtime: info.ModTime()}
+	}
+	workbookBefore := snapshotFile(identity.CanonicalPath)
+	recoveryBefore := snapshotFile(recoveryPath)
+
+	for _, command := range []string{"session", "status"} {
+		args := []string{"--json", command}
+		if command == "session" {
+			args = append(args, "status")
+		}
+		var stdout bytes.Buffer
+		a := &app{cwd: rootDir, stdout: &stdout, stderr: &bytes.Buffer{}, coordination: manager}
+		root := a.rootCommand()
+		root.SetArgs(args)
+		if err := root.ExecuteContext(t.Context()); err != nil {
+			t.Fatalf("%v: %v", args, err)
+		}
+		var got output.Envelope
+		if err := json.Unmarshal(stdout.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
+		if got.Status != output.StatusOK || got.Command != command {
+			t.Fatalf("%v: status = %q, command = %q", args, got.Status, got.Command)
+		}
+		session := cliObjectMap(got.Session)
+		if dirty, exists := session["dirty"]; !exists || dirty != nil ||
+			session["source_of_truth"] != "uncertain" ||
+			session["discard_required"] != true ||
+			session["recovery_required"] != true {
+			t.Fatalf("%v: session = %#v", args, session)
+		}
+		recovery := cliObjectMap(cliObjectMap(got.Coordination)["recovery"])
+		if recovery["reason"] != "excel_cleanup_unconfirmed" {
+			t.Fatalf("%v: coordination = %#v", args, got.Coordination)
+		}
+		if command == "session" {
+			workbook := cliObjectMap(got.Workbook)
+			if dirty, exists := workbook["dirty"]; !exists || dirty != nil || workbook["saved"] != false {
+				t.Errorf("%v: workbook = %#v", args, workbook)
+			}
+		} else {
+			state := cliObjectMap(got.State)
+			if saved, exists := state["workbook_saved"]; !exists || saved != nil ||
+				state["source_of_truth"] != "uncertain" || state["workbook_last_modified_at"] == nil {
+				t.Errorf("%v: state = %#v", args, state)
+			}
+		}
+		if snapshotFile(identity.CanonicalPath) != workbookBefore {
+			t.Errorf("%v changed the workbook", args)
+		}
+		if snapshotFile(recoveryPath) != recoveryBefore {
+			t.Errorf("%v changed the recovery record", args)
+		}
 	}
 }
 

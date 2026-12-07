@@ -85,14 +85,18 @@ unsafe workbook commands remain blocked even when `busy` is false.
 
 While recovery is required, `status` does not call unsafe workbook COM APIs. It
 reports `session.dirty: null`, `session.source_of_truth: "uncertain"`,
-`session.discard_required: true`, and nested recovery details under
-`coordination.recovery`. Use [recovery](./recovery) to choose a safe clearing
-path.
+`session.discard_required: true`, `state.workbook_saved: null`, and recovery
+details under `coordination.recovery`. Use [recovery](./recovery) to choose a
+safe clearing path.
 
-If recovery metadata cannot be read safely, `status` still does not report a
-clean workbook. It sets `coordination.recovery_check_failed: true`, keeps
-`busy` / `recovery_required` unknown (`null`), and reports the session/source of
-truth as uncertain.
+Outside recovery, `state.workbook_saved` is false when an active session
+requires saving and true otherwise. `state.workbook_last_modified_at` reports the
+saved file's timestamp when the file exists.
+
+If recovery metadata cannot be read safely, `status` sets
+`coordination.recovery_check_failed: true`, keeps `busy` /
+`recovery_required` and `state.workbook_saved` unknown (`null`), and reports
+the source of truth as uncertain.
 
 ## Related
 

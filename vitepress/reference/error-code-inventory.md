@@ -533,6 +533,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `excel_candidate_procedures`
 - `excel_cfg_walks`
 - `excel_cleanup`
+- `excel_cleanup_unconfirmed`
 - `excel_com`
 - `excel_com_failure`
 - `excel_com_state_uncertain`
