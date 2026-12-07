@@ -11,6 +11,10 @@ on:
         description: Attest and upload missing assets after owner approval
         type: boolean
         default: false
+      attest:
+        description: Exercise hosted signing and verification with publish disabled
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -105,37 +109,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash ../../recovery/scripts/release/recover-v038-linux-assets.sh plan
 
-      - name: Record build inputs for provenance
-        if: inputs.publish
-        working-directory: source
+      - name: Record verified source and attestation subjects
+        working-directory: source/dist
         run: |
           set -euo pipefail
-          jq -n --arg repo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --arg workflow_ref "$GITHUB_WORKFLOW_REF" --arg workflow_sha "$GITHUB_WORKFLOW_SHA" \
-            --arg tag "$RECOVERY_VERSION" --arg source "$(git rev-parse HEAD)" \
-            --arg invocation "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
-            '{buildDefinition: {
-              buildType: ($repo + "/blob/" + $workflow_sha + "/.github/workflows/recover-v038-linux-assets.yml"),
-              externalParameters: {workflowRef: $workflow_ref, tag: $tag},
-              resolvedDependencies: [
-                {uri: ("git+" + $repo + "@refs/tags/" + $tag), digest: {gitCommit: $source}},
-                {uri: ("git+" + $repo + "@refs/heads/main"), digest: {gitCommit: $workflow_sha}}
-              ]
-            }, runDetails: {
-              builder: {id: "https://github.com/actions/runner/github-hosted"},
-              metadata: {invocationId: $invocation}
-            }}' > "$RUNNER_TEMP/recovery-provenance.json"
+          bash ../../recovery/scripts/release/recover-v038-linux-assets.sh record-source \
+            > xlflow-linux-source.json
+          sha256sum xlflow_linux_x86_64.tar.gz xlflow_linux_x86_64.tar.gz.sbom.json \
+            checksums-linux.txt xlflow-linux-source.json > "$RUNNER_TEMP/recovery-subjects.txt"
 
-      - name: Attest recovery builds for the three Linux assets
-        if: inputs.publish
+      - name: Generate standard GitHub build provenance
+        if: inputs.attest || inputs.publish
         uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
         with:
-          subject-path: |
-            source/dist/xlflow_linux_x86_64.tar.gz
-            source/dist/xlflow_linux_x86_64.tar.gz.sbom.json
-            source/dist/checksums-linux.txt
-          predicate-type: https://slsa.dev/provenance/v1
-          predicate-path: ${{ runner.temp }}/recovery-provenance.json
+          subject-checksums: ${{ runner.temp }}/recovery-subjects.txt
+
+      - name: Verify provenance and exact-tag evidence before handoff
+        if: inputs.attest || inputs.publish
+        working-directory: source/dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ../../recovery/scripts/release/recover-v038-linux-assets.sh verify-provenance "$GITHUB_WORKFLOW_SHA"
 
       - name: Preserve verified bytes for publication and retries
         id: upload
@@ -146,6 +140,7 @@ jobs:
             source/dist/xlflow_linux_x86_64.tar.gz
             source/dist/xlflow_linux_x86_64.tar.gz.sbom.json
             source/dist/checksums-linux.txt
+            source/dist/xlflow-linux-source.json
           if-no-files-found: error
           compression-level: 0
 

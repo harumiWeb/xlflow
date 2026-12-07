@@ -8,6 +8,7 @@ readonly release_id=472395618
 readonly archive=xlflow_linux_x86_64.tar.gz
 readonly sbom="$archive.sbom.json"
 readonly checksums=checksums-linux.txt
+readonly evidence=xlflow-linux-source.json
 readonly -a assets=("$archive" "$sbom" "$checksums")
 
 die() {
@@ -41,6 +42,29 @@ smoke_archive() {
     $1 == "Commit:" && $2 == commit { commit_ok = 1 }
     END { exit !(version_ok && commit_ok) }
   ' <<< "$version" || die 'Unexpected version or commit in the archived binary'
+}
+
+source_evidence() {
+  jq -n --arg repository "https://github.com/$repo" --arg ref "refs/tags/$tag" --arg commit "$1" \
+    '{$repository, $ref, $commit}'
+}
+
+verify_provenance() {
+  local workflow_sha=${1:-} expected statement
+  [[ $# == 1 && "$workflow_sha" =~ ^[0-9a-f]{40}$ ]] || die 'Expected the trusted recovery workflow commit SHA'
+  jq -es --slurpfile expected <(source_evidence "$source_sha") '. == $expected' \
+    "$evidence" >/dev/null || die 'Source evidence does not identify the original v0.38.0 tag commit'
+  expected=$(sha256sum -- "${assets[@]}" "$evidence" | jq -Rn '
+    [inputs | capture("^(?<sha256>[a-f0-9]{64})  (?<name>.+)$") | {name, digest: {sha256}}] | sort_by(.name)
+  ')
+  statement=$(gh attestation verify "$evidence" --repo "$repo" \
+    --signer-workflow "$repo/.github/workflows/recover-v038-linux-assets.yml" \
+    --signer-digest "$workflow_sha" --source-ref refs/heads/main --deny-self-hosted-runners \
+    --predicate-type https://slsa.dev/provenance/v1 --format json)
+  jq -e --argjson expected "$expected" '
+    any(.[]; (.verificationResult.statement.subject | sort_by(.name)) == $expected)
+  ' <<< "$statement" >/dev/null || die 'No verified statement binds the tag evidence and all three Linux asset digests'
+  echo 'Verified standard GitHub provenance and signed exact-tag evidence for all three Linux assets'
 }
 
 # Verify the entire allowlist before writing anything. A failed API request,
@@ -103,6 +127,15 @@ case ${1:-} in
   verify)
     smoke_archive
     ;;
+  record-source)
+    checkout_sha=$(git -C .. rev-parse HEAD)
+    [[ "$checkout_sha" == "$source_sha" && "$(git -C .. rev-parse "refs/tags/$tag^{commit}")" == "$source_sha" ]] || die 'Source checkout differs from the original v0.38.0 tag commit'
+    source_evidence "$checkout_sha"
+    ;;
+  verify-provenance)
+    shift
+    verify_provenance "$@"
+    ;;
   plan|publish)
     [[ "${GITHUB_REPOSITORY:-}" == "$repo" && "${GITHUB_REF:-}" == refs/heads/main ]] || die 'Invalid workflow repository or ref'
     : "${GH_TOKEN:?Repository workflow token is required}"
@@ -115,5 +148,5 @@ case ${1:-} in
       [[ ${#missing[@]} -eq 0 ]] || die 'Some assets are still missing after upload'
     fi
     ;;
-  *) die 'Usage: recover-v038-linux-assets.sh verify|plan|publish' ;;
+  *) die 'Usage: recover-v038-linux-assets.sh verify|record-source|verify-provenance WORKFLOW_SHA|plan|publish' ;;
 esac
