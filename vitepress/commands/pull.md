@@ -37,6 +37,9 @@ Pull before editing if the workbook may contain newer VBA than the source tree.
 
 `--backend file` reads the saved configured `.xlsm` directly and never launches Excel, COM, VBIDE, or the bridge. It supports standard, class, and document modules plus UserForms in `sidecar` mode. UserForm Designer state is written to `src/forms/specs/<Name>.yaml`, code-behind to `src/forms/code/<Name>.bas`, and supported Image pictures to `src/forms/assets/<full-SHA-256>.bmp|jpg`. Compatibility `.frm` / `.frx` files are not generated or reconciled. Generated specs retain the `compatibility_artifact_unsynchronized` marker, but canonical FormSpec plus sidecar code is valid authority for `push --backend file`; stale compatibility files are ignored. The marker still blocks operations that select `.frm` code or compatibility files as import authority. Unsupported picture data stays in the workbook without a fabricated asset path. `frm` mode and Designer structures that cannot be parsed completely fail before modifying source. The file backend does not fall back to Excel and cannot be combined with `--session`. If a matching live session is recorded, the command still reads the saved workbook and warns that unsaved live state was ignored. Pulled pictures use content-addressed names and are not automatically deleted. Excel may normalize JPEG input to BMP when saving, so a pulled asset may be BMP.
 
+The file backend creates all configured source roots on a successful pull,
+including the forms directory for a workbook without UserForms.
+
 The default `auto` mode chooses the fastest safe authority. A closed, supported
 `.xlsm` uses the file backend, including supported sidecar UserForms. `--session`,
 a valid matching session, a workbook open in local Excel, compatibility `frm`
