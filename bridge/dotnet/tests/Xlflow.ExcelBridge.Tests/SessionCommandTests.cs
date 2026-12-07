@@ -206,6 +206,23 @@ public sealed class SessionCommandTests
         }
     }
 
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, false, false)]
+    public void StatusPayloadReportsExcelAndWorkbookProbes(bool running, bool open, bool dirty)
+    {
+        var payload = ExcelSessionService.BuildStatusSessionPayload(
+            @"C:\work\Book.xlsm", running, open, "managed", dirty, needsSave: dirty);
+
+        Assert.Equal(running, payload["running"]);
+        Assert.Equal(open, payload["workbook_open"]);
+        Assert.Equal(running && open, payload["active"]);
+        Assert.Equal(dirty, payload["dirty"]);
+        Assert.Equal(dirty, payload["save_required"]);
+    }
+
     [Fact]
     public void StatusDoesNotRequestSaveForDiscardPoisonedSession()
     {
