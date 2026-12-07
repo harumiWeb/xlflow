@@ -1,0 +1,183 @@
+name: Recover v0.38.0 Linux release assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Confirm the recovery target by entering v0.38.0
+        required: true
+        type: string
+      publish:
+        description: Attest and upload missing assets after owner approval
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release-refs/tags/v0.38.0
+  cancel-in-progress: false
+
+env:
+  RECOVERY_VERSION: v0.38.0
+  RECOVERY_SOURCE: b78ef7b0dc4fbac060aebcbe6f8fc626442e588e
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      checksum-sha256: ${{ steps.verify.outputs.checksum-sha256 }}
+
+    steps:
+      - name: Validate dispatch target
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != harumiWeb/xlflow ||
+                "$GITHUB_REF" != refs/heads/main ||
+                "$REQUESTED_VERSION" != "$RECOVERY_VERSION" ]]; then
+            echo 'Dispatch this workflow from harumiWeb/xlflow main with version=v0.38.0.' >&2
+            exit 1
+          fi
+
+      - name: Check out recovery workflow source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: recovery
+          persist-credentials: false
+
+      - name: Check out immutable release source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ env.RECOVERY_SOURCE }}
+          fetch-depth: 0
+          path: source
+          persist-credentials: false
+
+      - name: Verify checkout and release tag
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RECOVERY_SOURCE"
+          test "$(git rev-parse "refs/tags/$RECOVERY_VERSION^{commit}")" = "$RECOVERY_SOURCE"
+          remote_tag=$(git ls-remote --exit-code https://github.com/harumiWeb/xlflow.git "refs/tags/$RECOVERY_VERSION")
+          test "$remote_tag" = "$RECOVERY_SOURCE"$'\t'"refs/tags/$RECOVERY_VERSION"
+
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: source/go.mod
+          cache: false
+
+      - name: Set up Syft
+        uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          syft-version: v1.42.3
+
+      - name: Build Linux archive with tagged GoReleaser configuration
+        uses: goreleaser/goreleaser-action@5daf1e915a5f0af01ddbcd89a43b8061ff4f1a89 # v7
+        with:
+          version: v2.16.0
+          workdir: source
+          args: release --clean --skip=publish --config .goreleaser.linux.yaml
+        env:
+          GORELEASER_CURRENT_TAG: ${{ env.RECOVERY_VERSION }}
+
+      - name: Verify checksums and SBOM and smoke test the archive
+        id: verify
+        working-directory: source/dist
+        run: |
+          set -euo pipefail
+          bash ../../recovery/scripts/release/recover-v038-linux-assets.sh verify
+          digest=$(sha256sum checksums-linux.txt)
+          echo "checksum-sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
+
+      - name: Check release and report missing assets
+        working-directory: source/dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ../../recovery/scripts/release/recover-v038-linux-assets.sh plan
+
+      - name: Record build inputs for provenance
+        if: inputs.publish
+        working-directory: source
+        run: |
+          set -euo pipefail
+          jq -n --arg repo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --arg workflow_ref "$GITHUB_WORKFLOW_REF" --arg workflow_sha "$GITHUB_WORKFLOW_SHA" \
+            --arg tag "$RECOVERY_VERSION" --arg source "$(git rev-parse HEAD)" \
+            --arg invocation "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
+            '{buildDefinition: {
+              buildType: ($repo + "/blob/" + $workflow_sha + "/.github/workflows/recover-v038-linux-assets.yml"),
+              externalParameters: {workflowRef: $workflow_ref, tag: $tag},
+              resolvedDependencies: [
+                {uri: ("git+" + $repo + "@refs/tags/" + $tag), digest: {gitCommit: $source}},
+                {uri: ("git+" + $repo + "@refs/heads/main"), digest: {gitCommit: $workflow_sha}}
+              ]
+            }, runDetails: {
+              builder: {id: "https://github.com/actions/runner/github-hosted"},
+              metadata: {invocationId: $invocation}
+            }}' > "$RUNNER_TEMP/recovery-provenance.json"
+
+      - name: Attest recovery builds for the three Linux assets
+        if: inputs.publish
+        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
+        with:
+          subject-path: |
+            source/dist/xlflow_linux_x86_64.tar.gz
+            source/dist/xlflow_linux_x86_64.tar.gz.sbom.json
+            source/dist/checksums-linux.txt
+          predicate-type: https://slsa.dev/provenance/v1
+          predicate-path: ${{ runner.temp }}/recovery-provenance.json
+
+      - name: Preserve verified bytes for publication and retries
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: v0.38.0-linux-${{ github.run_attempt }}
+          path: |
+            source/dist/xlflow_linux_x86_64.tar.gz
+            source/dist/xlflow_linux_x86_64.tar.gz.sbom.json
+            source/dist/checksums-linux.txt
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out recovery workflow source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: recovery
+          persist-credentials: false
+
+      - name: Download the verified build from this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          merge-multiple: true
+          path: release-assets
+
+      - name: Add only missing assets to the existing release
+        working-directory: release-assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKSUM_SHA256: ${{ needs.build.outputs.checksum-sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$CHECKSUM_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  checksums-linux.txt\n' "$CHECKSUM_SHA256" | sha256sum --check --strict
+          bash ../recovery/scripts/release/recover-v038-linux-assets.sh publish
