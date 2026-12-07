@@ -97,6 +97,12 @@ uses exit code 2 and `error.code = "docs_topic_unknown"`.
 
 Unknown top-level commands fail loudly before any workbook or project configuration is loaded. In text mode, `xlflow <unknown-command>` writes an error to stderr, includes close command suggestions when Cobra finds them, points to `xlflow --help`, and exits with code `2`. With `xlflow --json <unknown-command>`, stdout contains a structured failure envelope with `error.code = "unknown_command"` and optional `error.suggestions`.
 
+Flag parsing and positional argument errors exit with code `2`. Text output
+reports the problem and the command's help invocation on stderr. In JSON mode,
+stdout carries one failure envelope with `error.code = "cli_args_invalid"`
+and the help invocation in `error.suggestions`. Command-specific errors
+retain their own codes.
+
 Linux host detection treats a readable `/.dockerenv` (Docker) or `/run/.containerenv` (Podman) as a container before consulting WSL environment variables or `/proc/version`. These containers execute locally even when their kernel name contains `microsoft` or `wsl`, or WSL variables are inherited. This permits pure-Go saved-workbook operations without Windows interop; it does not provide Excel, VBE compilation, or VBA runtime validation. If neither marker is readable, the existing WSL detection and delegation rules apply. Marker-free containers are not covered by this detection rule. Ordinary WSL file-push live-session safety checks remain required.
 
 `--bridge` is also a persistent global flag for Excel bridge-backed commands. Supported values are `auto` and `dotnet`. Resolution order is `--bridge`, then `XLFLOW_EXCEL_BRIDGE`, then `[excel].bridge`, then the default `auto`. On Windows, `auto` selects the `.NET` bridge. Explicit `--bridge dotnet` is strict. The removed value `powershell` is rejected with a bridge-mode/configuration error.
@@ -153,7 +159,8 @@ After successful `new` and `init` project setup, xlflow attempts best-effort rec
 
 For GitHub Copilot, use `agents` because Copilot reads repository instructions from `.agents`. `--target <dir>` installs to `<dir>/xlflow` instead of a provider default. `--agent` and `--target` cannot be combined. Existing skill directories are not overwritten unless `--force` is set. If neither `--agent` nor `--target` is provided, interactive terminals use the Bubble Tea provider selector; `--json` and non-interactive runs return a configuration error instead.
 
-`version` reports build metadata. `version --verbose` additionally includes the resolved executable path, Go/build information when available, embedded-versus-override PowerShell script resolution details, and a supported-feature list. This command does not require Excel COM.
+`version` reports build metadata. A root `--version` invocation exits with code
+`2` and points to `xlflow version`. `version --verbose` additionally includes the resolved executable path, Go/build information when available, embedded-versus-override PowerShell script resolution details, and a supported-feature list. This command does not require Excel COM.
 
 `update check` queries the latest GitHub Release and compares it with the current xlflow build version. The command does not require Excel COM. Successful JSON uses `command="update check"` and includes top-level `update.current_version`, `update.latest_version` when a newer release is available, `update.update_available`, and optional `update.release_url`. Versions that cannot be parsed as semantic versions, such as `dev`, are treated as not updateable and return `update_available=false`. Network, API, or malformed release responses fail with `error.code="update_check_failed"` and exit code `3`.
 

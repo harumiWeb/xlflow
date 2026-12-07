@@ -286,6 +286,7 @@ func (a *app) rootCommand() *cobra.Command {
 		prioritizeLinuxHelp(root)
 	}
 	a.wrapCoordinatedLeaves(root)
+	a.configureInvocationErrors(root)
 	return root
 }
 
@@ -8416,13 +8417,13 @@ func (a *app) runSourcePreflightInternal(ctx context.Context, command string, cf
 	if len(blockingIssues) > 0 {
 		env := output.Failure(command, output.Error{
 			Code:    "lint_failed",
-			Message: fmt.Sprintf("%d source issue(s) must be fixed before %s to avoid a VBA editor dialog", len(blockingIssues), action),
+			Message: fmt.Sprintf("%d source issue(s) must be fixed before %s", len(blockingIssues), action),
 			Source:  "xlflow",
 			Phase:   "preflight",
 		})
 		env.Issues = blockingIssues
 		env.Warnings = lintResult.Warnings
-		env.Logs = []string{"blocked before Excel automation to avoid a VBA editor dialog"}
+		env.Logs = []string{"blocked by source preflight"}
 		return a.write(env, output.ExitValidation)
 	}
 	analyzeResult, err := a.analyzer(cfg, pathFilter).RunResultContext(ctx)
@@ -8452,7 +8453,7 @@ func (a *app) runSourcePreflightInternal(ctx context.Context, command string, cf
 	}
 	env := output.Failure(command, output.Error{
 		Code:    errorCode,
-		Message: fmt.Sprintf("%d source issue(s) must be fixed before %s to avoid a VBA editor dialog", count, action),
+		Message: fmt.Sprintf("%d source issue(s) must be fixed before %s", count, action),
 		Source:  "xlflow",
 		Phase:   "preflight",
 	})
@@ -8463,7 +8464,7 @@ func (a *app) runSourcePreflightInternal(ctx context.Context, command string, cf
 		env.Analysis = blockingFindings
 	}
 	env.Warnings = mergeWarningsUnique(lintResult.Warnings, analyzeResult.Warnings)
-	env.Logs = []string{"blocked before Excel automation to avoid a VBA editor dialog"}
+	env.Logs = []string{"blocked by source preflight"}
 	return a.write(env, output.ExitValidation)
 }
 

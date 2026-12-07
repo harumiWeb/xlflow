@@ -15,6 +15,10 @@ All notable changes to xlflow will be documented in this file.
 - Fixed `status --json` reporting an active Excel session as closed. Both
   status commands now expose the same Excel and workbook liveness probes.
 
+- Added help hints for invalid flags and arguments. `xlflow --version` points
+  to `xlflow version`, and file push preflight identifies the saved workbook
+  operation.
+
 - Added offline task guides to the CLI. Run `xlflow docs list` and
   `xlflow docs show <topic>` to choose a VBA development workflow.
 

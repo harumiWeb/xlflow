@@ -190,6 +190,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `classes_dir`
 - `clean_up`
 - `cleanup_confirmed`
+- `cli_args_invalid`
 - `cli_paths`
 - `client_height`
 - `client_width`
