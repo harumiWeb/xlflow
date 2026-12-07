@@ -41,7 +41,7 @@
 
 **xlflow** is an Excel VBA development framework for the AI agent era. It supports Windows and native Linux and lets you manage VBA source files in version control.
 
-Starting with v0.38.0, you can work with a supported, saved `.xlsm` on native Linux without installing Excel. With the workbook closed, extract its VBA, edit and statically validate the source, then write the changes back to the work copy or produce a separate macro-enabled `.xlsm`. See [Native Linux installation (x86-64)](#native-linux-x86-64).
+On native Linux, you can work with a supported, saved `.xlsm` without installing Excel. With the workbook closed, extract its VBA, edit and statically validate the source, then write the changes back to the work copy or produce a separate macro-enabled `.xlsm`. See [Native Linux installation (x86-64)](#native-linux-x86-64).
 
 With Windows desktop Excel, you can also work with live `.xlsm`, `.xlam`, and `.xlsb` files, compile VBA in the VBE, and run and test macros from the command line.
 
@@ -133,7 +133,7 @@ xlflow formulas pull --src Book.xlsx --out formulas --json
 Inside an xlflow workspace, use `xlflow pull --formulas --json` to refresh formula snapshots after a successful VBA pull.
 
 > [!IMPORTANT]
-> Starting with v0.38.0, native Linux supports editing VBA in saved `.xlsm` files without Excel. VBA compilation in the VBE and macro execution require Windows desktop Excel. xlflow uses **Microsoft Excel + COM** through the `.NET` bridge on Windows. WSL delegates Excel-backed commands to the Windows installation.
+> VBA compilation in the VBE and macro execution require Windows desktop Excel. xlflow uses **Microsoft Excel + COM** through the `.NET` bridge on Windows. WSL delegates Excel-backed commands to the Windows installation.
 
 ---
 
@@ -196,15 +196,6 @@ Install the CLI from the latest published GitHub release. The installer verifies
 curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
 export PATH="$HOME/.local/bin:$PATH"
 xlflow version
-```
-
-The workflow below targets v0.38.0. While v0.37.0 is the latest published release, the installer still gives you v0.37.0, which lacks native Linux `init` for saved workbooks. To try the workflow before release, use a fresh build from a checkout that includes it (from `main` once merged). Build from the repository root with the Go version specified in `go.mod` and a C compiler:
-
-```sh
-mkdir -p "$HOME/.local/bin"
-CGO_ENABLED=1 go build -o "$HOME/.local/bin/xlflow" ./cmd/xlflow
-export PATH="$HOME/.local/bin:$PATH"
-xlflow docs show linux-saved-workbook
 ```
 
 #### Edit VBA in a saved workbook

@@ -41,7 +41,7 @@
 
 **xlflow** は、AIエージェント時代のための Excel VBA 開発フレームワークです。Windows とネイティブ Linux に対応し、VBA をソースファイルとしてバージョン管理できます。
 
-v0.38.0 以降のネイティブ Linux では、対応する保存済みの `.xlsm` を Excel のインストールなしで扱えます。閉じたブックから VBA を抽出し、ソースを編集して静的に検証したあと、作業コピーに書き戻すか、別のマクロ有効ブック（`.xlsm`）として出力できます。[ネイティブ Linux (x86-64) のインストール手順](#ネイティブ-linux-x86-64)を参照してください。
+ネイティブ Linux では、対応する保存済みの `.xlsm` を Excel のインストールなしで扱えます。閉じたブックから VBA を抽出し、ソースを編集して静的に検証したあと、作業コピーに書き戻すか、別のマクロ有効ブック（`.xlsm`）として出力できます。[ネイティブ Linux (x86-64) のインストール手順](#ネイティブ-linux-x86-64)を参照してください。
 
 Windows デスクトップ版 Excel があれば、Excel 上の `.xlsm`、`.xlam`、`.xlsb` の操作や、VBE での VBA のコンパイル、マクロの実行とテストもコマンドラインから行えます。
 
@@ -124,7 +124,7 @@ pull → fmt → edit → push → lint → test/run → inspect
 | [VS Code 拡張機能](editors/vscode/README.ja.md) | xlflowのあらゆる操作をGUI化し、LSPサーバーを利用した優れた開発体験                                                              |
 
 > [!IMPORTANT]
-> v0.38.0 以降のネイティブ Linux では Excel を使わずに、保存済みの `.xlsm` 内の VBA を編集できます。VBE での VBA コンパイルとマクロ実行には Windows デスクトップ版 Excel が必要です。Windows 上の xlflow は `.NET` bridge を介して **Microsoft Excel + COM** を使用します。WSL では Excel を使うコマンドを Windows 側に委譲します。
+> VBE での VBA コンパイルとマクロ実行には Windows デスクトップ版 Excel が必要です。Windows 上の xlflow は `.NET` bridge を介して **Microsoft Excel + COM** を使用します。WSL では Excel を使うコマンドを Windows 側に委譲します。
 
 ---
 
@@ -183,15 +183,6 @@ Windows Excel を使うワークフローでは、.NET bridge（`auto` または
 curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
 export PATH="$HOME/.local/bin:$PATH"
 xlflow version
-```
-
-以下の手順は v0.38.0 向けです。最新の公開リリースが v0.37.0 の間は、インストーラーで入るのも v0.37.0 です。この版では、ネイティブ Linux で保存済みブックを `init` できません。公開前に試す場合は、この機能を含むソース（マージ後は最新の `main`）からビルドしてください。`go.mod` で指定されたバージョンの Go と C コンパイラーを用意し、リポジトリのルートで実行します。
-
-```sh
-mkdir -p "$HOME/.local/bin"
-CGO_ENABLED=1 go build -o "$HOME/.local/bin/xlflow" ./cmd/xlflow
-export PATH="$HOME/.local/bin:$PATH"
-xlflow docs show linux-saved-workbook
 ```
 
 #### 保存済みブックの VBA を編集する
