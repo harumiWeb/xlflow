@@ -83,8 +83,11 @@ func TestPushHelpAndCapabilitiesUseHostDefault(t *testing.T) {
 			start := strings.Index(rootHelp, "Saved workbook and VBA source workflows:")
 			windows := strings.Index(rootHelp, "Windows Excel commands:")
 			if nativeLinux && (start < 0 || windows <= start ||
-				!strings.Contains(rootHelp[start:windows], "pack") ||
-				!strings.Contains(rootHelp[windows:], "init") ||
+				!strings.Contains(rootHelp[start:windows], "  pack ") ||
+				!strings.Contains(rootHelp[start:windows], "  init ") ||
+				!strings.Contains(rootHelp[windows:], "  new ") ||
+				strings.Contains(rootHelp[windows:], "  init ") ||
+				!strings.Contains(rootHelp, "xlflow init <workbook.xlsm>") ||
 				!strings.Contains(rootHelp, "xlflow docs show linux-saved-workbook")) {
 				t.Fatalf("unexpected Linux command discovery:\n%s", rootHelp)
 			}

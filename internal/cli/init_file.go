@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 
 	"github.com/harumiWeb/xlflow/internal/agentskill"
@@ -17,19 +16,6 @@ import (
 	"github.com/harumiWeb/xlflow/internal/project"
 	"github.com/harumiWeb/xlflow/internal/workbookformat"
 )
-
-func usesSavedWorkbookInit() bool {
-	return runtime.GOOS == "linux" && !isWSL()
-}
-
-func setInitCapabilities(capabilities *coordination.Capabilities) {
-	if usesSavedWorkbookInit() {
-		init := capabilities.Commands["init"]
-		init.RequiresExcel = false
-		init.DefaultBackend = "file"
-		capabilities.Commands["init"] = init
-	}
-}
 
 func (a *app) initSavedWorkbook(ctx context.Context, workbook, codeSource string, withModule, withSkill bool, agent string, skipUpdateCheck bool) error {
 	switch {

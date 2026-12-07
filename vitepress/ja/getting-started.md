@@ -1,6 +1,6 @@
 # はじめに
 
-Linux で保存済みの `.xlsm` を編集する場合は、[Linux クイックスタート](../guides/linux-saved-workbook)を参照してください。
+ネイティブ Linux では、保存済みの `.xlsm` を `xlflow init Existing.xlsm` で初期化します。`build/` に作業コピーを作成し、`src/` に VBA を展開します。インストールから編集までの手順は [Linux クイックスタート](../guides/linux-saved-workbook)を参照してください。
 
 Windows Excel を使う場合は、新規プロジェクトを `xlflow new Book.xlsm`、既存ブックのプロジェクトを `xlflow init Existing.xlsm` で開始します。
 

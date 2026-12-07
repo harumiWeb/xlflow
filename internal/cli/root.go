@@ -233,11 +233,11 @@ func (a *app) rootCommand() *cobra.Command {
 	root.PersistentFlags().BoolVar(&a.wait, "wait", false, "wait for a busy workbook before starting the command")
 	root.PersistentFlags().DurationVar(&a.waitTimeout, "wait-timeout", 30*time.Second, "maximum time to wait for workbook coordination")
 	root.AddCommand(
-		a.capabilitiesCommand(pushDefault),
+		a.capabilitiesCommand(pushDefault, nativeLinux),
 		a.docsCommand(),
 		a.rulesCommand(),
 		a.newCommand(),
-		a.initCommand(),
+		a.initCommand(nativeLinux),
 		a.doctorCommand(),
 		a.attachCommand(),
 		a.backupCommand(),
@@ -295,16 +295,16 @@ func isNativeLinux(goos string, wsl bool) bool {
 }
 
 func prioritizeLinuxHelp(root *cobra.Command) {
-	root.Long = "Agent-ready VBA development framework. On Linux, run `xlflow docs show linux-saved-workbook` to set up a saved .xlsm project without Excel. Run `xlflow docs list` for other task guides."
+	root.Long = "Agent-ready VBA development framework. On native Linux, start with `xlflow init <workbook.xlsm>` to copy a saved workbook and extract its VBA without Excel. See `xlflow docs show linux-saved-workbook` for the workflow and `xlflow docs list` for other task guides."
 	root.AddGroup(
 		&cobra.Group{ID: "saved-workbook", Title: "Saved workbook and VBA source workflows:"},
 		&cobra.Group{ID: "windows-excel", Title: "Windows Excel commands:"},
 	)
 	for _, cmd := range root.Commands() {
 		switch cmd.Name() {
-		case "analyze", "diff", "docs", "inspect", "lint", "pack", "pull", "push", "status":
+		case "analyze", "diff", "docs", "init", "inspect", "lint", "pack", "pull", "push", "status":
 			cmd.GroupID = "saved-workbook"
-		case "attach", "check", "doctor", "edit", "export-image", "init", "list", "macros", "new", "process", "run", "runner", "save", "ui":
+		case "attach", "check", "doctor", "edit", "export-image", "list", "macros", "new", "process", "run", "runner", "save", "ui":
 			cmd.GroupID = "windows-excel"
 		}
 	}
@@ -325,7 +325,7 @@ func (a *app) rulesCommand() *cobra.Command {
 	}
 }
 
-func (a *app) capabilitiesCommand(pushDefault string) *cobra.Command {
+func (a *app) capabilitiesCommand(pushDefault string, nativeLinux bool) *cobra.Command {
 	return &cobra.Command{
 		Use:   "capabilities",
 		Short: "Show machine-readable command coordination capabilities",
@@ -335,10 +335,15 @@ func (a *app) capabilitiesCommand(pushDefault string) *cobra.Command {
 			push := capabilities.Commands["push"]
 			push.DefaultBackend = pushDefault
 			capabilities.Commands["push"] = push
+			if nativeLinux {
+				init := capabilities.Commands["init"]
+				init.RequiresExcel = false
+				init.DefaultBackend = "file"
+				capabilities.Commands["init"] = init
+			}
 			env := output.New("capabilities")
 			env.Capabilities = capabilities
 			env.Logs = []string{fmt.Sprintf("capability version: %d", capabilities.CapabilityVersion), fmt.Sprintf("commands: %d", len(capabilities.Commands))}
-			setInitCapabilities(&capabilities)
 			return a.write(env, output.ExitSuccess)
 		},
 	}
@@ -1687,7 +1692,7 @@ func (a *app) newCommand() *cobra.Command {
 	return cmd
 }
 
-func (a *app) initCommand() *cobra.Command {
+func (a *app) initCommand(nativeLinux bool) *cobra.Command {
 	var withSkill bool
 	var withModule bool
 	var skillAgent string
@@ -1697,7 +1702,7 @@ func (a *app) initCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "init <workbook>",
 		Short: "Create an xlflow project from an existing macro workbook or add-in",
-		Long:  "Create an xlflow project from an existing macro workbook or add-in using Windows Excel. For saved-file setup on Linux, run `xlflow docs show linux-saved-workbook`.",
+		Long:  "Create an xlflow project from an existing macro workbook or add-in using Windows Excel.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := a.writeScaffoldWelcome("init", noUpdateCheck); err != nil {
@@ -1798,8 +1803,9 @@ func (a *app) initCommand() *cobra.Command {
 			}
 		},
 	}
-	if usesSavedWorkbookInit() {
-		cmd.Long = "On native Linux, init creates an xlflow project and extracts VBA from a supported saved .xlsm using the file backend. Use Windows Excel for .xlam, .xlsb, --with-module, and --userform-code-source frm."
+	if nativeLinux {
+		cmd.Short = "Initialize from a saved .xlsm and extract its VBA without Excel"
+		cmd.Long = "Copy a supported saved .xlsm into build/ and extract its VBA into src/ using the file backend. The input workbook stays unchanged. Run `xlflow docs show linux-saved-workbook` for the workflow. Use Windows Excel for .xlam, .xlsb, --with-module, and --userform-code-source frm."
 		cmd.RunE = func(cmd *cobra.Command, args []string) error {
 			return a.initSavedWorkbook(cmd.Context(), args[0], userFormCodeSource, withModule, withSkill, skillAgent, noUpdateCheck)
 		}

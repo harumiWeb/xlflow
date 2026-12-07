@@ -30,16 +30,13 @@ Start in a fresh directory containing the saved workbook. Substitute its name
 for `Existing.xlsm`.
 
 ```sh
-cp Existing.xlsm Work.xlsm
-printf '%s\n' '[excel]' 'path = "Work.xlsm"' '[userform]' 'code_source = "sidecar"' > xlflow.toml
-mkdir -p src/modules src/classes src/forms src/workbook
+xlflow init Existing.xlsm --json
 xlflow status --json
-xlflow pull --backend file --json
 ```
 
-The `[excel].path` setting identifies the saved workbook on disk. Use this
-config file for Linux setup. The `new` and `init` commands bootstrap through
-Windows Excel. Read and edit the exported files under `src/`, then run
+`init` copies the workbook to `build/Existing.xlsm`, writes `xlflow.toml`, and
+extracts its VBA into `src/`. The original stays unchanged. Confirm the copy
+path in the `init` result or `status`, then edit the files under `src/` and run
 `xlflow lint --json`. A new standard module at `src/modules/ModuleName.bas`
 needs the header `Attribute VB_Name = "ModuleName"`.
 
@@ -47,15 +44,14 @@ needs the header `Attribute VB_Name = "ModuleName"`.
 
 - **Update the work copy** with `xlflow push --json`. On native Linux the
   default backend is `file`. Check `push.backend`, `target.path`, and `backup.path`
-  in the result. On WSL or with an older xlflow release, use
-  `xlflow push --backend file --json` for this saved-file workflow.
+  in the result.
 - **Publish a separate workbook** with
   `xlflow pack --out Deliverable.xlsm --json`. The configured workbook serves as
   the template and stays unchanged.
 
-Read the published VBA back with a file pull in a separate directory if
-you need to verify the workbook contents independently of the edited source.
+Run `xlflow init /path/to/result.xlsm --json` from a fresh directory to verify
+the published VBA independently of the edited source.
 Both paths perform structural checks. Use Windows Excel for a compile or
-runtime check. For limits and JSON details, see [pull](../commands/pull),
+runtime check. For limits and JSON details, see [init](../commands/init), [pull](../commands/pull),
 [push](../commands/push), and [pack](../commands/pack). The installed CLI also
 includes `xlflow docs show linux-saved-workbook` and `xlflow docs show sync-workbook`.

@@ -4,9 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
-- Native Linux now defaults to the saved-workbook backend for `xlflow push`.
-  The Linux quickstart and built-in project guide cover updating a work copy
-  or publishing a separate `.xlsm`. Windows and WSL still default to Excel.
+- Native Linux can initialize projects from a supported saved `.xlsm` with
+  `xlflow init` and update the work copy with `xlflow push` using the file
+  backend by default. The Linux quickstart and built-in guide also show how
+  to use `pack` to publish a separate `.xlsm`. Windows and WSL use Excel by default.
 
 - Fixed `xlflow status --json` reporting a saved workbook during session
   recovery. It now reports `state.workbook_saved: null` when the save state is
@@ -21,9 +22,6 @@ All notable changes to xlflow will be documented in this file.
 
 - Added offline task guides to the CLI. Run `xlflow docs list` and
   `xlflow docs show <topic>` to choose a VBA development workflow.
-
-- Enabled `xlflow init <workbook.xlsm>` for supported saved workbooks on native
-  Linux. It imports VBA without Excel and preserves the input workbook.
 
 - Updated Excelize to v2.11.1 to address CVE-2026-107223
   (GHSA-fq3v-74gv-27gm), reported by Dependabot alert #102.
