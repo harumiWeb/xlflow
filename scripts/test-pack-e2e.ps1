@@ -477,9 +477,19 @@ function Test-BlankPack {
         Invoke-XlflowJson @('new', 'BlankSource.xlsm', '--json') | Out-Null
         $configPath = Join-Path $blankWorkspace 'xlflow.toml'
         $configText = Get-Content -LiteralPath $configPath -Raw
-        $cp932Config = $configText -replace '(?m)^code_page = 1252$', 'code_page = 932'
-        if ($cp932Config -eq $configText) { throw 'blank pack config did not contain the expected code_page default' }
-        Write-Utf8NoBom $configPath $cp932Config
+        # xlflow new seeds this setting from the Excel-created VBA project.
+        $codePagePattern = '(?m)^(\[pack\.blank\]\r?\ncode_page = )(\d+)(?=\r?$)'
+        if ($configText -notmatch $codePagePattern) {
+            throw "blank pack scaffold is missing a valid [pack.blank].code_page in $configPath"
+        }
+        $codePage = $Matches[2]
+        if ($codePage -notin @('1252', '932')) {
+            throw "blank pack scaffold code_page was $codePage, expected 1252 or 932"
+        }
+        if ($codePage -eq '1252') {
+            # The blank-pack fixture exercises Japanese VBA names and source.
+            Write-Utf8NoBom $configPath ($configText -replace $codePagePattern, '${1}932')
+        }
         Write-Utf8NoBom (Join-Path $blankWorkspace 'src\modules\Main.bas') @'
 Attribute VB_Name = "Main"
 Option Explicit
