@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 // PublishStagedScaffold installs a completed project scaffold without replacing
@@ -18,7 +19,8 @@ func PublishStagedScaffold(cwd, stage string, scaffold InitResult, skillPath str
 		return err
 	}
 	defer func() { _ = target.Close() }()
-	protected := append(scaffold.Created, skillPath)
+	// Legacy helper aliases are protected even though staging does not create them.
+	protected := slices.Concat(scaffold.protectedPaths, scaffold.Created, []string{skillPath})
 	for _, path := range protected {
 		if path == "" || path == ".gitignore" {
 			continue

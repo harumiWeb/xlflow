@@ -16,6 +16,8 @@ type InitResult struct {
 	ConfigPath string   `json:"config_path"`
 	Workbook   string   `json:"workbook"`
 	Created    []string `json:"created"`
+
+	protectedPaths []string
 }
 
 type InstallModulesResult struct {
@@ -135,6 +137,7 @@ func createScaffold(cwd, destPath, name string, createWorkbook WorkbookCreator, 
 		} else if !errors.Is(err, os.ErrNotExist) {
 			return result, err
 		}
+		result.protectedPaths = append(result.protectedPaths, filepath.ToSlash(rel(cwd, path)))
 	}
 
 	dirs := []string{

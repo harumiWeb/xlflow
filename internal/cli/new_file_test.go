@@ -174,6 +174,43 @@ func TestNativeLinuxNewCollisionsAndRetry(t *testing.T) {
 	}
 }
 
+func TestNativeLinuxNewRejectsLegacyHelperCollision(t *testing.T) {
+	requireNativeLinuxNew(t)
+	dir := t.TempDir()
+	const legacyPath = "src/modules/XlflowAssert.bas"
+	const legacySource = "Attribute VB_Name = \"XlflowAssert\"\nOption Explicit\n"
+	path := filepath.Join(dir, legacyPath)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(legacySource), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	env, err := newFileCommandForTest(t, dir)
+	if output.ExitCode(err) != output.ExitConfig || env.Error == nil || env.Error.Code != "new_failed" ||
+		!strings.Contains(env.Error.Message, legacyPath) {
+		t.Fatalf("expected legacy helper collision, got %#v (%v)", env, err)
+	}
+	for parent, expected := range map[string]string{".": "src", "src": "modules", "src/modules": "XlflowAssert.bas"} {
+		if got := directoryNames(t, filepath.Join(dir, parent)); !slices.Equal(got, []string{expected}) {
+			t.Fatalf("%s contains partial scaffold: %v", parent, got)
+		}
+	}
+	if got := readNewSource(t, dir, legacyPath); got != legacySource {
+		t.Fatalf("legacy helper changed to %q", got)
+	}
+
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := newFileCommandForTest(t, dir); err != nil {
+		t.Fatalf("retry failed: %v", err)
+	}
+	runNewWorkflowCommand(t, dir, "push", "--backend", "file")
+	runNewWorkflowCommand(t, dir, "pack", "--blank", "--out", "Deliverable.xlsm")
+}
+
 func TestNativeLinuxNewHonorsProjectSourceLease(t *testing.T) {
 	requireNativeLinuxNew(t)
 	dir := t.TempDir()

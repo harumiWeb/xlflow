@@ -971,7 +971,10 @@ workbook's VBA project. Both file-based commands complete the scaffold and
 optional skill installation in a private staging directory. Publication
 takes the project-wide source-tree lease, refuses collisions with existing
 workbook, config, source, and skill paths, and rolls back paths it created on
-failure. Existing regular `.gitignore` entries are preserved. Native Linux
+failure. The collision check includes legacy root locations such as
+`src/modules/XlflowAssert.bas` because a legacy helper and its scaffolded
+counterpart would share a VBA component name. Existing regular `.gitignore`
+entries are preserved. Native Linux
 `new` advertises `resource_scope="source_tree"`, `default_backend="file"`,
 and `requires_excel=false` in capabilities.
 
