@@ -177,13 +177,17 @@ Windows Excel を使うワークフローでは、.NET bridge（`auto` または
 
 ### ネイティブ Linux (x86-64)
 
-インストーラーは GitHub の最新の公開リリースから CLI を取得し、アーカイブのチェックサムを検証して、既定で `~/.local/bin` にインストールします。
+インストーラーは GitHub の最新リリースの公開 URL から標準アセットを取得し、アーカイブのチェックサムを検証して、既定で `~/.local/bin` にインストールします。
 
 ```sh
 curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
 export PATH="$HOME/.local/bin:$PATH"
 xlflow version
 ```
+
+特定のリリースをインストールするには、`sh install-xlflow.sh --version v0.38.0` を実行します。ダウンロードに失敗した場合は、インストーラーが表示するタグとアセットの直接 URL を使い、`--version` を指定して再試行するか、同じリリースのチェックサムファイルでアーカイブを手動検証してください。
+
+GitHub API は、標準アーカイブが見つからないときに旧形式のファイル名を調べるためだけに使います。API の利用制限にかかった場合は、`GH_TOKEN`（または `GITHUB_TOKEN`）を設定し、タグを指定した再試行に `--github-auth` を追加してください。
 
 #### 保存済みブックの VBA を編集する
 

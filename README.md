@@ -190,13 +190,17 @@ Choose [native Linux (x86-64)](#native-linux-x86-64), [Windows](#quick-install-o
 
 ### Native Linux (x86-64)
 
-Install the CLI from the latest published GitHub release. The installer verifies the archive checksum and installs to `~/.local/bin` by default.
+Install the CLI from the latest published GitHub release. The installer downloads the standard assets through public release URLs, verifies the archive checksum, and installs to `~/.local/bin` by default.
 
 ```sh
 curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
 export PATH="$HOME/.local/bin:$PATH"
 xlflow version
 ```
+
+To install a specific release, run `sh install-xlflow.sh --version v0.38.0`. If a download fails, use the tag and direct asset URLs in the installer output to retry with `--version` or verify the archive manually against the checksum file from the same release.
+
+The installer uses the GitHub API only to look up legacy filenames when the standard archive is missing. If that lookup is rate limited, set `GH_TOKEN` (or `GITHUB_TOKEN`) and add `--github-auth` to the pinned retry.
 
 #### Edit VBA in a saved workbook
 
