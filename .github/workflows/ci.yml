@@ -111,6 +111,8 @@ jobs:
           persist-credentials: false
       - name: Test the Linux installer
         run: python3 scripts/test-linux-installer.py -v
+      - name: Test Windows package publishing
+        run: bash scripts/test-publish-windows-package.sh
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod

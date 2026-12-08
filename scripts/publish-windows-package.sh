@@ -87,4 +87,8 @@ done
 if ! git diff --cached --quiet; then
   git -c user.name="$author" -c user.email="$email" commit -m "$message"
 fi
-git push origin "HEAD:refs/heads/$branch"
+git push origin "HEAD:refs/heads/$branch" || {
+  status=$?
+  echo "::error::Failed to push to $repository (refs/heads/$branch) using $secret. For permission errors, check the credential's repository access, Contents write permission, and rules for the target branch." >&2
+  exit "$status"
+}
