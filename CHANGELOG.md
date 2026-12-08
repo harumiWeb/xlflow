@@ -6,6 +6,8 @@ All notable changes to xlflow will be documented in this file.
 
 - Scoop or WinGet publishing failures no longer block the GitHub Release
   archives, smoke checks, or attestations.
+- The Linux installer downloads public GitHub Release assets directly, supports
+  exact release tags with `--version`, and verifies checksums from the same tag.
 
 ## v0.38.0
 
