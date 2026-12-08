@@ -90,7 +90,7 @@ func (a *app) initSavedWorkbook(ctx context.Context, workbook, codeSource string
 			return a.writeFailure("init", output.ExitConfig, "skill_install_failed", err)
 		}
 	}
-	if err := a.publishSavedWorkbookInit(ctx, manager, stage, result, skill.Path); err != nil {
+	if err := a.publishFileScaffold(ctx, manager, "init", stage, result, skill.Path); err != nil {
 		if errors.Is(err, project.ErrScaffoldExists) {
 			return a.writeFailure("init", output.ExitConfig, "init_failed", err)
 		}
@@ -116,7 +116,7 @@ func (a *app) initSavedWorkbook(ctx context.Context, workbook, codeSource string
 	return a.write(env, output.ExitSuccess)
 }
 
-func (a *app) publishSavedWorkbookInit(ctx context.Context, manager *coordination.Manager, stage string, result project.InitResult, skillPath string) error {
+func (a *app) publishFileScaffold(ctx context.Context, manager *coordination.Manager, command coordination.CommandID, stage string, result project.InitResult, skillPath string) error {
 	identity, err := coordination.NewSourceTreeIdentity(a.cwd, a.cwd)
 	if err != nil {
 		return err
@@ -128,7 +128,7 @@ func (a *app) publishSavedWorkbookInit(ctx context.Context, manager *coordinatio
 	}
 	lease, err := manager.Acquire(ctx, coordination.AcquireRequest{
 		Identity:      identity,
-		Command:       "init",
+		Command:       command,
 		OperationKind: coordination.OperationMutate,
 		ResourceScope: coordination.ResourceSourceTree,
 		Wait:          a.wait,
@@ -140,5 +140,5 @@ func (a *app) publishSavedWorkbookInit(ctx context.Context, manager *coordinatio
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	return project.PublishStagedInit(a.cwd, stage, result, skillPath)
+	return project.PublishStagedScaffold(a.cwd, stage, result, skillPath)
 }

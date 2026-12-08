@@ -910,9 +910,12 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `needs_save`
 - `negative_rerun_failed`
 - `nested_procedure_declaration`
+- `new_excel_required`
 - `new_expression`
 - `new_failed`
 - `new_name`
+- `new_unsupported_code_page`
+- `new_unsupported_workbook_format`
 - `next_mismatch`
 - `next_step`
 - `next_variables`

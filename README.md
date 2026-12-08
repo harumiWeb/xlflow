@@ -202,6 +202,23 @@ To install a specific release, run `sh install-xlflow.sh --version v0.38.0`. If 
 
 The installer uses the GitHub API only to look up legacy filenames when the standard archive is missing. If that lookup is rate limited, set `GH_TOKEN` (or `GITHUB_TOKEN`) and add `--github-auth` to the pinned retry.
 
+#### Create a VBA project from scratch
+
+In an empty directory, run:
+
+```sh
+xlflow new Example --json
+xlflow module new Greeting --type standard --json
+# Edit src/modules/Greeting.bas.
+xlflow lint --json
+xlflow push --backend file --json
+xlflow pack --blank --out Deliverable.xlsm --json
+```
+
+`new` creates `xlflow.toml`, UTF-8 VBA source, and `build/Example.xlsm` with the scaffold VBA embedded. Omit the name for `build/Book.xlsm`. The VBA project uses code page 1252 by default. Use `xlflow new Example --code-page 932 --json` for Japanese VBA text.
+
+`push` updates the work copy. `pack --blank` writes a separate workbook with one sheet. When preparing source manually for blank pack, use `src/workbook/ThisWorkbook.bas` and `src/workbook/Sheet1.bas`. The filenames identify the document modules. To verify the packaged source, run `xlflow init /path/to/Deliverable.xlsm --json` in another empty directory.
+
 #### Edit VBA in a saved workbook
 
 In a fresh directory containing a closed, supported `.xlsm`, substitute its filename for `Existing.xlsm`:

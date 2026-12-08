@@ -236,7 +236,7 @@ func (a *app) rootCommand() *cobra.Command {
 		a.capabilitiesCommand(pushDefault, nativeLinux),
 		a.docsCommand(),
 		a.rulesCommand(),
-		a.newCommand(),
+		a.newCommand(nativeLinux),
 		a.initCommand(nativeLinux),
 		a.doctorCommand(),
 		a.attachCommand(),
@@ -285,7 +285,7 @@ func (a *app) rootCommand() *cobra.Command {
 	if nativeLinux {
 		prioritizeLinuxHelp(root)
 	}
-	a.wrapCoordinatedLeaves(root)
+	a.wrapCoordinatedLeaves(root, nativeLinux)
 	a.configureInvocationErrors(root)
 	return root
 }
@@ -295,16 +295,16 @@ func isNativeLinux(goos string, wsl bool) bool {
 }
 
 func prioritizeLinuxHelp(root *cobra.Command) {
-	root.Long = "Agent-ready VBA development framework. On native Linux, start with `xlflow init <workbook.xlsm>` to copy a saved workbook and extract its VBA without Excel. See `xlflow docs show linux-saved-workbook` for the workflow and `xlflow docs list` for other task guides."
+	root.Long = "Agent-ready VBA development framework. On native Linux, use `xlflow new` to create an .xlsm project from scratch or `xlflow init <workbook.xlsm>` to copy a saved workbook and extract its VBA without Excel. See `xlflow docs show start-project` for both workflows."
 	root.AddGroup(
-		&cobra.Group{ID: "saved-workbook", Title: "Saved workbook and VBA source workflows:"},
+		&cobra.Group{ID: "saved-workbook", Title: "File-based workbook and VBA source workflows:"},
 		&cobra.Group{ID: "windows-excel", Title: "Windows Excel commands:"},
 	)
 	for _, cmd := range root.Commands() {
 		switch cmd.Name() {
-		case "analyze", "diff", "docs", "init", "inspect", "lint", "pack", "pull", "push", "status":
+		case "analyze", "diff", "docs", "init", "inspect", "lint", "new", "pack", "pull", "push", "status":
 			cmd.GroupID = "saved-workbook"
-		case "attach", "check", "doctor", "edit", "export-image", "list", "macros", "new", "process", "run", "runner", "save", "ui":
+		case "attach", "check", "doctor", "edit", "export-image", "list", "macros", "process", "run", "runner", "save", "ui":
 			cmd.GroupID = "windows-excel"
 		}
 	}
@@ -336,6 +336,13 @@ func (a *app) capabilitiesCommand(pushDefault string, nativeLinux bool) *cobra.C
 			push.DefaultBackend = pushDefault
 			capabilities.Commands["push"] = push
 			if nativeLinux {
+				create := capabilities.Commands["new"]
+				create.RequiresExcel = false
+				create.DefaultBackend = "file"
+				create.Backends = map[string]coordination.BackendCapability{"file": {}}
+				create.ResourceScope = coordination.ResourceSourceTree
+				create.RecoveryBehavior = coordination.RecoveryNotApplicable
+				capabilities.Commands["new"] = create
 				init := capabilities.Commands["init"]
 				init.RequiresExcel = false
 				init.DefaultBackend = "file"
@@ -1601,7 +1608,7 @@ func normalizeUIButtonID(value string) string {
 	return strings.Trim(b.String(), "-")
 }
 
-func (a *app) newCommand() *cobra.Command {
+func (a *app) newCommand(nativeLinux bool) *cobra.Command {
 	var withSkill bool
 	var skillAgent string
 	var noUpdateCheck bool
@@ -1685,6 +1692,19 @@ func (a *app) newCommand() *cobra.Command {
 				return a.write(env, output.ExitSuccess)
 			}
 		},
+	}
+	if nativeLinux {
+		var codePage uint16
+		cmd.Short = "Create a new .xlsm project and embed its scaffold VBA without Excel"
+		cmd.Long = "Create xlflow.toml, UTF-8 VBA source, and build/Book.xlsm (or the supplied .xlsm name) using the file backend. Use xlflow init for an existing saved workbook. Use Windows Excel to create an add-in or binary workbook."
+		cmd.Flags().Uint16Var(&codePage, "code-page", packpkg.DefaultBlankCodePage, "VBA project code page for native Linux creation (e.g. 1252 or 932)")
+		cmd.RunE = func(cmd *cobra.Command, args []string) error {
+			var name string
+			if len(args) == 1 {
+				name = args[0]
+			}
+			return a.newFileWorkbook(cmd.Context(), name, codePage, withSkill, skillAgent, noUpdateCheck)
+		}
 	}
 	cmd.Flags().BoolVar(&withSkill, "with-skill", false, "install the bundled xlflow AI agent skill")
 	cmd.Flags().StringVar(&skillAgent, "agent", "", "skill provider target: agents, codex, claude, cursor, or gemini")

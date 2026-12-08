@@ -7,21 +7,26 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
-// PublishStagedInit installs a completed init scaffold without replacing
+// PublishStagedScaffold installs a completed project scaffold without replacing
 // existing source or workbook files. The caller holds a project-wide source
-// tree lease so competing saved-workbook initializations cannot interleave.
-func PublishStagedInit(cwd, stage string, scaffold InitResult, skillPath string) (err error) {
+// tree lease so competing scaffolding operations cannot interleave.
+func PublishStagedScaffold(cwd, stage string, scaffold InitResult, skillPath string) (err error) {
 	target, err := os.OpenRoot(cwd)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = target.Close() }()
-	protected := append(scaffold.Created, skillPath)
+	// Legacy helper aliases are protected even though staging does not create them.
+	protected := slices.Concat(scaffold.protectedPaths, scaffold.Created, []string{skillPath})
 	for _, path := range protected {
 		if path == "" || path == ".gitignore" {
 			continue
+		}
+		if err := checkScaffoldParents(target, filepath.Dir(path)); err != nil {
+			return err
 		}
 		// Paths removed by the bootstrap pull are still protected by the
 		// original scaffold collision rules.
@@ -74,20 +79,20 @@ func PublishStagedInit(cwd, stage string, scaffold InitResult, skillPath string)
 			created = append(created, name)
 			return nil
 		}
-		return copyStagedInitFile(target, stage, name, &created)
+		return copyStagedScaffoldFile(target, stage, name, &created)
 	})
 	if err != nil {
 		return err
 	}
-	if err := copyStagedInitFile(target, stage, scaffold.ConfigPath, &created); err != nil {
+	if err := copyStagedScaffoldFile(target, stage, scaffold.ConfigPath, &created); err != nil {
 		return err
 	}
 
-	// .gitignore is the only existing file init may augment. Publish it last
+	// .gitignore is the only existing file scaffolding may augment. Publish it last
 	// so an unsuccessful append cannot leave the scaffold half-installed.
 	info, err := target.Lstat(".gitignore")
 	if errors.Is(err, os.ErrNotExist) {
-		return copyStagedInitFile(target, stage, ".gitignore", &created)
+		return copyStagedScaffoldFile(target, stage, ".gitignore", &created)
 	}
 	if err != nil {
 		return err
@@ -110,7 +115,27 @@ func PublishStagedInit(cwd, stage string, scaffold InitResult, skillPath string)
 	return nil
 }
 
-func copyStagedInitFile(target *os.Root, stage, name string, created *[]string) error {
+func checkScaffoldParents(target *os.Root, path string) error {
+	if path == "." {
+		return nil
+	}
+	if err := checkScaffoldParents(target, filepath.Dir(path)); err != nil {
+		return err
+	}
+	info, err := target.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return scaffoldCollision(path)
+	}
+	return nil
+}
+
+func copyStagedScaffoldFile(target *os.Root, stage, name string, created *[]string) error {
 	in, err := os.Open(filepath.Join(stage, name))
 	if err != nil {
 		return err

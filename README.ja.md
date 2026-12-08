@@ -189,6 +189,23 @@ xlflow version
 
 GitHub API は、標準アーカイブが見つからないときに旧形式のファイル名を調べるためだけに使います。API の利用制限にかかった場合は、`GH_TOKEN`（または `GITHUB_TOKEN`）を設定し、タグを指定した再試行に `--github-auth` を追加してください。
 
+#### VBA プロジェクトを新規作成する
+
+空のディレクトリで実行します。
+
+```sh
+xlflow new Example --json
+xlflow module new Greeting --type standard --json
+# src/modules/Greeting.bas を編集します。
+xlflow lint --json
+xlflow push --backend file --json
+xlflow pack --blank --out Deliverable.xlsm --json
+```
+
+`new` は `xlflow.toml`、UTF-8 の VBA ソース、ひな形の VBA を組み込んだ `build/Example.xlsm` を作成します。名前を省略すると `build/Book.xlsm` になります。VBA プロジェクトの既定コードページは 1252 です。日本語の VBA テキストには `xlflow new Example --code-page 932 --json` を使います。
+
+`push` は作業コピーを更新します。`pack --blank` はシートが 1 枚の別ブックを出力します。手作業で blank pack 用のソースを用意する場合は、`src/workbook/ThisWorkbook.bas` と `src/workbook/Sheet1.bas` を使います。ドキュメントモジュールはファイル名で識別されます。出力を確認するには、別の空のディレクトリで `xlflow init /path/to/Deliverable.xlsm --json` を実行して VBA を取り出します。
+
 #### 保存済みブックの VBA を編集する
 
 対応する `.xlsm` を閉じてから、新しいディレクトリに置いてください。`Existing.xlsm` を実際のファイル名に置き換えて実行します。

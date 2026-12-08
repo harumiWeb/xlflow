@@ -7,10 +7,9 @@ also need to be saved.
 
 ## Pack without Excel
 
-On native Linux, start an uninitialized saved `.xlsm` project with
-`xlflow init Existing.xlsm --json`. See `xlflow docs show linux-saved-workbook`
-for the edit workflow. Initialization and file pull create the configured
-source roots, including an empty forms root when there are no UserForms.
+On native Linux, start from scratch with `xlflow new Example --json` or
+import a saved `.xlsm` with `xlflow init Existing.xlsm --json`.
+See `xlflow docs show start-project` for both workflows.
 Run a check, then publish to a separate `.xlsm`:
 
 ```sh
@@ -20,6 +19,8 @@ xlflow pack --template templates/Base.xlsm --out dist/Release.xlsm --json
 
 The template defaults to the configured workbook. Use `--blank` instead of
 `--template` when the fixed ThisWorkbook and Sheet1 layout suffices.
+For manually prepared document modules the filenames identify the modules.
+Use `src/workbook/ThisWorkbook.bas` and `src/workbook/Sheet1.bas`.
 `--check` performs source preflight, planning, VBA project generation, and
 structural readback without publishing a workbook or creating an output
 directory. Use the same
