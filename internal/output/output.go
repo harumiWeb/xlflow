@@ -67,6 +67,8 @@ type Envelope struct {
 	Runner          any `json:"runner,omitempty"`
 	Analysis        any `json:"analysis,omitempty"`
 	AnalysisMetrics any `json:"analysis_metrics,omitempty"`
+	// AnalysisOutcome is set only after standalone analyze completes.
+	AnalysisOutcome string `json:"analysis_outcome,omitempty"`
 	// Metrics contains the protocol-neutral procedure complexity metrics
 	// projection. It is intentionally separate from AnalysisMetrics, which is
 	// owned by the diagnostics/analyze command and has different compatibility

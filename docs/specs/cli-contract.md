@@ -323,6 +323,20 @@ or another explicit recovery path rather than saving the uncertain workbook.
 
 `analyze` scans configured source directories without Excel COM for runtime-risk patterns. Its internal procedure-effect summary follows uniquely resolved, reachable project-local calls; ambiguous, unresolved, external, and dynamically bound calls do not establish propagated effects. `VBA203` prefers a matching same-module Push/Pop or Push/Restore helper pair and may use a direct or propagated restore from either same-module alias. A cross-module pair is accepted only when exactly one candidate is a non-private procedure in a standard module; class, document, and UserForm procedures do not establish a receiver-less cross-module pair. Ambiguous or missing pairs remain findings. Batch-only `VBA221` adds one caller-context warning per Application property when a direct resolved callee has a direct `VBA203` leak origin; it names the origin and callee uncertainty but does not repeat a transitive leak at ancestor callers. Batch-only `VBA222` checks public function/property return types, parameters, and custom event parameters against project declarations plus the embedded/generated TypeLib database. Standard modules and `VB_Exposed=True` classes/interfaces are public API surfaces; private or unexposed project types, ambiguous types, and unresolved external types are reported conservatively. Host-required event handlers are excluded. `VBA224` performs conservative procedure-local source-to-sink analysis for non-process APIs and adds optional `data_flow` context. `VBA225` reports confirmed cell-by-cell Excel object-model work inside non-trivial loops, while bulk transfers and statically provable short loops are exempt. `VBA228` reports only definite project-local ByRef type or array-shape mismatches rejected by the VBE; it is unsuppressible and blocks source preflight. `VBA236` owns process-launch safety and adds optional `command_execution` context; unknown origins remain general process-launch risk rather than a confirmed injection claim. `VBA238` reports loop-invariant Excel member-chain resolution that can be hoisted into a cached local, `VBA239` reports procedure-local unsafe SQL construction, `VBA241` reports repeated `ReDim Preserve` copies inside reachable loops, and opt-in `VBA242` reports expensive operations over full-row, full-column, full-sheet, or unbounded `UsedRange` targets. Opt-in `VBA240` indexes module-level mutable state across standard, class, document, and UserForm modules, reports structural lifecycle coupling, and adds informational `analysis_metrics.module_state`; fan-in counts alone do not trigger a finding. It returns top-level `analysis`, optional `analysis_metrics`, and findings with the standard fields and rule-specific contexts. The command returns exit code `1` when one or more findings have `error`, unknown, or empty severity; warning- and information-level findings remain in the output with status `ok` and exit code `0`. Analysis metrics do not affect the exit code.
 
+Standalone `analyze --json` adds a top-level `analysis_outcome` after analysis
+completes. `clean` means zero findings. `findings` means all findings are
+nonblocking. Both use status `ok`, exit code `0`, and `error: null`.
+`blocking_findings` means the existing severity gate failed. It retains status
+`failed`, exit code `1`, and `error.code = "analyze_failed"`. Configuration,
+source preflight, and analysis execution failures omit `analysis_outcome` and
+retain their existing status, exit codes, and error envelopes. Other commands,
+including `check` and `push`, omit the field.
+
+Agents can continue validation on `clean`, review `analysis` on `findings`,
+and address blocking diagnostics before proceeding on `blocking_findings`.
+On a failed run without an outcome, consult `error.code` and the exit code.
+For older xlflow binaries, use the existing envelope and exit code together.
+
 `analyze --performance-log` is an opt-in, developer-facing observability flag.
 It writes line-oriented performance records to stderr and never adds profiling
 data to the `--json` stdout envelope. A record uses the fixed operation name

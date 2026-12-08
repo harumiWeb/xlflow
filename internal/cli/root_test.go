@@ -983,6 +983,9 @@ End Sub
 	if got.Status != output.StatusOK || got.Error != nil {
 		t.Fatalf("warning-only check output = %+v, want status ok without error", got)
 	}
+	if bytes.Contains(stdout.Bytes(), []byte(`"analysis_outcome"`)) {
+		t.Fatalf("check must omit analysis_outcome\n%s", stdout.String())
+	}
 	wantCounts := map[string]int{"lint": len(got.Issues), "analyze": len(got.Analysis)}
 	for name, wantCount := range wantCounts {
 		result, ok := got.Check[name].(map[string]any)
@@ -7472,26 +7475,98 @@ func TestPushDoesNotSuppressBlockingAnalyzeDiagnosticsInline(t *testing.T) {
 	}
 }
 
-func TestAnalyzeCommandReturnsValidationForFindings(t *testing.T) {
-	dir := t.TempDir()
-	cfg := config.Default()
-	if err := config.Write(filepath.Join(dir, config.FileName), cfg); err != nil {
-		t.Fatal(err)
+func TestAnalyzeCommandOutcome(t *testing.T) {
+	cases := []struct {
+		name, body, outcome, errorCode, message, plain string
+		exit                                           int
+	}{
+		{
+			name:    "clean",
+			body:    "Option Explicit\nPublic Sub Run()\n  Debug.Print \"hello\"\nEnd Sub\n",
+			outcome: "clean", plain: "No analysis findings found.", exit: output.ExitSuccess,
+		},
+		{
+			name:    "warning",
+			body:    "Option Explicit\nPublic Sub Run()\n  On Error Resume Next\n  Debug.Print \"one\"\n  Debug.Print \"two\"\n  On Error GoTo 0\nEnd Sub\n",
+			outcome: "findings", plain: "VBA214", exit: output.ExitSuccess,
+		},
+		{
+			name:    "blocking",
+			body:    "Option Explicit\nPublic Sub Run()\n  Dim ws As Worksheet\n  Set ws = ThisWorkbook.Worksheets(1)\n  ws.DisplayGridlines = False\nEnd Sub\n",
+			outcome: "blocking_findings", errorCode: "analyze_failed",
+			message: "analysis finding(s) found", plain: "VBA104", exit: output.ExitValidation,
+		},
+		{
+			name: "missing config", errorCode: "config_error", exit: output.ExitConfig,
+		},
+		{
+			name: "invalid source encoding", body: "\xff",
+			errorCode: "source_encoding_invalid", exit: output.ExitValidation,
+		},
+		{
+			name:      "parser failure",
+			body:      "Option Explicit\nPublic Function Broken(ByVal value As String\nEnd Function\n",
+			errorCode: "analyze_failed", message: "VBA parser reported errors or missing nodes", exit: output.ExitEnvironment,
+		},
 	}
-	src := filepath.Join(dir, "src", "modules")
-	if err := os.MkdirAll(src, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	body := "Option Explicit\nPublic Sub Run()\n  Dim ws As Worksheet\n  Set ws = ThisWorkbook.Worksheets(1)\n  ws.DisplayGridlines = False\nEnd Sub\n"
-	if err := os.WriteFile(filepath.Join(src, "Main.bas"), []byte(body), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	a := &app{cwd: dir}
-	root := a.rootCommand()
-	root.SetArgs([]string{"--json", "analyze"})
-	err := root.Execute()
-	if err == nil || output.ExitCode(err) != output.ExitValidation {
-		t.Fatalf("expected analysis validation failure, got err=%v exit=%d", err, output.ExitCode(err))
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var dir string
+			if tc.body == "" {
+				dir = t.TempDir()
+			} else {
+				dir = writeCLIInlineSuppressionProject(t, "analyze", tc.body)
+			}
+			run := func(args ...string) string {
+				t.Helper()
+				var stdout bytes.Buffer
+				a := &app{cwd: dir, stdout: &stdout, stderr: &bytes.Buffer{}, stdoutTerminal: func() bool { return false }}
+				root := a.rootCommand()
+				root.SetArgs(args)
+				if err := root.Execute(); output.ExitCode(err) != tc.exit {
+					t.Fatalf("analyze exit = %d, want %d (%v)\n%s", output.ExitCode(err), tc.exit, err, stdout.String())
+				}
+				return stdout.String()
+			}
+			raw := run("analyze", "--json")
+			var got struct {
+				Status   string            `json:"status"`
+				Command  string            `json:"command"`
+				Error    *output.Error     `json:"error"`
+				Analysis []analyze.Finding `json:"analysis"`
+				Outcome  json.RawMessage   `json:"analysis_outcome"`
+			}
+			if err := json.Unmarshal([]byte(raw), &got); err != nil {
+				t.Fatalf("decode analyze JSON: %v\n%s", err, raw)
+			}
+			if got.Command != "analyze" {
+				t.Fatalf("command = %q, want analyze", got.Command)
+			}
+			if tc.errorCode == "" {
+				if got.Status != output.StatusOK || got.Error != nil {
+					t.Fatalf("expected status ok and null error\n%s", raw)
+				}
+			} else if got.Status != output.StatusFailed || got.Error == nil || got.Error.Code != tc.errorCode || !strings.Contains(got.Error.Message, tc.message) {
+				t.Fatalf("expected status failed and error %s containing %q\n%s", tc.errorCode, tc.message, raw)
+			}
+			if tc.outcome == "" {
+				if got.Outcome != nil {
+					t.Fatalf("failure returned analysis_outcome\n%s", raw)
+				}
+			} else if string(got.Outcome) != fmt.Sprintf("%q", tc.outcome) {
+				t.Fatalf("analysis_outcome = %s, want %q", got.Outcome, tc.outcome)
+			}
+			hasFindings := tc.outcome == "findings" || tc.outcome == "blocking_findings"
+			if (len(got.Analysis) > 0) != hasFindings || hasBlockingAnalysisFindings(got.Analysis) != (tc.outcome == "blocking_findings") {
+				t.Fatalf("unexpected analysis for outcome %q\n%s", tc.outcome, raw)
+			}
+			if tc.plain != "" {
+				plain := run("analyze")
+				if !strings.Contains(plain, tc.plain) || strings.Contains(plain, "analysis_outcome") {
+					t.Fatalf("expected text containing %q without analysis_outcome\n%s", tc.plain, plain)
+				}
+			}
+		})
 	}
 }
 
@@ -7510,12 +7585,16 @@ func TestPushCommandReturnsValidationForBlockingAnalysisFindings(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	a := &app{cwd: dir}
+	var stdout bytes.Buffer
+	a := &app{cwd: dir, stdout: &stdout}
 	root := a.rootCommand()
 	root.SetArgs([]string{"--json", "push"})
 	err := root.Execute()
 	if err == nil || output.ExitCode(err) != output.ExitValidation {
 		t.Fatalf("expected source validation failure before Excel, got err=%v exit=%d", err, output.ExitCode(err))
+	}
+	if bytes.Contains(stdout.Bytes(), []byte(`"analysis_outcome"`)) {
+		t.Fatalf("push must omit analysis_outcome\n%s", stdout.String())
 	}
 }
 

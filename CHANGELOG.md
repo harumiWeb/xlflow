@@ -6,6 +6,8 @@ All notable changes to xlflow will be documented in this file.
 
 - Scoop or WinGet publishing failures no longer block the GitHub Release
   archives, smoke checks, or attestations.
+- Standalone `xlflow analyze --json` reports `analysis_outcome` after analysis
+  completes, so automation can distinguish blocking findings from command failures.
 
 ## v0.38.0
 
