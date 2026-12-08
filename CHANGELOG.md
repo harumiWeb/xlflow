@@ -4,15 +4,19 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
-- Native Linux `xlflow new` creates an `.xlsm` project from scratch with
-  scaffold VBA embedded and a configurable VBA code page.
+## v0.39.0
 
-- Scoop or WinGet publishing failures no longer block the GitHub Release
-  archives, smoke checks, or attestations.
+- Native Linux `xlflow new` creates an `.xlsm` project from scratch with
+  scaffold VBA embedded without Excel. Use `--code-page` to set the VBA code
+  page. Windows and WSL continue to use Excel for `new`.
 - The Linux installer downloads public GitHub Release assets directly, supports
   exact release tags with `--version`, and verifies checksums from the same tag.
-- Standalone `xlflow analyze --json` reports `analysis_outcome` after analysis
-  completes, so automation can distinguish blocking findings from command failures.
+  `--github-auth` applies only to the GitHub API fallback for older assets.
+- Standalone `xlflow analyze --json` reports `analysis_outcome` as `clean`,
+  `findings`, or `blocking_findings` after analysis completes. Command failures
+  that prevent analysis from completing omit the field. Exit codes are unchanged.
+- Scoop and WinGet publishing run in separate jobs. A package publish failure
+  no longer blocks GitHub Release archives, smoke checks, or attestations.
 
 ## v0.38.0
 
