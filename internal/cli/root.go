@@ -8136,12 +8136,16 @@ func (a *app) analyzeCommand() *cobra.Command {
 			env.AnalysisMetrics = analyzeResult.AnalysisMetrics
 			env.Warnings = analyzeResult.Warnings
 			if hasBlockingAnalysisFindings(findings) {
+				env.AnalysisOutcome = "blocking_findings"
 				env.Status = output.StatusFailed
 				env.Error = &output.Error{Code: "analyze_failed", Message: fmt.Sprintf("%d analysis finding(s) found", len(findings))}
 				return a.write(env, output.ExitValidation)
 			}
 			if len(findings) == 0 {
+				env.AnalysisOutcome = "clean"
 				env.Logs = []string{"no analysis findings found"}
+			} else {
+				env.AnalysisOutcome = "findings"
 			}
 			return a.write(env, output.ExitSuccess)
 		},

@@ -651,7 +651,21 @@ analyzer error.
 
 ## JSON Output Example
 
-Failed `--json` output uses the xlflow envelope plus command-specific fields.
+Standalone `xlflow analyze --json` includes the top-level `analysis_outcome`
+after analysis completes. Scripts and agents can branch on it directly.
+
+| `analysis_outcome`  | Status   | Exit code | How to proceed                                        |
+| ------------------- | -------- | --------- | ----------------------------------------------------- |
+| `clean`             | `ok`     | `0`       | Continue with the next validation step.               |
+| `findings`          | `ok`     | `0`       | Review the nonblocking entries in `analysis`.         |
+| `blocking_findings` | `failed` | `1`       | Resolve the blocking entries in `analysis` and rerun. |
+
+If configuration, source preflight, or analysis execution fails, the field is
+absent. Use `error.code` and the process exit code to diagnose the failure.
+Older versions may also omit the field after completed analysis.
+
+A completed run with blocking findings returns the existing `analyze_failed`
+error code alongside `analysis_outcome`.
 
 ```json
 {
@@ -661,6 +675,7 @@ Failed `--json` output uses the xlflow envelope plus command-specific fields.
     "code": "analyze_failed",
     "message": "1 analysis finding(s) found"
   },
+  "logs": [],
   "analysis": [
     {
       "code": "VBA104",
@@ -671,7 +686,8 @@ Failed `--json` output uses the xlflow envelope plus command-specific fields.
       "line": 12,
       "message": "Known Excel object/member mismatch such as Worksheet.DisplayGridlines."
     }
-  ]
+  ],
+  "analysis_outcome": "blocking_findings"
 }
 ```
 

@@ -6,6 +6,11 @@ install_dir="${XLFLOW_INSTALL_DIR:-$HOME/.local/bin}"
 owner="${XLFLOW_OWNER:-harumiWeb}"
 repo="${XLFLOW_REPO:-xlflow}"
 modify_path="1"
+tag=""
+github_auth="0"
+
+# Keep URL segments and matching rules independent of the user's locale.
+export LC_ALL=C
 
 info() {
   printf '[xlflow] %s\n' "$1"
@@ -28,12 +33,19 @@ Options:
   --no-modify-path    Do not add the install directory to a shell profile
   --owner OWNER       GitHub owner (default: harumiWeb)
   --repo REPO         GitHub repo (default: xlflow)
+  --version TAG       Install an exact release tag (default: latest)
+  --github-auth       Authenticate legacy asset lookup on api.github.com
   -h, --help          Show this help
 
 Environment:
   XLFLOW_INSTALL_DIR  Install directory override
   XLFLOW_OWNER        GitHub owner override
   XLFLOW_REPO         GitHub repo override
+  GH_TOKEN            Token for --github-auth (preferred)
+  GITHUB_TOKEN        Fallback token for --github-auth
+
+Public downloads use GitHub Releases directly. Only a missing standard archive
+triggers the same-tag API lookup for legacy asset names.
 EOF
 }
 
@@ -62,6 +74,18 @@ while [ "$#" -gt 0 ]; do
       repo="$2"
       shift 2
       ;;
+    --version)
+      [ "$#" -ge 2 ] || fail "--version requires a tag, for example v0.38.0"
+      tag="$2"
+      case "$tag" in
+        '' | [!a-zA-Z0-9]* | *[!a-zA-Z0-9._-]*) fail "invalid release tag; use an exact tag such as v0.38.0" ;;
+      esac
+      shift 2
+      ;;
+    --github-auth)
+      github_auth="1"
+      shift
+      ;;
     -h | --help)
       usage
       exit 0
@@ -76,97 +100,174 @@ need_cmd() {
   command -v "$1" >/dev/null 2>&1 || fail "required command not found: $1"
 }
 
-download_to_stdout() {
-  url="$1"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL -H "Accept: application/vnd.github+json" -H "User-Agent: xlflow-install-script" "$url"
-    return
+without_tokens() (
+  unset GH_TOKEN GITHUB_TOKEN
+  "$@"
+)
+
+write_api_credentials() (
+  set +x
+  umask 077
+  token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
+  case "$token" in
+    '') fail "--github-auth requires GH_TOKEN or GITHUB_TOKEN for legacy asset lookup" ;;
+    *[!a-zA-Z0-9_-]*) fail "the GitHub token contains unsupported characters" ;;
+  esac
+  if [ "$downloader" = curl ]; then
+    printf 'Authorization: Bearer %s\n' "$token" >"$tmp_root/auth"
+  else
+    printf 'header = Authorization: Bearer %s\n' "$token" >"$tmp_root/auth"
   fi
-  if command -v wget >/dev/null 2>&1; then
-    wget -qO- --header="Accept: application/vnd.github+json" --header="User-Agent: xlflow-install-script" "$url"
-    return
+)
+
+fetch() {
+  fetch_url="$1"
+  fetch_path="$2"
+  fetch_kind=${3:-asset}
+  fetch_result=0
+  : >"$headers"
+
+  # API URLs are constructed locally. Credentials are read from a private file.
+  if [ "$fetch_kind" = api ] && [ "$github_auth" = "1" ]; then
+    write_api_credentials || release_recovery
   fi
-  fail "curl or wget is required"
+
+  if [ "$downloader" = curl ]; then
+    set -- -q -fsS --proto '=https' -A xlflow-install-script -D "$headers" -o "$fetch_path"
+    if [ "$fetch_kind" = api ]; then
+      set -- "$@" -H 'Accept: application/vnd.github+json'
+      if [ "$github_auth" = "1" ]; then
+        set -- "$@" -H "@$tmp_root/auth"
+      fi
+    else
+      set -- "$@" -L
+    fi
+    without_tokens curl "$@" "$fetch_url" 2>/dev/null || fetch_result=$?
+  else
+    set -- --no-verbose --server-response --user-agent=xlflow-install-script -O "$fetch_path"
+    if [ "$fetch_kind" = api ]; then
+      set -- "$@" --max-redirect=0 --header='Accept: application/vnd.github+json'
+      if [ "$github_auth" = "1" ]; then
+        set -- "$@" --config="$tmp_root/auth"
+      else
+        set -- "$@" --no-config
+      fi
+    else
+      set -- "$@" --no-config
+    fi
+    without_tokens wget "$@" "$fetch_url" 2>"$headers" || fetch_result=$?
+  fi
+  if [ "$fetch_kind" = api ] && [ "$github_auth" = "1" ]; then
+    rm -f "$tmp_root/auth"
+  fi
+
+  http_status=$(awk '
+    { sub(/\r$/, "") }
+    $1 ~ /^HTTP\/[0-9.]+$/ && $2 ~ /^[0-9][0-9][0-9]$/ { status = $2 }
+    END { print status }
+  ' "$headers")
+  [ "$fetch_result" = "0" ] && [ "$http_status" = "200" ]
 }
 
-download_to_file() {
-  url="$1"
-  path="$2"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fL -H "User-Agent: xlflow-install-script" -o "$path" "$url"
-    return
-  fi
-  if command -v wget >/dev/null 2>&1; then
-    wget -qO "$path" --header="User-Agent: xlflow-install-script" "$url"
-    return
-  fi
-  fail "curl or wget is required"
+tag_from_archive_redirect() {
+  awk -v base="$release_root/download/" -v name="$archive_name" '
+    { sub(/\r$/, "") }
+    $1 ~ /^HTTP\/[0-9.]+$/ { redirect = ($2 ~ /^30[12378]$/) }
+    redirect && tolower($1) == "location:" {
+      url = $2
+      if (substr(url, 1, 1) == "/") url = "https://github.com" url
+      if (tolower(substr(url, 1, length(base))) != tolower(base)) exit
+      rest = substr(url, length(base) + 1)
+      if (split(rest, parts, "/") == 2 && parts[1] ~ /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/ && parts[2] == name) {
+        print parts[1]
+      }
+      exit
+    }
+  ' "$headers"
 }
 
-select_linux_asset_url() {
-  release_json="$1"
-  preferred=$(printf '%s\n' "$release_json" |
-    sed -n 's/.*"browser_download_url":[[:space:]]*"\([^"]*xlflow_linux_x86_64\.tar\.gz\)".*/\1/p' |
-    head -n 1)
-  if [ -n "$preferred" ]; then
-    printf '%s\n' "$preferred"
-    return
-  fi
-
-  fallback=$(printf '%s\n' "$release_json" |
-    sed -n 's/.*"browser_download_url":[[:space:]]*"\([^"]*\)".*/\1/p' |
-    grep -Ei 'linux.*(x86_64|amd64).*\.tar\.gz$' |
-    head -n 1 || true)
-  if [ -n "$fallback" ]; then
-    printf '%s\n' "$fallback"
-    return
-  fi
-
-  fail "could not find a Linux x64 tar.gz asset in the latest release"
+select_legacy_archive_name() {
+  awk -v base="$release_root/download/" -v tag="$tag" -v standard="$standard_archive" '
+    {
+      line = $0
+      while (match(line, /"browser_download_url"[[:space:]]*:[[:space:]]*"[^"]+"/)) {
+        field = substr(line, RSTART, RLENGTH)
+        line = substr(line, RSTART + RLENGTH)
+        split(field, quoted, "\"")
+        url = quoted[4]
+        rest = substr(url, length(base) + 1)
+        name = substr(rest, length(tag) + 2)
+        if (tolower(substr(url, 1, length(base))) == tolower(base) &&
+            substr(rest, 1, length(tag) + 1) == tag "/" &&
+            name ~ /^[a-zA-Z0-9][a-zA-Z0-9._-]*\.tar\.gz$/ &&
+            tolower(name) ~ /linux.*(x86_64|amd64)/ && name != standard) {
+          print name
+          exit
+        }
+      }
+    }
+  ' "$tmp_root/release.json"
 }
 
-select_linux_checksums_url() {
-  release_json="$1"
-  url=$(printf '%s\n' "$release_json" |
-    sed -n 's/.*"browser_download_url":[[:space:]]*"\([^"]*checksums-linux\.txt\)".*/\1/p' |
-    head -n 1)
-  if [ -n "$url" ]; then
-    printf '%s\n' "$url"
-    return
-  fi
+download_failure() {
+  case "$http_status" in
+    403 | 429) reason="HTTP $http_status (access denied or rate limited)" ;;
+    404) reason="HTTP 404 (asset or release not found)" ;;
+    '') reason="no HTTP response (downloader exit $fetch_result)" ;;
+    *) reason="HTTP $http_status (downloader exit $fetch_result)" ;;
+  esac
+  printf '[xlflow] ERROR: %s for %s (release %s)\n' "$reason" "$1" "${tag:-latest, tag unresolved}" >&2
+  case "$fetch_kind:$http_status:$github_auth" in
+    api:403:0 | api:429:0)
+      printf '%s\n' 'To retry legacy asset lookup with authentication, set GH_TOKEN or GITHUB_TOKEN and add --github-auth.' >&2
+      ;;
+  esac
+  release_recovery
+}
 
-  url=$(printf '%s\n' "$release_json" |
-    sed -n 's/.*"browser_download_url":[[:space:]]*"\([^"]*checksums\.txt\)".*/\1/p' |
-    head -n 1)
-  if [ -n "$url" ]; then
-    printf '%s\n' "$url"
-    return
+release_recovery() {
+  retry_tag=${tag:-TAG}
+  printf '%s\n' \
+    "Release page: $release_url" \
+    "Archive: $download_root/$archive_name" \
+    "Checksums: $download_root/checksums-linux.txt" \
+    "Older releases: $download_root/checksums.txt (only if checksums-linux.txt is missing)" \
+    "For manual installation, download the archive and checksum file from one tag. Run sha256sum $archive_name and compare the hash with the exact filename entry before extracting." \
+    "Retry with: sh install-xlflow.sh --version $retry_tag" >&2
+  if [ -z "$tag" ]; then
+    printf '%s\n' 'Replace TAG with an exact tag from the release page.' >&2
   fi
-
-  fail "could not find checksums-linux.txt or checksums.txt in the latest release"
+  printf '%s\n' 'Repeat any custom installer options on retry.' >&2
+  exit 1
 }
 
 verify_checksum() {
-  archive_path="$1"
-  archive_name="$2"
-  checksums_url="$3"
+  checksums_path="$tmp_root/checksums"
+  checksums_url="$download_root/checksums-linux.txt"
+  if ! fetch "$checksums_url" "$checksums_path"; then
+    [ "$http_status" = "404" ] || download_failure "$checksums_url"
+    checksums_url="$download_root/checksums.txt"
+    fetch "$checksums_url" "$checksums_path" || download_failure "$checksums_url"
+  fi
 
-  checksums_path=$(mktemp)
-  download_to_file "$checksums_url" "$checksums_path"
-
-  expected=$(awk -v name="$archive_name" '$2 == name || $2 == "*" name { print $1; exit }' "$checksums_path")
-  rm -f "$checksums_path"
-  [ -n "$expected" ] || fail "could not find checksum for $archive_name"
+  expected=$(awk -v name="$archive_name" '
+    { sub(/\r$/, "") }
+    $2 == name || $2 == "*" name { count++; hash = $1 }
+    END {
+      if (count == 1 && length(hash) == 64 && hash ~ /^[[:xdigit:]]+$/) print tolower(hash)
+    }
+  ' "$checksums_path")
+  [ -n "$expected" ] || fail "missing or invalid SHA-256 entry for $archive_name in $checksums_url"
 
   if command -v sha256sum >/dev/null 2>&1; then
-    actual=$(sha256sum "$archive_path" | awk '{print $1}')
+    actual=$(sha256sum <"$archive_path")
   elif command -v shasum >/dev/null 2>&1; then
-    actual=$(shasum -a 256 "$archive_path" | awk '{print $1}')
+    actual=$(shasum -a 256 <"$archive_path")
   else
     fail "sha256sum or shasum is required for checksum verification"
   fi
 
-  [ "$actual" = "$expected" ] || fail "checksum verification failed for $archive_name"
+  [ "${actual%% *}" = "$expected" ] || fail "checksum verification failed for $archive_name against $checksums_url"
   info "Verified checksum for $archive_name"
 }
 
@@ -244,26 +345,76 @@ install_xlflow() {
   need_cmd find
   need_cmd mktemp
 
-  api_url="https://api.github.com/repos/$owner/$repo/releases/latest"
-  release_url="https://github.com/$owner/$repo/releases/latest"
+  case "$owner" in
+    *[!a-zA-Z0-9-]*) fail "invalid GitHub owner" ;;
+  esac
+  case "$repo" in
+    . | .. | *[!a-zA-Z0-9._-]*) fail "invalid GitHub repo" ;;
+  esac
+  if command -v curl >/dev/null 2>&1; then
+    downloader=curl
+  elif command -v wget >/dev/null 2>&1; then
+    downloader=wget
+  else
+    fail "curl or wget is required"
+  fi
+
+  release_root="https://github.com/$owner/$repo/releases"
+  release_url="$release_root/latest"
+  download_root="$release_root/latest/download"
   tmp_root=$(mktemp -d)
 
   cleanup() {
     rm -rf "$tmp_root"
   }
-  trap cleanup EXIT INT TERM
+  trap cleanup EXIT
+  trap 'exit 1' INT TERM
 
-  info "Fetching latest release metadata from $api_url"
-  release_json=$(download_to_stdout "$api_url")
-  asset_url=$(select_linux_asset_url "$release_json")
-  checksums_url=$(select_linux_checksums_url "$release_json")
+  headers="$tmp_root/headers"
+  standard_archive=xlflow_linux_x86_64.tar.gz
+  archive_name="$standard_archive"
   archive_path="$tmp_root/xlflow-linux.tar.gz"
   extract_dir="$tmp_root/extract"
-  archive_name=$(basename "$asset_url")
 
-  info "Downloading $archive_name"
-  download_to_file "$asset_url" "$archive_path"
-  verify_checksum "$archive_path" "$archive_name" "$checksums_url"
+  if [ -n "$tag" ]; then
+    download_root="$release_root/download/$tag"
+  fi
+  archive_url="$download_root/$archive_name"
+  info "Downloading $archive_url"
+  archive_received=0
+  if fetch "$archive_url" "$archive_path"; then
+    archive_received=1
+  fi
+
+  # The asset CDN URL does not contain the release tag. Read the GitHub
+  # redirect before any other request, including on a missing archive.
+  if [ -z "$tag" ]; then
+    tag=$(tag_from_archive_redirect)
+    if [ -z "$tag" ]; then
+      [ "$archive_received" = "1" ] || download_failure "$archive_url"
+      printf '%s\n' '[xlflow] ERROR: could not resolve the release tag from the latest archive redirect' >&2
+      release_recovery
+    fi
+  fi
+  release_url="$release_root/tag/$tag"
+  download_root="$release_root/download/$tag"
+
+  if [ "$archive_received" = "0" ]; then
+    [ "$http_status" = "404" ] || download_failure "$archive_url"
+    api_url="https://api.github.com/repos/$owner/$repo/releases/tags/$tag"
+    info "Standard archive missing for $tag. Looking up legacy assets."
+    fetch "$api_url" "$tmp_root/release.json" api || download_failure "$api_url"
+    legacy_archive=$(select_legacy_archive_name)
+    if [ -z "$legacy_archive" ]; then
+      http_status=404
+      download_failure "$download_root/$archive_name"
+    fi
+    archive_name="$legacy_archive"
+    archive_url="$download_root/$archive_name"
+    info "Downloading $archive_url"
+    fetch "$archive_url" "$archive_path" || download_failure "$archive_url"
+  fi
+  verify_checksum
 
   info "Extracting archive"
   mkdir -p "$extract_dir"
@@ -283,7 +434,7 @@ install_xlflow() {
   ensure_path_profile
 
   info "Verifying installation"
-  "$install_dir/xlflow" version
+  without_tokens "$install_dir/xlflow" version
 
   info "Install complete."
   info "Saved-workbook setup: https://harumiweb.github.io/xlflow/guides/linux-saved-workbook"

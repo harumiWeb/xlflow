@@ -190,6 +190,15 @@ specialized reference when its task changes command selection, inputs, or proof.
 
 ## Validation Decisions
 
+For standalone `xlflow analyze --json`, read the final `analysis_outcome`.
+With `clean`, continue to the remaining validation steps. With `findings`,
+review the nonblocking `analysis` results. With `blocking_findings`, address
+the blocking diagnostics and rerun analysis before importing the source. On a
+failed run with the field absent, inspect `error.code` and the exit code, then
+resolve the configuration, preflight, or execution problem and rerun analysis.
+On older xlflow versions, use the status, error code, exit code, and analysis
+payload together.
+
 Use the smallest proof that exercises the requested behavior, then expand it:
 
 - Select a focused existing test when one covers the changed behavior.
