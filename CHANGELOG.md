@@ -4,6 +4,9 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Native Linux `xlflow new` creates an `.xlsm` project from scratch with
+  scaffold VBA embedded and a configurable VBA code page.
+
 - Scoop or WinGet publishing failures no longer block the GitHub Release
   archives, smoke checks, or attestations.
 

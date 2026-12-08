@@ -95,6 +95,16 @@ func New(cwd, workbookName string, createWorkbook WorkbookCreator) (InitResult, 
 	if createWorkbook == nil {
 		return InitResult{}, errors.New("workbook creator is required")
 	}
+	return stageNew(cwd, workbookName, createWorkbook)
+}
+
+// StageNewSources prepares the project in a private staging directory. Its
+// caller must build the workbook at the returned path before publication.
+func StageNewSources(stage, workbookName string) (InitResult, error) {
+	return stageNew(stage, workbookName, nil)
+}
+
+func stageNew(cwd, workbookName string, createWorkbook WorkbookCreator) (InitResult, error) {
 	name, err := normalizeWorkbookName(workbookName)
 	if err != nil {
 		return InitResult{}, err
@@ -143,8 +153,10 @@ func createScaffold(cwd, destPath, name string, createWorkbook WorkbookCreator, 
 		result.Created = append(result.Created, filepath.ToSlash(rel(cwd, dir)))
 	}
 
-	if err := createWorkbook(destPath); err != nil {
-		return result, err
+	if createWorkbook != nil {
+		if err := createWorkbook(destPath); err != nil {
+			return result, err
+		}
 	}
 	result.Workbook = filepath.ToSlash(rel(cwd, destPath))
 	result.Created = append(result.Created, result.Workbook)

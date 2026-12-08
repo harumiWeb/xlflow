@@ -80,15 +80,16 @@ func TestPushHelpAndCapabilitiesUseHostDefault(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			start := strings.Index(rootHelp, "Saved workbook and VBA source workflows:")
+			start := strings.Index(rootHelp, "File-based workbook and VBA source workflows:")
 			windows := strings.Index(rootHelp, "Windows Excel commands:")
 			if nativeLinux && (start < 0 || windows <= start ||
 				!strings.Contains(rootHelp[start:windows], "  pack ") ||
 				!strings.Contains(rootHelp[start:windows], "  init ") ||
-				!strings.Contains(rootHelp[windows:], "  new ") ||
+				!strings.Contains(rootHelp[start:windows], "  new ") ||
+				strings.Contains(rootHelp[windows:], "  new ") ||
 				strings.Contains(rootHelp[windows:], "  init ") ||
 				!strings.Contains(rootHelp, "xlflow init <workbook.xlsm>") ||
-				!strings.Contains(rootHelp, "xlflow docs show linux-saved-workbook")) {
+				!strings.Contains(rootHelp, "xlflow docs show start-project")) {
 				t.Fatalf("unexpected Linux command discovery:\n%s", rootHelp)
 			}
 			if !nativeLinux && (start >= 0 || windows >= 0) {
@@ -107,6 +108,19 @@ func TestPushHelpAndCapabilitiesUseHostDefault(t *testing.T) {
 			push := env.Capabilities.Commands["push"]
 			if push.DefaultBackend != want || push.Backends["file"].RequiresExcel || !push.Backends["excel"].RequiresExcel {
 				t.Fatalf("push capability = %#v, want default %q", push, want)
+			}
+			create := env.Capabilities.Commands["new"]
+			if nativeLinux {
+				if create.RequiresExcel || create.DefaultBackend != "file" || create.ResourceScope != coordination.ResourceSourceTree ||
+					!create.RetryableWhenBusy || create.RecoveryBehavior != coordination.RecoveryNotApplicable {
+					t.Fatalf("native Linux new capability = %#v", create)
+				}
+			} else if !create.RequiresExcel || create.ResourceScope != coordination.ResourceWorkbook {
+				t.Fatalf("Excel new capability = %#v", create)
+			}
+			newHelp, err := executeDocsTestCommand(t, "new", "--help")
+			if err != nil || strings.Contains(newHelp, "--code-page") != nativeLinux {
+				t.Fatalf("unexpected new help: %v\n%s", err, newHelp)
 			}
 			if len(env.Capabilities.Commands) != len(coordination.PublicCapabilities().Commands) {
 				t.Fatal("capabilities command inventory differs from registry")

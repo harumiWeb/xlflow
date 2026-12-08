@@ -72,7 +72,7 @@ func coordinationCommandName(cmd *cobra.Command) string {
 	return strings.TrimSpace(strings.TrimPrefix(cmd.CommandPath(), "xlflow"))
 }
 
-func (a *app) wrapCoordinatedLeaves(root *cobra.Command) {
+func (a *app) wrapCoordinatedLeaves(root *cobra.Command, nativeLinux bool) {
 	var walk func(*cobra.Command)
 	walk = func(command *cobra.Command) {
 		for _, child := range command.Commands() {
@@ -82,7 +82,7 @@ func (a *app) wrapCoordinatedLeaves(root *cobra.Command) {
 			return
 		}
 		descriptor, err := coordination.LookupCLI(command.CommandPath())
-		if err != nil || !requiresWorkbookLease(descriptor.Policy) {
+		if err != nil || !requiresWorkbookLease(descriptor.Policy) || (nativeLinux && descriptor.ID == "new") {
 			return
 		}
 		original := command.RunE

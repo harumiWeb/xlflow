@@ -4,11 +4,30 @@ Use a new directory for each project.
 
 ## Native Linux
 
-If the workbook is open in Excel, save and close it first. Place your saved
-`.xlsm` in the new project directory and run
-`xlflow init Existing.xlsm --json`, using the workbook's actual filename.
-It creates a work copy under `build/` and exports VBA into `src/`. Run
-`xlflow docs show linux-saved-workbook` for the edit and publish steps.
+For a new project, run `xlflow new Example --json` in an empty directory.
+It creates `xlflow.toml`, UTF-8 VBA source, and `build/Example.xlsm` with
+the scaffold VBA embedded. Omit the name for `Book.xlsm`. The VBA project
+code page defaults to 1252. Use `--code-page 932` for Japanese VBA text.
+
+```sh
+xlflow module new Greeting --type standard --json
+# Edit src/modules/Greeting.bas.
+xlflow lint --json
+xlflow push --backend file --json
+xlflow pack --blank --out Deliverable.xlsm --json
+```
+
+File push updates the work copy. Blank pack produces a separate workbook
+with the fixed ThisWorkbook and Sheet1 layout. If you supply document modules
+manually, their filenames identify them. Use `src/workbook/ThisWorkbook.bas`
+and `src/workbook/Sheet1.bas`. To inspect the embedded code, run
+`xlflow init /path/to/Deliverable.xlsm --json` in another empty directory.
+Compile and run the macros separately in Windows desktop Excel.
+
+For an existing supported `.xlsm`, save and close it in Excel, then run
+`xlflow init Existing.xlsm --json` in a fresh project directory. It leaves
+the input unchanged, copies it under `build/`, and extracts VBA into `src/`.
+See `xlflow docs show linux-saved-workbook` for this workflow.
 
 ## Windows Excel or WSL with Windows delegation
 
