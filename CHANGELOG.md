@@ -8,6 +8,8 @@ All notable changes to xlflow will be documented in this file.
   archives, smoke checks, or attestations.
 - The Linux installer downloads public GitHub Release assets directly, supports
   exact release tags with `--version`, and verifies checksums from the same tag.
+- Standalone `xlflow analyze --json` reports `analysis_outcome` after analysis
+  completes, so automation can distinguish blocking findings from command failures.
 
 ## v0.38.0
 
