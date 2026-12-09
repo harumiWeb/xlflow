@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Updated packaging dependencies to patched glob 14.0.2, minimatch 11.0.1,
+- Updated packaging dependencies to patched glob 14.0.2, minimatch 11.0.10,
   and qs 6.16.1.
 
 ## v0.14.0
