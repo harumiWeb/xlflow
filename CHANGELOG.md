@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Clarified generated `[pack.blank].code_page` comments: blank generation selects
+  a fresh VBA project's encoding; later configuration edits do not change saved
+  workbook encoding, and file-backend push uses the workbook's embedded code page.
+
 ## v0.39.0
 
 - Native Linux `xlflow new` creates an `.xlsm` project from scratch with

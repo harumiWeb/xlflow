@@ -169,6 +169,47 @@ func TestBlankPackCodePageDefaultsAndRoundTrip(t *testing.T) {
 	}
 }
 
+func TestUpdateBlankCodePagePreservesGeneratedGuidance(t *testing.T) {
+	for _, newline := range []string{"\n", "\r\n"} {
+		t.Run(strconv.Quote(newline), func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, FileName)
+			if err := Write(path, Default()); err != nil {
+				t.Fatal(err)
+			}
+			body, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			original := "# user's project notes\n" + strings.Replace(strings.TrimRight(string(body), "\n")+"\n", "[pack.blank]\n", "[pack.blank]\n# keep this encoding note\n", 1)
+			original = strings.ReplaceAll(original, "\n", newline)
+			if err := os.WriteFile(path, []byte(original), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			for _, codePage := range []uint16{1252, 932, 1252} {
+				if err := UpdateBlankCodePage(path, codePage); err != nil {
+					t.Fatal(err)
+				}
+				updated, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := strings.Replace(original, "code_page = 1252", "code_page = "+strconv.Itoa(int(codePage)), 1)
+				if string(updated) != want {
+					t.Fatalf("code-page update changed other config text:\n%s", updated)
+				}
+				loaded, err := Load(dir)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if loaded.Pack.Blank.CodePage != codePage {
+					t.Fatalf("code page = %d, want %d", loaded.Pack.Blank.CodePage, codePage)
+				}
+			}
+		})
+	}
+}
+
 func TestPackUserFormTopologyDefaultsAndRoundTrip(t *testing.T) {
 	cfg := Default()
 	if cfg.Pack.UserFormTopology != "template" {

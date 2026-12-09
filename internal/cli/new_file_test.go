@@ -43,6 +43,7 @@ func TestNativeLinuxNewRoundTrip(t *testing.T) {
 			if err != nil || cfg.Excel.Path != workbook || cfg.Pack.Blank.CodePage != tc.codePage {
 				t.Fatalf("config workbook = %q, code page = %d, err = %v", cfg.Excel.Path, cfg.Pack.Blank.CodePage, err)
 			}
+			assertBlankCodePageGuidance(t, dir)
 			if tc.name == "Japanese" {
 				if _, err := os.Stat(filepath.Join(dir, ".agents/skills/xlflow/SKILL.md")); err != nil {
 					t.Fatal(err)
@@ -51,6 +52,11 @@ func TestNativeLinuxNewRoundTrip(t *testing.T) {
 
 			bootstrap := t.TempDir()
 			runNewWorkflowCommand(t, bootstrap, "init", filepath.Join(dir, workbook))
+			assertBlankCodePageGuidance(t, bootstrap)
+			imported, err := config.Load(bootstrap)
+			if err != nil || imported.Pack.Blank.CodePage != tc.codePage {
+				t.Fatalf("init code page = %d, want %d, err = %v", imported.Pack.Blank.CodePage, tc.codePage, err)
+			}
 			for _, path := range []string{"src/modules/Main.bas", "src/workbook/ThisWorkbook.bas", "src/workbook/Sheet1.bas"} {
 				for _, root := range []string{dir, bootstrap} {
 					if code := readNewSource(t, root, path); !strings.Contains(code, "Option Explicit") {
@@ -86,6 +92,24 @@ func TestNativeLinuxNewRoundTrip(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func assertBlankCodePageGuidance(t *testing.T, root string) {
+	t.Helper()
+	text := readNewSource(t, root, config.FileName)
+	for _, line := range []string{
+		"# VBA project code page when generating a blank workbook (`xlflow pack --blank`).",
+		"# Native Linux `new --code-page` selects the initial workbook's code page.",
+		"# Changing this later does not change a saved workbook's encoding.",
+		"# `push --backend file` uses the code page embedded in the existing workbook.",
+		"# For a different code page, use `pack --blank` to generate a separate fresh artifact.",
+		"# Blank generation requires only ThisWorkbook and Sheet1 document modules;",
+		"# it does not convert or replace an arbitrary existing workbook.",
+	} {
+		if !strings.Contains(text, line+"\n") {
+			t.Fatalf("emitted config missing standalone guidance %q", line)
+		}
 	}
 }
 
