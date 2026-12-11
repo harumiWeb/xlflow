@@ -7,6 +7,8 @@ All notable changes to xlflow will be documented in this file.
 - Complete source module names while typing and offer accessible constants,
   variables and Enum members after a module qualifier. Separate Call, value
   and As-type candidates, including qualified UDTs, using current editor buffers.
+  Preserve Enum qualifiers and the type namespace under value shadowing, and
+  keep constants without an access modifier private to their source module.
 
 - Clarified generated `[pack.blank].code_page` comments: blank generation selects
   a fresh VBA project's encoding; later configuration edits do not change saved

@@ -98,4 +98,14 @@ func TestCompletionSourceQualifiersIncrementalOverlay(t *testing.T) {
 		t.Fatal(err)
 	}
 	complete(1, 21, "FRESH_VALUE", protocol.CompletionItemKindConstant)
+	uri = protocol.DocumentUri(libURI)
+	self := "Attribute VB_Name = \"ModTools\"\nPublic Type PublicRecord\nValue As Long\nEnd Type\nSub Probe(ByVal ModTools As Variant)\n    Dim rec As ModTools.PublicR\nEnd Sub\n"
+	if _, err := s.docs.change(libURI, self); err != nil {
+		t.Fatal(err)
+	}
+	complete(5, len("    Dim rec As ModTools.PublicR"), "PublicRecord", protocol.CompletionItemKindStruct)
+	if _, err := s.docs.change(libURI, strings.ReplaceAll(self, "ModTools.PublicR", "ModT")); err != nil {
+		t.Fatal(err)
+	}
+	complete(5, len("    Dim rec As ModT"), "ModTools", protocol.CompletionItemKindModule)
 }

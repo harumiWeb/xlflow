@@ -149,7 +149,7 @@ func (a Analyzer) sourceQualifierCompletions(doc Document, pos Position, open []
 	} else if len(parts) != 1 {
 		return nil, false, nil
 	}
-	syms, err := a.interactiveWorkspaceSymbolsQuery(doc, pos, open, WorkspaceSymbolQuery{Text: receiver, Mode: WorkspaceSymbolQueryExact})
+	syms, err := a.interactiveWorkspaceSymbolsQuery(doc, pos, open, WorkspaceSymbolQuery{Text: receiver, Mode: WorkspaceSymbolQueryExact, TypeNamespace: binding == sourceMemberType || binding == sourceMemberNew})
 	if err != nil {
 		return nil, false, err
 	}

@@ -26,6 +26,8 @@ offered, although the same Enum remains available unqualified in type positions.
 Private declarations are visible only within their source module, including
 self-qualified access. Enum members inherit the Enum's visibility and are not
 procedure locals merely because their declaration has a `parent`.
+An omitted access modifier on Const means Private; the Go symbol extractor
+normalizes that default so completion and the inspect-backed Modules panel agree.
 
 Value binding respects local/parameter and enclosing-module shadowing before
 project module qualifiers. Type binding has its own namespace: a local variable
@@ -61,6 +63,8 @@ default visibility. Alongside procedures, it displays top-level Const, Enum and
 UDT declarations. Enum members are children of their Enum. All declarations
 navigate to the CLI-provided file, line and column and have a separate context
 without Run/Test actions. UDT fields are not independently parsed by the client.
+The panel converts the CLI's UTF-8 byte column to a UTF-16 editor position using
+the source line, including declarations after non-ASCII constant initializers.
 
 The focused Extension Host test uses a freshly built executable:
 

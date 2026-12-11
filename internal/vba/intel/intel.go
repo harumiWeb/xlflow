@@ -58,6 +58,8 @@ type WorkspaceSymbolQuery struct {
 	Interactive  bool
 	DocumentPath string
 	Procedure    string
+	// TypeNamespace preserves declarations independently of local value shadowing.
+	TypeNamespace bool
 	// RequestPosition identifies the editor position that selected Procedure.
 	// Interactive providers use it to disambiguate procedures that share a
 	// name, such as Property Get/Let/Set accessors.
@@ -4222,7 +4224,7 @@ func (a Analyzer) typeCompletions(prefix string, replaceRange Range, doc Documen
 			ReplaceRange: &replace,
 		})
 	}
-	syms, err := a.interactiveWorkspaceSymbolsQuery(doc, replaceRange.End, open, WorkspaceSymbolQuery{Text: prefix, Mode: WorkspaceSymbolQueryPrefix})
+	syms, err := a.interactiveWorkspaceSymbolsQuery(doc, replaceRange.End, open, WorkspaceSymbolQuery{Text: prefix, Mode: WorkspaceSymbolQueryPrefix, TypeNamespace: true})
 	if err != nil {
 		return nil, err
 	}
@@ -4532,7 +4534,7 @@ func (a Analyzer) valueRHSCompletions(prefix string, replaceRange Range, doc Doc
 		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) || !completionMatches(sym.Name, prefix) {
 			continue
 		}
-		if !valueRHSCompletionSymbol(sym) && !standardModuleQualifier(sym) {
+		if !valueRHSCompletionSymbol(sym) && !standardModuleQualifier(sym) && !strings.EqualFold(sym.Kind, "enum") {
 			continue
 		}
 		replace := replaceRange

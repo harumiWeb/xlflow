@@ -45,10 +45,10 @@ func (a Analyzer) LightweightDocumentSymbols(doc Document, query WorkspaceSymbol
 		// already have its local match without opening the procedure fragment.
 		// Remove same-document module declarations first to preserve local
 		// shadowing for hover and type inference as well as definition lookup.
-		if query.Mode == WorkspaceSymbolQueryExact || query.Mode == WorkspaceSymbolQueryPrefix || query.Mode == WorkspaceSymbolQueryContains {
+		if !query.TypeNamespace && (query.Mode == WorkspaceSymbolQueryExact || query.Mode == WorkspaceSymbolQueryPrefix || query.Mode == WorkspaceSymbolQueryContains) {
 			out = dropShadowedInteractiveSymbols(out, filterLocalInteractiveSymbols(out, query), doc)
 		}
-		if !foreignQualified && interactiveQueryNeedsLocals(query, out, doc) {
+		if !query.TypeNamespace && !foreignQualified && interactiveQueryNeedsLocals(query, out, doc) {
 			module := interactiveModuleName(idx, doc)
 			locals, ok := a.localInteractiveSymbols(doc, query, module)
 			if !ok {

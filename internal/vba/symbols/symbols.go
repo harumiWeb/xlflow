@@ -966,6 +966,9 @@ func (e *extractor) constSymbols(node *tree_sitter.Node, parentProc string) {
 		}
 		sym := e.symbolFromNode(child, "const", parentProc)
 		sym.Visibility = visibilityText(node, e.source)
+		if sym.Visibility == "" {
+			sym.Visibility = "Private"
+		}
 		sym.Signature = firstLine(node.Utf8Text(e.source))
 		sym.ReturnType = typeText(child, e.source)
 		e.attachDocumentation(&sym, "variable")

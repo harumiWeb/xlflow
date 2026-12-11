@@ -22,6 +22,8 @@ Public Sub RunTask()
 End Sub
 Public Function GetValue() As Long
 End Function
+Const IMPLICIT_SECRET As Long = 9
+Public Const Label As String = "日本", Other As Long = 2
 `;
 
 export function runModuleDeclarationAssertions(): void {
@@ -76,6 +78,9 @@ export async function run(): Promise<void> {
     vscode.extensions.getExtension("ed2c27e6-6563-6407-a650-31eef08e0f25.xlflow-vscode");
   assert.ok(extension);
   await extension.activate();
+  // Activation may precede fixture creation when this extension auto-starts.
+  // Restart after writing the files so initial discovery sees both modules.
+  await vscode.commands.executeCommand("xlflow.restartLanguageServer");
   const document = await vscode.workspace.openTextDocument(uri);
   assert.strictEqual(document.languageId, "vba");
   const editor = await vscode.window.showTextDocument(document);
@@ -122,10 +127,11 @@ export async function run(): Promise<void> {
     for (const [text, want, absent] of [
       ["Call Mo", ["ModTools"], []],
       ["x = Mo", ["ModTools"], []],
+      ["x = PublicM", ["PublicMode"], []],
       [
         "x = ModTools.",
         ["PUBLIC_VALUE", "ModeOne", "GetValue"],
-        ["RunTask", "PublicRecord", "SECRET_VALUE"],
+        ["RunTask", "PublicRecord", "SECRET_VALUE", "IMPLICIT_SECRET"],
       ],
       ["Call ModTools.", ["RunTask", "GetValue"], ["PUBLIC_VALUE", "PublicMode"]],
       ["Dim rec As ModTools.", ["PublicRecord"], ["PublicMode", "RunTask"]],
@@ -253,12 +259,12 @@ export async function run(): Promise<void> {
       const module = modules.find((node) => node.kind === "module" && node.name === "ModTools");
       assert.ok(module);
       const children = provider.getChildren(module);
-      for (const name of ["PUBLIC_VALUE", "PublicMode", "PublicRecord"]) {
+      for (const name of ["PUBLIC_VALUE", "PublicMode", "PublicRecord", "Other"]) {
         const declaration = children.find(
           (node) => node.kind === "declaration" && node.name === name,
         );
         assert.ok(declaration && declaration.kind === "declaration");
-        const item = provider.getTreeItem(declaration);
+        const item = await provider.getTreeItem(declaration);
         assert.strictEqual(item.contextValue, "xlflow.declaration");
         assert.strictEqual(item.command?.command, "vscode.open");
         await vscode.commands.executeCommand(item.command!.command, ...item.command!.arguments!);
@@ -272,8 +278,19 @@ export async function run(): Promise<void> {
         );
         assert.strictEqual(
           vscode.window.activeTextEditor?.selection.active.character,
-          declaration.column - 1,
+          name === "Other"
+            ? vscode.window
+                .activeTextEditor!.document.lineAt(declaration.line - 1)
+                .text.indexOf("Other")
+            : declaration.column - 1,
         );
+        evidence.push({
+          surface: "declaration navigation",
+          name,
+          cliByteColumn: declaration.column,
+          editorLine: vscode.window.activeTextEditor!.selection.active.line,
+          editorCharacter: vscode.window.activeTextEditor!.selection.active.character,
+        });
         if (name === "PublicMode") {
           const members = provider.getChildren(declaration);
           assert.deepStrictEqual(
@@ -281,14 +298,17 @@ export async function run(): Promise<void> {
             ["ModeOne", "ModeTwo"],
           );
           const member = members[0];
-          const item = provider.getTreeItem(member);
+          const item = await provider.getTreeItem(member);
           await vscode.commands.executeCommand(item.command!.command, ...item.command!.arguments!);
           assert.strictEqual(vscode.window.activeTextEditor?.selection.active.line, 5);
           assert.strictEqual(vscode.window.activeTextEditor?.selection.active.character, 4);
         }
       }
       assert.ok(
-        !children.some((node) => node.kind === "declaration" && node.name === "SECRET_VALUE"),
+        !children.some(
+          (node) =>
+            node.kind === "declaration" && ["SECRET_VALUE", "IMPLICIT_SECRET"].includes(node.name),
+        ),
       );
       evidence.push({
         surface: "Extension Host tree provider and navigation",

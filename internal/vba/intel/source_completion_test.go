@@ -10,6 +10,7 @@ import (
 const completionModuleSource = `Attribute VB_Name = "ModTools"
 Option Explicit
 Public Const PUBLIC_VALUE As Long = 7
+Const IMPLICIT_SECRET As Long = 9
 Private Const SECRET_VALUE As Long = 8
 Public SharedValue As Long
 Public Enum PublicMode
@@ -53,6 +54,9 @@ func TestSourceQualifierCompletionContexts(t *testing.T) {
 		{line: "mOd", want: []string{"ModTools"}},
 		{line: "Call Mo", want: []string{"ModTools"}},
 		{line: "x = Mo", want: []string{"ModTools"}},
+		{line: "x = PublicM", want: []string{"PublicMode"}},
+		{line: "x = IMPLICIT", absent: []string{"IMPLICIT_SECRET"}},
+		{line: "x = ModTools.IMPLICIT", absent: []string{"IMPLICIT_SECRET"}},
 		{line: "Dim rec As Mo", want: []string{"ModTools"}},
 		{line: "Set obj = New Mo", absent: []string{"ModTools"}},
 		{line: "Set obj = New ModTools.", absent: []string{"PublicRecord", "PublicMode", "RunTask", "PUBLIC_VALUE"}},
@@ -116,6 +120,7 @@ func TestSourceQualifierCompletionContexts(t *testing.T) {
 	}
 	for _, tc := range []struct{ line, want string }{
 		{"x = ModTools.SECRET", "SECRET_VALUE"},
+		{"x = ModTools.IMPLICIT", "IMPLICIT_SECRET"},
 		{"Call ModTools.Hid", "HiddenTask"},
 		{"Dim rec As ModTools.PrivateR", "PrivateRecord"},
 	} {

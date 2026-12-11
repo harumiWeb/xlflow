@@ -476,7 +476,7 @@ export class ModulesTreeProvider implements vscode.TreeDataProvider<TreeNode> {
     this.emitter.fire(undefined);
   }
 
-  getTreeItem(element: TreeNode): vscode.TreeItem {
+  async getTreeItem(element: TreeNode): Promise<vscode.TreeItem> {
     switch (element.kind) {
       case "moduleGroup":
         return new vscode.TreeItem(element.label, vscode.TreeItemCollapsibleState.Expanded);
@@ -526,7 +526,13 @@ export class ModulesTreeProvider implements vscode.TreeDataProvider<TreeNode> {
                 : "symbol-constant";
         item.iconPath = new vscode.ThemeIcon(icon);
         item.contextValue = "xlflow.declaration";
-        const position = new vscode.Position(element.line - 1, element.column - 1);
+        const document = await vscode.workspace.openTextDocument(element.uri);
+        const line = Math.min(element.line - 1, document.lineCount - 1);
+        const sourceLine = document.lineAt(line).text;
+        const character = Buffer.from(sourceLine, "utf8")
+          .subarray(0, element.column - 1)
+          .toString("utf8").length;
+        const position = new vscode.Position(line, character);
         item.command = {
           command: "vscode.open",
           title: vscode.l10n.t("Go to Definition"),
