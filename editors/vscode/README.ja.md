@@ -94,6 +94,7 @@ xlflow for Visual Studio Code では、xlflow CLI の主要な操作を VSCode �
 - 安全な名前変更と削除
 - ASTベースの静的解析とフォーマッター
 - 標準モジュール・クラスモジュールなどの一覧表示
+- Modules に公開 Const・Enum（メンバーを含む）・UDT を表示し、実行操作を付けずに宣言へ移動
 - コマンドパレットからのxlflowコマンド実行
 - VBA開発向けの補助機能
 

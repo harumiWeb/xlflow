@@ -1,4 +1,5 @@
 import * as assert from "assert";
+import { runModuleDeclarationAssertions } from "./sourceCompletion.test";
 import { runUserFormEditorAssertions } from "./userFormEditor.test";
 import { runUserFormEditAssertions } from "./userFormEdits.test";
 import { runUserFormProviderAssertions } from "./userFormProvider.test";
@@ -120,6 +121,7 @@ export async function run(): Promise<void> {
 }
 
 async function runAssertions(config: vscode.WorkspaceConfiguration): Promise<void> {
+  runModuleDeclarationAssertions();
   await runUserFormEditorAssertions();
   const extension =
     vscode.extensions.getExtension("ed2c27e6-6563-6407-a650-31eef08e0f25.xlflow-vscode") ??

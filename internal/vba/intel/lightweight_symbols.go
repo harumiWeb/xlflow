@@ -138,10 +138,10 @@ func filterInteractiveScopeSymbols(symbols []Symbol, query WorkspaceSymbolQuery,
 	qualifiedModuleQuery := query.Mode == WorkspaceSymbolQueryQualified && strings.Contains(strings.TrimSpace(query.Text), ".")
 	out := make([]Symbol, 0, len(symbols))
 	for _, symbol := range symbols {
-		if qualifiedModuleQuery && symbol.Parent != "" {
+		if qualifiedModuleQuery && symbol.Parent != "" && !strings.EqualFold(symbol.Kind, "enum_member") {
 			continue
 		}
-		if symbol.Parent == "" || (procedure != "" && strings.EqualFold(symbol.Parent, procedure)) {
+		if symbol.Parent == "" || strings.EqualFold(symbol.Kind, "enum_member") || (procedure != "" && strings.EqualFold(symbol.Parent, procedure)) {
 			out = append(out, symbol)
 		}
 	}
@@ -265,7 +265,7 @@ func declarationNamesContain(declaration, needle string) bool {
 func filterLocalInteractiveSymbols(symbols []Symbol, query WorkspaceSymbolQuery) []Symbol {
 	var out []Symbol
 	for _, symbol := range symbols {
-		if symbol.Parent == "" {
+		if symbol.Parent == "" || strings.EqualFold(symbol.Kind, "enum_member") {
 			continue
 		}
 		if interactiveSymbolMatches(symbol, query) {

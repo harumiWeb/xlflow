@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Complete source module names while typing and offer accessible constants,
+  variables and Enum members after a module qualifier. Separate Call, value
+  and As-type candidates, including qualified UDTs, using current editor buffers.
+
 - Clarified generated `[pack.blank].code_page` comments: blank generation selects
   a fresh VBA project's encoding; later configuration edits do not change saved
   workbook encoding, and file-backend push uses the workbook's embedded code page.

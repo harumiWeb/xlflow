@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"sort"
 	"strings"
+	"unicode"
 	"unicode/utf16"
 	"unicode/utf8"
 
@@ -1432,17 +1433,20 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 	}
 	memberPrefix, receiverExpr, memberMode := memberCompletionContext(prefix)
 	if memberMode {
-		if items := a.namespaceCompletions(receiverExpr, memberPrefix); len(items) > 0 {
-			return items, nil
+		context := sourceMemberContext(prefix, receiverExpr, memberPrefix, pos)
+		if items, handled, err := a.sourceQualifierCompletions(doc, pos, open, receiverExpr, memberPrefix, context); handled || err != nil {
+			return items, err
 		}
-		typ, ok := a.resolveMemberCompletionReceiverType(doc, pos, receiverExpr)
-		if ok {
-			if strings.EqualFold(typ, "Object") && sheetsDefaultExpression(receiverExpr) {
-				typ = "Excel.Worksheet"
+		if context != sourceMemberType && context != sourceMemberNew {
+			typ, ok := a.resolveMemberCompletionReceiverType(doc, pos, receiverExpr)
+			if ok {
+				if strings.EqualFold(typ, "Object") && sheetsDefaultExpression(receiverExpr) {
+					typ = "Excel.Worksheet"
+				}
+				return a.memberCompletions(typ, memberPrefix), nil
 			}
-			return a.memberCompletions(typ, memberPrefix), nil
 		}
-		return a.moduleMemberCompletions(doc, pos, open, receiverExpr, memberPrefix)
+		return a.namespaceCompletions(receiverExpr, memberPrefix), nil
 	}
 	if argPrefix, replaceRange, call, ok := a.namedArgumentCompletionContext(doc, pos); ok {
 		if items, err := a.namedArgumentCompletions(doc, pos, open, call, argPrefix, replaceRange); err != nil || len(items) > 0 {
@@ -1470,10 +1474,7 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 	if eachPrefix, replaceRange, ok := forEachInCompletionContext(prefix, pos); ok {
 		return a.valueRHSCompletions(eachPrefix, replaceRange, doc, pos, open)
 	}
-	word, _ := WordAt(doc.AnalysisSource(), pos)
-	if strings.TrimSpace(word) == "" {
-		word = currentIdentifierPrefix(prefix)
-	}
+	word := currentIdentifierPrefix(prefix)
 	items := a.syntaxCompletions(doc, pos, prefix)
 	items = append(items, a.globalCompletions(word)...)
 	for _, control := range a.formControls(doc) {
@@ -1485,20 +1486,21 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 			})
 		}
 	}
-	syms, err := a.interactiveWorkspaceSymbolsQuery(doc, pos, open, WorkspaceSymbolQuery{Text: word, Mode: WorkspaceSymbolQueryExact})
+	syms, err := a.interactiveWorkspaceSymbolsQuery(doc, pos, open, WorkspaceSymbolQuery{Text: word, Mode: WorkspaceSymbolQueryPrefix})
 	if err != nil {
 		return nil, err
 	}
 	currentProcedure := currentProcedureNameForDocument(doc, pos)
-	for _, sym := range syms {
+	for _, sym := range a.completionScopeSymbols(doc, currentProcedure, syms) {
 		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) {
 			continue
 		}
 		items = append(items, Completion{
 			Label:         sym.Name,
-			Kind:          completionKindForSymbol(sym.Kind),
+			Kind:          completionKindForSourceSymbol(sym),
 			Detail:        sym.Detail,
 			Documentation: doccomments.Markdown(sym.Documentation, ""),
+			ReplaceRange:  &Range{Start: Position{Line: pos.Line, Character: pos.Character - utf16Len(word)}, End: pos},
 		})
 	}
 	return uniqueCompletions(items), nil
@@ -4225,14 +4227,19 @@ func (a Analyzer) typeCompletions(prefix string, replaceRange Range, doc Documen
 		return nil, err
 	}
 	currentProcedure := currentProcedureNameForDocument(doc, replaceRange.End)
-	for _, sym := range syms {
-		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) || !typeSymbolCompletion(sym) || !completionMatches(sym.Name, prefix) {
+	intro := strings.Fields(utf16Prefix(lineAt(doc.AnalysisSource(), replaceRange.Start.Line), replaceRange.Start.Character))
+	newContext := len(intro) > 0 && strings.EqualFold(intro[len(intro)-1], "New")
+	for _, sym := range a.completionTypeScopeSymbols(doc, syms) {
+		if newContext && standardModuleQualifier(sym) {
+			continue
+		}
+		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) || (!typeSymbolCompletion(sym) && !standardModuleQualifier(sym)) || !completionMatches(sym.Name, prefix) {
 			continue
 		}
 		replace := replaceRange
 		out = append(out, Completion{
 			Label:        sym.Name,
-			Kind:         completionKindForSymbol(sym.Kind),
+			Kind:         completionKindForSourceSymbol(sym),
 			Detail:       sym.Detail,
 			ReplaceRange: &replace,
 		})
@@ -4328,14 +4335,14 @@ func (a Analyzer) callCompletions(prefix string, replaceRange Range, doc Documen
 	}
 	currentProcedure := currentProcedureNameForDocument(doc, pos)
 	var out []Completion
-	for _, sym := range syms {
-		if !callableCompletionSymbol(sym) || !a.visibleCompletionSymbol(doc, currentProcedure, sym) || !completionMatches(sym.Name, prefix) {
+	for _, sym := range a.completionScopeSymbols(doc, currentProcedure, syms) {
+		if (!callableCompletionSymbol(sym) && !standardModuleQualifier(sym)) || !a.visibleCompletionSymbol(doc, currentProcedure, sym) || !completionMatches(sym.Name, prefix) {
 			continue
 		}
 		replace := replaceRange
 		out = append(out, Completion{
 			Label:        sym.Name,
-			Kind:         completionKindForSymbol(sym.Kind),
+			Kind:         completionKindForSourceSymbol(sym),
 			Detail:       sym.Detail,
 			ReplaceRange: &replace,
 		})
@@ -4466,7 +4473,7 @@ func (a Analyzer) setRHSCompletions(prefix string, replaceRange Range, doc Docum
 		replace := replaceRange
 		out = append(out, Completion{
 			Label:        sym.Name,
-			Kind:         completionKindForSymbol(sym.Kind),
+			Kind:         completionKindForSourceSymbol(sym),
 			Detail:       sym.Detail,
 			ReplaceRange: &replace,
 		})
@@ -4521,17 +4528,17 @@ func (a Analyzer) valueRHSCompletions(prefix string, replaceRange Range, doc Doc
 		return nil, err
 	}
 	currentProcedure := currentProcedureNameForDocument(doc, pos)
-	for _, sym := range syms {
+	for _, sym := range a.completionScopeSymbols(doc, currentProcedure, syms) {
 		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) || !completionMatches(sym.Name, prefix) {
 			continue
 		}
-		if !valueRHSCompletionSymbol(sym) {
+		if !valueRHSCompletionSymbol(sym) && !standardModuleQualifier(sym) {
 			continue
 		}
 		replace := replaceRange
 		out = append(out, Completion{
 			Label:        sym.Name,
-			Kind:         completionKindForSymbol(sym.Kind),
+			Kind:         completionKindForSourceSymbol(sym),
 			Detail:       sym.Detail,
 			ReplaceRange: &replace,
 		})
@@ -4663,7 +4670,7 @@ func (a Analyzer) visibleCompletionSymbol(doc Document, currentProcedure string,
 	if strings.EqualFold(sym.Kind, "module") {
 		return true
 	}
-	if sym.Parent != "" {
+	if sym.Parent != "" && !strings.EqualFold(sym.Kind, "enum_member") {
 		return currentProcedure != "" && strings.EqualFold(sym.Parent, currentProcedure) && a.sameDocumentSymbol(doc, sym)
 	}
 	if a.sameDocumentSymbol(doc, sym) {
@@ -5980,41 +5987,6 @@ func (a Analyzer) resolveRelativeMemberExpressionType(receiverType, expr string)
 	return current, true
 }
 
-func (a Analyzer) moduleMemberCompletions(doc Document, pos Position, open []Document, moduleName, prefix string) ([]Completion, error) {
-	moduleName = strings.TrimSpace(moduleName)
-	if moduleName == "" {
-		return nil, nil
-	}
-	syms, err := a.interactiveWorkspaceSymbolsQuery(doc, pos, open, WorkspaceSymbolQuery{Text: moduleName, Mode: WorkspaceSymbolQueryModule})
-	if err != nil {
-		return nil, err
-	}
-	var out []Completion
-	for _, sym := range syms {
-		if !strings.EqualFold(sym.Module, moduleName) || !moduleMemberCompletionSymbol(sym) {
-			continue
-		}
-		if !completionMatches(sym.Name, prefix) {
-			continue
-		}
-		out = append(out, Completion{
-			Label:  sym.Name,
-			Kind:   completionKindForSymbol(sym.Kind),
-			Detail: sym.Detail,
-		})
-	}
-	return uniqueCompletions(out), nil
-}
-
-func moduleMemberCompletionSymbol(sym Symbol) bool {
-	switch strings.ToLower(sym.Kind) {
-	case "sub", "function", "property", "property_get", "property_let", "property_set":
-	default:
-		return false
-	}
-	return !strings.EqualFold(sym.Visibility, "Private")
-}
-
 func callableCompletionSymbol(sym Symbol) bool {
 	switch strings.ToLower(sym.Kind) {
 	case "sub", "function", "declare_sub", "declare_function":
@@ -6039,7 +6011,7 @@ func setRHSCompletionSymbol(sym Symbol) bool {
 
 func valueRHSCompletionSymbol(sym Symbol) bool {
 	switch strings.ToLower(sym.Kind) {
-	case "const", "module_variable", "local_variable", "field", "parameter", "function", "property", "property_get":
+	case "const", "enum_member", "module_variable", "local_variable", "field", "parameter", "function", "property", "property_get":
 		return true
 	default:
 		return false
@@ -6498,7 +6470,11 @@ func memberCompletionContext(prefix string) (memberPrefix string, receiverExpr s
 	if !strings.HasSuffix(beforeWord, ".") {
 		return "", "", false
 	}
-	receiver := expressionBefore(strings.TrimSuffix(beforeWord, "."))
+	beforeDot := strings.TrimSuffix(beforeWord, ".")
+	receiver := expressionBefore(beforeDot)
+	if simple := simpleCompletionReceiver(beforeDot); simple != "" {
+		receiver = simple
+	}
 	receiver = trimUnclosedCallReceiver(receiver)
 	receiver = trimWithExpressionPrefix(receiver)
 	if fields := strings.Fields(receiver); len(fields) > 1 {
@@ -6899,12 +6875,35 @@ func currentIdentifierPrefix(prefix string) string {
 	start := end
 	for start > 0 {
 		r, size := lastRune(prefix[:start])
-		if !isIdentRune(r) {
+		if !isCompletionIdentRune(r) {
 			break
 		}
 		start -= size
 	}
 	return prefix[start:end]
+}
+
+func isCompletionIdentRune(r rune) bool {
+	return isIdentRune(r) || unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.IsMark(r)
+}
+
+// Extract only a simple qualifier chain here. The general expression parser
+// still owns calls/indexers; completion also needs Unicode source names.
+func simpleCompletionReceiver(prefix string) string {
+	prefix = strings.TrimRight(prefix, " \t")
+	start := len(prefix)
+	for start > 0 {
+		r, size := lastRune(prefix[:start])
+		if r != '.' && !isCompletionIdentRune(r) {
+			break
+		}
+		start -= size
+	}
+	name := prefix[start:]
+	if strings.HasPrefix(name, ".") {
+		return ""
+	}
+	return name
 }
 
 func completionMatches(label, prefix string) bool {
@@ -6935,6 +6934,13 @@ func uniqueCompletions(items []Completion) []Completion {
 	return out
 }
 
+func completionKindForSourceSymbol(sym Symbol) string {
+	if strings.EqualFold(sym.Kind, "module") && strings.EqualFold(sym.ModuleKind, "class") {
+		return "type"
+	}
+	return completionKindForSymbol(sym.Kind)
+}
+
 func completionKindForSymbol(kind string) string {
 	switch strings.ToLower(kind) {
 	case "sub", "function", "property", "property_get", "property_let", "property_set":
@@ -6943,8 +6949,12 @@ func completionKindForSymbol(kind string) string {
 		return "constant"
 	case "module_variable", "local_variable", "field", "parameter":
 		return "variable"
-	case "class", "module", "enum":
+	case "class":
 		return "type"
+	case "module", "enum", "enum_member":
+		return strings.ToLower(kind)
+	case "type":
+		return "struct"
 	default:
 		return "symbol"
 	}

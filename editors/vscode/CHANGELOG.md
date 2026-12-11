@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Show public constants, Enums with their members, and user-defined types in
+  Modules, with declaration navigation and no Run/Test actions. Source module
+  and member suggestions now follow the language server's context and scope.
+
 - Updated packaging dependencies to patched glob 14.0.2, minimatch 11.0.10,
   and qs 6.16.1.
 

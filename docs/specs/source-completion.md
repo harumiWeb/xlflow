@@ -1,0 +1,75 @@
+# Source completion and Modules declarations
+
+The Go declaration index is the source of truth for VBA source completion.
+Completion queries use its prefix, exact-name and module postings; they do not
+start a workspace-wide semantic analysis. Open documents mask saved entries,
+including unsaved `Attribute VB_Name` changes. Pending overlays must not revive
+old declarations. Procedure locals are loaded only for the requesting procedure.
+
+## Qualifiers and contexts
+
+Standard module names are prefix candidates in statements, `Call`, value RHS
+and `As` positions. A module is a qualifier requiring a following dot, not a
+value or a variable type. `New` does not acquire standard-module candidates.
+
+| Source expression                               | Candidates after the dot                                                                            |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `ModTools.` in a statement                      | Accessible procedures, constants, module variables, Enum members and Enum qualifiers                |
+| `x = ModTools.`                                 | Constants, variables, Enum members, Functions, Property Get and Enum qualifiers; no Sub or UDT type |
+| `Call ModTools.`                                | Sub and Function declarations; no constant, type or property accessor                               |
+| `Dim rec As ModTools.`                          | Accessible standard-module UDT types; no procedure, value or Enum type                              |
+| `x = PublicMode.` or `x = ModTools.PublicMode.` | Members of that accessible source Enum                                                              |
+
+An Enum qualifier in a value completion list requires a further dot and member;
+the Enum type itself is not a scalar value. `As ModTools.PublicMode` is not
+offered, although the same Enum remains available unqualified in type positions.
+Private declarations are visible only within their source module, including
+self-qualified access. Enum members inherit the Enum's visibility and are not
+procedure locals merely because their declaration has a `parent`.
+
+Value binding respects local/parameter and enclosing-module shadowing before
+project module qualifiers. Type binding has its own namespace: a local variable
+named `ModTools` does not hide `As ModTools.PublicRecord`. A source module takes
+precedence over a referenced COM namespace of the same name. A typed local
+receiver still uses the existing TypeDB member resolver; Object/Variant locals
+must not fall through to an unrelated source module or COM namespace.
+
+Ordinary source class names are not standard-module value qualifiers. Existing
+document/UserForm default instances and explicitly predeclared classes retain
+their useful member path. General source class/UDT **instance** member resolution
+and source-root component classification are separate contracts and are not
+expanded here.
+
+The binding rules follow [MS-VBAL simple names](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/e3af3398-f090-40db-ade6-de3a93589c76)
+and [member access](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/af3a4059-3059-4e79-8aa5-685324fb266a).
+The [VBA Enum statement](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/enum-statement)
+specifically disallows module-qualified Enum types. Local VBE controls confirmed
+the distinction between that type position and `Module.Enum.Member` values, and
+between same-module and foreign Private qualification. Completion does not
+change analyzer diagnostics or treat editor protocol tests as VBE evidence.
+
+## Protocol and panel
+
+Module, Enum, Enum member and UDT candidates use LSP Module, Enum, EnumMember and
+Struct kinds; source class types retain Class. Source replacements use UTF-16
+ranges and include Unicode identifier prefixes. The client keeps normal typing
+and dot triggers; no alphabet-wide trigger list or additional suggestion timer
+is required.
+
+The Modules tree consumes `xlflow --json inspect symbols` with its existing
+default visibility. Alongside procedures, it displays top-level Const, Enum and
+UDT declarations. Enum members are children of their Enum. All declarations
+navigate to the CLI-provided file, line and column and have a separate context
+without Run/Test actions. UDT fields are not independently parsed by the client.
+
+The focused Extension Host test uses a freshly built executable:
+
+```powershell
+$env:XLFLOW_VSCODE_DEBUG_PATH = '<absolute path to current xlflow.exe>'
+rtk pnpm --dir editors/vscode test:completion
+```
+
+It checks actual provider requests, incremental editor typing, the rendered
+automatic suggestion widget, real inspect data and editor navigation. Provider
+results, rendered widget observations and VBE compile evidence are distinct
+verification surfaces.

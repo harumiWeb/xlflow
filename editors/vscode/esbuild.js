@@ -154,6 +154,11 @@ Promise.all([
     entryPoints: ["test/suite/extension.test.ts"],
     outfile: "dist/test/suite/extension.test.js",
   }),
+  esbuild.build({
+    ...common,
+    entryPoints: ["test/suite/sourceCompletion.test.ts"],
+    outfile: "dist/test/suite/sourceCompletion.test.js",
+  }),
 ])
   .then(() => {
     copyFileSync(

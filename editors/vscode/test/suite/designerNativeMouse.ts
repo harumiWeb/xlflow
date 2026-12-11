@@ -14,7 +14,7 @@ type CdpSocket = {
 type CdpFrame = { id: string; parentId?: string };
 type FrameTreeNode = { frame: CdpFrame; childFrames?: FrameTreeNode[] };
 
-class CdpClient {
+export class CdpClient {
   private nextId = 1;
   private readonly pending = new Map<
     number,
@@ -324,7 +324,9 @@ export class NativeDesignerMouse {
   }
 }
 
-function getCdpTargets(port: number): Promise<{ type?: string; webSocketDebuggerUrl?: string }[]> {
+export function getCdpTargets(
+  port: number,
+): Promise<{ type?: string; webSocketDebuggerUrl?: string }[]> {
   return new Promise((resolve, reject) => {
     const request = httpGet(`http://127.0.0.1:${port}/json/list`, (response) => {
       let body = "";
