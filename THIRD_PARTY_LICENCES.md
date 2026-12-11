@@ -50,10 +50,10 @@ This file is provided for attribution and licence review. It is not a substitute
 | `github.com/xo/terminfo`                |    `v0.0.0-20220910002029-abceb7e1c41e` | MIT          | `https://github.com/xo/terminfo/blob/abceb7e1c41e/LICENSE`                |
 | `github.com/xuri/efp`                   |  `v0.0.3-0.20260924042702-217b81952dec` | BSD-3-Clause | `https://github.com/xuri/efp/blob/217b81952dec/LICENSE`                   |
 | `github.com/xuri/nfp`                   |  `v0.0.2-0.20250530014748-2ddeb826f9a9` | BSD-3-Clause | `https://github.com/xuri/nfp/blob/2ddeb826f9a9/LICENSE`                   |
-| `golang.org/x/crypto`                   |                               `v0.58.0` | BSD-3-Clause | `https://cs.opensource.google/go/x/crypto/+/v0.58.0:LICENSE`              |
-| `golang.org/x/net`                      |                               `v0.62.0` | BSD-3-Clause | `https://cs.opensource.google/go/x/net/+/v0.62.0:LICENSE`                 |
-| `golang.org/x/sys`                      |                               `v0.49.0` | BSD-3-Clause | `https://cs.opensource.google/go/x/sys/+/v0.49.0:LICENSE`                 |
-| `golang.org/x/text`                     |                               `v0.43.0` | BSD-3-Clause | `https://cs.opensource.google/go/x/text/+/v0.43.0:LICENSE`                |
+| `golang.org/x/crypto`                   |                               `v0.60.0` | BSD-3-Clause | `https://cs.opensource.google/go/x/crypto/+/v0.60.0:LICENSE`              |
+| `golang.org/x/net`                      |                               `v0.64.0` | BSD-3-Clause | `https://cs.opensource.google/go/x/net/+/v0.64.0:LICENSE`                 |
+| `golang.org/x/sys`                      |                               `v0.50.0` | BSD-3-Clause | `https://cs.opensource.google/go/x/sys/+/v0.50.0:LICENSE`                 |
+| `golang.org/x/text`                     |                               `v0.44.0` | BSD-3-Clause | `https://cs.opensource.google/go/x/text/+/v0.44.0:LICENSE`                |
 
 ## Scanner output notes
 

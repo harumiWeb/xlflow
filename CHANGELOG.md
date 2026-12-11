@@ -4,6 +4,9 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Updated the Go patch baseline to 1.26.12 and `golang.org/x/net` to v0.64.0
+  to address GO-2026-7049, GO-2026-7051, and GO-2026-7052 reported by security CI,
+  together with the related Go module and licence inventory updates.
 - Clarified generated `[pack.blank].code_page` comments: blank generation selects
   a fresh VBA project's encoding; later configuration edits do not change saved
   workbook encoding, and file-backend push uses the workbook's embedded code page.
