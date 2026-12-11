@@ -35,6 +35,30 @@ func TestInspectParsedMatchesInspectSource(t *testing.T) {
 	}
 }
 
+func TestConstDefaultVisibility(t *testing.T) {
+	for _, declarationOnly := range []bool{false, true} {
+		for _, includePrivate := range []bool{false, true} {
+			file, err := InspectSource(SourceOptions{Path: "Main.bas", ModuleKind: "standard", IncludePrivate: includePrivate, DeclarationOnly: declarationOnly}, []byte("Const Hidden = 1\nPublic Const Visible = 2\n"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			assertSymbol(t, file.Symbols, "Visible", "const")
+			found := false
+			for _, sym := range file.Symbols {
+				if sym.Name == "Hidden" {
+					found = true
+					if sym.Visibility != "Private" {
+						t.Errorf("default Const visibility = %q", sym.Visibility)
+					}
+				}
+			}
+			if found != includePrivate {
+				t.Errorf("declarationOnly=%v includePrivate=%v hidden=%v", declarationOnly, includePrivate, found)
+			}
+		}
+	}
+}
+
 func TestInspectProjectsConditionalCompilationFromProjectConfig(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()

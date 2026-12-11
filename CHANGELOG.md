@@ -4,6 +4,12 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Complete source module names while typing and offer accessible constants,
+  variables and Enum members after a module qualifier. Separate Call, value
+  and As-type candidates, including qualified UDTs, using current editor buffers.
+  Preserve Enum qualifiers and the type namespace under value shadowing, and
+  keep constants without an access modifier private to their source module.
+
 - Updated the Go patch baseline to 1.26.12 and `golang.org/x/net` to v0.64.0
   to address GO-2026-7049, GO-2026-7051, and GO-2026-7052 reported by security CI,
   together with the related Go module and licence inventory updates.

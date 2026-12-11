@@ -45,10 +45,10 @@ func (a Analyzer) LightweightDocumentSymbols(doc Document, query WorkspaceSymbol
 		// already have its local match without opening the procedure fragment.
 		// Remove same-document module declarations first to preserve local
 		// shadowing for hover and type inference as well as definition lookup.
-		if query.Mode == WorkspaceSymbolQueryExact || query.Mode == WorkspaceSymbolQueryPrefix || query.Mode == WorkspaceSymbolQueryContains {
+		if !query.TypeNamespace && (query.Mode == WorkspaceSymbolQueryExact || query.Mode == WorkspaceSymbolQueryPrefix || query.Mode == WorkspaceSymbolQueryContains) {
 			out = dropShadowedInteractiveSymbols(out, filterLocalInteractiveSymbols(out, query), doc)
 		}
-		if !foreignQualified && interactiveQueryNeedsLocals(query, out, doc) {
+		if !query.TypeNamespace && !foreignQualified && interactiveQueryNeedsLocals(query, out, doc) {
 			module := interactiveModuleName(idx, doc)
 			locals, ok := a.localInteractiveSymbols(doc, query, module)
 			if !ok {
@@ -138,10 +138,10 @@ func filterInteractiveScopeSymbols(symbols []Symbol, query WorkspaceSymbolQuery,
 	qualifiedModuleQuery := query.Mode == WorkspaceSymbolQueryQualified && strings.Contains(strings.TrimSpace(query.Text), ".")
 	out := make([]Symbol, 0, len(symbols))
 	for _, symbol := range symbols {
-		if qualifiedModuleQuery && symbol.Parent != "" {
+		if qualifiedModuleQuery && symbol.Parent != "" && !strings.EqualFold(symbol.Kind, "enum_member") {
 			continue
 		}
-		if symbol.Parent == "" || (procedure != "" && strings.EqualFold(symbol.Parent, procedure)) {
+		if symbol.Parent == "" || strings.EqualFold(symbol.Kind, "enum_member") || (procedure != "" && strings.EqualFold(symbol.Parent, procedure)) {
 			out = append(out, symbol)
 		}
 	}
@@ -265,7 +265,7 @@ func declarationNamesContain(declaration, needle string) bool {
 func filterLocalInteractiveSymbols(symbols []Symbol, query WorkspaceSymbolQuery) []Symbol {
 	var out []Symbol
 	for _, symbol := range symbols {
-		if symbol.Parent == "" {
+		if symbol.Parent == "" || strings.EqualFold(symbol.Kind, "enum_member") {
 			continue
 		}
 		if interactiveSymbolMatches(symbol, query) {

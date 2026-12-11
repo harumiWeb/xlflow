@@ -92,6 +92,7 @@ The main features include:
 - Safe renaming and deletion operations
 - Offers AST-based static analysis and formatter capabilities
 - Lists standard modules, class modules, and other project components
+- Shows public Const, Enum (with members), and UDT declarations in Modules, with Go to Definition and no execution actions
 - Allows execution of xlflow commands from the command palette
 - Includes auxiliary features for VBA development
 

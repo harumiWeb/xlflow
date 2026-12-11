@@ -28,6 +28,7 @@ type TreeNode =
   | ModuleGroupNode
   | ModuleNode
   | ProcedureNode
+  | DeclarationNode
   | UserFormNode
   | UserFormArtifactNode
   | TestCountNode
@@ -64,7 +65,17 @@ interface ModuleNode {
   name: string;
   moduleKind: string;
   uri: vscode.Uri;
-  procedures: ProcedureNode[];
+  children: (ProcedureNode | DeclarationNode)[];
+}
+
+interface DeclarationNode {
+  kind: "declaration";
+  name: string;
+  declarationKind: string;
+  uri: vscode.Uri;
+  line: number;
+  column: number;
+  children: DeclarationNode[];
 }
 
 interface ProcedureNode {
@@ -175,6 +186,8 @@ interface InspectSymbol {
   module?: string;
   file?: string;
   startLine?: number;
+  startColumn?: number;
+  parent?: string;
   parameters?: unknown[];
 }
 
@@ -436,7 +449,7 @@ export function saveRequiredProjectNode(saveRequired: boolean): ProjectNode {
   };
 }
 
-class ModulesTreeProvider implements vscode.TreeDataProvider<TreeNode> {
+export class ModulesTreeProvider implements vscode.TreeDataProvider<TreeNode> {
   private readonly emitter = new vscode.EventEmitter<TreeNode | undefined>();
   readonly onDidChangeTreeData = this.emitter.event;
   private groups: ModuleGroupNode[] = [];
@@ -463,7 +476,7 @@ class ModulesTreeProvider implements vscode.TreeDataProvider<TreeNode> {
     this.emitter.fire(undefined);
   }
 
-  getTreeItem(element: TreeNode): vscode.TreeItem {
+  async getTreeItem(element: TreeNode): Promise<vscode.TreeItem> {
     switch (element.kind) {
       case "moduleGroup":
         return new vscode.TreeItem(element.label, vscode.TreeItemCollapsibleState.Expanded);
@@ -495,6 +508,38 @@ class ModulesTreeProvider implements vscode.TreeDataProvider<TreeNode> {
         };
         return item;
       }
+      case "declaration": {
+        const item = new vscode.TreeItem(
+          element.name,
+          element.children.length > 0
+            ? vscode.TreeItemCollapsibleState.Collapsed
+            : vscode.TreeItemCollapsibleState.None,
+        );
+        item.description = element.declarationKind;
+        const icon =
+          element.declarationKind === "type"
+            ? "symbol-struct"
+            : element.declarationKind === "enum"
+              ? "symbol-enum"
+              : element.declarationKind === "enum_member"
+                ? "symbol-enum-member"
+                : "symbol-constant";
+        item.iconPath = new vscode.ThemeIcon(icon);
+        item.contextValue = "xlflow.declaration";
+        const document = await vscode.workspace.openTextDocument(element.uri);
+        const line = Math.min(element.line - 1, document.lineCount - 1);
+        const sourceLine = document.lineAt(line).text;
+        const character = Buffer.from(sourceLine, "utf8")
+          .subarray(0, element.column - 1)
+          .toString("utf8").length;
+        const position = new vscode.Position(line, character);
+        item.command = {
+          command: "vscode.open",
+          title: vscode.l10n.t("Go to Definition"),
+          arguments: [element.uri, { selection: new vscode.Range(position, position) }],
+        };
+        return item;
+      }
       default:
         return new vscode.TreeItem("");
     }
@@ -508,7 +553,10 @@ class ModulesTreeProvider implements vscode.TreeDataProvider<TreeNode> {
       return element.children;
     }
     if (element.kind === "module") {
-      return element.procedures;
+      return element.children;
+    }
+    if (element.kind === "declaration") {
+      return element.children;
     }
     return [];
   }
@@ -1280,7 +1328,7 @@ export function moduleGroups(
       name,
       moduleKind,
       uri,
-      procedures: procedureNodes(file, name, uri),
+      children: moduleDeclarationNodes(file, name, uri),
     };
     const modules = byKind.get(moduleKind) ?? [];
     modules.push(module);
@@ -1304,6 +1352,35 @@ export function moduleContextValue(kind: string): string {
     default:
       return "xlflow.module.standard";
   }
+}
+
+function moduleDeclarationNodes(
+  file: InspectSymbolFile,
+  moduleName: string,
+  uri: vscode.Uri,
+): (ProcedureNode | DeclarationNode)[] {
+  const declaration = (symbol: InspectSymbol): DeclarationNode => ({
+    kind: "declaration",
+    name: readNonEmpty(symbol.name) ?? vscode.l10n.t("Unknown"),
+    declarationKind: readNonEmpty(symbol.kind) ?? "const",
+    uri,
+    line: Math.max(1, symbol.startLine ?? 1),
+    column: Math.max(1, symbol.startColumn ?? 1),
+    children: [],
+  });
+  const nodes: (ProcedureNode | DeclarationNode)[] = procedureNodes(file, moduleName, uri);
+  const symbols = file.symbols ?? [];
+  for (const symbol of symbols) {
+    if (!["const", "enum", "type"].includes(symbol.kind ?? "") || symbol.parent) continue;
+    const node = declaration(symbol);
+    if (symbol.kind === "enum") {
+      node.children = symbols
+        .filter((member) => member.kind === "enum_member" && member.parent === symbol.name)
+        .map(declaration);
+    }
+    nodes.push(node);
+  }
+  return nodes.sort((a, b) => a.line - b.line || a.name.localeCompare(b.name));
 }
 
 function procedureNodes(

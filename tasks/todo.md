@@ -1385,6 +1385,13 @@ CI or publication is claimed.
 - [x] Implement `CustomEditorProvider` and URI-shared draft state, including draft history rebasing, `CustomDocumentEditEvent` Undo/Redo, and Save/Save As/Revert/backup/restore through the latest `TextDocument`. Isolate native Designer history with a dedicated editor resource URI while retaining the real source URI for LSP and persistence.
 - [x] Verify shared drafts across panels; unchanged source before Save; external-edit merge and history rebasing; structural and same-line conflict retention; explicit conflict resolution; Save As, source-preserving Revert, backup/recovery, and configured AutoSave. Full VS Code 1.141.1 tests, type checks, lint/docs checks and diff checks pass. Bounded read-only review completed; source-only change requires no Excel workbook E2E.
 
+# Issue #1003: PR #1004 review follow-up
+
+- [x] Reproduce Enum prefix and self-module type-shadowing gaps at the LSP surface; add regressions before the minimal completion fix.
+- [x] Verify omitted Const visibility with focused sequential VBE controls/observations; normalize it in the Go symbol source of truth and test CLI/Modules visibility.
+- [x] Reproduce UTF-8 byte versus UTF-16 declaration navigation and cover non-ASCII source with the real Extension Host.
+- [ ] Recheck affected suites, publish to the existing PR, validate its body, and inspect exact-head CI/review; keep baseline security remediation separate.
+
 # Issue #956: individual unused-local Quick Fix
 
 ## PR #958 CI follow-up

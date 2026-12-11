@@ -1,4 +1,5 @@
 {
+  "Go to Definition": "Go to Definition",
   "Configure [excel].path in xlflow.toml before building forms.": "Configure [excel].path in xlflow.toml before building forms.",
   "A UserForm build is already in progress.": "A UserForm build is already in progress.",
   "Select a form in an initialized xlflow project.": "Select a form in an initialized xlflow project.",

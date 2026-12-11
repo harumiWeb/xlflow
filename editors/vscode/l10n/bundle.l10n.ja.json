@@ -1,4 +1,5 @@
 {
+  "Go to Definition": "定義へ移動",
   "Configure [excel].path in xlflow.toml before building forms.": "フォームをビルドする前にxlflow.tomlの[excel].pathを設定してください。",
   "A UserForm build is already in progress.": "UserFormのビルドはすでに実行中です。",
   "Select a form in an initialized xlflow project.": "初期化済みのxlflowプロジェクトでフォームを選択してください。",

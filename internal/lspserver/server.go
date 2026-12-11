@@ -4292,6 +4292,14 @@ func completionItemKind(kind string) protocol.CompletionItemKind {
 		return protocol.CompletionItemKindVariable
 	case "type":
 		return protocol.CompletionItemKindClass
+	case "module":
+		return protocol.CompletionItemKindModule
+	case "enum":
+		return protocol.CompletionItemKindEnum
+	case "enum_member":
+		return protocol.CompletionItemKindEnumMember
+	case "struct":
+		return protocol.CompletionItemKindStruct
 	case "constant":
 		return protocol.CompletionItemKindConstant
 	case "keyword":

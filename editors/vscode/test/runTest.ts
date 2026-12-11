@@ -12,7 +12,11 @@ async function main(): Promise<void> {
     "fixtures",
     "userFormDraftExtension",
   );
-  const extensionTestsPath = path.resolve(__dirname, "suite", "extension.test.js");
+  const extensionTestsPath = path.resolve(
+    __dirname,
+    "suite",
+    process.argv.includes("--source-completion") ? "sourceCompletion.test.js" : "extension.test.js",
+  );
   const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), "xlflow-vscode-922-"));
   const workspaceRoot = path.join(temporaryRoot, "workspace");
   const cdpPort = await availableTcpPort();
@@ -25,7 +29,22 @@ async function main(): Promise<void> {
       '[project]\nname = "vscode-clipboard-test"\n\n[src]\nforms = "src/forms"\n',
       "utf8",
     );
+    if (process.argv.includes("--source-completion")) {
+      await mkdir(path.join(workspaceRoot, ".vscode"), { recursive: true });
+      await writeFile(
+        path.join(workspaceRoot, ".vscode", "settings.json"),
+        JSON.stringify({
+          "xlflow.lsp.enabled": true,
+          "xlflow.lsp.performanceLogging": true,
+          "chat.disableAIFeatures": true,
+          "files.associations": { "*.bas": "vba", "*.cls": "vba" },
+        }),
+      );
+    }
     await runTests({
+      ...(process.env.VSCODE_EXECUTABLE
+        ? { vscodeExecutablePath: process.env.VSCODE_EXECUTABLE }
+        : {}),
       extensionDevelopmentPath: [extensionDevelopmentPath, fixtureExtensionPath],
       extensionTestsPath,
       launchArgs: [
