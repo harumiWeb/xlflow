@@ -4,6 +4,11 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Updated `tree-sitter-vba` to v0.15.0 for correct logical comparison grouping
+  in `Case` clauses, conditional procedure and Event attributes, and UserForm
+  component references and hexadecimal resource offsets, while retaining
+  consumer behavior with the newly exposed `ReDim Preserve` modifier.
+
 - Complete source module names while typing and offer accessible constants,
   variables and Enum members after a module qualifier. Separate Call, value
   and As-type candidates, including qualified UDTs, using current editor buffers.
