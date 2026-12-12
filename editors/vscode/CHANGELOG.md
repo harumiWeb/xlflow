@@ -10,7 +10,7 @@
   Declaration navigation converts byte columns for non-ASCII source lines.
   Use xlflow CLI v0.39.1 for these language server improvements.
 
-- Updated packaging dependencies to patched glob 14.0.2, minimatch 11.0.10,
+- Updated packaging dependencies to patched glob 14.0.6, minimatch 11.0.10,
   and qs 6.16.1.
 
 ## v0.14.0
