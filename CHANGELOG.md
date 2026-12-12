@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+## v0.39.1
+
 - Updated `tree-sitter-vba` to v0.15.0 for correct logical comparison grouping
   in `Case` clauses, conditional procedure and Event attributes, and UserForm
   component references and hexadecimal resource offsets, while retaining
@@ -21,6 +23,9 @@ All notable changes to xlflow will be documented in this file.
 - Clarified generated `[pack.blank].code_page` comments: blank generation selects
   a fresh VBA project's encoding; later configuration edits do not change saved
   workbook encoding, and file-backend push uses the workbook's embedded code page.
+- Windows package publishing now identifies the destination, target ref, and
+  expected credential secret when a Git push fails, preserving the original
+  error and exit status. Documented recovery from existing release artifacts.
 
 ## v0.39.0
 
