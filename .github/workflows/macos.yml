@@ -44,7 +44,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p dist
-          go test ./... -timeout 20m 2>&1 | tee dist/tests.txt
+          go test -json ./... -timeout 20m 2>&1 | tee dist/tests.jsonl
       - name: Vet
         if: ${{ !cancelled() }}
         run: go vet ./...

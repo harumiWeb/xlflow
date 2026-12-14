@@ -1458,6 +1458,13 @@ CI or publication is claimed.
 - [x] Investigate exact main `28d62ea4917bbe38ffe79ff9a2eac956e333a497`, actual command paths and WSL #1009/#1010; create English Issue and validate local/GitHub body before implementation.
 - [x] Share Linux/macOS file defaults; reject Mac Excel/delegation before effects; retain shared Windows/WSL admission and add Darwin Unicode/case coordination keys.
 - [x] Add native arm64/amd64 runner builds, archive execution, file E2E and installer architecture selection; audit editor execution entry points.
-- [ ] Finish English/Japanese docs, CLI/embedded guides and extension capability tests.
+- [x] Finish English/Japanese docs, CLI/embedded guides and extension capability tests.
 - [ ] Inspect real native Mac CI, fix in-scope failures, verify existing platforms and retain Japanese evidence report.
 - [ ] Complete draft validation PR ownership and report exact head/checks/limitations without publishing or merging.
+
+## PR #1013 Intel native foreground investigation
+
+- [x] Compare the failing fixture and production scheduler/handlers with main; preserve run 49306281698 and distinguish elapsed parsing from permit admission.
+- [x] Assert foreground admission and completion while the background gate remains held; retain deterministic priority/cancellation coverage and record elapsed time separately. Windows focused 10 repeats and race 3 repeats passed; WSL baseline/current each 20 repeats passed on 3 CPUs with 6 load workers, including a detected scheduling negative control.
+- [ ] Repeat baseline/repaired fixtures under the same CPU contention, including native Darwin, then inspect both native architectures and final candidate provenance.
+- [ ] Update the Japanese report and validated English PR read-back; request actual review only after native acceptance.

@@ -450,3 +450,25 @@ All instrumentation is developer telemetry. It must remain disabled by
 default, use no LSP response fields, and preserve cancellation and generation
 safety. A profile is evidence about the selected benchmark checkpoint, not a
 claim that all workspace work has completed.
+
+## Foreground scheduling regression checks
+
+The large-document open and Full-diagnostic integration fixtures hold a
+background worker at an explicit gate until real hover, definition and completion
+requests finish. Once the already-running Fast publication releases its permit,
+foreground requests must not enter the permit wait queue: live waiter checks and
+the `interactive_permit_waits` counter enforce this independently of parsing
+duration. The existing JSON-RPC test deadline is only a deadlock guard, not a
+latency SLA. Background work remains held before and after every request.
+
+`scripts/test-lsp-foreground.py --evidence dist/foreground-comparison.json`
+compares the main-baseline one-second fixture helper with this admission check
+under the same persistent CPU load in legacy/current/current/legacy order. It
+uses temporary Go overlays and compiled test executables, without changing
+production sources. Legacy failures are accepted as explained only when the
+request was actively running and had zero queued interactive permits at the
+one-second deadline. Any other baseline failure or repaired-fixture failure
+fails the check. A separate negative-control overlay deliberately blocks
+foreground admission behind the held background worker and must fail the
+repaired fixture. Native Mac CI retains all logs and source/helper identities;
+passing repetitions do not prove a latency or performance improvement.

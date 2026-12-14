@@ -1,0 +1,50 @@
+name: Native foreground investigation
+
+on:
+  pull_request:
+    paths:
+      - scripts/test-lsp-foreground.py
+      - .github/workflows/lsp-foreground-investigation.yml
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Baseline commit whose LSP production implementation must match
+        required: true
+        default: 28d62ea4917bbe38ffe79ff9a2eac956e333a497
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Foreground comparison (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: amd64
+    env:
+      CGO_ENABLED: "1"
+      CC: clang
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+      FOREGROUND_BASELINE: ${{ inputs.baseline || '28d62ea4917bbe38ffe79ff9a2eac956e333a497' }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Paired native comparison and scheduling negative control
+        run: python3 scripts/test-lsp-foreground.py --baseline "$FOREGROUND_BASELINE" --evidence dist/foreground-comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foreground-${{ matrix.arch }}-${{ github.sha }}
+          path: dist/
