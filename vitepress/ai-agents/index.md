@@ -28,9 +28,10 @@ xlflow run Main.Run --headless --session --json
 xlflow save --session --json
 ```
 
-When the agent runs inside WSL, keep the repository under `/mnt/<drive>/...` and install xlflow on both WSL and Windows. The same commands transparently delegate Excel operations to Windows while `lint`, `fmt`, and `analyze` remain in WSL. Prefer the session-first sequence:
+When the agent runs inside WSL, keep the repository under `/mnt/<drive>/...` and install xlflow on both WSL and Windows. Opt in with `export XLFLOW_WSL=1` before this session sequence; `--wsl=false` forces a local invocation. Without opt-in, Linux and WSL use local file workflows and `/home` paths need no Windows installation. With opt-in, workbook commands delegate to Windows while `lint`, `fmt`, and `analyze` remain in WSL. Prefer the session-first sequence:
 
 ```bash
+export XLFLOW_WSL=1
 xlflow doctor --json
 xlflow session start --json
 xlflow push --fast --session --no-save --json

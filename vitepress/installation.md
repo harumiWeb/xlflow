@@ -81,7 +81,7 @@ The `.NET` bridge executable avoids PowerShell execution policy, but it can stil
 
 ## WSL development frontend
 
-Install xlflow on both Windows and WSL. Windows owns Excel; WSL supplies the source-oriented command-line frontend. Use the Windows installer, winget, Scoop, or Windows release archive for `xlflow.exe` plus `xlflow-excel-bridge.exe`.
+For local WSL file workflows, install only the Linux CLI; `/home` paths work without interop. For opt-in Excel delegation, install xlflow on both Windows and WSL. Windows owns Excel. Use the Windows installer, winget, Scoop, or Windows release archive for `xlflow.exe` plus `xlflow-excel-bridge.exe`.
 
 From a WSL shell, install the Linux frontend with:
 
@@ -103,14 +103,14 @@ From a WSL shell in a source checkout, install the current frontend build with:
 task wsl-install
 ```
 
-Store projects under a Windows-mounted path:
+For opt-in Windows delegation, store projects under a Windows-mounted path:
 
 ```bash
 cd /mnt/c/dev/my-vba-project
-xlflow doctor --json
+xlflow doctor --wsl --json
 ```
 
-Excel-related commands automatically delegate to Windows xlflow. Source-only commands such as `lint`, `fmt`, and `analyze` stay in WSL.
+Linux and WSL default to local file workflows. Add `--wsl` or set `export XLFLOW_WSL=1` to delegate workbook commands to Windows xlflow; use `--wsl=false` to override it. Source-only commands such as `lint`, `fmt`, and `analyze` stay in WSL.
 
 If WSL cannot discover `xlflow.exe` through Windows PATH interoperability, configure it explicitly:
 
@@ -139,7 +139,7 @@ xlflow version
 xlflow --help
 ```
 
-Then verify the Excel environment and project boundary:
+Then verify the Excel environment and project boundary on Windows:
 
 ```powershell
 xlflow doctor --json
@@ -152,3 +152,11 @@ For source checkout development:
 ```bash
 go run ./cmd/xlflow --help
 ```
+
+## Shared Windows/WSL writer setup
+
+Upgrade both CLIs and the Windows bridge together. Shared writes use the
+volume-root `.xlflow-coordination-v1` namespace, which needs marker access
+permissions. Old concurrent writers and unsupported shared mappings are not
+safe. Crash/uncertain tokens require deliberate offline cleanup, without PID or
+TTL reclamation. See [shared-file coordination](./guides/shared-file-coordination).

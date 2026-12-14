@@ -298,7 +298,9 @@ func requireNativeLinuxNew(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("requires the Linux CLI")
 	}
-	t.Cleanup(stubWSLDelegationGlobals(t))
+	originalWSL := isWSL
+	t.Cleanup(func() { isWSL = originalWSL })
+	t.Setenv("XLFLOW_WSL", "0")
 	isWSL = func() bool { return false }
 }
 

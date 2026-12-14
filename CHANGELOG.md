@@ -4,6 +4,18 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Classify .NET Unix create-new contention using raw EEXIST rather than Windows error codes or a racy existence probe, preserving real permission failures. Clarify how offline recovery reads owner keys/tokens from marker JSON.
+
+- Keep shared-file create/delete races distinct from permission failures on Windows in Go and .NET, preserve partial-acquisition and preparation cleanup diagnostics, and reject FIFO workbook paths without blocking local doctor. Clarify matched-PID cleanup limits and explicit Windows recovery from WSL.
+
+- Shared-file coordination now resolves SUBST paths to the same final volume in Go and .NET, preserves parallel session status, and reports failed marker cleanup without hiding successful publication. Local status marks Windows session state as unprobed; recovery guidance keeps retained common quarantine in place until manual process shutdown and offline token inspection.
+
+### Breaking Change
+
+- Upgraded Windows/WSL CLIs and the .NET bridge now coordinate shared workbook/source writes through volume-root common owner markers, in addition to native leases. Upgrade both CLIs and the bridge together; older concurrent writers are unsupported. Namespace permission errors, unsupported shared mappings and non-ASCII case aliases fail safely. Crash/uncertain tokens require deliberate offline recovery; host PIDs or timeouts never reclaim another owner's token. See the shared-file coordination guide and ADR-0080.
+
+- Linux, WSL, and WSL-derived containers now default to local file workflows. Windows Excel delegation requires global `--wsl` or `XLFLOW_WSL=1`; use `--wsl=false` to override the environment. Migrate Excel workflows with `xlflow push --wsl`, `xlflow run Main.Run --wsl`, or `export XLFLOW_WSL=1`. `--backend excel` alone never delegates; `--wsl --backend file` runs the Windows file backend. Local file commands and doctor no longer require Windows interop. Native Windows defaults are unchanged. See #1009 and the WSL guide.
+
 ## v0.39.1
 
 - Updated `tree-sitter-vba` to v0.15.0 for correct logical comparison grouping

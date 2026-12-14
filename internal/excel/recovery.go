@@ -21,6 +21,7 @@ type recoveryLease struct {
 }
 
 var anyExcelProcessRunningFunc = anyExcelProcessRunning
+var processRecoveryState = (*coordination.Lease).RecoveryState
 
 func (r Runner) recoveryManager() (*coordination.Manager, error) {
 	if r.Coordination != nil {
@@ -57,7 +58,7 @@ func (r Runner) recoveryProbePIDs() ([]int, error) {
 	return result, nil
 }
 
-func (r Runner) acquireProcessRecoveryLeases(opts ProcessCleanupOptions) ([]recoveryLease, *coordinationFailure) {
+func (r Runner) acquireProcessRecoveryLeases(opts ProcessCleanupOptions) (resultLeases []recoveryLease, resultFailure *coordinationFailure) {
 	if runtime.GOOS != "windows" {
 		return nil, nil
 	}
@@ -65,6 +66,11 @@ func (r Runner) acquireProcessRecoveryLeases(opts ProcessCleanupOptions) ([]reco
 	if err != nil {
 		return nil, newCoordinationSetupFailure("process cleanup", "coordination_init_failed", err)
 	}
+	defer func() {
+		if resultFailure != nil {
+			appendCleanupWarnings(&resultFailure.env, manager.DrainCleanupWarnings())
+		}
+	}()
 	entries, err := manager.ListRecoveries()
 	if err != nil {
 		return nil, newCoordinationSetupFailure("process cleanup", coordination.RecoveryCheckFailedCode, err)
@@ -103,7 +109,7 @@ func (r Runner) acquireProcessRecoveryLeases(opts ProcessCleanupOptions) ([]reco
 			}
 			return nil, newCoordinationSetupFailure("process cleanup", "coordination_acquire_failed", acquireErr)
 		}
-		state, stateErr := lease.RecoveryState()
+		state, stateErr := processRecoveryState(lease)
 		if stateErr != nil {
 			_ = lease.Release()
 			release()

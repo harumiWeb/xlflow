@@ -62,12 +62,16 @@ type AcquireRequest struct {
 // BusyError reports authoritative lock contention. Owner may be nil when the
 // owner crashed while publishing metadata or the metadata is unavailable.
 type BusyError struct {
+	CommonMarker  string
 	Identity      WorkbookIdentity
 	ResourceScope ResourceScope
 	Owner         *OwnerMetadata
 }
 
 func (e *BusyError) Error() string {
+	if e.CommonMarker != "" {
+		return (&CommonBusyError{Marker: e.CommonMarker}).Error()
+	}
 	if e.ResourceScope == ResourceSourceTree {
 		return fmt.Sprintf("%s: source tree %q is in use", SourceTreeBusyCode, e.Identity.CanonicalPath)
 	}
@@ -97,8 +101,11 @@ type ProbeResult struct {
 // Manager owns the filesystem namespace used for OS lock handles and
 // diagnostic ownership metadata.
 type Manager struct {
-	dir          string
-	pollInterval time.Duration
+	cleanupMu     sync.Mutex
+	cleanupErrors []*CleanupError
+	dir           string
+	pollInterval  time.Duration
+	common        bool
 }
 
 // NewManager creates a manager rooted at stateDir. A single shared directory
@@ -123,7 +130,11 @@ func NewDefaultManager() (*Manager, error) {
 	if err != nil {
 		return nil, fmt.Errorf("locate user cache directory: %w", err)
 	}
-	return NewManager(filepath.Join(base, "xlflow", "coordination"))
+	manager, err := NewManager(filepath.Join(base, "xlflow", "coordination"))
+	if err == nil {
+		manager.common = true
+	}
+	return manager, err
 }
 
 // StateDir returns the shared state directory used by the manager.
@@ -132,6 +143,39 @@ func (m *Manager) StateDir() string { return m.dir }
 // Acquire obtains the authoritative exclusive resource lease and publishes
 // ownership metadata before returning it to the caller.
 func (m *Manager) Acquire(ctx context.Context, req AcquireRequest) (*Lease, error) {
+	if err := validateRequest(req); err != nil {
+		return nil, err
+	}
+	var common *CommonLease
+	if m.common {
+		namespace, key, err := commonLocation(req.Identity, req.ResourceScope)
+		if err != nil {
+			return nil, err
+		}
+		common, err = AcquireCommon(ctx, namespace, key, req.Shared, req.Wait)
+		m.recordCleanup(err)
+		var busy *CommonBusyError
+		if errors.As(err, &busy) {
+			return nil, &BusyError{Identity: req.Identity, ResourceScope: req.ResourceScope, CommonMarker: busy.Marker}
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	lease, err := m.acquireLocal(ctx, req)
+	if err != nil {
+		if cleanupErr := common.Release(); cleanupErr != nil {
+			failure := &CleanupError{Marker: common.Marker, Cause: cleanupErr, During: err}
+			m.recordCleanup(failure)
+			return nil, failure
+		}
+		return nil, err
+	}
+	lease.common = common
+	return lease, nil
+}
+
+func (m *Manager) acquireLocal(ctx context.Context, req AcquireRequest) (*Lease, error) {
 	if err := validateRequest(req); err != nil {
 		return nil, err
 	}
@@ -245,6 +289,22 @@ func (m *Manager) Probe(ctx context.Context, identity WorkbookIdentity) (ProbeRe
 	if ctx == nil {
 		ctx = context.Background()
 	}
+	if m.common {
+		namespace, key, err := commonLocation(identity, ResourceWorkbook)
+		if err != nil {
+			return ProbeResult{}, err
+		}
+		probe, err := AcquireCommon(ctx, namespace, key, false, false)
+		if errors.Is(err, ErrWorkbookBusy) {
+			return ProbeResult{Busy: true}, nil
+		}
+		if err != nil {
+			return ProbeResult{}, err
+		}
+		if err := probe.Release(); err != nil {
+			return ProbeResult{}, err
+		}
+	}
 	if err := ctx.Err(); err != nil {
 		return ProbeResult{}, err
 	}
@@ -286,6 +346,7 @@ func (m *Manager) ReadCurrentOwner(ctx context.Context, identity WorkbookIdentit
 
 // Lease is an acquired workbook operation lock. Release is idempotent.
 type Lease struct {
+	common     *CommonLease
 	manager    *Manager
 	file       *os.File
 	identity   WorkbookIdentity
@@ -330,7 +391,10 @@ func (l *Lease) Release() error {
 	if l == nil {
 		return nil
 	}
-	l.once.Do(func() { l.err = l.release() })
+	l.once.Do(func() {
+		l.err = errors.Join(l.release(), l.common.Release())
+		l.manager.recordCleanup(l.err)
+	})
 	return l.err
 }
 

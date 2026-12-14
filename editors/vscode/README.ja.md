@@ -66,7 +66,7 @@ xlflow for VSCode では**上記の機能群をGUI化し、LSPサーバーも提
   scoop install xlflow
   ```
 
-- WSLにインストールする場合（別途Windows側にもインストールが必要です）
+- WSLにインストールする場合（Windows委譲を使う場合のみWindows側のインストールも必要です）
 
   ```bash
   curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
@@ -384,3 +384,16 @@ VS Codeの開発環境モードで拡張機能を起動するには、リポジ�
 ## ライセンス
 
 MIT License
+
+### WSLの明示委譲への移行
+
+CLIはLinux・WSLでローカルfileワークフローを既定とします。拡張は設定されたCLIを起動し、
+拡張ホストの環境変数を引き継ぎます。`--wsl`は自動追加しません。
+Remote WSLからWindows Excelを使う場合は、既定シェルが対話的ログイン時に読み込む
+起動設定（Bashでは該当する`~/.bash_profile`・`~/.bash_login`・`~/.profile`）に
+`export XLFLOW_WSL=1`を設定してください。変更後はリモートのVS Codeサーバーを再起動します。
+一時的なターミナルのexportや拡張ホストの再読み込みだけでは不十分です。
+[公式の拡張ホスト環境設定](https://code.visualstudio.com/docs/remote/troubleshooting#_configure-the-environment-for-the-remote-extension-host)も参照してください。
+コマンド単位ではターミナルで`xlflow push --wsl`・`xlflow run Main.Run --wsl`を使い、
+今回だけローカル実行する場合は`--wsl=false`を指定します。両方のCLIと`/mnt/<drive>`の共有パスは
+Windows委譲時だけ必要です。言語サーバーとソース専用処理はローカルのままです。

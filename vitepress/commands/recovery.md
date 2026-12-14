@@ -51,6 +51,10 @@ xlflow status --json
 
 ## Verified clear
 
+Common cross-host owner markers left by a crash or uncertain Excel result require
+[offline marker recovery](../guides/shared-file-coordination) before verified
+Excel recovery can acquire the resource. `--force` never bypasses a common lease.
+
 Use normal clear only after the affected Excel process has ended:
 
 ```bash
@@ -94,6 +98,14 @@ remaining state.
 
 ## Other recovery paths
 
+When a common marker is retained, workbook-bound recovery cannot acquire the
+resource. Known-PID `process cleanup` acquires workbook/common admission only
+when a recovery record matches the PID. Without that record, the common marker
+does not block termination and does not protect unsaved work. Manually stop the affected
+Excel PID and all writers for that resource first; keep common quarantine in
+place until controlled offline token cleanup. Then use verified recovery.
+The actions below apply after that step, or when no common marker exists.
+
 - Managed session: `xlflow session stop --discard --json` closes without saving
   and clears recovery only after the owned Excel process is confirmed stopped.
 - Known affected PID: `xlflow process cleanup <pid> --json` clears matching
@@ -107,8 +119,7 @@ remaining state.
 
 `--wait` and `--wait-timeout` do not wait for or bypass recovery state.
 
-Under WSL, `recovery` delegates to Windows xlflow and uses the same Windows-side
-per-user marker as direct Windows commands.
+On WSL, `recovery clear --wsl` (or `XLFLOW_WSL=1`) delegates to Windows xlflow and uses the same Windows-side per-user marker as direct Windows commands. Without opt-in, recovery runs locally.
 
 ## Related
 
@@ -125,7 +136,9 @@ Use `xlflow recovery` when the task matches the command description above. For a
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --json` before workbook-backed operations. Source-only commands can run without Excel; commands that read or mutate a workbook require Windows Excel and VBIDE access.
+On WSL, plain `xlflow recovery clear` runs locally only without a delegation request. `XLFLOW_WSL=1` delegates it; use `xlflow recovery clear --wsl=false` to force local execution. To inspect and clear the Windows-side marker from delegated execution, use `xlflow status --wsl --json` and `xlflow recovery clear --wsl --json`.
+
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 

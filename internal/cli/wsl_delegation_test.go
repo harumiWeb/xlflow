@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -95,35 +96,19 @@ func TestShouldDelegateTestListCommand(t *testing.T) {
 	}
 }
 
-func TestShouldKeepFilePullLocalUnderWSL(t *testing.T) {
+func TestPullDelegationEligibilityDoesNotDependOnBackend(t *testing.T) {
 	root := (&app{}).rootCommand()
 	pull, _, err := root.Find([]string{"pull"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if shouldDelegateCommand(pull, "pull") {
-		t.Fatal("default auto pull should remain local until backend selection")
-	}
-	if err := pull.Flags().Set("backend", "file"); err != nil {
-		t.Fatal(err)
-	}
-	if shouldDelegateCommand(pull, "pull") {
-		t.Fatal("file pull should remain local")
-	}
-	if err := pull.Flags().Set("backend", "excel"); err != nil {
-		t.Fatal(err)
-	}
-	if !shouldDelegateCommand(pull, "pull") {
-		t.Fatal("explicit Excel pull should delegate")
-	}
-	if err := pull.Flags().Set("backend", "auto"); err != nil {
-		t.Fatal(err)
-	}
-	if err := pull.Flags().Set("session", "true"); err != nil {
-		t.Fatal(err)
-	}
-	if !shouldDelegateCommand(pull, "pull") {
-		t.Fatal("auto pull with explicit session intent should delegate")
+	for _, backend := range []string{"auto", "file", "excel"} {
+		if err := pull.Flags().Set("backend", backend); err != nil {
+			t.Fatal(err)
+		}
+		if !shouldDelegateCommand(pull, "pull") {
+			t.Fatalf("pull %s must support explicit delegation", backend)
+		}
 	}
 }
 
@@ -137,7 +122,7 @@ func TestShouldKeepOnlyFilePushLocalUnderWSL(t *testing.T) {
 	}{
 		{name: "default", delegate: true},
 		{name: "explicit Excel", args: []string{"--backend", "excel"}, delegate: true},
-		{name: "explicit file", args: []string{"--backend= File "}},
+		{name: "explicit file", args: []string{"--backend= File "}, delegate: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := (&app{}).rootCommand()
@@ -152,90 +137,6 @@ func TestShouldKeepOnlyFilePushLocalUnderWSL(t *testing.T) {
 				t.Fatalf("push %v delegates = %t, want %t", tc.args, got, tc.delegate)
 			}
 		})
-	}
-}
-
-func TestMatchingWSLLiveSessionUsesWindowsStatusProof(t *testing.T) {
-	restore := stubWSLDelegationGlobals(t)
-	defer restore()
-	t.Setenv("GO_WANT_WSL_HELPER_PROCESS", "1")
-	t.Setenv("WSL_HELPER_MODE", "session-status")
-	isWSL = func() bool { return true }
-	translateWSLPath = func(context.Context, string) (string, error) { return `C:\dev\project\build\Book.xlsm`, nil }
-	resolveWindowsExecutable = func(context.Context) (string, string, error) { return "ignored.exe", `C:\tools\xlflow.exe`, nil }
-	newDelegatedCommand = delegatedHelperCommand
-	dir := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(dir, ".xlflow"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, ".xlflow", "session.json"), []byte(`{"pid":42,"workbook_path":"C:\\dev\\project\\build\\Book.xlsm"}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	matched, err := (&app{cwd: dir}).matchingWSLLiveSession(t.Context(), filepath.Join(dir, "build", "Book.xlsm"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !matched {
-		t.Fatal("matching Windows session status was not accepted")
-	}
-}
-
-func TestDelegateAutoPullForwardsProbeWarning(t *testing.T) {
-	restore := stubWSLDelegationGlobals(t)
-	defer restore()
-	t.Setenv("GO_WANT_WSL_HELPER_PROCESS", "1")
-	t.Setenv("WSL_HELPER_MODE", "echo")
-	isWSL = func() bool { return true }
-	translateWSLPath = func(context.Context, string) (string, error) { return `C:\dev\project`, nil }
-	resolveWindowsExecutable = func(context.Context) (string, string, error) { return "ignored.exe", `C:\tools\xlflow.exe`, nil }
-	translateWSLArgs = func(_ context.Context, args []string) ([]string, error) { return append([]string{}, args...), nil }
-	newDelegatedCommand = delegatedHelperCommand
-	var stdout bytes.Buffer
-	a := &app{cwd: t.TempDir(), rawArgs: []string{"--json", "pull"}, stdout: &stdout, stderr: &bytes.Buffer{}}
-	root := a.rootCommand()
-	pull, _, err := root.Find([]string{"pull"})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	err = a.delegateAutoPullToWindows(pull, errors.New("session status unavailable"))
-	if !errors.Is(err, errWSLDelegated) {
-		t.Fatalf("delegation error = %v", err)
-	}
-	if !strings.Contains(stdout.String(), "PULL_WARNING=session status unavailable") {
-		t.Fatalf("probe warning was not forwarded:\n%s", stdout.String())
-	}
-	if !strings.Contains(stdout.String(), envPullAutoProbeWarning+"/w") {
-		t.Fatalf("WSLENV did not forward probe warning:\n%s", stdout.String())
-	}
-}
-
-func TestDelegateAutoPullClearsStaleProbeWarning(t *testing.T) {
-	restore := stubWSLDelegationGlobals(t)
-	defer restore()
-	t.Setenv("GO_WANT_WSL_HELPER_PROCESS", "1")
-	t.Setenv("WSL_HELPER_MODE", "echo")
-	t.Setenv(envPullAutoProbeWarning, "stale probe failure")
-	t.Setenv("WSLENV", envPullAutoProbeWarning+"/w")
-	isWSL = func() bool { return true }
-	translateWSLPath = func(context.Context, string) (string, error) { return `C:\dev\project`, nil }
-	resolveWindowsExecutable = func(context.Context) (string, string, error) { return "ignored.exe", `C:\tools\xlflow.exe`, nil }
-	translateWSLArgs = func(_ context.Context, args []string) ([]string, error) { return append([]string{}, args...), nil }
-	newDelegatedCommand = delegatedHelperCommand
-	var stdout bytes.Buffer
-	a := &app{cwd: t.TempDir(), rawArgs: []string{"--json", "pull"}, stdout: &stdout, stderr: &bytes.Buffer{}}
-	root := a.rootCommand()
-	pull, _, err := root.Find([]string{"pull"})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	err = a.delegateAutoPullToWindows(pull, nil)
-	if !errors.Is(err, errWSLDelegated) {
-		t.Fatalf("delegation error = %v", err)
-	}
-	if strings.Contains(stdout.String(), "PULL_WARNING=stale probe failure") || !strings.Contains(stdout.String(), "PULL_WARNING=\n") {
-		t.Fatalf("stale probe warning was not cleared:\n%s", stdout.String())
 	}
 }
 
@@ -434,7 +335,7 @@ func TestDelegateWSLCommandStopsLocalRunEAfterSuccessfulDelegation(t *testing.T)
 	}
 }
 
-func TestDelegateWSLCommandSkipsWhenRawArgsUnavailable(t *testing.T) {
+func TestDelegateWSLCommandRejectsMissingInvocationArguments(t *testing.T) {
 	restore := stubWSLDelegationGlobals(t)
 	defer restore()
 
@@ -449,7 +350,7 @@ func TestDelegateWSLCommandSkipsWhenRawArgsUnavailable(t *testing.T) {
 	run := &cobra.Command{Use: "run"}
 	root.AddCommand(run)
 
-	if err := a.delegateWSLCommand(run); err != nil {
+	if err := a.delegateWSLCommand(run); output.ExitCode(err) != output.ExitEnvironment {
 		t.Fatalf("delegateWSLCommand() error = %v", err)
 	}
 }
@@ -660,6 +561,8 @@ func TestWSLDelegationHelperProcess(t *testing.T) {
 	args := helperArgs(os.Args)
 	mode := os.Getenv("WSL_HELPER_MODE")
 	switch {
+	case mode == "wait":
+		time.Sleep(time.Minute)
 	case containsArgument(args, "version"):
 		fmt.Print(`{"status":"ok","command":"version","error":null,"logs":[],"version":{"version":"1.2.4","commit":"test","date":"today"}}`)
 	case mode == "doctor-success":
@@ -675,7 +578,7 @@ func TestWSLDelegationHelperProcess(t *testing.T) {
 		fmt.Printf("ARGS=%s\n", strings.Join(args, "|"))
 		fmt.Printf("DELEGATED=%s\n", os.Getenv(wsl.EnvDelegated))
 		fmt.Printf("WSLENV=%s\n", os.Getenv("WSLENV"))
-		fmt.Printf("PULL_WARNING=%s\n", os.Getenv(envPullAutoProbeWarning))
+		fmt.Printf("WSL_REQUEST=%s\n", os.Getenv("XLFLOW_WSL"))
 		cwd, _ := os.Getwd()
 		fmt.Printf("CWD=%s\n", cwd)
 		fmt.Fprintln(os.Stderr, "helper stderr")
@@ -714,6 +617,11 @@ func containsArgument(args []string, target string) bool {
 
 func stubWSLDelegationGlobals(t *testing.T) func() {
 	t.Helper()
+	t.Setenv("XLFLOW_WSL", "1")
+	originalHostOS := hostOS
+	originalInterop := checkWSLInterop
+	hostOS = func() string { return "linux" }
+	checkWSLInterop = func() error { return nil }
 	originalIsWSL := isWSL
 	originalDistro := wslDistroName
 	originalResolve := resolveWindowsExecutable
@@ -721,6 +629,8 @@ func stubWSLDelegationGlobals(t *testing.T) func() {
 	originalTranslateArgs := translateWSLArgs
 	originalCommand := newDelegatedCommand
 	return func() {
+		hostOS = originalHostOS
+		checkWSLInterop = originalInterop
 		isWSL = originalIsWSL
 		wslDistroName = originalDistro
 		resolveWindowsExecutable = originalResolve

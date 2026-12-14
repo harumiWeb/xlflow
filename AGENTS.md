@@ -260,3 +260,13 @@ Do not rely on grepai trace alone for complete impact analysis.
   files.
 - Generated documentation is checked in read-only mode by the lint/docs checks;
   regenerate it explicitly after changing its source registry.
+
+## Linux and WSL execution
+
+Linux, including WSL and WSL-derived containers, defaults to local file workflows.
+Do not assume Windows delegation from a WSL kernel or `--backend excel`.
+Use `push --wsl`, `run Main.Run --wsl`, or `export XLFLOW_WSL=1` for Windows Excel;
+use `--wsl=false` to force local execution for one command. Delegated paths must be
+under `/mnt/<drive>` with Windows interop enabled and both CLIs installed.
+Keep local file workflows free of Windows probes. Preserve lock-file and session-record
+safety checks; file workflows do not prove VBE compilation or macro behavior.

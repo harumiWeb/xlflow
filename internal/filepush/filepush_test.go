@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -17,6 +18,44 @@ import (
 	"github.com/harumiWeb/xlflow/internal/coordination"
 	"github.com/harumiWeb/xlflow/internal/pack/vbaproject"
 )
+
+func TestPushPublicationReportsRetainedCleanupMarker(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows common marker filesystem")
+	}
+	root := newSourceTree(t)
+	workbook := writeWorkbook(t, root, readFixture(t, "p1_compiled.bin"))
+	writeTestFile(t, filepath.Join(root, "src", "modules", "Module1.bas"), moduleSource("Module1", "Public Sub Published()\nEnd Sub\n"))
+	id, err := coordination.NewSourceTreeIdentity(root, filepath.Join(root, "src", "modules"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	volume := filepath.VolumeName(id.CanonicalPath)
+	key, err := coordination.CommonKey(coordination.ResourceSourceTree, strings.TrimLeft(id.CanonicalPath[len(volume):], `/\`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	marker := filepath.Join(volume+`\`, ".xlflow-coordination-v1", key, "writer.json")
+	t.Cleanup(func() { _ = os.Remove(marker) })
+	result, err := Push(root, testConfig(), workbook, Options{BackupMode: "never", Guard: func(context.Context, string) error {
+		if _, err := os.Stat(marker); err != nil {
+			return err
+		}
+		return os.WriteFile(marker, []byte(`{"token":"foreign","key":"foreign"}`), 0600)
+	}})
+	if err != nil || result.Publication.Publication != "atomic_replace" {
+		t.Fatalf("publication lost: %+v %v", result, err)
+	}
+	if len(result.CleanupWarnings) != 1 || result.CleanupWarnings[0]["marker"] != marker {
+		t.Fatalf("cleanup invisible: %#v", result.CleanupWarnings)
+	}
+	if !strings.Contains(moduleSourceOf(readProject(t, workbook), "Module1"), "Public Sub Published()") {
+		t.Fatal("published source missing")
+	}
+	if _, err := os.Stat(marker); err != nil {
+		t.Fatal("foreign token removed", err)
+	}
+}
 
 func TestPushAppliesSourceTreeAndWritesState(t *testing.T) {
 	root := newSourceTree(t)

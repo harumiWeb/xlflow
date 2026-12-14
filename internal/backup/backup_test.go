@@ -4,10 +4,52 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestListFindCrossHostWorkbookMetadata(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("WSL host path absolutization")
+	}
+	previous := runningOnWSL
+	runningOnWSL = func() bool { return true }
+	t.Cleanup(func() { runningOnWSL = previous })
+	root := t.TempDir()
+	createBackupEntry(t, root, "cross-host", `C:\project\build\Book.xlsm`, "Book.xlsm", "saved", time.Now())
+	for _, workbook := range []string{"/mnt/c/project/build/Book.xlsm", "/mnt/c/project/build/../build/Book.xlsm"} {
+		records, err := List(root, workbook)
+		if err != nil || len(records) != 1 {
+			t.Fatalf("List = %#v, %v", records, err)
+		}
+		if _, err := Find(root, workbook, "cross-host"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	records, err := List(root, "/mnt/c/other/Book.xlsm")
+	if err != nil || len(records) != 0 {
+		t.Fatalf("unrelated workbook matched: %#v, %v", records, err)
+	}
+}
+
+func TestMetadataWorkbookPathHostBoundaries(t *testing.T) {
+	previous := runningOnWSL
+	t.Cleanup(func() { runningOnWSL = previous })
+	for _, isWSL := range []bool{false, true} {
+		runningOnWSL = func() bool { return isWSL }
+		if got, err := metadataWorkbookPath(`c:\project\build\..\Book.xlsm`); err != nil || got != "C:/project/Book.xlsm" {
+			t.Fatalf("Windows path = %q, %v", got, err)
+		}
+		if samePath(`C:\project\Book.xlsm`, "/mnt/c/project/Book.xlsm") != isWSL {
+			t.Fatalf("mounted path identity on WSL=%v", isWSL)
+		}
+		if samePath(`C:\project\Book.xlsm`, "/home/project/Book.xlsm") {
+			t.Fatal("Linux-only path matched Windows")
+		}
+	}
+}
 
 func TestCreateListLatestAndRestore(t *testing.T) {
 	root := t.TempDir()

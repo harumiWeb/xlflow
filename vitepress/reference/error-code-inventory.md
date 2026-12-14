@@ -216,6 +216,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `command_role`
 - `command_text`
 - `commit_error`
+- `common_marker`
 - `comparison_expression`
 - `compatibility_artifact_unsynchronized`
 - `compile_canonical_forms`
@@ -254,6 +255,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `conversion_type_mismatch`
 - `coordinate_system`
 - `coordination_acquire_failed`
+- `coordination_cleanup_failed`
 - `coordination_identity_failed`
 - `coordination_init_failed`
 - `coordination_policy_missing`
@@ -448,6 +450,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `doc_comment`
 - `docs_read_failed`
 - `docs_topic_unknown`
+- `doctor_saved_workbook_unreadable`
 - `doctor_workbook_requires_project`
 - `doctor_workbook_skipped`
 - `document_changed_concurrently`
@@ -734,6 +737,8 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `interactive_index_singleflight`
 - `interactive_prefix_queries`
 - `interactive_qualified_queries`
+- `interop_available`
+- `interop_probed`
 - `invalid_backup_entry`
 - `invalid_base_cell`
 - `invalid_call_target`
@@ -1252,6 +1257,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `save_session_before_file_inspect`
 - `saved_file`
 - `saved_workbook`
+- `saved_workbook_readable`
 - `scaffold_codepage_failed`
 - `schema_version`
 - `schema_version_changed`
@@ -1440,6 +1446,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `ui_dialog`
 - `ui_stream_init_failed`
 - `unary_expression`
+- `unavailable_reason`
 - `uncertain_call_edges`
 - `uncertain_edges`
 - `unchecked_overwrite`
@@ -1584,9 +1591,13 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `writes_cells`
 - `wscript_shell_exec`
 - `wscript_shell_run`
+- `wsl_args_invalid`
+- `wsl_environment_unsupported`
+- `wsl_interop_unavailable`
 - `wsl_path`
 - `wsl_path_translation_failed`
 - `wsl_project_path_unsupported`
+- `wsl_requested`
 - `wsl_windows_version_mismatch`
 - `xlflow_found`
 - `xlflow_path`

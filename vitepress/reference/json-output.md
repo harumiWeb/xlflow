@@ -427,7 +427,7 @@ Version 2 adds `default_backend` and backend-specific `requires_excel`. Version
 3 adds backend `selection`; `pull` defaults to `auto`, publishes
 `auto.selection=dynamic`, and retains conservative `requires_excel=true` for
 auto while `file.requires_excel=false`.
-For `push`, the CLI reports a `default_backend` of `file` on native Linux and
+For `push`, the CLI reports a `default_backend` of `file` on Linux, including WSL and
 `excel` elsewhere. Read the selected backend's `requires_excel` for the
 effective requirement; the command-level value remains conservative.
 New commands and fields may be added, so consumers must ignore entries or fields
@@ -554,3 +554,16 @@ Example:
 ```
 
 Source: `docs/specs/cli-contract.md`.
+
+## Linux and WSL diagnostics
+
+Linux (including WSL) defaults to the local file backend. Local `doctor` does not
+probe Windows or require interop. `diagnostics.host` identifies the environment;
+`diagnostics.execution` reports `target`, `backend`, `wsl_requested`, `interop_probed`,
+`interop_available`, and `unavailable_reason`. `interop_available: null` with
+`interop_probed: false` means unprobed, not unavailable. `doctor --wsl --json`
+probes Windows Excel and retains existing `host`, `windows`, and `path_translation` fields.
+`capabilities` describes the local command surface; its request field can be true while
+the source-only capabilities command itself remains local.
+
+Local Linux `doctor --workbook` checks saved-file readability only, reports `diagnostics.saved_workbook_readable`, and does not assert Excel/VBIDE access. An unreadable configured file fails with `doctor_saved_workbook_unreadable` (exit 3).

@@ -24,7 +24,7 @@ xlflow status --json
 ## Notes
 
 ::: tip
-Use `status` before editing to confirm whether the saved workbook, live session, and source files are in sync.
+Use `status` before editing to confirm whether the saved workbook, live session, and source files are in sync. On WSL, pass `--wsl` or set `XLFLOW_WSL=1` to inspect a Windows live session. Without opt-in, status runs locally and does not report that Windows session.
 :::
 
 ::: tip
@@ -35,7 +35,7 @@ AI agents should prefer `xlflow status --json` before pushing or running to avoi
 `src_newer_than_workbook` is a heuristic based on file modification times. Clock skew or manual copies can cause false results.
 :::
 
-Outside recovery, the session fields use the same probes as
+On Windows or delegated WSL execution, outside recovery the session fields use the same probes as
 [session status](./session). `session.running` indicates a reachable Excel session and
 `session.workbook_open` indicates that the configured workbook was found in
 that Excel instance. When both are true, `session.active` is true. Use
@@ -46,7 +46,30 @@ that Excel instance. When both are true, `session.active` is true. Use
 lock. `recovery_required: true` means Excel-side completion is uncertain and
 unsafe workbook commands remain blocked even when `busy` is false.
 
-## JSON Output Example
+On local Linux/WSL, no Windows session is probed: `session.unprobed` is true,
+the session booleans and `state.workbook_saved` are null even outside recovery.
+Treat null as unknown. `--wsl=false` forces this local view despite an environment
+opt-in; use `status --wsl` for Windows session state.
+
+Local output includes:
+
+```json
+{
+  "session": {
+    "unprobed": true,
+    "active": null,
+    "dirty": null,
+    "running": null,
+    "workbook_open": null,
+    "save_required": null,
+    "live_newer_than_disk": null,
+    "source_of_truth": "unprobed"
+  },
+  "state": { "workbook_saved": null, "source_of_truth": "unprobed" }
+}
+```
+
+## JSON Output Example (Windows / delegated WSL)
 
 ```json
 {
@@ -95,7 +118,7 @@ reports `session.dirty: null`, `session.source_of_truth: "uncertain"`,
 details under `coordination.recovery`. Use [recovery](./recovery) to choose a
 safe clearing path.
 
-Outside recovery, `state.workbook_saved` is false when an active session
+On Windows or delegated WSL execution, outside recovery `state.workbook_saved` is false when an active session
 requires saving and true otherwise. `state.workbook_last_modified_at` reports the
 saved file's timestamp when the file exists.
 
@@ -120,7 +143,7 @@ Use `xlflow status` when the task matches the command description above. For a g
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --json` before workbook-backed operations. Source-only commands can run without Excel; commands that read or mutate a workbook require Windows Excel and VBIDE access.
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 

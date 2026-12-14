@@ -133,7 +133,7 @@ xlflow formulas pull --src Book.xlsx --out formulas --json
 Inside an xlflow workspace, use `xlflow pull --formulas --json` to refresh formula snapshots after a successful VBA pull.
 
 > [!IMPORTANT]
-> VBA compilation in the VBE and macro execution require Windows desktop Excel. xlflow uses **Microsoft Excel + COM** through the `.NET` bridge on Windows. WSL delegates Excel-backed commands to the Windows installation.
+> VBA compilation in the VBE and macro execution require Windows desktop Excel. xlflow uses **Microsoft Excel + COM** through the `.NET` bridge on Windows. WSL delegates workbook commands to Windows only with `--wsl` or `XLFLOW_WSL=1`.
 
 ---
 
@@ -347,55 +347,56 @@ task run -- --help
 
 ## WSL Development
 
-WSL can be used as the editing and automation frontend while Windows remains the Excel execution backend.
-Excel is not started inside WSL; workbook commands are delegated to the Windows `xlflow.exe`, which then uses the bundled `.NET` bridge and Microsoft Excel COM automation.
+Upgrade both CLIs and the Windows bridge together for common cross-host leases.
+Shared drive operations require access to `<drive>:\.xlflow-coordination-v1`.
+Crash tokens require offline recovery after affected writers on both hosts stop;
+old binaries, UNC/custom shared mappings and non-ASCII case aliases are unsupported.
+See [shared-file coordination](vitepress/guides/shared-file-coordination.md).
 
-Recommended setup:
+Linux, including WSL and WSL-derived containers, uses local file workflows by default.
+`new`, `init`, `pull`, `push`, and `pack` work with supported saved `.xlsm` files without
+Windows xlflow, Excel, or interop. Projects can live under `/home` or any normal Linux path.
+File operations validate structure; VBE compilation and macro execution still require Windows Excel.
 
-1. Install xlflow on Windows first, using the installer, winget, Scoop, or the Windows release ZIP.
-2. Install the WSL frontend from a WSL shell:
+To use Windows Excel from WSL, install xlflow on Windows and Linux, enable WSL interop,
+and keep the shared project under `/mnt/<drive>/...`.
 
 ```bash
 curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
+cd /mnt/c/dev/my-vba-project
+xlflow doctor --wsl --json
+xlflow push --wsl
+xlflow run Main.Run --wsl
 ```
 
-3. Keep xlflow projects under a Windows-mounted path such as `/mnt/c/dev/my-vba-project`.
-
-> [!WARNING]
-> Projects under WSL-only paths such as `/home/user/project` are not supported for delegated Excel automation because Windows Excel and COM need a Windows-visible workbook path.
-
-Run diagnostics from WSL before starting work:
+For an entire Excel session, opt in through the environment:
 
 ```bash
-xlflow doctor --json
-```
-
-Use `xlflow doctor --workbook --json` when you also want to verify that Windows Excel can open the configured workbook.
-
-If the Windows executable is not discoverable from WSL, point xlflow at it explicitly:
-
-```bash
-export XLFLOW_WINDOWS_EXE='C:\Users\you\AppData\Local\xlflow\xlflow.exe'
-```
-
-For day-to-day macro development, use a session so Excel stays open across the edit loop:
-
-```bash
+export XLFLOW_WSL=1
 xlflow session start --json
 xlflow push --fast --session --no-save --json
 xlflow run Main.Run --session --json
-xlflow inspect cell --sheet Sheet1 --address A1 --session --json
 xlflow save --session --json
 xlflow session stop --json
+xlflow push --wsl=false --json  # local file backend for this invocation
+unset XLFLOW_WSL
 ```
 
-If `run`, `test`, or bridge cleanup returns while Excel/VBA may still be active,
-xlflow quarantines the workbook. Follow-up workbook commands return
-`workbook_recovery_required`; `--wait` does not bypass it. Use
-`xlflow status --json`, then recover with `session stop --discard`, matching
-`process cleanup`, or `xlflow recovery clear`.
+`--wsl` is global and may appear before or after the command. Explicit CLI values override
+the environment, including `--wsl=false`. `XLFLOW_WSL` accepts `1`, `0`, or unset;
+other values fail unless a CLI override is supplied. Native Windows defaults are unchanged;
+requesting `--wsl` on native Windows or ordinary Linux is an error. Source-only commands
+remain local. No automatic delegation warning or interop probe is emitted for local file use.
 
-Source-only commands such as `lint`, `fmt`, and `analyze` run locally in WSL. Excel-backed operations such as `new`, `init`, `run`, and `doctor` delegate to Windows. WSL `push` defaults to Excel and delegates. Explicit `pull --backend file` and `push --backend file` use the saved-workbook backend locally. File push probes Windows for a live session when applicable.
+Execution target and backend are independent: `push --wsl` uses the Windows Excel default,
+`push --wsl --backend file` uses the Windows file backend, and `--backend excel` alone
+never delegates. Explicit delegation failures do not fall back locally. If the executable
+is not discoverable, set `XLFLOW_WINDOWS_EXE` to the Windows `.exe` path.
+Only delegated paths require `/mnt/<drive>`; `/home` paths remain supported locally.
+
+Local `doctor --json` and `capabilities --json` report local execution and unprobed Windows
+interop. Use `doctor --wsl --json` for Windows Excel diagnostics, or add `--workbook`
+to check Windows workbook access. Follow the recovery guidance if Excel state is uncertain.
 
 ---
 

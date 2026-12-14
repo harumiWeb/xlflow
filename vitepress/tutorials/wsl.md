@@ -1,27 +1,46 @@
 # Work from WSL
 
-Install the Linux frontend in WSL and the Windows `xlflow.exe` plus `.NET` bridge on Windows. This split is intentional: your editor and agent can stay in WSL, but Excel can run only on Windows. Keep the project under `/mnt/c`, `/mnt/d`, or another Windows-mounted path so both sides can refer to the same files.
+Linux, including WSL and WSL-derived containers, uses local file workflows by default.
+`new`, `init`, `pull`, `push`, and `pack` work with supported saved `.xlsm` files without
+Windows xlflow, Excel, or interop. Projects can live under `/home` or any normal Linux path.
+File operations validate structure; VBE compilation and macro execution still require Windows Excel.
 
-Before using a real workbook, run `xlflow version` and `xlflow doctor --json` in WSL. A successful doctor confirms that xlflow can reach the Windows executable and Excel.
+To use Windows Excel from WSL, install xlflow on Windows and Linux, enable WSL interop,
+and keep the shared project under `/mnt/<drive>/...`.
 
 ```bash
 curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
 cd /mnt/c/dev/my-vba-project
-xlflow doctor --json
-xlflow lint --json
-xlflow analyze --json
-xlflow session start --json
-xlflow push --fast --session --no-save --json
-xlflow run Main.Run --diagnostic --session --json
-xlflow save --session --json
-xlflow session stop --json
+xlflow doctor --wsl --json
+xlflow push --wsl
+xlflow run Main.Run --wsl
 ```
 
-Source-only commands stay in WSL and Excel-backed commands delegate to Windows.
-`pull` is dynamic: its normal auto path and explicit file backend stay local,
-while `--backend excel`, `--session`, or a validated matching live session
-delegate. The session commands make this boundary invisible once they work:
-`push`, `run`, and `save` all act on the same Windows Excel session. If
-discovery fails, set `XLFLOW_WINDOWS_EXE` to the Windows executable path.
-WSL-only paths such as `/home/user/project` cannot be translated for Excel
-delegation; see [WSL troubleshooting](../help/troubleshooting#wsl).
+For an entire Excel session, opt in through the environment:
+
+```bash
+export XLFLOW_WSL=1
+xlflow session start --json
+xlflow push --fast --session --no-save --json
+xlflow run Main.Run --session --json
+xlflow save --session --json
+xlflow session stop --json
+xlflow push --wsl=false --json  # local file backend for this invocation
+unset XLFLOW_WSL
+```
+
+`--wsl` is global and may appear before or after the command. Explicit CLI values override
+the environment, including `--wsl=false`. `XLFLOW_WSL` accepts `1`, `0`, or unset;
+other values fail unless a CLI override is supplied. Native Windows defaults are unchanged;
+requesting `--wsl` on native Windows or ordinary Linux is an error. Source-only commands
+remain local. No automatic delegation warning or interop probe is emitted for local file use.
+
+Execution target and backend are independent: `push --wsl` uses the Windows Excel default,
+`push --wsl --backend file` uses the Windows file backend, and `--backend excel` alone
+never delegates. Explicit delegation failures do not fall back locally. If the executable
+is not discoverable, set `XLFLOW_WINDOWS_EXE` to the Windows `.exe` path.
+Only delegated paths require `/mnt/<drive>`; `/home` paths remain supported locally.
+
+Local `doctor --json` and `capabilities --json` report local execution and unprobed Windows
+interop. Use `doctor --wsl --json` for Windows Excel diagnostics, or add `--workbook`
+to check Windows workbook access. Follow the recovery guidance if Excel state is uncertain.

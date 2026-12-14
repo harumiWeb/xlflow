@@ -1,4 +1,4 @@
-# Edit VBA in a saved workbook on native Linux
+# Edit VBA in a saved workbook on Linux (including WSL)
 
 Start in a fresh working directory with a closed, supported `.xlsm`. Substitute
 its name for `Existing.xlsm`.
@@ -16,7 +16,7 @@ path in the result. Read and edit the exported VBA under `src/`. If you create
 
 Choose the write target:
 
-- To update `build/Existing.xlsm` in place, run `xlflow push --json`. On native Linux
+- To update `build/Existing.xlsm` in place, run `xlflow push --json`. On Linux (including WSL)
   this defaults to the file backend. Verify `push.backend = "file"`,
   `target.path`, and `backup.path`. The file backend rejects live-session
   options.

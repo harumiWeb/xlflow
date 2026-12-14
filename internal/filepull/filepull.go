@@ -52,15 +52,16 @@ type ModuleCounts struct {
 }
 
 type Result struct {
-	WorkbookPath string
-	ModulesDir   string
-	ClassesDir   string
-	FormsDir     string
-	WorkbookDir  string
-	Written      []string
-	Removed      []string
-	Modules      ModuleCounts
-	CodePage     uint16
+	CleanupWarnings []map[string]any
+	WorkbookPath    string
+	ModulesDir      string
+	ClassesDir      string
+	FormsDir        string
+	WorkbookDir     string
+	Written         []string
+	Removed         []string
+	Modules         ModuleCounts
+	CodePage        uint16
 }
 
 // ProbeResult describes whether the saved-workbook backend can produce a
@@ -165,7 +166,15 @@ func Probe(workbookPath string, cfg config.Config) (ProbeResult, error) {
 
 // PullContext parses, validates, and publishes one complete saved-workbook
 // snapshot while holding leases for every managed source root.
-func PullContext(ctx context.Context, root string, cfg config.Config, workbookPath string, opts PullOptions) (Result, error) {
+func PullContext(ctx context.Context, root string, cfg config.Config, workbookPath string, opts PullOptions) (result Result, resultErr error) {
+	if opts.Coordination == nil {
+		var err error
+		opts.Coordination, err = coordination.NewDefaultManager()
+		if err != nil {
+			return Result{}, err
+		}
+	}
+	defer func() { result.CleanupWarnings = opts.Coordination.CleanupWarnings() }()
 	release, err := acquireSourceTrees(ctx, root, cfg, opts)
 	if err != nil {
 		return Result{}, err

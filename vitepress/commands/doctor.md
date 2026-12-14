@@ -54,7 +54,7 @@ On Windows, `doctor` uses the `.NET` bridge in `auto` mode. The nested `diagnost
 
 When no `xlflow.toml` exists in the current workspace, successful output also includes `diagnostics.project_config.found: false` plus warnings and hints. Project-dependent checks, including workbook opening, are skipped.
 
-Under WSL, `doctor` invokes Windows xlflow and augments the Windows result with:
+Under WSL, `doctor --wsl` invokes Windows xlflow and augments the Windows result with:
 
 - `diagnostics.host`: Linux/WSL detection, distro, and WSL xlflow version.
 - `diagnostics.windows`: Windows xlflow path/version plus bridge and Excel availability.
@@ -100,7 +100,7 @@ A version mismatch between WSL and Windows xlflow is reported as a warning but d
 }
 ```
 
-With `--workbook`, successful output also includes the configured workbook path and `diagnostics.workbook_openable: true`.
+On Windows or explicitly delegated WSL execution, `--workbook` includes the configured path and `diagnostics.workbook_openable: true`. Local Linux/WSL `doctor --wsl=false --workbook` checks regular-file readability and reports `diagnostics.saved_workbook_readable: true`, without Excel/VBIDE validation.
 
 WSL output includes the same Windows diagnostics plus the delegation boundary:
 
@@ -199,7 +199,7 @@ Use `xlflow doctor` when the task matches the command description above. For a g
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --json` before workbook-backed operations. Source-only commands can run without Excel; commands that read or mutate a workbook require Windows Excel and VBIDE access.
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 
@@ -216,3 +216,16 @@ Combine this command with the relevant [source/workbook/session workflow](../con
 ## Common failures
 
 Read the structured `error.code`, exit code, and recovery metadata instead of scraping terminal text. The [symptom-oriented troubleshooting guide](../help/troubleshooting) maps installation, execution, session, VS Code, and WSL failures to recovery steps.
+
+## Linux and WSL diagnostics
+
+Linux (including WSL) defaults to the local file backend. Local `doctor` does not
+probe Windows or require interop. `diagnostics.host` identifies the environment;
+`diagnostics.execution` reports `target`, `backend`, `wsl_requested`, `interop_probed`,
+`interop_available`, and `unavailable_reason`. `interop_available: null` with
+`interop_probed: false` means unprobed, not unavailable. `doctor --wsl --json`
+probes Windows Excel and retains existing `host`, `windows`, and `path_translation` fields.
+`capabilities` describes the local command surface; its request field can be true while
+the source-only capabilities command itself remains local.
+
+Local Linux `doctor --workbook` checks saved-file readability only, reports `diagnostics.saved_workbook_readable`, and does not assert Excel/VBIDE access. An unreadable configured file fails with `doctor_saved_workbook_unreadable` (exit 3).

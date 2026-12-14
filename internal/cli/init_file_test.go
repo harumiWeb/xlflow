@@ -33,7 +33,7 @@ func TestInitCapabilitiesFollowHost(t *testing.T) {
 		}
 		init := env.Capabilities.Commands["init"]
 		wantBackend := "excel"
-		if runtime.GOOS == "linux" && !wsl {
+		if hostOS() == "linux" {
 			wantBackend = "file"
 		}
 		if init.DefaultBackend != wantBackend || init.RequiresExcel != (wantBackend == "excel") ||
@@ -165,7 +165,8 @@ func TestNativeLinuxInitRollsBackLatePublicationFailure(t *testing.T) {
 
 func requireNativeLinuxInit(t *testing.T) {
 	t.Helper()
-	if !isNativeLinux(runtime.GOOS, isWSL()) {
+	t.Setenv("XLFLOW_WSL", "0")
+	if !isLinux(runtime.GOOS) {
 		t.Skip("saved-workbook init is enabled only on native Linux")
 	}
 }

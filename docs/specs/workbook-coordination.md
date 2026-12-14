@@ -93,8 +93,8 @@ normal JSON envelope. It does not require a project, workbook, Excel, or bridge.
 
 The v3 `pull` entry contains `"default_backend":"auto"` and
 `"backends":{"auto":{"requires_excel":true,"selection":"dynamic"},"excel":{"requires_excel":true},"file":{"requires_excel":false}}`.
-The v3 `push` entry reports `"default_backend":"file"` on native Linux and
-`"default_backend":"excel"` on Windows, WSL and other hosts, with
+The v3 `push` entry reports `"default_backend":"file"` on Linux including WSL and
+`"default_backend":"excel"` on Windows and other hosts, with
 `"backends":{"excel":{"requires_excel":true},"file":{"requires_excel":false}}`.
 Push uses a fixed host default with no `auto` selection or backend fallback.
 Command-level and auto `requires_excel` remain conservatively `true` because
@@ -109,7 +109,11 @@ vocabularies of `resource_scope`, `operation_kind`, `parallel_safe`,
 fields. Version 3 adds the optional backend `selection` field and changes pull's
 default to dynamic auto selection. Command-level `requires_excel` describes the
 safest host requirement. Use the selected backend entry for the effective
-Excel requirement, using `default_backend` when no flag was supplied. The
+Excel requirement, using the execution target's `default_backend` when no flag was supplied.
+`capabilities` runs locally on WSL even with `XLFLOW_WSL=1`; its local file
+default and `requires_excel: false` do not describe a subsequent delegated push.
+A delegated push without `--backend` uses the Windows Excel default. Interpret
+requirements using the target/backend pair, not the local capabilities default. The
 `capabilities` command itself is included with ID and path `capabilities`.
 
 `requires_excel` is an advisory field. `build` reports `true` for its
@@ -192,9 +196,101 @@ lease-scoped recovery check and publication API.
 `form.new`, source rename, and source delete remain `resource_scope: none` and
 do not open or lock a workbook. Their later workbook application occurs through
 coordinated `push`. Under WSL the source-only steps remain local; workbook-backed
-UserForm commands are delegated and acquire the lock in the Windows CLI.
+UserForm commands delegate and acquire the Windows CLI lock only with `--wsl`
+or `XLFLOW_WSL=1`. Without opt-in they remain local and report that Windows
+Excel is required, without a Windows CLI lock or Windows probe.
 
 ## Canonical Workbook Identity
+
+### Common Windows/WSL admission layer (ADR-0080)
+
+Before mutation, upgraded Go and .NET writers additionally acquire common
+filesystem leases under the drive volume's `.xlflow-coordination-v1` directory.
+Their identities combine resource scope with the lower-case volume-relative
+canonical path, after nearest-existing-ancestor link resolution. WSL must verify
+the DrvFS mapping using local mount metadata; it must not probe Windows processes.
+Unsupported shared mappings, ambiguous aliases and storage failures block writes.
+
+An exclusive owner atomically creates the resource's writer marker, then checks
+for readers. A reader creates a unique marker, then checks for the writer. On
+contention, clean up only the caller's marker and return busy. Source hierarchies
+retain shared ancestor intents and exclusive mutation roots. Distinct resources
+and compatible readers remain independent. Native per-user leases remain active.
+Bridge children validate borrowed workbook grants and do not release them.
+
+No token is reclaimed automatically using host PIDs, age or timeouts. Offline
+recovery first preserves the failed invocation's project, effective configuration,
+path overrides and diagnostics, and stops all participating operations on both
+hosts, including shared readers and operations sharing ancestor keys.
+
+Inventory every workbook input/base/output/save-as path, all configured source
+roots (modules/classes/forms/workbook modules), and every canonical source-root
+ancestor through its drive root. Resolve original-project paths and supported
+aliases, deduplicate per scope and retain each resource's volume namespace. File
+pull can leave multiple roots/ancestors; uncertain Excel pull can retain source
+markers alongside its workbook quarantine. Neither the first busy/cleanup path
+nor workbook status enumerates this complete inventory. Status only adds a
+workbook common marker when an Excel recovery record exists.
+
+The common directory key is lowercase hex SHA-256 of UTF-8 `xlflow/common/v1` +
+NUL + scope (`workbook` or `source_tree`) + NUL + the canonical volume-relative
+path, with `/` separators and ASCII-only case folding. Omit drive/leading slash;
+the volume root's relative path is empty. It is not the native LockID. For every
+inventory key inspect `writer.json` and all individual files under `readers`;
+busy output may name that directory. Unsupported/unshared mappings must not be
+invented during recovery; pure local paths retain their native safety checks.
+
+Preserve exact marker paths and contents. Compare complete JSON key with the
+independently derived key and token with an independent operation record when
+available. Normal file push does not persist an independent token copy. Its
+absence does not permanently prevent offline recovery and does not itself prove
+ownership or a live owner. Without that record, or for empty/partial JSON after
+interrupted publication, independently reconstruct canonical resource/scope/key
+from the failed invocation/configuration, account for every possible holder on
+both hosts, and confirm they have ended with retries/restarts disabled. Only
+this complete offline evidence can confirm the exact file as an orphan within
+the affected recovery scope; a stored PID or key match alone cannot. Recheck
+preserved contents/token immediately before exact-file removal; changes require
+stopping cleanup and reassessment. Never infer ownership from age or empty contents.
+Retain foreign/unconfirmed files and escalate if ownership or the full inventory
+cannot be reconstructed. Remove only individually confirmed orphans; preserve
+namespace, key and reader directories and unrelated owners. Do not retry the
+operation to discover subsequent conflicts during cleanup. Reinspect writer and
+reader locations for all inventoried keys, including source roots and ancestors.
+
+For a known file-only operation with no applicable Excel recovery record, Excel
+recovery does not apply: after complete common-orphan cleanup and the inventory
+recheck, file workflows may resume without Windows interop or delegated recovery
+commands. Missing common_marker or unprobed Windows status does not establish
+that branch. Uncertain history remains quarantined.
+
+Before any cleanup for an Excel recovery record, compare every failed invocation
+workbook identity, including `run --input` and output/save-as overrides, with the
+original project's configured `excel.path`. Current `status` and `recovery clear`
+select only `excel.path`, accept neither an input flag nor a workbook argument,
+and have no direct recovery-target override. Delegated `--wsl` changes the host,
+not the target. With Book configured and `run --input Other.xlsm` failed, a clear
+status for Book cannot verify Other. If any affected Excel recovery target does
+not match the configured canonical workbook, stop operations, retain markers
+and escalate before common cleanup or clear; do not silently edit configuration,
+switch project/account or force-clear a substitute target. No feature extension
+or configuration mutation is part of this recovery procedure.
+
+If the actual target matches and an Excel recovery record exists, keep operations stopped after common cleanup
+until the affected Excel process ends, Windows recovery clear succeeds and status
+verifies recovery clear for the actual failed workbook identity. Both clear/status must use the same Windows account and
+original project/configuration/workbook as the failed operation, preserving any
+state override. From WSL both commands require `--wsl`; a local clear or another
+account/project cannot verify the actual Windows record. Recheck all inventoried
+common keys, including retained source/ancestor markers, before resuming. Failed
+verification or unavailable original context leaves quarantine intact.
+The Go/.NET incomplete-marker regression fixtures cover empty/partial writer
+and reader files, diagnostic paths, unchanged evidence, independent resources
+and exact-file offline cleanup followed by admission.
+Never delete the namespace or a live owner's marker. Uncertain Excel execution
+must retain a shared quarantine until deliberate recovery. Old binaries do not
+participate; upgrade both CLIs and the bridge before concurrent cross-host use.
+This protocol requires atomic create-new and coherent directory visibility.
 
 A workbook identity contains:
 
@@ -249,7 +345,7 @@ in the primitive name.
 ### WSL Boundary
 
 The canonicalizer accepts Windows paths; it does not translate `/mnt/...` or
-other Linux paths. Under ADR-0011, WSL translates supported absolute paths with
+other Linux paths. With explicit `--wsl` or `XLFLOW_WSL=1` (ADR-0079), WSL translates supported absolute paths with
 `wslpath -w` and delegates the complete command to Windows `xlflow.exe`. Identity
 generation then runs in the Windows process using the translated path. A supported
 WSL-mounted path and its direct Windows representation therefore share an identity.
@@ -317,7 +413,7 @@ ownership. Closing the lease handle or terminating the owner process releases
 the authoritative lock. Lock and metadata filenames expose `LockID` only and
 must not contain the canonical workbook path.
 
-WSL does not acquire a Linux-side lock. Under ADR-0011, a workbook command is
+Delegated WSL commands do not acquire a Linux-side lock. Local WSL file push acquires its Linux workbook lease during publication. With explicit `--wsl` or `XLFLOW_WSL=1` (ADR-0079), a workbook command is
 delegated in full and the Windows `xlflow.exe` acquires the same lock that a
 direct Windows invocation would use.
 
@@ -557,7 +653,7 @@ A non-parallel-safe workbook operation follows this serialized sequence:
 7. Clear matching owner metadata and release leases normally.
 
 Different workbook identities remain independent. Direct Runner and CLI
-invocations both follow this sequence. WSL delegates the full invocation and
+invocations both follow this sequence. Opted-in WSL delegates the full invocation and
 uses the Windows-side state directory; it does not create a Linux marker.
 
 ## Busy Diagnostic Contract
@@ -699,16 +795,24 @@ retains its historical workbook coordination contract.
 managed roots (module, class, forms, and document-module roots — the forms
 root participates because this backend reads and rewrites UserForm artifacts).
 It holds the set through source discovery, transformation, artifact staging,
-validation, and atomic workbook replacement. It likewise skips the workbook
-lease: the staged artifact is fully built and validated before a single atomic
-publish, so live-state ordering belongs to the file-push safety gate (Office
-lock files, recorded sessions, open-workbook probes) rather than to a
-long-held workbook lock.
+validation, and atomic workbook replacement. It also acquires a non-waiting
+workbook lease for the mutation window, after the file-push safety gate (Office
+lock files, recorded sessions, and Windows-only open-workbook probes). Failure
+to acquire that lease releases all source leases before returning: contention
+returns `workbook_busy`, while other acquisition failures (including permission
+errors) return `coordination_acquire_failed`. Windows create-new admission
+uses NT status to distinguish delete-pending/sharing contention from genuine
+access denial; Win32 Access Denied alone is never treated as busy. The .NET
+Unix create-new path treats only raw `EEXIST` (errno 17) as contention. It must
+not reinterpret Unix errno as a Win32 HRESULT or probe the name after failure:
+the prior owner may already have unlinked it. Permission and other I/O failures
+remain operational errors.
 
 Global acquisition order is resource kind first (`workbook`, then
 `source_tree`) and LockID second. Release order is reversed. A future command
-that needs both kinds must follow this order instead of acquiring source roots
-before entering workbook coordination.
+that waits for both kinds must follow this order. File push may already hold
+source roots only because its subsequent workbook acquisition never waits;
+contention aborts and releases its source roots rather than creating a cycle.
 
 ## Out of Scope for This Version
 
@@ -721,3 +825,26 @@ This contract does not add:
 
 Those features must consume this registry, identity, and lock contract rather
 than creating parallel policy lists or workbook key algorithms.
+
+## Common admission failure and observer contract
+
+Resolve Windows resource paths through an open handle to the final DOS volume,
+including SUBST and nearest existing ancestors for missing outputs. DrvFS
+mountinfo must describe the full volume root (`root=/`), not a subtree bind.
+Session status remains a parallel-safe observer and takes no exclusive common
+workbook admission. Local status reports unprobed Windows session fields as null
+and does not claim that the workbook is saved. Saved-file auto pull discloses
+recorded Windows sessions using local metadata, without probing Windows.
+
+Cleanup failure is operational, not retryable contention. Attempt all owned
+rollback releases, preserve the original acquisition code, and attach each
+remaining marker path separately. A successful publication stays successful with
+`coordination_cleanup_failed` warnings; the warning does not undo the write.
+Go library results expose cleanup warnings and CLI/bridge terminal envelopes
+render them after release, including skipped recovery entries and warnings from
+bridge preparation before local compilation/import. Known-PID process cleanup
+acquires workbook/common admission only for matching recovery records. Without
+a matching record, a common marker does not block process termination. Do not
+rely on it to protect unsaved work. While recovering a retained marker, stop
+the affected Excel process manually before offline orphan-token cleanup. No
+workbook writer bypasses quarantine or uses a foreign host PID to reclaim tokens.

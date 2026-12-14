@@ -62,7 +62,6 @@ import (
 	"github.com/harumiWeb/xlflow/internal/vbafmt"
 	"github.com/harumiWeb/xlflow/internal/workbookformat"
 	"github.com/harumiWeb/xlflow/internal/workbookuse"
-	"github.com/harumiWeb/xlflow/internal/wsl"
 )
 
 type app struct {
@@ -207,7 +206,7 @@ func (a *app) rootCommand() *cobra.Command {
 	if a.updateChecker == nil {
 		a.updateChecker = newGitHubReleaseChecker(nil)
 	}
-	nativeLinux := isNativeLinux(runtime.GOOS, isWSL())
+	nativeLinux := isLinux(hostOS())
 	pushDefault := "excel"
 	if nativeLinux {
 		pushDefault = "file"
@@ -229,6 +228,7 @@ func (a *app) rootCommand() *cobra.Command {
 		},
 	}
 	root.PersistentFlags().BoolVar(&a.json, "json", false, "write machine-readable JSON output")
+	root.PersistentFlags().Bool("wsl", false, "delegate workbook commands from WSL to Windows xlflow (XLFLOW_WSL=1); --wsl=false forces local execution")
 	root.PersistentFlags().StringVar(&a.bridge, "bridge", "", "Excel bridge mode: auto, dotnet")
 	root.PersistentFlags().BoolVar(&a.wait, "wait", false, "wait for a busy workbook before starting the command")
 	root.PersistentFlags().DurationVar(&a.waitTimeout, "wait-timeout", 30*time.Second, "maximum time to wait for workbook coordination")
@@ -290,21 +290,21 @@ func (a *app) rootCommand() *cobra.Command {
 	return root
 }
 
-func isNativeLinux(goos string, wsl bool) bool {
-	return goos == "linux" && !wsl
+func isLinux(goos string) bool {
+	return goos == "linux"
 }
 
 func prioritizeLinuxHelp(root *cobra.Command) {
-	root.Long = "Agent-ready VBA development framework. On native Linux, use `xlflow new` to create an .xlsm project from scratch or `xlflow init <workbook.xlsm>` to copy a saved workbook and extract its VBA without Excel. See `xlflow docs show start-project` for both workflows."
+	root.Long = "Agent-ready VBA development framework. On Linux (including WSL), use `xlflow new` to create an .xlsm project from scratch or `xlflow init <workbook.xlsm>` to copy a saved workbook and extract its VBA without Excel. See `xlflow docs show start-project` for both workflows."
 	root.AddGroup(
 		&cobra.Group{ID: "saved-workbook", Title: "File-based workbook and VBA source workflows:"},
 		&cobra.Group{ID: "windows-excel", Title: "Windows Excel commands:"},
 	)
 	for _, cmd := range root.Commands() {
 		switch cmd.Name() {
-		case "analyze", "diff", "docs", "init", "inspect", "lint", "new", "pack", "pull", "push", "status":
+		case "analyze", "diff", "docs", "doctor", "init", "inspect", "lint", "new", "pack", "pull", "push", "status":
 			cmd.GroupID = "saved-workbook"
-		case "attach", "check", "doctor", "edit", "export-image", "list", "macros", "process", "run", "runner", "save", "ui":
+		case "attach", "check", "edit", "export-image", "list", "macros", "process", "run", "runner", "save", "ui":
 			cmd.GroupID = "windows-excel"
 		}
 	}
@@ -350,6 +350,7 @@ func (a *app) capabilitiesCommand(pushDefault string, nativeLinux bool) *cobra.C
 			}
 			env := output.New("capabilities")
 			env.Capabilities = capabilities
+			env.Diagnostics = a.localExecutionDiagnostics(cmd)
 			env.Logs = []string{fmt.Sprintf("capability version: %d", capabilities.CapabilityVersion), fmt.Sprintf("commands: %d", len(capabilities.Commands))}
 			return a.write(env, output.ExitSuccess)
 		},
@@ -1697,7 +1698,7 @@ func (a *app) newCommand(nativeLinux bool) *cobra.Command {
 		var codePage uint16
 		cmd.Short = "Create a new .xlsm project and embed its scaffold VBA without Excel"
 		cmd.Long = "Create xlflow.toml, UTF-8 VBA source, and build/Book.xlsm (or the supplied .xlsm name) using the file backend. Use xlflow init for an existing saved workbook. Use Windows Excel to create an add-in or binary workbook."
-		cmd.Flags().Uint16Var(&codePage, "code-page", packpkg.DefaultBlankCodePage, "VBA project code page for native Linux creation (e.g. 1252 or 932)")
+		cmd.Flags().Uint16Var(&codePage, "code-page", packpkg.DefaultBlankCodePage, "VBA project code page for Linux creation (e.g. 1252 or 932)")
 		cmd.RunE = func(cmd *cobra.Command, args []string) error {
 			var name string
 			if len(args) == 1 {
@@ -2001,6 +2002,30 @@ func (a *app) doctorCommand() *cobra.Command {
 				return err
 			}
 			cfg := doctorConfig.Config
+			if hostOS() == "linux" {
+				env := output.New("doctor")
+				env.Diagnostics = a.localExecutionDiagnostics(cmd)
+				if doctorConfig.CheckWorkbook {
+					workbook, openErr := openDoctorWorkbook(workbookArgPath(a.cwd, cfg.Excel.Path))
+					if openErr == nil {
+						info, statErr := workbook.Stat()
+						if statErr == nil && !info.Mode().IsRegular() {
+							statErr = errors.New("configured workbook must be a regular file")
+						}
+						openErr = errors.Join(statErr, workbook.Close())
+					}
+					if openErr != nil {
+						env.Status = output.StatusFailed
+						env.Error = &output.Error{Code: "doctor_saved_workbook_unreadable", Source: "xlflow", Message: openErr.Error()}
+						return a.write(env, output.ExitEnvironment)
+					}
+					mapValue(env.Diagnostics)["saved_workbook_readable"] = true
+				}
+				attachDoctorProjectConfigDiagnostics(&env, doctorConfig)
+				appendDoctorConfigMessages(&env, doctorConfig)
+				a.attachTypeDBDoctorStatus(&env)
+				return a.write(env, output.ExitSuccess)
+			}
 			var env output.Envelope
 			var code int
 			err = a.withExcelProgress("Checking Excel automation", commandOpts, func() error {
@@ -2014,6 +2039,11 @@ func (a *app) doctorCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			diagnostics := mapValue(env.Diagnostics)
+			for key, value := range a.localExecutionDiagnostics(cmd) {
+				diagnostics[key] = value
+			}
+			env.Diagnostics = diagnostics
 			attachDoctorProjectConfigDiagnostics(&env, doctorConfig)
 			appendDoctorConfigMessages(&env, doctorConfig)
 			if doctorConfig.Found {
@@ -2029,6 +2059,10 @@ func (a *app) doctorCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&checkWorkbook, "workbook", false, "open the configured workbook as part of doctor diagnostics")
+	if hostOS() == "linux" {
+		cmd.Short = "Diagnose local file workflows; use --wsl to diagnose Windows Excel"
+		cmd.Flags().Lookup("workbook").Usage = "check saved-workbook readability locally (Windows Excel access with --wsl)"
+	}
 	return cmd
 }
 
@@ -2284,9 +2318,6 @@ func (a *app) pullCommand() *cobra.Command {
 			if err != nil {
 				return a.writeFilePullFailure(err)
 			}
-			if selection.Delegate {
-				return a.delegateAutoPullToWindows(cmd, selection.Warning)
-			}
 			runSelected := func() error {
 				var env output.Envelope
 				var code int
@@ -2296,7 +2327,7 @@ func (a *app) pullCommand() *cobra.Command {
 					if a.wait {
 						pullCtx, stopSignal = signal.NotifyContext(pullCtx, os.Interrupt)
 					}
-					env, code, err = a.pullFromFile(pullCtx, cfg, selection.Mode == "explicit")
+					env, code, err = a.pullFromFile(pullCtx, cfg, true)
 					stopSignal()
 				} else {
 					err = a.withExcelProgress("Exporting VBA source", commandOpts, func() error {
@@ -2356,7 +2387,6 @@ type pullBackendSelection struct {
 	Reason     string
 	AttachOpen bool
 	Warning    error
-	Delegate   bool
 }
 
 func (a *app) selectPullBackend(cfg config.Config, requested string, session bool) (pullBackendSelection, error) {
@@ -2370,30 +2400,13 @@ func (a *app) selectPullBackend(cfg config.Config, requested string, session boo
 	if _, err := os.Stat(workbookPath); err != nil {
 		return pullBackendSelection{}, err
 	}
-	if runtime.GOOS == "windows" && strings.TrimSpace(os.Getenv(wsl.EnvDelegated)) != "" {
-		if detail := strings.TrimSpace(os.Getenv(envPullAutoProbeWarning)); detail != "" {
-			return pullBackendSelection{
-				Backend: "excel", Mode: "auto", Reason: "open_state_probe_failed",
-				AttachOpen: true, Warning: errors.New(detail),
-			}, nil
-		}
-	}
-	if isWSL() {
-		matching, matchErr := a.matchingWSLLiveSession(context.Background(), workbookPath)
-		if matchErr != nil {
-			return pullBackendSelection{Backend: "excel", Mode: "auto", Reason: "open_state_probe_failed", Warning: matchErr, Delegate: true}, nil
-		}
-		if matching {
-			return pullBackendSelection{Backend: "excel", Mode: "auto", Reason: "matching_live_session", Delegate: true}, nil
-		}
-	}
 	if !strings.EqualFold(filepath.Ext(workbookPath), workbookformat.ExtXLSM) {
-		if runtime.GOOS == "windows" {
+		if hostOS() == "windows" {
 			return pullBackendSelection{Backend: "excel", Mode: "auto", Reason: "file_backend_unsupported_format"}, nil
 		}
 		return pullBackendSelection{}, workbookformat.UnsupportedError{Capability: "pull --backend auto", Extension: filepath.Ext(workbookPath)}
 	}
-	if runtime.GOOS == "windows" {
+	if hostOS() == "windows" {
 		state, err := detectWorkbookUse(workbookPath)
 		if err != nil {
 			return pullBackendSelection{Backend: "excel", Mode: "auto", Reason: "open_state_probe_failed", AttachOpen: true, Warning: err}, nil
@@ -2410,7 +2423,7 @@ func (a *app) selectPullBackend(cfg config.Config, requested string, session boo
 		return pullBackendSelection{}, err
 	}
 	if !probe.Supported {
-		if runtime.GOOS == "windows" && probe.Reason == "userform_code_source" {
+		if hostOS() == "windows" && probe.Reason == "userform_code_source" {
 			return pullBackendSelection{Backend: "excel", Mode: "auto", Reason: "file_backend_unsupported_userform_code_source"}, nil
 		}
 		if probe.Reason == "userform_code_source" {
@@ -2419,51 +2432,6 @@ func (a *app) selectPullBackend(cfg config.Config, requested string, session boo
 		return pullBackendSelection{}, fmt.Errorf("file pull unsupported: %s", probe.Reason)
 	}
 	return pullBackendSelection{Backend: "file", Mode: "auto", Reason: "file_backend_supported"}, nil
-}
-
-func (a *app) matchingWSLLiveSession(ctx context.Context, workbookPath string) (bool, error) {
-	metadata, found, err := a.readSessionMetadata()
-	if err != nil {
-		return false, fmt.Errorf("read WSL session metadata: %w", err)
-	}
-	if !found || metadata.PID <= 0 {
-		return false, nil
-	}
-	windowsPath, err := translateWSLPath(ctx, workbookPath)
-	if err != nil {
-		return false, fmt.Errorf("translate workbook path for WSL session validation: %w", err)
-	}
-	if !samePath(metadata.WorkbookPath, windowsPath) {
-		return false, nil
-	}
-	executable, _, err := resolveWindowsExecutable(ctx)
-	if err != nil {
-		return false, fmt.Errorf("resolve Windows xlflow for session validation: %w", err)
-	}
-	child := newDelegatedCommand(ctx, executable, "--json", "session", "status")
-	child.Dir = a.cwd
-	child.Env = delegatedEnvironment(nil)
-	var stdout bytes.Buffer
-	child.Stdout = &stdout
-	if err := child.Run(); err != nil {
-		return false, fmt.Errorf("query Windows xlflow session status: %w", err)
-	}
-	var env output.Envelope
-	if err := json.Unmarshal(stdout.Bytes(), &env); err != nil {
-		return false, fmt.Errorf("decode Windows xlflow session status: %w", err)
-	}
-	status := cliObjectMap(env.Session)
-	statusPath := stringValueForCLI(status, "workbook_path")
-	active := boolValueForCLI(status, "active") || (boolValueForCLI(status, "running") && boolValueForCLI(status, "workbook_open"))
-	return active && samePath(statusPath, windowsPath), nil
-}
-
-func (a *app) delegateAutoPullToWindows(cmd *cobra.Command, warning error) error {
-	extraEnvironment := map[string]string{envPullAutoProbeWarning: ""}
-	if warning != nil {
-		extraEnvironment[envPullAutoProbeWarning] = warning.Error()
-	}
-	return a.delegateWSLCommandMode(cmd, true, extraEnvironment)
 }
 
 func (a *app) matchingLiveSession(workbookPath string, excelPIDs []uint32) bool {
@@ -2492,6 +2460,12 @@ func (a *app) pullFromFile(ctx context.Context, cfg config.Config, warnMatchingS
 		unsupported := workbookformat.UnsupportedError{Capability: "pull --backend file", Extension: filepath.Ext(workbookPath)}
 		return output.Envelope{}, output.ExitConfig, a.writeUnsupportedWorkbookFormat("pull", unsupported)
 	}
+	// Inspect only local metadata before touching the source tree. A recorded
+	// Windows session can contain unsaved changes that local file reads cannot see.
+	sessionWarning := output.Envelope{}
+	if warnMatchingSession {
+		a.attachFilePullSessionWarning(&sessionWarning, workbookPath)
+	}
 	manager, err := a.coordinationManager()
 	if err != nil {
 		return output.Envelope{}, output.ExitEnvironment, a.writeFailure("pull", output.ExitEnvironment, "coordination_init_failed", err)
@@ -2505,6 +2479,7 @@ func (a *app) pullFromFile(ctx context.Context, cfg config.Config, warnMatchingS
 		return output.Envelope{}, filePullExitCode(err), a.writeFailure("pull", filePullExitCode(err), filePullErrorCode(err), err)
 	}
 	env := output.New("pull")
+	env.Warnings = sessionWarning.Warnings
 	env.Workbook = map[string]any{
 		"path": displayPath(a.cwd, workbookPath), "session": false, "session_mode": "none",
 		"session_requested": false, "dirty": false, "needs_save": false,
@@ -2522,9 +2497,6 @@ func (a *app) pullFromFile(ctx context.Context, cfg config.Config, warnMatchingS
 	env.Session = map[string]any{"active": false, "mode": "none", "source_of_truth": "saved_workbook"}
 	componentCount := result.Modules.Standard + result.Modules.Class + result.Modules.Document + result.Modules.Form
 	env.Logs = append(env.Logs, fmt.Sprintf("extracted %d VBA component(s) from saved workbook", componentCount))
-	if warnMatchingSession {
-		a.attachFilePullSessionWarning(&env, workbookPath)
-	}
 	return env, output.ExitSuccess, nil
 }
 
@@ -2555,6 +2527,10 @@ func (a *app) attachFilePullSessionWarning(env *output.Envelope, workbookPath st
 		return
 	}
 	if !found {
+		return
+	}
+	if hostOS() == "linux" && (strings.HasPrefix(metadata.WorkbookPath, `\\`) || (len(metadata.WorkbookPath) >= 3 && metadata.WorkbookPath[1] == ':')) {
+		env.Warnings = append(anySlice(env.Warnings), map[string]any{"code": "file_pull_live_session_ignored", "message": "A Windows session record exists and was not probed; saved-file pull ignores potentially unsaved Excel/VBE state. Use --wsl with the matching session for live changes."})
 		return
 	}
 	match, identityErr := coordination.SameFileIdentity(a.cwd, metadata.WorkbookPath, workbookPath)
@@ -3328,7 +3304,7 @@ func (a *app) guardFilePushWorkbook(ctx context.Context, workbookPath string) er
 			message: fmt.Sprintf("an xlflow session is active for %s; save/close it or use --backend excel", displayPath(a.cwd, wb)),
 		}
 	}
-	if runtime.GOOS == "windows" {
+	if hostOS() == "windows" {
 		state, err := detectWorkbookUse(workbookPath)
 		if err != nil {
 			return &filePushBlockedError{
@@ -3340,21 +3316,6 @@ func (a *app) guardFilePushWorkbook(ctx context.Context, workbookPath string) er
 			return &filePushBlockedError{
 				code:    "push_workbook_open",
 				message: "workbook is open in Excel; close it or use --backend excel",
-			}
-		}
-	}
-	if isWSL() {
-		matching, matchErr := a.matchingWSLLiveSession(ctx, workbookPath)
-		if matchErr != nil {
-			return &filePushBlockedError{
-				code:    "push_active_session",
-				message: fmt.Sprintf("could not probe Windows for a matching live session; refusing file push: %v", matchErr),
-			}
-		}
-		if matching {
-			return &filePushBlockedError{
-				code:    "push_active_session",
-				message: "a live xlflow session owns this workbook on Windows; file push refuses to overwrite it",
 			}
 		}
 	}
@@ -3746,6 +3707,11 @@ func (a *app) packActiveSession(candidates []string) (string, bool, error) {
 	metadata, found, err := a.readSessionMetadata()
 	if err != nil || !found {
 		return "", false, err
+	}
+	// Shared Windows session records cannot be validated against Linux file
+	// identities without interop. Refuse conservatively without probing Windows.
+	if hostOS() == "linux" && (strings.HasPrefix(metadata.WorkbookPath, `\\`) || (len(metadata.WorkbookPath) >= 3 && metadata.WorkbookPath[1] == ':')) {
+		return metadata.WorkbookPath, true, nil
 	}
 	for _, candidate := range candidates {
 		match, identityErr := coordination.SameFileIdentity(a.cwd, metadata.WorkbookPath, candidate)
@@ -4616,7 +4582,7 @@ func (a *app) statusCommand() *cobra.Command {
 			if sourceOfTruth, ok := sessionState["source_of_truth"]; ok {
 				statePayload["source_of_truth"] = sourceOfTruth
 			}
-			if boolValueForCLI(sessionState, "recovery_required") {
+			if boolValueForCLI(sessionState, "unprobed") || boolValueForCLI(sessionState, "recovery_required") {
 				statePayload["workbook_saved"] = nil
 			} else if boolValueForCLI(sessionState, "active") {
 				statePayload["workbook_saved"] = !boolValueForCLI(sessionState, "save_required")
@@ -4779,7 +4745,12 @@ func (a *app) buildStatusSession(cfg config.Config, workbookPath string) map[str
 		"workbook_open":        false,
 		"metadata":             nil,
 	}
-	if runtime.GOOS != "windows" {
+	if hostOS() != "windows" {
+		session["unprobed"] = true
+		for _, field := range []string{"active", "dirty", "save_required", "live_newer_than_disk", "running", "workbook_open"} {
+			session[field] = nil
+		}
+		session["source_of_truth"] = "unprobed"
 		return session
 	}
 	status, ok := a.inspectSessionStatus(cfg)
@@ -8947,11 +8918,11 @@ func (a *app) hasValidBridgeOverride() bool {
 }
 
 func (a *app) excelRunner() excel.Runner {
-	return excel.Runner{RootDir: a.cwd, BridgeMode: a.bridge, Coordination: a.coordination, BorrowedLeases: a.activeLeases}
+	return excel.Runner{RootDir: a.cwd, HostOS: hostOS(), BridgeMode: a.bridge, Coordination: a.coordination, BorrowedLeases: a.activeLeases}
 }
 
 func (a *app) excelRunnerForConfig(cfg config.Config) excel.Runner {
-	return excel.Runner{RootDir: a.cwd, BridgeMode: a.bridge, ConfigBridgeMode: cfg.Excel.Bridge, Coordination: a.coordination, BorrowedLeases: a.activeLeases}
+	return excel.Runner{RootDir: a.cwd, HostOS: hostOS(), BridgeMode: a.bridge, ConfigBridgeMode: cfg.Excel.Bridge, Coordination: a.coordination, BorrowedLeases: a.activeLeases}
 }
 
 func (a *app) writeScaffoldWelcome(command string, skipUpdateCheck bool) error {
@@ -9115,8 +9086,13 @@ func (a *app) addPreflightWaiverWarnings(env *output.Envelope) {
 }
 
 func (a *app) addConfigWarnings(env *output.Envelope) {
-	if env == nil || len(a.configWarnings) == 0 {
+	if env == nil {
 		return
+	}
+	// Terminal results must expose cleanup failures before serialization.
+	a.activeLeases.Release()
+	if a.coordination != nil {
+		env.Warnings = mergeWarningsUnique(env.Warnings, a.coordination.DrainCleanupWarnings())
 	}
 	warnings := anySlice(env.Warnings)
 	for _, warning := range a.configWarnings {

@@ -26,10 +26,10 @@ func TestIsWSLFor(t *testing.T) {
 		{name: "proc version", goos: "linux", version: "Linux version 5.15.90.1-microsoft-standard-WSL2", expected: true},
 		{name: "plain linux", goos: "linux", version: "Linux version 6.8.0"},
 		{name: "proc unavailable", goos: "linux", readErr: os.ErrNotExist},
-		{name: "docker WSL kernel", goos: "linux", version: "Linux microsoft-standard-WSL2", files: map[string]string{"/.dockerenv": ""}},
-		{name: "podman WSL kernel", goos: "linux", version: "Linux microsoft-standard-WSL2", files: map[string]string{"/run/.containerenv": "engine=podman"}},
-		{name: "docker inherited interop", goos: "linux", env: map[string]string{"WSL_INTEROP": "/run/WSL/1"}, files: map[string]string{"/.dockerenv": ""}},
-		{name: "podman inherited distro", goos: "linux", env: map[string]string{"WSL_DISTRO_NAME": "Ubuntu"}, files: map[string]string{"/run/.containerenv": ""}},
+		{name: "docker WSL kernel", goos: "linux", version: "Linux microsoft-standard-WSL2", expected: true, files: map[string]string{"/.dockerenv": ""}},
+		{name: "podman WSL kernel", goos: "linux", version: "Linux microsoft-standard-WSL2", expected: true, files: map[string]string{"/run/.containerenv": "engine=podman"}},
+		{name: "docker inherited interop", goos: "linux", env: map[string]string{"WSL_INTEROP": "/run/WSL/1"}, expected: true, files: map[string]string{"/.dockerenv": ""}},
+		{name: "podman inherited distro", goos: "linux", env: map[string]string{"WSL_DISTRO_NAME": "Ubuntu"}, expected: true, files: map[string]string{"/run/.containerenv": ""}},
 		{name: "plain linux container", goos: "linux", version: "Linux version 6.8.0", files: map[string]string{"/.dockerenv": ""}},
 		{name: "unreadable markers preserve kernel detection", goos: "linux", version: "Linux microsoft-standard-WSL2", fileErrors: map[string]error{"/.dockerenv": os.ErrPermission, "/run/.containerenv": os.ErrPermission}, expected: true},
 		{name: "unreadable markers preserve interop", goos: "linux", env: map[string]string{"WSL_INTEROP": "/run/WSL/1"}, fileErrors: map[string]error{"/.dockerenv": os.ErrPermission, "/run/.containerenv": os.ErrPermission}, expected: true},
@@ -75,6 +75,44 @@ func TestIsWindowsDriveMount(t *testing.T) {
 		if got := IsWindowsDriveMount(path); got != expected {
 			t.Errorf("IsWindowsDriveMount(%q) = %v, want %v", path, got, expected)
 		}
+	}
+}
+
+func TestInteropAvailabilityIsIndependentOfWSLDetection(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		files     map[string]string
+		available bool
+	}{
+		{name: "enabled", files: map[string]string{"/proc/sys/fs/binfmt_misc/WSLInterop": "enabled\ninterpreter /init"}, available: true},
+		{name: "disabled", files: map[string]string{"/proc/sys/fs/binfmt_misc/WSLInterop": "disabled"}},
+		{name: "kernel only", files: map[string]string{}},
+		{name: "container with interop", files: map[string]string{"/.dockerenv": "", "/proc/sys/fs/binfmt_misc/WSLInterop": "enabled"}, available: true},
+		{name: "container without interop", files: map[string]string{"/.dockerenv": ""}},
+		{name: "global interop disabled", files: map[string]string{"/proc/sys/fs/binfmt_misc/WSLInterop": "enabled", "/proc/sys/fs/binfmt_misc/status": "disabled"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			read := func(path string) ([]byte, error) {
+				if path == "/proc/version" {
+					return []byte("microsoft-standard-WSL2"), nil
+				}
+				if value, ok := tc.files[path]; ok {
+					return []byte(value), nil
+				}
+				return nil, os.ErrNotExist
+			}
+			if !IsWSLFor("linux", func(string) string { return "" }, read) {
+				t.Fatal("WSL-derived kernel not detected")
+			}
+			err := CheckInteropWith(read)
+			if tc.available {
+				if err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				assertWSLErrorCode(t, err, "wsl_interop_unavailable")
+			}
+		})
 	}
 }
 

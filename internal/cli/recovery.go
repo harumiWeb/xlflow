@@ -56,6 +56,9 @@ func (a *app) recoveryClearCommand() *cobra.Command {
 				return a.write(env, output.ExitSuccess)
 			}
 			if !force {
+				if hostOS() != "windows" {
+					return a.writeRecoveryVerificationFailure(identity, state, "Local Linux cannot verify a Windows Excel PID. Use Windows recovery (from WSL, --wsl), or clear local metadata with --force only after manual verification. Common markers still require offline recovery.")
+				}
 				if state.Invalid || state.Metadata == nil || state.Metadata.ExcelPID <= 0 {
 					return a.writeRecoveryVerificationFailure(identity, state, "The recovery marker does not contain a verifiable Excel process ID. Use --force only after confirming Excel and VBA are no longer active.")
 				}
