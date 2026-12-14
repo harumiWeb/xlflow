@@ -343,6 +343,69 @@ func TestCommonIncompleteMarkersRequireExactOfflineCleanup(t *testing.T) {
 	}
 }
 
+func TestCommonOfflineRecoveryNeedsEverySourceAndAncestorKey(t *testing.T) {
+	for _, excel := range []bool{false, true} {
+		t.Run(fmt.Sprintf("excel=%t", excel), func(t *testing.T) {
+			root := t.TempDir()
+			var retained []*CommonLease
+			paths := []string{"project/src/modules", "project/src/classes", "project/src", "project", ""}
+			for index, path := range paths {
+				key, err := CommonKey(ResourceSourceTree, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				lease, err := AcquireCommon(t.Context(), root, key, index >= 2, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				retained = append(retained, lease)
+			}
+			if excel {
+				key, _ := CommonKey(ResourceWorkbook, "project/Book.xlsm")
+				lease, err := AcquireCommon(t.Context(), root, key, false, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				retained = append(retained, lease)
+			}
+			// Model crash residue, or Excel quarantine retaining the entire lease set.
+			for _, lease := range retained {
+				lease.Retain()
+				if err := lease.Release(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			// Cleaning the first reported source/workbook conflict is insufficient.
+			if err := os.Remove(retained[len(retained)-1].Marker); err != nil {
+				t.Fatal(err)
+			}
+			for _, lease := range retained[:len(retained)-1] {
+				if _, err := AcquireCommon(t.Context(), root, lease.Key, false, false); !errors.Is(err, ErrWorkbookBusy) {
+					t.Fatalf("unreported root/ancestor no longer blocked: %s %v", lease.Marker, err)
+				}
+				if _, err := os.Stat(lease.Marker); err != nil {
+					t.Fatalf("unreported evidence removed: %v", err)
+				}
+			}
+			// Only known fixture owners are removed, with all affected operations stopped.
+			for _, lease := range retained[:len(retained)-1] {
+				if err := os.Remove(lease.Marker); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, lease := range retained {
+				next, err := AcquireCommon(t.Context(), root, lease.Key, false, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := next.Release(); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
 func TestCommonPartialFailureAndInvalidStorageFailClosed(t *testing.T) {
 	root := t.TempDir()
 	key, _ := CommonKey(ResourceWorkbook, "Book.xlsm")

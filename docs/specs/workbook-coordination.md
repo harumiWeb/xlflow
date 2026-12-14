@@ -218,21 +218,54 @@ retain shared ancestor intents and exclusive mutation roots. Distinct resources
 and compatible readers remain independent. Native per-user leases remain active.
 Bridge children validate borrowed workbook grants and do not release them.
 
-No token is reclaimed automatically using host PIDs, age or timeouts. After a
-crash, stop all Go/.NET writers on both hosts, verify the orphan resource markers,
-and remove only those confirmed orphan markers while the system is offline.
-An interrupted create-new/JSON publication can leave an empty or partial owner
-file. Such files still block admission and must not be automatically reclaimed.
-Offline recovery identifies exact files from busy/cleanup diagnostics (a busy
-path may be a reader directory); status only annotates a common marker when an
-Excel recovery record exists. Complete JSON permits key/token inspection; when
-those fields are unavailable, independently verify canonical resource, scope
-and key-directory identity and confirm every writer sharing the key stopped on
-both hosts, including commands holding shared reader leases. Preserve evidence
-and retain uncertain files for escalation.
-Remove only individually confirmed orphans, preserving resource/reader
-directories and unrelated owners. Keep all affected writers stopped after
-common cleanup through Windows recovery clear and final recovery verification.
+No token is reclaimed automatically using host PIDs, age or timeouts. Offline
+recovery first preserves the failed invocation's project, effective configuration,
+path overrides and diagnostics, and stops all participating operations on both
+hosts, including shared readers and operations sharing ancestor keys.
+
+Inventory every workbook input/base/output/save-as path, all configured source
+roots (modules/classes/forms/workbook modules), and every canonical source-root
+ancestor through its drive root. Resolve original-project paths and supported
+aliases, deduplicate per scope and retain each resource's volume namespace. File
+pull can leave multiple roots/ancestors; uncertain Excel pull can retain source
+markers alongside its workbook quarantine. Neither the first busy/cleanup path
+nor workbook status enumerates this complete inventory. Status only adds a
+workbook common marker when an Excel recovery record exists.
+
+The common directory key is lowercase hex SHA-256 of UTF-8 `xlflow/common/v1` +
+NUL + scope (`workbook` or `source_tree`) + NUL + the canonical volume-relative
+path, with `/` separators and ASCII-only case folding. Omit drive/leading slash;
+the volume root's relative path is empty. It is not the native LockID. For every
+inventory key inspect `writer.json` and all individual files under `readers`;
+busy output may name that directory. Unsupported/unshared mappings must not be
+invented during recovery; pure local paths retain their native safety checks.
+
+Preserve exact marker paths and contents. Compare complete JSON key/token with
+the independently derived key and operation ownership evidence. A key match
+alone does not prove owner identity. An interrupted create-new/JSON publication
+can leave empty/partial files without usable fields; confirm canonical resource,
+scope/key and all possible holders stopped on both hosts before declaring an
+exact file orphaned. Never infer ownership from PID, age or empty contents.
+Retain foreign/unconfirmed files and escalate if ownership or the full inventory
+cannot be reconstructed. Remove only individually confirmed orphans; preserve
+namespace, key and reader directories and unrelated owners. Do not retry the
+operation to discover subsequent conflicts during cleanup. Reinspect writer and
+reader locations for all inventoried keys, including source roots and ancestors.
+
+For a known file-only operation with no applicable Excel recovery record, Excel
+recovery does not apply: after complete common-orphan cleanup and the inventory
+recheck, file workflows may resume without Windows interop or delegated recovery
+commands. Missing common_marker or unprobed Windows status does not establish
+that branch. Uncertain history remains quarantined.
+
+If an Excel recovery record exists, keep operations stopped after common cleanup
+until the affected Excel process ends, Windows recovery clear succeeds and status
+verifies recovery clear. Both clear/status must use the same Windows account and
+original project/configuration/workbook as the failed operation, preserving any
+state override. From WSL both commands require `--wsl`; a local clear or another
+account/project cannot verify the actual Windows record. Recheck all inventoried
+common keys, including retained source/ancestor markers, before resuming. Failed
+verification or unavailable original context leaves quarantine intact.
 The Go/.NET incomplete-marker regression fixtures cover empty/partial writer
 and reader files, diagnostic paths, unchanged evidence, independent resources
 and exact-file offline cleanup followed by admission.

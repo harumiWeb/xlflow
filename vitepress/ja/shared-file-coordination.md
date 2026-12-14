@@ -41,32 +41,64 @@ owner tokenの解除に失敗すると`coordination_cleanup_failed`で残存mark
 markerが残り、新しい書込みを拒否します。tokenに有効期限はなく、host PIDによる自動回収も
 行いません。WindowsとWSLではPID空間が異なります。
 
-offline復旧は次の順序で行います。
+offline復旧では、次の手順を完了してから対象処理を再開します。
+workbookのstatus確認が成功しただけでは完了になりません。
 
-1. 両ホストの対象資源を扱うCLI・bridge・Excel writerを、自動再試行とshared reader leaseを持つ
-   commandも含めてすべて停止し、
-   以下の最終確認まで停止状態を保ちます。source-tree leaseは祖先も対象にするため、
-   一つのworkbook commandだけでなく、対象lease keyを共有するすべてのwriterを停止します。
-2. busyエラーまたはcleanup warningから正確なmarkerを特定します。statusの`common_marker`は
-   Excel復旧記録がある場合だけ表示され、表示がなくても共通markerがないとは限りません。
-   busy pathが`readers` directoryを示す場合は、directoryを削除せず個々のowner fileを確認します。
-   statusはpathだけを返し、owner tokenを含みません。完全なJSONでは`key`と`token`を読み、
-   正規化された対象資源とownerを確認してから削除を判断します。
-3. create-new後、JSON公開前のcrashでは、有効な`key`や`token`のない空・不完全なowner fileが
-   残る場合があります。正確なpath・内容・失敗出力を証拠として保存します。対応するdrive mappingと
-   失敗した操作の診断から、正規化された対象資源・scope・一致するkey directoryを独立に確認し、
-   filenameだけで推測してはいけません。そのkeyを共有する全writerが両ホストで停止したと確認できた
-   場合にだけ、その正確な不完全fileを孤立と判断してofflineで削除できます。資源やownerの停止を
-   確認できなければ残して判断を仰ぎます。tokenを捏造せず、PID・経過時間・空fileから所有権を推定しません。
-4. 個別に孤立と確認できたowner fileだけを削除します。namespace・資源key・reader directory、
-   無関係なfileと実行中のownerは残し、再帰削除や置換を行ってはいけません。
-5. writerを停止したまま、別途Excel復旧を完了します。対象Excelプロセス終了後、Windowsでは
-   `xlflow recovery clear`、WSLでは`xlflow recovery clear --wsl`で通常の確認付き復旧を行います。
-   Windowsの`xlflow status --json`またはWSLの`xlflow status --wsl --json`で復旧解除を確認します。
-   このstatus確認は共通markerの列挙ではありません。対象markerの正確な場所もofflineで再確認し、
-   共通孤立markerのcleanupとExcel復旧確認の両方が完了してからwriterを再開します。
-   確認に失敗した場合は停止を継続します。`--force`は共通leaseの所有権を証明せず、
-   offline復旧の代わりにもなりません。
+1. 失敗した呼出し、project・設定・path override、診断・cleanup warningを保存します。
+   Excel操作を行ったhostとWindows accountも記録します。適用されるExcel復旧記録があるか
+   確認してください。ローカルLinuxのstatusはWindows復旧を未確認とするため、その不在を証明しません。
+   操作履歴や復旧状態が不明ならfile-onlyと仮定せず、quarantineを維持して判断を仰ぎます。
+2. 両ホストの対象workbook/source資源に参加するCLI・bridge・Excel操作を、自動再試行と
+   shared readerも含めてすべて停止します。対象の祖先lease keyを共有する操作も含めます。
+   一覧作成・cleanup・該当する最終確認が完了するまで停止を継続します。
+   外部Excel sessionは、不確かな状態を保存せず閉じるようownerに依頼します。
+3. 最初のbusy pathだけでなく、失敗した操作の実効設定から完全なoffline一覧を作成します。
+   全workbook path（input/base/output/save-as）、全source root（modules・classes・forms・
+   workbook modules）、各正規化source rootからdrive rootまでの全祖先を含めます。
+   Excel pullはworkbookに加えてsource markerも保持する場合があり、file pullのcrashでも
+   複数root・祖先が残ります。同じscope内の正規化pathを重複排除します。rootごとにvolumeが
+   異なる場合も含めます。
+
+   元projectを基準に、上記の対応mappingで既存symlink/junction・SUBST aliasも解決します。
+   各資源のscope（`workbook`または`source_tree`）、正規化path、volume namespace、共通keyを
+   記録します。keyはUTF-8の`xlflow/common/v1` + NUL + scope + NUL + volume相対の
+   正規化pathに対するSHA-256の小文字16進表記です。区切りは`/`、ASCII A-Zだけをa-zへ変換し、
+   driveと先頭slashを除きます。drive rootの相対pathは空文字です。ホスト内LockIDとは異なります。
+   対応する共有mapping外のpathには共通namespaceはなく、既存のnative safety確認を維持します。
+
+   **一覧の全key**について、`<namespace>/<key>/writer.json`と
+   `<namespace>/<key>/readers`内の**全owner file**を確認します。空・不完全fileも含め、正確な
+   pathと内容を保存します。busy/cleanup出力は照合に役立ちますが、全key・全ownerは列挙しません。
+   busy pathがreaders directoryを示してもdirectoryを削除してはいけません。statusの
+   `common_marker`はExcel復旧記録がある場合だけ表示され、owner tokenを含まず、source-tree・
+   祖先markerも列挙しません。cleanup中にpullを再試行して次のkeyを探してはいけません。
+
+4. fileごとに確認します。完全なJSONでは、`key`を独立に計算したdirectory keyと照合し、
+   `token`を保存済みの操作証拠と確認します。keyの一致だけではownerの同一性を証明しません。
+   create-newからJSON公開までのcrashでは有効なfieldがない場合があります。証拠を保存し、
+   その資源・scope・keyと、そのkeyを保持し得る全処理の両ホストでの停止を独立に確認してから、
+   その正確な不完全fileを孤立と判断します。PID・経過時間・filenameだけ・空の内容から所有権を
+   推定せず、tokenを捏造しません。他者のfileや確認不能fileは残して判断を仰ぎます。
+   対象一覧全体や孤立状態を確認できない場合は対象処理の停止を継続します。
+5. 個別に孤立と確認できたowner fileだけを削除します。namespace・資源key・readers directory、
+   無関係なfile・実行中ownerは維持し、再帰削除・置換を行いません。全source root・祖先を含む
+   **一覧の全key**のwriter/reader保存先を再確認し、残存fileをすべて確認してから進みます。
+   最初に報告されたworkbook markerだけの除去では完了になりません。
+6. 対象処理を停止したまま、該当する復旧分岐を完了します。
+   - **file-only操作と確認済みで、適用されるExcel復旧記録がない場合：** Excel復旧は対象外です。
+     一覧全体の共通孤立markerのcleanupと再確認が完了すれば、対象file workflowを再開できます。
+     Windows interop、`recovery clear --wsl`、`status --wsl`は不要で、Linux/containerの
+     ローカル処理はローカルのままです。`common_marker`非表示やWindows status未確認だけを
+     根拠にこの分岐を選んではいけません。
+   - **Excel復旧記録がある場合：** 対象Excelプロセス終了後、Windowsでは
+     `xlflow recovery clear --json`と`xlflow status --json`、WSLからは
+     `xlflow recovery clear --wsl --json`と`xlflow status --wsl --json`を実行します。
+     両commandとも、対象操作と**同じWindows account・元project・設定・workbook**を使い、
+     state-directory overrideがあればそれも維持します。別account/projectでは、本来の記録を
+     残したまま復旧なしと表示される場合があります。Excel復旧解除と、保持されたsource-tree・
+     祖先を含む全一覧の共通markerのoffline確認が完了するまで停止を継続します。
+     確認失敗や元のWindows環境を利用できない場合はquarantineを維持して判断を仰ぎます。
+     `--force`は共通所有権もExcel安全性も証明せず、offline復旧の代わりにはなりません。
 
 この仕組みは、対応する共有パス上の更新済みxlflow writer間の排他です。
 任意のnetwork filesystemでの分散lockや、外部editorの編集を防ぐ仕組みではありません。

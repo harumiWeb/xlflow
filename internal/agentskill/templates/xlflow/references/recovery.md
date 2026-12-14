@@ -1,7 +1,8 @@
 # Workbook Recovery Reference
 
 Load this reference whenever a command returns a recovery-required error or
-top-level `recovery.required=true`.
+top-level `recovery.required=true`, common-lease contention after a crash, or a
+`coordination_cleanup_failed` warning.
 
 ## Fail Closed
 
@@ -16,54 +17,92 @@ operation. Stop normal workbook work immediately.
 
 ## Recovery Workflow
 
-1. Inspect recovery metadata with `xlflow status --json` on Windows. From WSL,
-   use `xlflow status --wsl --json` for Windows recovery, even if individual
-   previous commands used `--wsl` without setting `XLFLOW_WSL=1`.
-2. If a common marker remains, do not first try session stop or process cleanup.
-   Keep quarantine intact and manually stop the affected Excel process and all
-   writers for this resource on both hosts. For an external user-owned session,
-   ask the user to close it without saving; do not discard it automatically.
-   Include automatic retries, commands holding shared reader leases and writers sharing source-tree ancestor lease
-   keys in this stop. Locate the exact marker using the busy error or cleanup
-   warning: status reports `common_marker` only with an Excel recovery record,
-   and never includes the owner token. A busy path may identify a `readers`
-   directory; inspect its individual owner files, never delete that directory.
-   For complete JSON, inspect `key` and `token` and confirm the canonical
-   resource and owner. A crash between create-new and JSON publication can leave
-   empty or incomplete files without usable fields. Preserve the exact path,
-   contents and failure output. Independently verify the canonical resource,
-   scope and matching key directory using the supported drive mapping and the
-   failed operation's diagnostics; a filename alone is insufficient. Confirm
-   every writer sharing that key is stopped on both hosts before treating that
-   exact incomplete file as orphaned. If resource identity or stopped ownership
-   cannot be established, retain it and escalate; never invent a token or infer
-   ownership from PID, age or an empty file. Remove only individually confirmed
-   orphan owner files offline. Preserve namespace, resource-key and reader
-   directories, unrelated files and live owners; never recursively delete or
-   replace them. Keep all affected writers stopped through steps 6-8, even after
-   removing the common markers. Then continue at step 6.
-3. With no retained common marker, stop an xlflow-managed session with
-   `xlflow session stop --discard --json` (from WSL, add `--wsl`). Never save
-   uncertain unsaved state.
-4. If the affected PID remains, use `xlflow process cleanup <pid> --json`
-   (from WSL, add `--wsl`) only for that affected process and confirm termination.
-   Workbook admission protects this action only when a recovery record matches
-   the PID. Without a matching record, a common marker does not block it.
-5. For an external user-owned session, ask the user to close it in Excel without
-   saving. Do not close, discard, or save that workbook automatically.
-6. After the affected process has stopped and common orphan cleanup is complete,
-   run `xlflow recovery clear --json` on Windows or
-   `xlflow recovery clear --wsl --json` from WSL. Keep recovery metadata when
-   verification fails; a local WSL clear does not clear Windows metadata.
-7. Use `recovery clear --force` only after manual Excel recovery is complete and the
-   user explicitly accepts that it removes xlflow's marker without stopping VBA,
-   closing Excel, discarding changes, proving safety,
-   or bypass common markers. From WSL, add `--wsl` for Windows recovery.
-8. Verify with `xlflow status --json` on Windows or
-   `xlflow status --wsl --json` from WSL. Status does not enumerate all common
-   markers; re-inspect the exact affected marker locations offline as well.
-   Resume writers only after common orphan cleanup and Excel recovery
-   verification both complete. If verification fails, keep writers stopped.
+1. Preserve the failed invocation, effective project/configuration, path overrides
+   and diagnostics. Determine whether Excel recovery applies. For Excel, inspect
+   `xlflow status --json` on Windows or `xlflow status --wsl --json` from WSL,
+   under the same Windows account and original project/configuration/workbook
+   that performed the operation, preserving any state-directory override.
+   Another account/project may show no record while the actual record remains.
+   A local Linux status leaves Windows recovery unprobed; it cannot establish
+   file-only history. If history or recovery state is uncertain, retain the
+   quarantine and escalate.
+2. If common markers may remain, do not first try session stop or process cleanup.
+   Stop all participating operations for the affected resources on both hosts,
+   including automatic retries, shared readers and operations sharing ancestor
+   keys. If Excel was involved, manually stop its affected process while
+   quarantine stays intact.
+   For an external user-owned session, ask the owner to close it without saving
+   uncertain state; never discard it automatically. Follow the complete inventory and cleanup
+   procedure below, then continue at step 4. Keep operations stopped throughout.
+3. For Excel recovery with no retained common marker, stop a managed session with
+   `xlflow session stop --discard --json` (from WSL, add `--wsl`). If its affected
+   PID remains, use `xlflow process cleanup <pid> --json` (from WSL, add `--wsl`)
+   only for that process and confirm termination. Admission protects this action
+   only when a recovery record matches that PID. Without a matching record, a
+   common marker does not block it. Ask the owner to close an external session
+   without saving; never close, discard or save it automatically.
+4. For a known file-only operation with no applicable Excel recovery record,
+   Excel recovery is not applicable. After complete common-orphan cleanup and
+   reinspection of every inventory key, file workflows may resume. Windows
+   interop, `recovery clear --wsl` and `status --wsl` are not required. Do not
+   choose this branch merely because `common_marker` is absent or Windows state
+   is unprobed. For an Excel recovery record, continue below and keep stopped.
+5. After the affected Excel process has stopped and all confirmed common orphans
+   have been handled, run `xlflow recovery clear --json` on Windows or
+   `xlflow recovery clear --wsl --json` from WSL. Use the same Windows account
+   and original project/configuration/workbook as step 1, including any state
+   override. A local WSL clear does not clear Windows metadata. Keep metadata
+   and operations stopped if verification fails or the original context is
+   unavailable. Use `recovery clear --force` only after manual Excel recovery is complete
+   and the user explicitly accepts its effects: it does not stop VBA, close Excel, discard
+   changes, prove safety or bypass common markers. From WSL, add `--wsl`.
+6. Verify with `xlflow status --json` on Windows or `xlflow status --wsl --json`
+   from WSL in that same Windows account and original project/configuration.
+   Status does not enumerate all common markers. Recheck **every inventory key**,
+   including source roots and ancestors retained by Excel pull. Resume only
+   after Excel recovery is clear and the complete offline common-marker check
+   is finished; otherwise keep stopped. A clear workbook status alone is not
+   sufficient.
+
+## Complete Common-Marker Inventory
+
+Build an offline table from the failed operation's effective configuration and
+overrides: every workbook path (input/base/output/save-as), every source root
+(modules/classes/forms/workbook modules), and each canonical source-root ancestor
+through its drive root. File pull can leave multiple roots/ancestors; Excel pull
+can retain those markers alongside the workbook quarantine. Deduplicate within
+each scope, allowing different volumes. Resolve from the original project,
+including supported symlink/junction/SUBST aliases. If identity cannot be
+reconstructed, retain markers and escalate.
+
+For each canonical resource, record scope (`workbook` or `source_tree`), volume
+namespace and common key. The key is lowercase hex SHA-256 of UTF-8
+`xlflow/common/v1` + NUL + scope + NUL + volume-relative canonical path. Use `/`
+separators, omit drive/leading slash, fold only ASCII A-Z to a-z; the drive root
+has an empty relative path. This is not the host-local LockID. Only supported
+shared mappings have common namespaces; maintain native safety checks elsewhere.
+
+Inspect `<namespace>/<key>/writer.json` and every individual owner file inside
+`<namespace>/<key>/readers` for **all table keys**. Save exact paths and contents.
+Busy/cleanup output reports only some paths, possibly a readers directory.
+Status can report a workbook `common_marker` only with an Excel recovery record,
+contains no token, and omits source-root/ancestor markers. Do not rerun pull to
+find the next conflict while cleanup is in progress.
+
+For complete JSON, compare `key` to the independently computed directory key and
+check `token` against operation evidence; matching a resource key does not prove
+owner identity. For empty/partial JSON left between create-new and publication,
+preserve evidence and independently confirm resource/scope/key plus all possible
+holders stopped on both hosts before confirming that exact file orphaned. Never
+infer ownership from PID, age, filename alone or empty contents; never invent a
+token. Preserve foreign and unconfirmed files and escalate. Keep affected
+operations stopped if any relevant ownership or inventory remains uncertain.
+
+Remove only individually confirmed orphan files. Never recursively delete or
+replace namespace, key or readers directories, unrelated files or live owners.
+Reinspect writer and reader locations for **every key**, accounting for remaining
+files, before taking the file-only or Excel completion branch. Removing only the
+first reported marker is insufficient.
 
 ## Process Cleanup Boundaries
 
@@ -81,10 +120,3 @@ workbook operation.
 Re-orient after recovery: establish source authority again, start or attach a
 fresh session as appropriate, and repeat the normal proof loop. Do not assume
 that source, disk, or live workbook state survived the interrupted operation.
-
-`process cleanup <pid>` acquires workbook/common admission only when a recovery
-record matches that PID. Without a matching record, a common owner marker does
-not block the process action; do not rely on it to protect unsaved work.
-Manually stop the recorded affected Excel process first, without removing the
-common quarantine. Only after all affected writers stop may confirmed orphan
-tokens be removed offline. Do not use another host's PID to infer token ownership.
