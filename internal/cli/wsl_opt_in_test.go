@@ -18,12 +18,16 @@ import (
 )
 
 func TestLinuxFileWorkflowsNeverProbeWindows(t *testing.T) {
-	for _, detectedWSL := range []bool{false, true} {
-		t.Run(stringBool(detectedWSL), func(t *testing.T) {
+	for _, platform := range []struct {
+		os  string
+		wsl bool
+	}{{"linux", false}, {"linux", true}, {"darwin", false}} {
+		t.Run(platform.os+stringBool(platform.wsl), func(t *testing.T) {
 			t.Cleanup(stubWSLDelegationGlobals(t))
+			hostOS = func() string { return platform.os }
 			t.Setenv("XLFLOW_WSL", "0")
 			t.Setenv("XLFLOW_WINDOWS_EXE", "/missing/xlflow.exe")
-			isWSL = func() bool { return detectedWSL }
+			isWSL = func() bool { return platform.wsl }
 			checkWSLInterop = func() error { t.Fatal("local execution probed interop"); return nil }
 			resolveWindowsExecutable = func(context.Context) (string, string, error) {
 				t.Fatal("local execution searched Windows")

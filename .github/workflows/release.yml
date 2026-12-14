@@ -206,6 +206,62 @@ jobs:
           GH_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
         run: bash scripts/publish-windows-package.sh winget package-manifests
 
+  build-darwin:
+    runs-on: ${{ matrix.runner }}
+    needs: release-windows
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./... -timeout 20m
+        env:
+          CGO_ENABLED: "1"
+          CC: clang
+      - name: Native Darwin archive
+        run: sh scripts/release/build-darwin.sh "$GITHUB_REF_NAME"
+      - name: Execute candidate file workflow
+        run: |
+          mkdir -p "$RUNNER_TEMP/xlflow-native"
+          tar -xzf dist/xlflow_darwin_*.tar.gz -C "$RUNNER_TEMP/xlflow-native"
+          python3 scripts/test-portable-workflows.py "$RUNNER_TEMP/xlflow-native/xlflow" --evidence dist/workflows.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-darwin-${{ matrix.arch }}
+          path: dist/
+
+  release-darwin:
+    runs-on: ubuntu-latest
+    needs: build-darwin
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-darwin-*
+          path: dist
+          merge-multiple: true
+      - name: Verify and upload Darwin archives
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          cat checksums-darwin-arm64.txt checksums-darwin-x86_64.txt > checksums-darwin.txt
+          sha256sum --check checksums-darwin.txt
+          gh release upload "$GITHUB_REF_NAME" xlflow_darwin_*.tar.gz checksums-darwin.txt evidence-darwin-*.txt dependencies-darwin-*.txt
+      - uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb
+        with:
+          subject-checksums: dist/checksums-darwin.txt
+
   release-linux:
     runs-on: ubuntu-latest
     needs:

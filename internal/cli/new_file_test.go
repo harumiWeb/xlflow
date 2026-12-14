@@ -295,7 +295,7 @@ func TestNativeLinuxNewConcurrentNamesShareProjectLease(t *testing.T) {
 
 func requireNativeLinuxNew(t *testing.T) {
 	t.Helper()
-	if runtime.GOOS != "linux" {
+	if !usesFileBackend(runtime.GOOS) {
 		t.Skip("requires the Linux CLI")
 	}
 	originalWSL := isWSL

@@ -1,0 +1,52 @@
+package cli
+
+import (
+	"context"
+	"os"
+	"os/exec"
+	"testing"
+
+	"github.com/harumiWeb/xlflow/internal/output"
+)
+
+func TestDarwinRejectsExcelAndDelegationBeforeEffects(t *testing.T) {
+	t.Cleanup(stubWSLDelegationGlobals(t))
+	hostOS = func() string { return "darwin" }
+	isWSL = func() bool { t.Fatal("macOS must not detect WSL"); return false }
+	checkWSLInterop = func() error { t.Fatal("macOS probed interop"); return nil }
+	resolveWindowsExecutable = func(context.Context) (string, string, error) {
+		t.Fatal("macOS searched Windows executables")
+		return "", "", nil
+	}
+	newDelegatedCommand = func(context.Context, string, ...string) *exec.Cmd {
+		t.Fatal("macOS launched Windows")
+		return nil
+	}
+	for _, args := range [][]string{
+		{"pull", "--backend", "excel"}, {"push", "--backend", "excel"},
+		{"run", "Main.Run"}, {"test"}, {"check"}, {"session", "start"}, {"save", "--session"},
+		{"inspect", "workbook", "--session"}, {"form", "build", "missing.json"},
+		{"module", "install", "--push"}, {"build"}, {"macros"}, {"process", "list"},
+		{"new", "--wsl"}, {"new"},
+	} {
+		t.Run(args[0], func(t *testing.T) {
+			t.Setenv("XLFLOW_WSL", "0")
+			if len(args) == 1 && args[0] == "new" {
+				t.Setenv("XLFLOW_WSL", "1")
+			}
+			dir := t.TempDir()
+			stdout, err := runBuildCommandForTest(dir, append([]string{"--json"}, args...)...)
+			if output.ExitCode(err) != output.ExitEnvironment {
+				t.Fatalf("%v: expected environment failure: %v\n%s", args, err, stdout)
+			}
+			code := jsonErrorCode(t, stdout)
+			if code != "environment" && code != "wsl_environment_unsupported" {
+				t.Fatalf("unexpected code %s", code)
+			}
+			entries, err := os.ReadDir(dir)
+			if err != nil || len(entries) != 0 {
+				t.Fatalf("failure changed project: %v %v", entries, err)
+			}
+		})
+	}
+}

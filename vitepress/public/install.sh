@@ -25,7 +25,7 @@ usage() {
   cat <<'EOF'
 Usage: install.sh [options]
 
-Install the xlflow CLI for native Linux or WSL development.
+Install the xlflow CLI for native Linux, WSL, or macOS development.
 
 Options:
   --install-dir DIR   Install directory (default: $HOME/.local/bin)
@@ -230,8 +230,8 @@ release_recovery() {
   printf '%s\n' \
     "Release page: $release_url" \
     "Archive: $download_root/$archive_name" \
-    "Checksums: $download_root/checksums-linux.txt" \
-    "Older releases: $download_root/checksums.txt (only if checksums-linux.txt is missing)" \
+    "Checksums: $download_root/$checksum_name" \
+    "Older releases: $download_root/checksums.txt (only if the platform manifest is missing)" \
     "For manual installation, download the archive and checksum file from one tag. Run sha256sum $archive_name and compare the hash with the exact filename entry before extracting." \
     "Retry with: sh install-xlflow.sh --version $retry_tag" >&2
   if [ -z "$tag" ]; then
@@ -243,7 +243,7 @@ release_recovery() {
 
 verify_checksum() {
   checksums_path="$tmp_root/checksums"
-  checksums_url="$download_root/checksums-linux.txt"
+  checksums_url="$download_root/$checksum_name"
   if ! fetch "$checksums_url" "$checksums_path"; then
     [ "$http_status" = "404" ] || download_failure "$checksums_url"
     checksums_url="$download_root/checksums.txt"
@@ -338,6 +338,15 @@ remove_path_profile() {
 }
 
 install_xlflow() {
+  # Select before downloading or changing the installation. Do not infer Mac
+  # architecture from shell paths or choose a Linux/Windows fallback asset.
+  case "$(uname -s):$(uname -m)" in
+    Linux:x86_64 | Linux:amd64) platform=linux; archivearch=x86_64 ;;
+    Darwin:arm64 | Darwin:aarch64) platform=darwin; archivearch=arm64 ;;
+    Darwin:x86_64 | Darwin:amd64) platform=darwin; archivearch=x86_64 ;;
+    *) fail "unsupported OS/architecture; supported: Linux x86_64, macOS arm64 or x86_64" ;;
+  esac
+  checksum_name="checksums-$platform.txt"
   need_cmd tar
   need_cmd sed
   need_cmd grep
@@ -371,9 +380,9 @@ install_xlflow() {
   trap 'exit 1' INT TERM
 
   headers="$tmp_root/headers"
-  standard_archive=xlflow_linux_x86_64.tar.gz
+  standard_archive="xlflow_${platform}_${archivearch}.tar.gz"
   archive_name="$standard_archive"
-  archive_path="$tmp_root/xlflow-linux.tar.gz"
+  archive_path="$tmp_root/xlflow.tar.gz"
   extract_dir="$tmp_root/extract"
 
   if [ -n "$tag" ]; then
@@ -401,6 +410,7 @@ install_xlflow() {
 
   if [ "$archive_received" = "0" ]; then
     [ "$http_status" = "404" ] || download_failure "$archive_url"
+    [ "$platform" = "linux" ] || download_failure "$archive_url"
     api_url="https://api.github.com/repos/$owner/$repo/releases/tags/$tag"
     info "Standard archive missing for $tag. Looking up legacy assets."
     fetch "$api_url" "$tmp_root/release.json" api || download_failure "$api_url"
@@ -438,7 +448,10 @@ install_xlflow() {
 
   info "Install complete."
   info "Saved-workbook setup: https://harumiweb.github.io/xlflow/guides/linux-saved-workbook"
-  info "Local Linux/WSL file workflows are ready. Opt in to Windows Excel from WSL: xlflow doctor --wsl --json"
+  info "Local file workflows are ready. Windows Excel delegation is available only from WSL: xlflow doctor --wsl --json"
+  if [ "$platform" = "darwin" ]; then
+    info "Darwin artifacts have an ad-hoc signature, without Developer ID notarization. Respect Gatekeeper warnings; do not disable system protections."
+  fi
   info "Release source: $release_url"
 }
 

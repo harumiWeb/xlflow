@@ -102,14 +102,19 @@ def route(url, status=200, body=None, *, redirects=(), token=None, location=None
 
 
 class InstallerTest(unittest.TestCase):
-    def run_case(self, downloader, routes, args=(), error=None, *, profile=False, gh_token=PRIMARY_TOKEN):
+    def run_case(self, downloader, routes, args=(), error=None, *, profile=False, gh_token=PRIMARY_TOKEN,
+                 system="Linux", machine="x86_64", archive_name=ARCHIVE):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             binary_dir = root / "bin"
             binary_dir.mkdir()
             for cmd in ("awk", "basename", "cat", "chmod", "cmp", "cp", "find", "grep", "gzip", "head",
-                        "mkdir", "mktemp", "mv", "rm", "sed", "sha256sum", "tar", "touch"):
-                (binary_dir / cmd).symlink_to(shutil.which(cmd))
+                        "mkdir", "mktemp", "mv", "rm", "sed", "sha256sum", "shasum", "tar", "touch"):
+                if executable := shutil.which(cmd):
+                    (binary_dir / cmd).symlink_to(executable)
+            (binary_dir / "uname").write_text(
+                f'#!/bin/sh\ncase "$1" in -s) echo {system};; -m) echo {machine};; esac\n')
+            (binary_dir / "uname").chmod(0o755)
             fake = binary_dir / downloader
             fake.write_text(f"#!{sys.executable}\n{DOWNLOADER}", encoding="utf-8")
             fake.chmod(0o755)
@@ -125,7 +130,7 @@ class InstallerTest(unittest.TestCase):
                 entry.size = len(executable)
                 archive.addfile(entry, io.BytesIO(executable))
             digest = hashlib.sha256((root / "archive").read_bytes()).hexdigest()
-            (root / "checksums").write_text(f"{digest}  {ARCHIVE}\n{digest.upper()} *{LEGACY}\n")
+            (root / "checksums").write_text(f"{digest}  {archive_name}\n{digest.upper()} *{LEGACY}\n")
             (root / "missing-entry").write_text(f"{digest}  xlflow_windows_x86_64.zip\n")
             (root / "bad-hash").write_text(f"{'0' * 64}  {ARCHIVE}\n")
             (root / "invalid-hash").write_text(f"invalid  {ARCHIVE}\n")
@@ -186,6 +191,15 @@ class InstallerTest(unittest.TestCase):
             subprocess.run([*command, "--uninstall"], env=env, check=True, capture_output=True, timeout=15)
             self.assertFalse(installed.exists())
             self.assertNotIn("xlflow installer", user_profile.read_text())
+
+    def test_darwin_architecture_selection(self):
+        for machine, arch in (("arm64", "arm64"), ("x86_64", "x86_64")):
+            archive = f"xlflow_darwin_{arch}.tar.gz"
+            with self.subTest(machine=machine):
+                self.run_case("curl", [
+                    route(f"{PINNED}/{archive}", body="archive"),
+                    route(f"{PINNED}/checksums-darwin.txt", body="checksums"),
+                ], ("--version", TAG), system="Darwin", machine=machine, archive_name=archive)
 
     def test_standard_downloads(self):
         for client in ("curl", "wget"):

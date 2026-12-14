@@ -233,14 +233,14 @@
         "title": "%command.buildUserForm.title%",
         "category": "%command.category%",
         "icon": "$(tools)",
-        "enablement": "xlflow.projectReady && !xlflow.formBuildRunning && !xlflow.workbookBusy && viewItem =~ /^xlflow\\.userForm\\..*\\.buildable$/"
+        "enablement": "xlflow.excelExecutionSupported && (xlflow.projectReady && !xlflow.formBuildRunning && !xlflow.workbookBusy && viewItem =~ /^xlflow\\.userForm\\..*\\.buildable$/)"
       },
       {
         "command": "xlflow.buildAllUserForms",
         "title": "%command.buildAllUserForms.title%",
         "category": "%command.category%",
         "icon": "$(tools)",
-        "enablement": "xlflow.projectReady && !xlflow.formBuildRunning && !xlflow.workbookBusy"
+        "enablement": "xlflow.excelExecutionSupported && (xlflow.projectReady && !xlflow.formBuildRunning && !xlflow.workbookBusy)"
       },
       {
         "command": "xlflow.userFormDesigner.save",
@@ -350,24 +350,28 @@
       {
         "command": "xlflow.runMacro",
         "title": "%command.runMacro.title%",
-        "category": "%command.category%"
+        "category": "%command.category%",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.runProcedure",
         "title": "%command.runProcedure.title%",
         "category": "%command.category%",
-        "icon": "$(play)"
+        "icon": "$(play)",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.runTestProcedure",
         "title": "%command.runTestProcedure.title%",
         "category": "%command.category%",
-        "icon": "$(beaker)"
+        "icon": "$(beaker)",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.test",
         "title": "%command.test.title%",
-        "category": "%command.category%"
+        "category": "%command.category%",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.lintWorkspace",
@@ -388,36 +392,40 @@
         "command": "xlflow.saveWorkbook",
         "title": "%command.saveWorkbook.title%",
         "category": "%command.category%",
-        "icon": "$(save)"
+        "icon": "$(save)",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.sessionStart",
         "title": "%command.sessionStart.title%",
         "category": "%command.category%",
         "icon": "$(play)",
-        "enablement": "xlflow.sessionStartEnabled"
+        "enablement": "xlflow.excelExecutionSupported && (xlflow.sessionStartEnabled)"
       },
       {
         "command": "xlflow.sessionAttach",
         "title": "%command.sessionAttach.title%",
-        "category": "%command.category%"
+        "category": "%command.category%",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.sessionStatus",
         "title": "%command.sessionStatus.title%",
-        "category": "%command.category%"
+        "category": "%command.category%",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.sessionRestart",
         "title": "%command.sessionRestart.title%",
-        "category": "%command.category%"
+        "category": "%command.category%",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.sessionStop",
         "title": "%command.sessionStop.title%",
         "category": "%command.category%",
         "icon": "$(debug-stop)",
-        "enablement": "xlflow.sessionStopEnabled"
+        "enablement": "xlflow.excelExecutionSupported && (xlflow.sessionStopEnabled)"
       },
       {
         "command": "xlflow.openOutput",
@@ -470,7 +478,8 @@
         "command": "xlflow.runAllTests",
         "title": "%command.runAllTests.title%",
         "category": "%command.category%",
-        "icon": "$(beaker)"
+        "icon": "$(beaker)",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.runDoctor",
@@ -481,7 +490,8 @@
       {
         "command": "xlflow.sessionToggle",
         "title": "%command.sessionToggle.title%",
-        "category": "%command.category%"
+        "category": "%command.category%",
+        "enablement": "xlflow.excelExecutionSupported"
       },
       {
         "command": "xlflow.setupActions",

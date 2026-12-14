@@ -397,14 +397,30 @@ func consumeWSLFlags(cmd *cobra.Command, args []string) []string {
 func (a *app) localExecutionDiagnostics(cmd *cobra.Command) map[string]any {
 	requested, _ := delegationRequested(cmd)
 	backend := "excel"
-	if hostOS() == "linux" {
+	if usesFileBackend(hostOS()) {
 		backend = "file"
 	}
 	return map[string]any{
-		"host": map[string]any{"os": hostOS(), "is_wsl": isWSL(), "distro": wslDistroName(), "version": a.buildInfo.Version},
+		"host": map[string]any{"os": hostOS(), "arch": runtime.GOARCH, "is_wsl": hostOS() == "linux" && isWSL(), "distro": wslDistroName(), "version": a.buildInfo.Version},
 		"execution": map[string]any{"target": "local", "backend": backend, "wsl_requested": requested,
-			"interop_probed": false, "interop_available": nil, "unavailable_reason": nil},
+			"default_backend": backend, "native_excel_available": hostOS() == "windows",
+			"available_backends": availableBackends(hostOS()), "windows_delegation_supported": hostOS() == "linux" && isWSL(),
+			"interop_probed": false, "interop_available": nil, "unavailable_reason": delegationUnavailableReason(hostOS())},
 	}
+}
+
+func availableBackends(goos string) []string {
+	if goos == "windows" {
+		return []string{"file", "excel"}
+	}
+	return []string{"file"}
+}
+
+func delegationUnavailableReason(goos string) any {
+	if goos == "darwin" {
+		return "windows_delegation_unsupported"
+	}
+	return nil
 }
 
 func mergeWSLEnv(current string, names ...string) string {

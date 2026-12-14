@@ -70,7 +70,7 @@ func TestPushHelpAndCapabilitiesUseHostDefault(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			isWSL = func() bool { return tc.wsl }
 			want := "excel"
-			nativeLinux := hostOS() == "linux"
+			nativeLinux := usesFileBackend(hostOS())
 			if nativeLinux {
 				want = "file"
 			}

@@ -206,9 +206,9 @@ func (a *app) rootCommand() *cobra.Command {
 	if a.updateChecker == nil {
 		a.updateChecker = newGitHubReleaseChecker(nil)
 	}
-	nativeLinux := isLinux(hostOS())
+	portableFile := usesFileBackend(hostOS())
 	pushDefault := "excel"
-	if nativeLinux {
+	if portableFile {
 		pushDefault = "file"
 	}
 	root := &cobra.Command{
@@ -224,7 +224,10 @@ func (a *app) rootCommand() *cobra.Command {
 			if err := a.validateCoordinationWaitOptions(cmd); err != nil {
 				return err
 			}
-			return a.delegateWSLCommand(cmd)
+			if err := a.delegateWSLCommand(cmd); err != nil {
+				return err
+			}
+			return a.rejectUnavailableExecution(cmd)
 		},
 	}
 	root.PersistentFlags().BoolVar(&a.json, "json", false, "write machine-readable JSON output")
@@ -233,11 +236,11 @@ func (a *app) rootCommand() *cobra.Command {
 	root.PersistentFlags().BoolVar(&a.wait, "wait", false, "wait for a busy workbook before starting the command")
 	root.PersistentFlags().DurationVar(&a.waitTimeout, "wait-timeout", 30*time.Second, "maximum time to wait for workbook coordination")
 	root.AddCommand(
-		a.capabilitiesCommand(pushDefault, nativeLinux),
+		a.capabilitiesCommand(pushDefault, portableFile),
 		a.docsCommand(),
 		a.rulesCommand(),
-		a.newCommand(nativeLinux),
-		a.initCommand(nativeLinux),
+		a.newCommand(portableFile),
+		a.initCommand(portableFile),
 		a.doctorCommand(),
 		a.attachCommand(),
 		a.backupCommand(),
@@ -282,20 +285,20 @@ func (a *app) rootCommand() *cobra.Command {
 		a.processCommand(),
 		a.recoveryCommand(),
 	)
-	if nativeLinux {
-		prioritizeLinuxHelp(root)
+	if portableFile {
+		prioritizeFileHelp(root)
 	}
-	a.wrapCoordinatedLeaves(root, nativeLinux)
+	a.wrapCoordinatedLeaves(root, portableFile)
 	a.configureInvocationErrors(root)
 	return root
 }
 
-func isLinux(goos string) bool {
-	return goos == "linux"
+func usesFileBackend(goos string) bool {
+	return goos == "linux" || goos == "darwin"
 }
 
-func prioritizeLinuxHelp(root *cobra.Command) {
-	root.Long = "Agent-ready VBA development framework. On Linux (including WSL), use `xlflow new` to create an .xlsm project from scratch or `xlflow init <workbook.xlsm>` to copy a saved workbook and extract its VBA without Excel. See `xlflow docs show start-project` for both workflows."
+func prioritizeFileHelp(root *cobra.Command) {
+	root.Long = "Agent-ready VBA development framework. On Linux (including WSL) and macOS, use `xlflow new` to create an .xlsm project from scratch or `xlflow init <workbook.xlsm>` to copy a saved workbook and extract its VBA without Excel. See `xlflow docs show start-project` for both workflows."
 	root.AddGroup(
 		&cobra.Group{ID: "saved-workbook", Title: "File-based workbook and VBA source workflows:"},
 		&cobra.Group{ID: "windows-excel", Title: "Windows Excel commands:"},
@@ -325,7 +328,7 @@ func (a *app) rulesCommand() *cobra.Command {
 	}
 }
 
-func (a *app) capabilitiesCommand(pushDefault string, nativeLinux bool) *cobra.Command {
+func (a *app) capabilitiesCommand(pushDefault string, portableFile bool) *cobra.Command {
 	return &cobra.Command{
 		Use:   "capabilities",
 		Short: "Show machine-readable command coordination capabilities",
@@ -335,7 +338,7 @@ func (a *app) capabilitiesCommand(pushDefault string, nativeLinux bool) *cobra.C
 			push := capabilities.Commands["push"]
 			push.DefaultBackend = pushDefault
 			capabilities.Commands["push"] = push
-			if nativeLinux {
+			if portableFile {
 				create := capabilities.Commands["new"]
 				create.RequiresExcel = false
 				create.DefaultBackend = "file"
@@ -347,6 +350,19 @@ func (a *app) capabilitiesCommand(pushDefault string, nativeLinux bool) *cobra.C
 				init.RequiresExcel = false
 				init.DefaultBackend = "file"
 				capabilities.Commands["init"] = init
+				doctor := capabilities.Commands["doctor"]
+				doctor.RequiresExcel = false
+				doctor.DefaultBackend = "file"
+				capabilities.Commands["doctor"] = doctor
+				pull := capabilities.Commands["pull"]
+				pull.Backends["auto"] = coordination.BackendCapability{Selection: "dynamic"}
+				capabilities.Commands["pull"] = pull
+				for _, id := range []coordination.CommandID{"inspect.workbook", "inspect.sheets", "inspect.range", "inspect.used-range", "inspect.cell"} {
+					inspect := capabilities.Commands[id]
+					inspect.DefaultBackend = "file"
+					inspect.Backends = map[string]coordination.BackendCapability{"file": {}, "excel": {RequiresExcel: true}}
+					capabilities.Commands[id] = inspect
+				}
 			}
 			env := output.New("capabilities")
 			env.Capabilities = capabilities
@@ -1609,7 +1625,7 @@ func normalizeUIButtonID(value string) string {
 	return strings.Trim(b.String(), "-")
 }
 
-func (a *app) newCommand(nativeLinux bool) *cobra.Command {
+func (a *app) newCommand(portableFile bool) *cobra.Command {
 	var withSkill bool
 	var skillAgent string
 	var noUpdateCheck bool
@@ -1694,11 +1710,11 @@ func (a *app) newCommand(nativeLinux bool) *cobra.Command {
 			}
 		},
 	}
-	if nativeLinux {
+	if portableFile {
 		var codePage uint16
 		cmd.Short = "Create a new .xlsm project and embed its scaffold VBA without Excel"
 		cmd.Long = "Create xlflow.toml, UTF-8 VBA source, and build/Book.xlsm (or the supplied .xlsm name) using the file backend. Use xlflow init for an existing saved workbook. Use Windows Excel to create an add-in or binary workbook."
-		cmd.Flags().Uint16Var(&codePage, "code-page", packpkg.DefaultBlankCodePage, "VBA project code page for Linux creation (e.g. 1252 or 932)")
+		cmd.Flags().Uint16Var(&codePage, "code-page", packpkg.DefaultBlankCodePage, "VBA project code page for file creation (e.g. 1252 or 932)")
 		cmd.RunE = func(cmd *cobra.Command, args []string) error {
 			var name string
 			if len(args) == 1 {
@@ -1713,7 +1729,7 @@ func (a *app) newCommand(nativeLinux bool) *cobra.Command {
 	return cmd
 }
 
-func (a *app) initCommand(nativeLinux bool) *cobra.Command {
+func (a *app) initCommand(portableFile bool) *cobra.Command {
 	var withSkill bool
 	var withModule bool
 	var skillAgent string
@@ -1824,7 +1840,7 @@ func (a *app) initCommand(nativeLinux bool) *cobra.Command {
 			}
 		},
 	}
-	if nativeLinux {
+	if portableFile {
 		cmd.Short = "Initialize from a saved .xlsm and extract its VBA without Excel"
 		cmd.Long = "Copy a supported saved .xlsm into build/ and extract its VBA into src/ using the file backend. The input workbook stays unchanged. Run `xlflow docs show linux-saved-workbook` for the workflow. Use Windows Excel for .xlam, .xlsb, --with-module, and --userform-code-source frm."
 		cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -2002,7 +2018,7 @@ func (a *app) doctorCommand() *cobra.Command {
 				return err
 			}
 			cfg := doctorConfig.Config
-			if hostOS() == "linux" {
+			if usesFileBackend(hostOS()) {
 				env := output.New("doctor")
 				env.Diagnostics = a.localExecutionDiagnostics(cmd)
 				if doctorConfig.CheckWorkbook {
@@ -2059,9 +2075,9 @@ func (a *app) doctorCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&checkWorkbook, "workbook", false, "open the configured workbook as part of doctor diagnostics")
-	if hostOS() == "linux" {
-		cmd.Short = "Diagnose local file workflows; use --wsl to diagnose Windows Excel"
-		cmd.Flags().Lookup("workbook").Usage = "check saved-workbook readability locally (Windows Excel access with --wsl)"
+	if usesFileBackend(hostOS()) {
+		cmd.Short = "Diagnose local file workflows"
+		cmd.Flags().Lookup("workbook").Usage = "check saved-workbook readability locally"
 	}
 	return cmd
 }
@@ -2529,7 +2545,7 @@ func (a *app) attachFilePullSessionWarning(env *output.Envelope, workbookPath st
 	if !found {
 		return
 	}
-	if hostOS() == "linux" && (strings.HasPrefix(metadata.WorkbookPath, `\\`) || (len(metadata.WorkbookPath) >= 3 && metadata.WorkbookPath[1] == ':')) {
+	if usesFileBackend(hostOS()) && (strings.HasPrefix(metadata.WorkbookPath, `\\`) || (len(metadata.WorkbookPath) >= 3 && metadata.WorkbookPath[1] == ':')) {
 		env.Warnings = append(anySlice(env.Warnings), map[string]any{"code": "file_pull_live_session_ignored", "message": "A Windows session record exists and was not probed; saved-file pull ignores potentially unsaved Excel/VBE state. Use --wsl with the matching session for live changes."})
 		return
 	}
@@ -3710,7 +3726,7 @@ func (a *app) packActiveSession(candidates []string) (string, bool, error) {
 	}
 	// Shared Windows session records cannot be validated against Linux file
 	// identities without interop. Refuse conservatively without probing Windows.
-	if hostOS() == "linux" && (strings.HasPrefix(metadata.WorkbookPath, `\\`) || (len(metadata.WorkbookPath) >= 3 && metadata.WorkbookPath[1] == ':')) {
+	if usesFileBackend(hostOS()) && (strings.HasPrefix(metadata.WorkbookPath, `\\`) || (len(metadata.WorkbookPath) >= 3 && metadata.WorkbookPath[1] == ':')) {
 		return metadata.WorkbookPath, true, nil
 	}
 	for _, candidate := range candidates {

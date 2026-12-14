@@ -1425,6 +1425,8 @@ CI or publication is claimed.
 
 # Issue #961: multi-file Quick Fix preview
 
+<!-- Native macOS implementation is tracked at the end of this file. -->
+
 - [x] Inspect merged CLI/specification boundaries; create and read-back validate the English issue before implementation.
 - [x] Reuse single-file preview for explicit, ordered/deduplicated multi-file previews with one eligible rule and no multi-file writes.
 - [x] Preserve single-file apply/output; test error/cancellation, ownership, encoding, aliases, unchanged results and exact per-file parity without writes.
@@ -1452,3 +1454,12 @@ CI or publication is claimed.
 - [x] Add regression coverage for backup loss/corruption during restore, including unavailable fallback storage; all four cases fail before the fix and pass afterwards.
 - [x] Revalidate backups after failed restore before selecting recovery material; sourceedit race tests pass (3.543s) and focused Quick Fix CLI tests pass (8.068s).
 - [x] Commit the correction and complete bounded Pass 2 independent review; preserve both reports and remove both review worktrees and their sessions.
+
+# Issue #1011: native macOS and portable execution
+
+- [x] Investigate exact main `28d62ea4917bbe38ffe79ff9a2eac956e333a497`, actual command paths and WSL #1009/#1010; create English Issue and validate local/GitHub body before implementation.
+- [x] Share Linux/macOS file defaults; reject Mac Excel/delegation before effects; retain shared Windows/WSL admission and add Darwin Unicode/case coordination keys.
+- [x] Add native arm64/amd64 runner builds, archive execution, file E2E and installer architecture selection; audit editor execution entry points.
+- [ ] Finish English/Japanese docs, CLI/embedded guides and extension capability tests.
+- [ ] Inspect real native Mac CI, fix in-scope failures, verify existing platforms and retain Japanese evidence report.
+- [ ] Complete draft validation PR ownership and report exact head/checks/limitations without publishing or merging.
