@@ -1084,8 +1084,13 @@ func TestDocumentLifecycleSerializesCloseAndReopen(t *testing.T) {
 func TestDiagnosticsSlowDocumentDoesNotBlockAnotherDocument(t *testing.T) {
 	s, timers, cleanup := newDiagnosticsTestServer(t)
 	defer cleanup()
+	// This fixture deliberately blocks one worker. Provide two permits rather
+	// than depending on the runner's CPU-derived production budget (one permit
+	// on a three-core Mac). Scheduler-budget behavior has separate tests.
+	s.analysisScheduler = newAnalysisScheduler(2)
 	started := make(chan string, 4)
 	releaseA := make(chan struct{})
+	defer close(releaseA) // Release before cleanup even when an assertion fails.
 	s.diagnostics = func(_ context.Context, doc intel.Document) []intel.Diagnostic {
 		started <- doc.URI
 		if doc.Version == 2 && filepath.Base(doc.Path) == "A.bas" {
@@ -1105,7 +1110,6 @@ func TestDiagnosticsSlowDocumentDoesNotBlockAnotherDocument(t *testing.T) {
 	changeDiagnosticsTestDocument(t, s, ctx, uriB, 2)
 	timers.snapshot()[2].Fire()
 	wantURI(t, started, uriB)
-	close(releaseA)
 }
 
 func TestDiagnosticsShutdownStopsTimersCancelsAndWaitsForWorkers(t *testing.T) {
