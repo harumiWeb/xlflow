@@ -221,6 +221,21 @@ Bridge children validate borrowed workbook grants and do not release them.
 No token is reclaimed automatically using host PIDs, age or timeouts. After a
 crash, stop all Go/.NET writers on both hosts, verify the orphan resource markers,
 and remove only those confirmed orphan markers while the system is offline.
+An interrupted create-new/JSON publication can leave an empty or partial owner
+file. Such files still block admission and must not be automatically reclaimed.
+Offline recovery identifies exact files from busy/cleanup diagnostics (a busy
+path may be a reader directory); status only annotates a common marker when an
+Excel recovery record exists. Complete JSON permits key/token inspection; when
+those fields are unavailable, independently verify canonical resource, scope
+and key-directory identity and confirm every writer sharing the key stopped on
+both hosts, including commands holding shared reader leases. Preserve evidence
+and retain uncertain files for escalation.
+Remove only individually confirmed orphans, preserving resource/reader
+directories and unrelated owners. Keep all affected writers stopped after
+common cleanup through Windows recovery clear and final recovery verification.
+The Go/.NET incomplete-marker regression fixtures cover empty/partial writer
+and reader files, diagnostic paths, unchanged evidence, independent resources
+and exact-file offline cleanup followed by admission.
 Never delete the namespace or a live owner's marker. Uncertain Excel execution
 must retain a shared quarantine until deliberate recovery. Old binaries do not
 participate; upgrade both CLIs and the bridge before concurrent cross-host use.

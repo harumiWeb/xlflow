@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -272,6 +273,73 @@ func TestCommonRetainedAndForeignTokensAreNeverReclaimed(t *testing.T) {
 	}
 	if _, err := os.Stat(next.Marker); err != nil {
 		t.Fatalf("foreign cleanup removed current owner: %v", err)
+	}
+}
+
+func TestCommonIncompleteMarkersRequireExactOfflineCleanup(t *testing.T) {
+	for _, reader := range []bool{false, true} {
+		for _, body := range []string{"", `{"key":`} {
+			t.Run(fmt.Sprintf("reader=%t/body=%q", reader, body), func(t *testing.T) {
+				root := t.TempDir()
+				key, _ := CommonKey(ResourceWorkbook, "Book.xlsm")
+				readers := filepath.Join(root, key, "readers")
+				if err := os.MkdirAll(readers, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				marker := filepath.Join(root, key, "writer.json")
+				if reader {
+					marker = filepath.Join(readers, "interrupted-owner.json")
+				}
+				// Inject the durable state of a crash before JSON publication.
+				if err := os.WriteFile(marker, []byte(body), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				_, err := AcquireCommon(t.Context(), root, key, false, false)
+				var busy *CommonBusyError
+				if !errors.As(err, &busy) {
+					t.Fatalf("incomplete marker bypassed: %v", err)
+				}
+				want := marker
+				if reader {
+					want = readers
+				}
+				if busy.Marker != want {
+					t.Fatalf("diagnostic path %q, want %q", busy.Marker, want)
+				}
+				if got, err := os.ReadFile(marker); err != nil || string(got) != body {
+					t.Fatalf("incomplete evidence changed: %q %v", got, err)
+				}
+				otherKey, _ := CommonKey(ResourceWorkbook, "Other.xlsm")
+				other, err := AcquireCommon(t.Context(), root, otherKey, false, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() {
+					if err := other.Release(); err != nil {
+						t.Error(err)
+					}
+				})
+				// All writers for key are stopped; remove only the known injected orphan.
+				if err := os.Remove(marker); err != nil {
+					t.Fatal(err)
+				}
+				next, err := AcquireCommon(t.Context(), root, key, false, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() {
+					if err := next.Release(); err != nil {
+						t.Error(err)
+					}
+				})
+				if _, err := os.Stat(other.Marker); err != nil {
+					t.Fatalf("unrelated owner lost: %v", err)
+				}
+				if _, err := os.Stat(readers); err != nil {
+					t.Fatalf("reader namespace lost: %v", err)
+				}
+			})
+		}
 	}
 }
 

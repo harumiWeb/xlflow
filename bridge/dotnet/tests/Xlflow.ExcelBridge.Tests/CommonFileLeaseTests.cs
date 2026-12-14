@@ -232,6 +232,35 @@ public sealed class CommonFileLeaseTests
         finally { Directory.Delete(root, true); }
     }
 
+    [Theory]
+    [InlineData(false, "")]
+    [InlineData(false, "{\"key\":")]
+    [InlineData(true, "")]
+    [InlineData(true, "{\"key\":")]
+    public void IncompleteMarkersRequireExactOfflineCleanup(bool reader, string body)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "xlflow-incomplete-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var key = CommonFileLease.ResourceKey("workbook", "Book.xlsm");
+            var readers = Path.Combine(root, key, "readers");
+            Directory.CreateDirectory(readers);
+            var marker = reader ? Path.Combine(readers, "interrupted-owner.json") : Path.Combine(root, key, "writer.json");
+            // Inject the durable state of a crash before JSON publication.
+            File.WriteAllText(marker, body);
+            var busy = Assert.Throws<CommonLeaseBusyException>(() => CommonFileLease.AcquireAt(root, key, false));
+            Assert.Equal(reader ? readers : marker, busy.Marker);
+            Assert.Equal(body, File.ReadAllText(marker));
+            using var other = CommonFileLease.AcquireAt(root, CommonFileLease.ResourceKey("workbook", "Other.xlsm"), false);
+            // All writers for key are stopped; remove only the known injected orphan.
+            File.Delete(marker);
+            using var next = CommonFileLease.AcquireAt(root, key, false);
+            Assert.True(File.Exists(other.Marker));
+            Assert.True(Directory.Exists(readers));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     [Fact]
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The deliberately foreign grant must refuse disposal; the actual owner is disposed separately.")]
     public void RetainedMarkerRequiresOfflineRecoveryAndRejectsForeignCleanup()

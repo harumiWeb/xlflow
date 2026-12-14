@@ -23,11 +23,25 @@ operation. Stop normal workbook work immediately.
    Keep quarantine intact and manually stop the affected Excel process and all
    writers for this resource on both hosts. For an external user-owned session,
    ask the user to close it without saving; do not discard it automatically.
-   `status --json` reports the `common_marker` path, not the owner token. Read
-   that exact marker's JSON file and inspect its `key` and `token` fields before
-   confirming an orphan. Remove only confirmed orphan
-   owner files offline while all affected writers remain stopped. Never infer
-   ownership from another host's PID. Then continue at step 6.
+   Include automatic retries, commands holding shared reader leases and writers sharing source-tree ancestor lease
+   keys in this stop. Locate the exact marker using the busy error or cleanup
+   warning: status reports `common_marker` only with an Excel recovery record,
+   and never includes the owner token. A busy path may identify a `readers`
+   directory; inspect its individual owner files, never delete that directory.
+   For complete JSON, inspect `key` and `token` and confirm the canonical
+   resource and owner. A crash between create-new and JSON publication can leave
+   empty or incomplete files without usable fields. Preserve the exact path,
+   contents and failure output. Independently verify the canonical resource,
+   scope and matching key directory using the supported drive mapping and the
+   failed operation's diagnostics; a filename alone is insufficient. Confirm
+   every writer sharing that key is stopped on both hosts before treating that
+   exact incomplete file as orphaned. If resource identity or stopped ownership
+   cannot be established, retain it and escalate; never invent a token or infer
+   ownership from PID, age or an empty file. Remove only individually confirmed
+   orphan owner files offline. Preserve namespace, resource-key and reader
+   directories, unrelated files and live owners; never recursively delete or
+   replace them. Keep all affected writers stopped through steps 6-8, even after
+   removing the common markers. Then continue at step 6.
 3. With no retained common marker, stop an xlflow-managed session with
    `xlflow session stop --discard --json` (from WSL, add `--wsl`). Never save
    uncertain unsaved state.
@@ -46,7 +60,10 @@ operation. Stop normal workbook work immediately.
    closing Excel, discarding changes, proving safety,
    or bypass common markers. From WSL, add `--wsl` for Windows recovery.
 8. Verify with `xlflow status --json` on Windows or
-   `xlflow status --wsl --json` from WSL. Resume only when recovery is clear.
+   `xlflow status --wsl --json` from WSL. Status does not enumerate all common
+   markers; re-inspect the exact affected marker locations offline as well.
+   Resume writers only after common orphan cleanup and Excel recovery
+   verification both complete. If verification fails, keep writers stopped.
 
 ## Process Cleanup Boundaries
 

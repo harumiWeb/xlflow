@@ -41,16 +41,32 @@ owner tokenの解除に失敗すると`coordination_cleanup_failed`で残存mark
 markerが残り、新しい書込みを拒否します。tokenに有効期限はなく、host PIDによる自動回収も
 行いません。WindowsとWSLではPID空間が異なります。
 
-offline復旧では、両ホストの対象資源を扱うCLI・bridge・Excel writerをすべて停止し、
-cleanup中も停止状態を保ちます。
-statusが返す`common_marker`はpathであり、owner tokenを含みません。
-孤立と判断する前に、そのmarkerのJSON fileから`key`と`token`を読んで確認してください。
-孤立したと確認できた`.json` markerだけを削除してください。namespaceとreader directoryは
-残します。実行中のowner tokenやnamespaceそのものを削除・置換してはいけません。
-cleanup後にwriterを再開します。共通markerのcleanupとExcel quarantineの解除は別です。
-対象Excelプロセス終了後、Windowsでは`xlflow recovery clear`、WSLでは
-`xlflow recovery clear --wsl`で通常の確認付き復旧を行います。`--force`は共通leaseの所有権を
-証明せず、offline復旧の代わりにもなりません。
+offline復旧は次の順序で行います。
+
+1. 両ホストの対象資源を扱うCLI・bridge・Excel writerを、自動再試行とshared reader leaseを持つ
+   commandも含めてすべて停止し、
+   以下の最終確認まで停止状態を保ちます。source-tree leaseは祖先も対象にするため、
+   一つのworkbook commandだけでなく、対象lease keyを共有するすべてのwriterを停止します。
+2. busyエラーまたはcleanup warningから正確なmarkerを特定します。statusの`common_marker`は
+   Excel復旧記録がある場合だけ表示され、表示がなくても共通markerがないとは限りません。
+   busy pathが`readers` directoryを示す場合は、directoryを削除せず個々のowner fileを確認します。
+   statusはpathだけを返し、owner tokenを含みません。完全なJSONでは`key`と`token`を読み、
+   正規化された対象資源とownerを確認してから削除を判断します。
+3. create-new後、JSON公開前のcrashでは、有効な`key`や`token`のない空・不完全なowner fileが
+   残る場合があります。正確なpath・内容・失敗出力を証拠として保存します。対応するdrive mappingと
+   失敗した操作の診断から、正規化された対象資源・scope・一致するkey directoryを独立に確認し、
+   filenameだけで推測してはいけません。そのkeyを共有する全writerが両ホストで停止したと確認できた
+   場合にだけ、その正確な不完全fileを孤立と判断してofflineで削除できます。資源やownerの停止を
+   確認できなければ残して判断を仰ぎます。tokenを捏造せず、PID・経過時間・空fileから所有権を推定しません。
+4. 個別に孤立と確認できたowner fileだけを削除します。namespace・資源key・reader directory、
+   無関係なfileと実行中のownerは残し、再帰削除や置換を行ってはいけません。
+5. writerを停止したまま、別途Excel復旧を完了します。対象Excelプロセス終了後、Windowsでは
+   `xlflow recovery clear`、WSLでは`xlflow recovery clear --wsl`で通常の確認付き復旧を行います。
+   Windowsの`xlflow status --json`またはWSLの`xlflow status --wsl --json`で復旧解除を確認します。
+   このstatus確認は共通markerの列挙ではありません。対象markerの正確な場所もofflineで再確認し、
+   共通孤立markerのcleanupとExcel復旧確認の両方が完了してからwriterを再開します。
+   確認に失敗した場合は停止を継続します。`--force`は共通leaseの所有権を証明せず、
+   offline復旧の代わりにもなりません。
 
 この仕組みは、対応する共有パス上の更新済みxlflow writer間の排他です。
 任意のnetwork filesystemでの分散lockや、外部editorの編集を防ぐ仕組みではありません。

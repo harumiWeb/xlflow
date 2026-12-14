@@ -42,16 +42,40 @@ Completion and cancellation release only the owner's tokens. A crash or uncertai
 Excel result leaves markers that block new writes. Tokens never expire and are
 never reclaimed using host PIDs; Windows and WSL have different PID spaces.
 
-For offline recovery, stop all CLI/bridge/Excel writers for the affected resource
-on both hosts and keep them stopped. Inspect the exact owner file at the
-`common_marker` path from status. Status does not include the owner token;
-read the marker's JSON `key` and `token` fields before confirming an orphan.
-Remove only confirmed orphan `.json` markers. Keep the
-namespace and reader directories. Never delete a live token or replace the
-namespace. Restart writers only after cleanup. Common cleanup is separate from
-Excel quarantine: then use verified `xlflow recovery clear` on Windows or
-`xlflow recovery clear --wsl` from WSL after the affected Excel process has ended.
-`--force` does not prove common ownership or replace offline recovery.
+For offline recovery:
+
+1. Stop all CLI/bridge/Excel writers for the affected resource on both hosts,
+   including automatic retries and commands holding shared reader leases, and
+   keep them stopped through the final
+   verification below. A source-tree lease can also cover ancestors: stop all
+   writers sharing the affected lease key, not just one workbook command.
+2. Locate the exact marker using the busy error or cleanup warning. Status can
+   report `common_marker` only when an Excel recovery record exists; its absence
+   does not prove common markers are absent. A busy path can name a `readers`
+   directory: inspect its individual owner files without deleting the directory.
+   Status contains a path, not an owner token. For complete JSON, inspect `key`
+   and `token` and confirm the canonical resource and owner before removal.
+3. A crash after create-new but before JSON publication can leave an empty or
+   incomplete owner file with no usable `key` or `token`. Preserve its exact path,
+   contents and failure output as evidence. Independently verify the canonical
+   resource, scope and matching key directory using the supported drive mapping
+   and the failed operation's diagnostics; do not guess from a filename alone.
+   Only with every writer sharing that key confirmed stopped on both hosts can
+   that exact incomplete file be confirmed orphaned and removed offline. If the
+   resource or stopped ownership cannot be established, retain it and escalate.
+   Do not invent a token or infer ownership from PID, age or an empty file.
+4. Remove only individually confirmed orphan owner files. Keep the namespace,
+   resource-key and reader directories, unrelated files and live owners intact;
+   never recursively delete or replace them.
+5. While writers remain stopped, finish Excel recovery separately. After the
+   affected Excel process has ended, use verified `xlflow recovery clear` on
+   Windows or `xlflow recovery clear --wsl` from WSL. Verify recovery is clear
+   with `xlflow status --json` on Windows or `xlflow status --wsl --json` from
+   WSL; this status check does not enumerate common markers. Re-inspect the exact
+   affected marker locations offline. Restart writers only after both common
+   orphan cleanup and Excel recovery verification complete. If verification
+   fails, keep writers stopped. `--force` does not prove common ownership or
+   replace offline recovery.
 
 This coordinates upgraded xlflow writers on supported shared paths. It does not
 provide arbitrary network distributed locking or stop external editors.
