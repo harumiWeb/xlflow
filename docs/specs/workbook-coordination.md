@@ -240,12 +240,18 @@ inventory key inspect `writer.json` and all individual files under `readers`;
 busy output may name that directory. Unsupported/unshared mappings must not be
 invented during recovery; pure local paths retain their native safety checks.
 
-Preserve exact marker paths and contents. Compare complete JSON key/token with
-the independently derived key and operation ownership evidence. A key match
-alone does not prove owner identity. An interrupted create-new/JSON publication
-can leave empty/partial files without usable fields; confirm canonical resource,
-scope/key and all possible holders stopped on both hosts before declaring an
-exact file orphaned. Never infer ownership from PID, age or empty contents.
+Preserve exact marker paths and contents. Compare complete JSON key with the
+independently derived key and token with an independent operation record when
+available. Normal file push does not persist an independent token copy. Its
+absence does not permanently prevent offline recovery and does not itself prove
+ownership or a live owner. Without that record, or for empty/partial JSON after
+interrupted publication, independently reconstruct canonical resource/scope/key
+from the failed invocation/configuration, account for every possible holder on
+both hosts, and confirm they have ended with retries/restarts disabled. Only
+this complete offline evidence can confirm the exact file as an orphan within
+the affected recovery scope; a stored PID or key match alone cannot. Recheck
+preserved contents/token immediately before exact-file removal; changes require
+stopping cleanup and reassessment. Never infer ownership from age or empty contents.
 Retain foreign/unconfirmed files and escalate if ownership or the full inventory
 cannot be reconstructed. Remove only individually confirmed orphans; preserve
 namespace, key and reader directories and unrelated owners. Do not retry the
@@ -258,9 +264,21 @@ recheck, file workflows may resume without Windows interop or delegated recovery
 commands. Missing common_marker or unprobed Windows status does not establish
 that branch. Uncertain history remains quarantined.
 
-If an Excel recovery record exists, keep operations stopped after common cleanup
+Before any cleanup for an Excel recovery record, compare every failed invocation
+workbook identity, including `run --input` and output/save-as overrides, with the
+original project's configured `excel.path`. Current `status` and `recovery clear`
+select only `excel.path`, accept neither an input flag nor a workbook argument,
+and have no direct recovery-target override. Delegated `--wsl` changes the host,
+not the target. With Book configured and `run --input Other.xlsm` failed, a clear
+status for Book cannot verify Other. If any affected Excel recovery target does
+not match the configured canonical workbook, stop operations, retain markers
+and escalate before common cleanup or clear; do not silently edit configuration,
+switch project/account or force-clear a substitute target. No feature extension
+or configuration mutation is part of this recovery procedure.
+
+If the actual target matches and an Excel recovery record exists, keep operations stopped after common cleanup
 until the affected Excel process ends, Windows recovery clear succeeds and status
-verifies recovery clear. Both clear/status must use the same Windows account and
+verifies recovery clear for the actual failed workbook identity. Both clear/status must use the same Windows account and
 original project/configuration/workbook as the failed operation, preserving any
 state override. From WSL both commands require `--wsl`; a local clear or another
 account/project cannot verify the actual Windows record. Recheck all inventoried

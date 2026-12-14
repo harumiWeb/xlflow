@@ -6,12 +6,63 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/coordination"
 	"github.com/harumiWeb/xlflow/internal/output"
 )
+
+func TestRecoveryConfiguredTargetCannotVerifyInputOverride(t *testing.T) {
+	t.Cleanup(stubWSLDelegationGlobals(t))
+	t.Setenv("XLFLOW_WSL", "0")
+	rootDir := t.TempDir()
+	cfg := config.Default()
+	if err := config.Write(filepath.Join(rootDir, config.FileName), cfg); err != nil {
+		t.Fatal(err)
+	}
+	manager, err := coordination.NewManager(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := coordination.NewWorkbookIdentity(rootDir, "Other.xlsm")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Model a recovery record published for run --input Other.xlsm.
+	publishRecoveryForTest(t, manager, other, 2147483000)
+	for _, args := range [][]string{{"status", "--json"}, {"recovery", "clear", "--json"}} {
+		var stdout bytes.Buffer
+		a := &app{cwd: rootDir, stdout: &stdout, stderr: &bytes.Buffer{}, coordination: manager}
+		root := a.rootCommand()
+		root.SetArgs(args)
+		if err := root.Execute(); err != nil {
+			t.Fatalf("%v: %v %s", args, err, &stdout)
+		}
+		var env output.Envelope
+		if err := json.Unmarshal(stdout.Bytes(), &env); err != nil {
+			t.Fatal(err)
+		}
+		if args[0] == "status" {
+			if got := cliObjectMap(env.Project)["workbook_path"]; got != filepath.ToSlash(cfg.Excel.Path) {
+				t.Fatalf("status did not select configured workbook: %v", got)
+			}
+		} else if got := cliObjectMap(env.Recovery); got["required"] != false || got["cleared"] != false {
+			t.Fatalf("unexpected configured recovery: %#v", got)
+		}
+		state, err := manager.RecoveryState(other)
+		if err != nil || !state.Required {
+			t.Fatalf("Other's unverified recovery lost: %+v %v", state, err)
+		}
+		// The current CLI cannot retarget either command by repeating run's flag.
+		root = a.rootCommand()
+		root.SetArgs(append(append([]string{}, args...), "--input", "Other.xlsm"))
+		if err := root.Execute(); err == nil || !strings.Contains(err.Error(), "unknown flag: --input") {
+			t.Fatalf("unexpected recovery target override contract: %v", err)
+		}
+	}
+}
 
 func TestRecoveryClearVerifiesStoppedExcelPIDAndRemovesMarker(t *testing.T) {
 	if runtime.GOOS != "windows" {

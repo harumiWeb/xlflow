@@ -49,8 +49,19 @@ affected work. A successful workbook status check alone is insufficient.
    diagnostics and cleanup warnings. Record which host and Windows account ran
    any Excel operation. Establish whether an Excel recovery record applies;
    local Linux status leaves Windows recovery unprobed and cannot prove its
-   absence. If the operation's history or recovery state is uncertain, keep the
-   quarantine and escalate rather than assuming file-only recovery.
+   absence. For Excel recovery, first compare the failed invocation's actual
+   workbook identities, including `--input` and output/save-as overrides, with
+   the original project's configured `excel.path`. Current `status` and
+   `recovery clear` target only `excel.path`: neither accepts `--input` or a
+   workbook argument, and `--wsl` changes the execution host, not the target.
+   For example, after `run --input Other.xlsm` fails with `Book.xlsm` configured,
+   a clear status for Book does not verify Other. If any affected Excel recovery
+   target is not the configured canonical workbook, stop affected operations,
+   retain the markers and escalate **before cleanup or clear**. Do not silently
+   edit configuration, switch projects/accounts, or force-clear another target.
+   This CLI provides no direct recovery-target override. If the operation's
+   history or recovery state is uncertain, keep quarantine and escalate rather
+   than assuming file-only recovery.
 2. Stop all participating CLI/bridge/Excel operations on both hosts, including
    automatic retries and shared readers, for every affected workbook/source
    resource. Include operations sharing any affected ancestor lease key. Keep
@@ -83,13 +94,22 @@ affected work. A successful workbook status check alone is insufficient.
    and does not enumerate source-tree/ancestor markers. Never retry a pull to
    discover the next key while cleanup is in progress.
 
-4. Confirm each file individually. For complete JSON, compare `key` with the
-   independently computed directory key and inspect `token` against available
-   operation evidence; a key match alone does not establish owner identity.
-   A crash between create-new and JSON publication can leave no usable fields.
-   Preserve that evidence and independently confirm its resource/scope/key and
-   that all possible holders for that key are stopped on both hosts before
-   declaring that exact incomplete file orphaned. Do not infer ownership from
+4. Confirm each file individually. Preserve its exact path and contents. For
+   complete JSON, compare `key` with the independently computed directory key
+   and compare `token` with an independent operation record **when one exists**.
+   Normal file push does not persist a separate copy of its random marker token;
+   lack of that copy is not by itself proof of either ownership or a live owner.
+   Without an independent token record, or with empty/partial JSON from a crash
+   before publication, use independent offline evidence: reconstruct the failed
+   operation's resource/scope/key from its preserved invocation/configuration,
+   account for every possible holder of that key on both hosts, and confirm
+   those operations have ended with retries/restarts disabled. A controlled
+   fixture with only one known participant and a confirmed exit is one example;
+   a stored host PID, age or key match alone is insufficient. Only if that
+   evidence establishes the exact file as an orphan within the affected recovery
+   scope may it be removed. Snapshot the file and recheck its contents/token
+   before removal while the offline state is maintained; any change requires
+   stopping cleanup and reassessing. Do not infer ownership from
    PID, age, filename alone or empty contents; do not invent a token. Retain
    foreign or unconfirmed files and escalate. If the full affected inventory or
    orphan status cannot be established, keep affected operations stopped.
@@ -106,7 +126,8 @@ affected work. A successful workbook status check alone is insufficient.
      Windows interop, `recovery clear --wsl` and `status --wsl` are not required;
      local Linux/container workflows remain local. This branch must not be
      inferred merely from missing `common_marker` or unprobed Windows status.
-   - **Excel recovery record exists:** after the affected Excel process ends,
+   - **Excel recovery record exists and every affected target passed step 1's
+     configured-workbook identity check:** after the affected Excel process ends,
      run `xlflow recovery clear --json` and `xlflow status --json` on Windows,
      or `xlflow recovery clear --wsl --json` and `xlflow status --wsl --json`
      from WSL. Both commands must use the **same Windows account and original
@@ -118,6 +139,16 @@ affected work. A successful workbook status check alone is insufficient.
      If verification fails or that Windows context is unavailable, retain the
      quarantine and escalate. `--force` proves neither common ownership nor
      Excel safety and does not replace offline recovery.
+
+Examples of applying the complete procedure:
+
+| Failure and evidence                                                                | Safe completion                                                                                                                                                                                                                                                      |
+| :---------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| File-only push leaves complete `writer.json`, with no separate token record         | Independently establish the affected canonical resource and every possible holder stopped; preserve/recheck the exact file, clean confirmed orphans across the inventory, then resume locally without Windows interop. Uncertain evidence means retain and escalate. |
+| A token was independently recorded before the crash                                 | Compare it, but still verify resource identity, all holders stopped and every inventory key; a token match alone is insufficient.                                                                                                                                    |
+| Pull has modules/classes roots and shared ancestors; one marker has incomplete JSON | Inspect every root/ancestor key and individual reader owner, not just the first busy path. Apply the same independent offline evidence to the incomplete file; retain foreign/unconfirmed files.                                                                     |
+| Excel failed on configured `Book.xlsm`                                              | After complete inventory cleanup and process shutdown, verify clear/status for Book under the original Windows account/project, then recheck all source/ancestor keys before resuming.                                                                               |
+| `run --input Other.xlsm` failed while `Book.xlsm` is configured                     | Stop and escalate at step 1. Neither plain nor delegated clear/status can select Other with this CLI. Preserve the quarantine; do not change configuration or use Book's clear result as proof for Other.                                                            |
 
 This coordinates upgraded xlflow writers on supported shared paths. It does not
 provide arbitrary network distributed locking or stop external editors.

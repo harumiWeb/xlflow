@@ -47,7 +47,15 @@ workbookのstatus確認が成功しただけでは完了になりません。
 1. 失敗した呼出し、project・設定・path override、診断・cleanup warningを保存します。
    Excel操作を行ったhostとWindows accountも記録します。適用されるExcel復旧記録があるか
    確認してください。ローカルLinuxのstatusはWindows復旧を未確認とするため、その不在を証明しません。
-   操作履歴や復旧状態が不明ならfile-onlyと仮定せず、quarantineを維持して判断を仰ぎます。
+   Excel復旧では最初に、失敗した呼出しの実際のworkbook identity（`--input`・output/save-asの
+   overrideも含む）を、元projectで設定された`excel.path`と比較します。現CLIの`status`と
+   `recovery clear`は`excel.path`だけが対象で、`--input`やworkbook引数は受け付けません。
+   `--wsl`は実行hostの指定であり、対象の指定ではありません。例えばBook.xlsm設定時の
+   `run --input Other.xlsm`失敗を、Bookのclear表示で確認することはできません。
+   対象Excel復旧のいずれかが設定の正規化workbookと一致しない場合は、**cleanupやclearの前に**
+   対象処理を停止し、markerを保持して判断を仰ぎます。無断の設定変更・別project/accountへの移動・
+   別対象へのforce-clearを行いません。現CLIには復旧対象を直接overrideする方法がありません。
+   操作履歴や復旧状態が不明な場合もfile-onlyと仮定せず、quarantineを維持します。
 2. 両ホストの対象workbook/source資源に参加するCLI・bridge・Excel操作を、自動再試行と
    shared readerも含めてすべて停止します。対象の祖先lease keyを共有する操作も含めます。
    一覧作成・cleanup・該当する最終確認が完了するまで停止を継続します。
@@ -73,11 +81,16 @@ workbookのstatus確認が成功しただけでは完了になりません。
    `common_marker`はExcel復旧記録がある場合だけ表示され、owner tokenを含まず、source-tree・
    祖先markerも列挙しません。cleanup中にpullを再試行して次のkeyを探してはいけません。
 
-4. fileごとに確認します。完全なJSONでは、`key`を独立に計算したdirectory keyと照合し、
-   `token`を保存済みの操作証拠と確認します。keyの一致だけではownerの同一性を証明しません。
-   create-newからJSON公開までのcrashでは有効なfieldがない場合があります。証拠を保存し、
-   その資源・scope・keyと、そのkeyを保持し得る全処理の両ホストでの停止を独立に確認してから、
-   その正確な不完全fileを孤立と判断します。PID・経過時間・filenameだけ・空の内容から所有権を
+4. fileごとに正確なpathと内容を保存して確認します。完全なJSONでは、`key`を独立に計算した
+   directory keyと照合し、独立した操作記録が**ある場合には**`token`も照合します。通常のfile pushは
+   random tokenの別copyを永続化しないため、その記録がないだけでは所有権もownerの生存も証明しません。
+   独立token記録がない場合や、JSON公開前crashによる空・不完全fileでは、独立したoffline証拠を
+   用います。保存した呼出し・設定から対象資源・scope・keyを再構成し、両ホストでそのkeyを保持し得る
+   全処理を把握し、再試行・再起動を無効にした状態で各処理の終了を確認します。参加処理が既知の一つだけで
+   終了も確認した管理下fixtureは一例です。記録上のhost PID・経過時間・key一致だけでは不十分です。
+   証拠によりその正確なfileが対象復旧範囲の孤立fileと確認できた場合だけ削除できます。
+   offline状態を維持し、保存した内容/tokenを削除前に再確認します。変化があればcleanupを止めて再評価します。
+   PID・経過時間・filenameだけ・空の内容から所有権を
    推定せず、tokenを捏造しません。他者のfileや確認不能fileは残して判断を仰ぎます。
    対象一覧全体や孤立状態を確認できない場合は対象処理の停止を継続します。
 5. 個別に孤立と確認できたowner fileだけを削除します。namespace・資源key・readers directory、
@@ -90,7 +103,8 @@ workbookのstatus確認が成功しただけでは完了になりません。
      Windows interop、`recovery clear --wsl`、`status --wsl`は不要で、Linux/containerの
      ローカル処理はローカルのままです。`common_marker`非表示やWindows status未確認だけを
      根拠にこの分岐を選んではいけません。
-   - **Excel復旧記録がある場合：** 対象Excelプロセス終了後、Windowsでは
+   - **Excel復旧記録があり、全対象が手順1の設定workbook identity確認を通過した場合：**
+     対象Excelプロセス終了後、Windowsでは
      `xlflow recovery clear --json`と`xlflow status --json`、WSLからは
      `xlflow recovery clear --wsl --json`と`xlflow status --wsl --json`を実行します。
      両commandとも、対象操作と**同じWindows account・元project・設定・workbook**を使い、
@@ -99,6 +113,16 @@ workbookのstatus確認が成功しただけでは完了になりません。
      祖先を含む全一覧の共通markerのoffline確認が完了するまで停止を継続します。
      確認失敗や元のWindows環境を利用できない場合はquarantineを維持して判断を仰ぎます。
      `--force`は共通所有権もExcel安全性も証明せず、offline復旧の代わりにはなりません。
+
+手順全体を適用する例：
+
+| 失敗と証拠                                                     | 安全な完了条件                                                                                                                                                                          |
+| :------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| file-only push後に完全なwriter.jsonが残り、独立token記録はない | 対象の正規化資源と全保持候補の停止を独立に確認し、正確なfileを保存・再確認して全一覧の確認済み孤立fileだけを除去後、Windows interopなしでローカル再開。証拠不明なら保持して判断を仰ぐ。 |
+| crash前の独立token記録がある                                   | token照合に加えて資源identity・全保持候補の停止・全一覧keyを確認。token一致だけでは不十分。                                                                                             |
+| pullにmodules/classes rootと共有祖先があり、一部は不完全JSON   | 最初のbusyだけでなく全root/祖先keyと各reader ownerを確認。不完全fileにも同じ独立offline証拠を用い、他者・確認不能fileは保持。                                                           |
+| 設定済みBook.xlsmのExcel操作が失敗                             | 全一覧のcleanupとprocess終了後、元Windows account/projectでBookのclear/statusを確認し、全source/祖先keyも再確認して再開。                                                               |
+| Book.xlsm設定時のrun --input Other.xlsmが失敗                  | 手順1で停止・判断引継ぎ。現CLIの通常／委譲clear/statusはOtherを選択できない。quarantineを保持し、設定を変更せずBookのclear結果をOtherの証明にしない。                                   |
 
 この仕組みは、対応する共有パス上の更新済みxlflow writer間の排他です。
 任意のnetwork filesystemでの分散lockや、外部editorの編集を防ぐ仕組みではありません。

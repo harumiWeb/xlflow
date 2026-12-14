@@ -18,7 +18,18 @@ operation. Stop normal workbook work immediately.
 ## Recovery Workflow
 
 1. Preserve the failed invocation, effective project/configuration, path overrides
-   and diagnostics. Determine whether Excel recovery applies. For Excel, inspect
+   and diagnostics. Determine whether Excel recovery applies. Before any Excel
+   recovery cleanup, compare every actually affected workbook identity (including
+   `--input`, output and save-as overrides) with the original project's configured
+   `excel.path`. Current `status` and `recovery clear` select only `excel.path`;
+   neither accepts `--input` or a workbook argument. `--wsl` selects the host,
+   not a different workbook. If any affected Excel recovery target differs,
+   stop affected operations, retain all quarantine and escalate before cleanup
+   or clear. Do not silently edit config, switch projects/accounts, or force-clear
+   the configured workbook as a substitute. There is no direct recovery-target
+   override in this CLI. For example, after `run --input Other.xlsm` fails with
+   Book configured, Book's clear status cannot verify Other. Only after matching
+   the actual target to the configured canonical workbook, inspect
    `xlflow status --json` on Windows or `xlflow status --wsl --json` from WSL,
    under the same Windows account and original project/configuration/workbook
    that performed the operation, preserving any state-directory override.
@@ -58,7 +69,8 @@ operation. Stop normal workbook work immediately.
    changes, prove safety or bypass common markers. From WSL, add `--wsl`.
 6. Verify with `xlflow status --json` on Windows or `xlflow status --wsl --json`
    from WSL in that same Windows account and original project/configuration.
-   Status does not enumerate all common markers. Recheck **every inventory key**,
+   Verify the reported workbook resolves to the actual failed target, not merely
+   the configured default. Status does not enumerate all common markers. Recheck **every inventory key**,
    including source roots and ancestors retained by Excel pull. Resume only
    after Excel recovery is clear and the complete offline common-marker check
    is finished; otherwise keep stopped. A clear workbook status alone is not
@@ -89,11 +101,19 @@ Status can report a workbook `common_marker` only with an Excel recovery record,
 contains no token, and omits source-root/ancestor markers. Do not rerun pull to
 find the next conflict while cleanup is in progress.
 
-For complete JSON, compare `key` to the independently computed directory key and
-check `token` against operation evidence; matching a resource key does not prove
-owner identity. For empty/partial JSON left between create-new and publication,
-preserve evidence and independently confirm resource/scope/key plus all possible
-holders stopped on both hosts before confirming that exact file orphaned. Never
+Preserve each exact path and its contents. For complete JSON, compare `key` to
+the independently computed directory key and compare `token` to an independent
+operation record when available. Normal file push does not persist a separate
+copy of its random token. Without that record, or for empty/partial JSON left
+between create-new and publication, independently reconstruct resource/scope/key
+from the preserved failed invocation/configuration, account for every possible
+holder on both hosts, and confirm each has ended with retries/restarts disabled.
+An isolated fixture with one known participant and confirmed exit is one example;
+a stored host PID, age or key match alone is insufficient. Only if this offline
+evidence establishes the exact file as an orphan within the affected recovery
+scope may it be removed. Preserve/recheck the contents/token before removal
+while maintaining the offline state; any change stops cleanup for reassessment.
+Lack of a token copy alone proves neither ownership nor a live owner. Never
 infer ownership from PID, age, filename alone or empty contents; never invent a
 token. Preserve foreign and unconfirmed files and escalate. Keep affected
 operations stopped if any relevant ownership or inventory remains uncertain.

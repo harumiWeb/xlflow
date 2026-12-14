@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -403,6 +404,59 @@ func TestCommonOfflineRecoveryNeedsEverySourceAndAncestorKey(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCommonCrashMarkerWithoutIndependentTokenRecord(t *testing.T) {
+	const namespaceEnv = "XLFLOW_TEST_CRASH_MARKER_NAMESPACE"
+	if namespace := os.Getenv(namespaceEnv); namespace != "" {
+		key, err := CommonKey(ResourceWorkbook, "project/Book.xlsm")
+		if err != nil {
+			os.Exit(2)
+		}
+		if _, err := AcquireCommon(t.Context(), namespace, key, false, false); err != nil {
+			os.Exit(3)
+		}
+		// Crash after full JSON publication, without release or exporting the token.
+		os.Exit(23)
+	}
+	root := t.TempDir()
+	key, err := CommonKey(ResourceWorkbook, "project/Book.xlsm")
+	if err != nil {
+		t.Fatal(err)
+	}
+	child := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestCommonCrashMarkerWithoutIndependentTokenRecord$")
+	child.Env = append(os.Environ(), namespaceEnv+"="+root)
+	var exit *exec.ExitError
+	if err := child.Run(); !errors.As(err, &exit) || exit.ExitCode() != 23 {
+		t.Fatalf("controlled holder exit was not confirmed: %v", err)
+	}
+	marker := filepath.Join(root, key, "writer.json")
+	body, err := os.ReadFile(marker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var owner commonOwner
+	if err := json.Unmarshal(body, &owner); err != nil || owner.Key != key || owner.Token == "" {
+		t.Fatalf("complete crash evidence missing: %+v %v", owner, err)
+	}
+	if _, err := AcquireCommon(t.Context(), root, key, false, false); !errors.Is(err, ErrWorkbookBusy) {
+		t.Fatalf("crash marker was reclaimed automatically: %v", err)
+	}
+	// Independent evidence is the fixture's known resource, only participant and
+	// confirmed process exit, not its stored PID or an independently copied token.
+	if current, err := os.ReadFile(marker); err != nil || string(current) != string(body) {
+		t.Fatalf("offline evidence changed: %q %v", current, err)
+	}
+	if err := os.Remove(marker); err != nil {
+		t.Fatal(err)
+	}
+	next, err := AcquireCommon(t.Context(), root, key, false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := next.Release(); err != nil {
+		t.Fatal(err)
 	}
 }
 
