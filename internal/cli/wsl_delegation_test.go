@@ -257,11 +257,17 @@ func TestDelegateWSLCommandPreservesStreamsArgumentsAndExitCode(t *testing.T) {
 			t.Fatalf("stdout did not report WSLENV entry %q:\n%s", want, stdout.String())
 		}
 	}
-	physicalDir, resolveErr := filepath.EvalSymlinks(dir)
-	if resolveErr != nil {
-		t.Fatal(resolveErr)
+	actualCWD := ""
+	for _, line := range strings.Split(stdout.String(), "\n") {
+		if strings.HasPrefix(line, "CWD=") {
+			actualCWD = strings.TrimSpace(strings.TrimPrefix(line, "CWD="))
+		}
 	}
-	if !strings.Contains(stdout.String(), "CWD="+physicalDir) {
+	wantInfo, wantErr := os.Stat(dir)
+	actualInfo, actualErr := os.Stat(actualCWD)
+	// OS Getwd can use Darwin's physical root alias or Windows' 8.3 spelling.
+	// Preserve directory identity rather than one platform's path spelling.
+	if wantErr != nil || actualErr != nil || !os.SameFile(wantInfo, actualInfo) {
 		t.Fatalf("stdout did not report delegated cwd:\n%s", stdout.String())
 	}
 	if !strings.Contains(stderr.String(), "helper stderr") {
