@@ -347,6 +347,12 @@ task run -- --help
 
 ## WSL Development
 
+Upgrade both CLIs and the Windows bridge together for common cross-host leases.
+Shared drive operations require access to `<drive>:\.xlflow-coordination-v1`.
+Crash tokens require offline recovery after affected writers on both hosts stop;
+old binaries, UNC/custom shared mappings and non-ASCII case aliases are unsupported.
+See [shared-file coordination](vitepress/guides/shared-file-coordination.md).
+
 Linux, including WSL and WSL-derived containers, uses local file workflows by default.
 `new`, `init`, `pull`, `push`, and `pack` work with supported saved `.xlsm` files without
 Windows xlflow, Excel, or interop. Projects can live under `/home` or any normal Linux path.

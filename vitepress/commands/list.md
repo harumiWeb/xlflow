@@ -64,7 +64,9 @@ Use `xlflow list` when the task matches the command description above. For a goa
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --json` before workbook-backed operations. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
+`list forms` and `macros` require Windows Excel, including without `--session`. On WSL, use `xlflow list forms --wsl` or `xlflow macros --wsl`, or set `XLFLOW_WSL=1`.
+
+Check the project configuration and run `xlflow doctor --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 

@@ -216,6 +216,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `command_role`
 - `command_text`
 - `commit_error`
+- `common_marker`
 - `comparison_expression`
 - `compatibility_artifact_unsynchronized`
 - `compile_canonical_forms`

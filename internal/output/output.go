@@ -931,6 +931,8 @@ func (r renderer) renderDoctor(env Envelope) string {
 		}
 		if stringValue(execution, "backend") == "file" && stringValue(execution, "target") == "local" {
 			b.WriteString(r.kvRows(kvRow{"Environment", stringValue(host, "os")}, kvRow{"WSL detected", yesNo(boolValue(host, "is_wsl"))}))
+			b.WriteString(r.doctorTypeDBLine(env))
+			b.WriteString(r.renderWarningsAndHints(env))
 			b.WriteString(r.renderLogs(env))
 			return b.String()
 		}

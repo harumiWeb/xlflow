@@ -331,6 +331,12 @@ task run -- --help
 
 ## WSL で開発する
 
+共通のクロスホストleaseを使うため、両方のCLIとWindows bridgeを同時に更新してください。
+共有ドライブ操作には`<drive>:\.xlflow-coordination-v1`へのアクセス権が必要です。
+異常終了で残ったtokenは、両ホストの対象writerを停止してからoffline復旧します。
+旧バイナリ、UNC・独自の共有マッピング、非ASCII文字の大小文字aliasは非対応です。
+[共有ファイルの排他と復旧](vitepress/ja/shared-file-coordination.md)も参照してください。
+
 LinuxはWSL・WSL由来のコンテナを含め、既定でローカルのfileワークフローを使います。
 `new`、`init`、`pull`、`push`、`pack`は、対応する保存済み`.xlsm`をWindows版xlflow・Excel・interopなしで扱えます。
 `/home`など通常のLinuxパスも利用できます。file操作の検証は構造検証であり、VBEコンパイル・マクロ実行にはWindows Excelが必要です。

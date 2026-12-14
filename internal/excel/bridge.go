@@ -1799,6 +1799,12 @@ func (r Runner) runCoordinatedBridge(commandName string, args map[string]string,
 }
 
 func (r Runner) runWithOptions(commandName string, args map[string]string, opts commandRunOptions) (output.Envelope, int, error) {
+	publishRecovery := func(env output.Envelope, code int, lease *coordination.Lease, recovery ScriptRecovery) (output.Envelope, int, error) {
+		if recovery.Required {
+			r.BorrowedLeases.RetainCommon()
+		}
+		return publishWorkbookRecovery(env, code, lease, recovery)
+	}
 	if r.HostOS != "" && r.HostOS != "windows" {
 		// Keep invalid bridge configuration ahead of host availability errors.
 		if _, _, err := excelbridge.ResolveMode(r.BridgeMode, os.Getenv(excelbridge.EnvBridge), r.ConfigBridgeMode); err == nil {
@@ -1831,6 +1837,15 @@ func (r Runner) runWithOptions(commandName string, args map[string]string, opts 
 	}
 	if lease != nil && ownsLease {
 		defer func() { _ = lease.Release() }()
+	}
+	grants := r.BorrowedLeases.CommonGrants()
+	if grant := lease.CommonGrant(); grant != "" {
+		grants = append(grants, json.RawMessage(grant))
+	}
+	if len(grants) != 0 {
+		args = cloneStringMap(args)
+		body, _ := json.Marshal(grants)
+		args["CommonWorkbookLeases"] = string(body)
 	}
 
 	var uiSession *uiStreamSession
@@ -1967,7 +1982,7 @@ func (r Runner) runWithOptions(commandName string, args map[string]string, opts 
 			}
 			env.UI = mergeUIResult(nil, uiEvents)
 			recovery := recoveryFromArgs(args, "vba_may_still_be_running", string(descriptor.ID))
-			return publishWorkbookRecovery(env, output.ExitValidation, lease, recovery)
+			return publishRecovery(env, output.ExitValidation, lease, recovery)
 		}
 		code := "script_failed"
 		source := provider.Name()
@@ -2002,7 +2017,7 @@ func (r Runner) runWithOptions(commandName string, args map[string]string, opts 
 		env.UI = mergeUIResult(nil, uiEvents)
 		if lease != nil && !isBridgeSetupError(err) {
 			recovery := recoveryFromArgs(args, "bridge_terminated_during_excel_operation", string(descriptor.ID))
-			return publishWorkbookRecovery(env, output.ExitEnvironment, lease, recovery)
+			return publishRecovery(env, output.ExitEnvironment, lease, recovery)
 		}
 		return env, output.ExitEnvironment, nil
 	}
@@ -2016,7 +2031,7 @@ func (r Runner) runWithOptions(commandName string, args map[string]string, opts 
 		env.UI = mergeUIResult(nil, uiEvents)
 		if lease != nil {
 			recovery := recoveryFromArgs(args, "bridge_response_indeterminate", string(descriptor.ID))
-			return publishWorkbookRecovery(env, output.ExitEnvironment, lease, recovery)
+			return publishRecovery(env, output.ExitEnvironment, lease, recovery)
 		}
 		return env, output.ExitEnvironment, nil
 	}
@@ -2038,7 +2053,7 @@ func (r Runner) runWithOptions(commandName string, args map[string]string, opts 
 		env.UI = mergeUIResult(nil, uiEvents)
 		if lease != nil {
 			recovery := recoveryFromArgs(args, "bridge_response_indeterminate", string(descriptor.ID))
-			return publishWorkbookRecovery(env, output.ExitEnvironment, lease, recovery)
+			return publishRecovery(env, output.ExitEnvironment, lease, recovery)
 		}
 		return env, output.ExitEnvironment, nil
 	}
@@ -2109,7 +2124,7 @@ func (r Runner) runWithOptions(commandName string, args map[string]string, opts 
 		}
 	}
 	if result.Recovery != nil && result.Recovery.Required {
-		return publishWorkbookRecovery(env, exitCodeForScriptResult(result), lease, *result.Recovery)
+		return publishRecovery(env, exitCodeForScriptResult(result), lease, *result.Recovery)
 	}
 	if result.Status == output.StatusFailed {
 		return env, exitCodeForScriptResult(result), nil
@@ -2217,6 +2232,7 @@ func publishWorkbookRecovery(env output.Envelope, exitCode int, lease *coordinat
 	if !recovery.Required {
 		return env, exitCode, nil
 	}
+	lease.RetainCommon()
 	if strings.TrimSpace(recovery.Reason) == "" {
 		recovery.Reason = "excel_state_uncertain"
 	}

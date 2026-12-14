@@ -9,7 +9,7 @@ automation, VBE compilation, and macro execution. Verify the setup:
 
 ```powershell
 xlflow version
-xlflow doctor --wsl --json
+xlflow doctor --json
 ```
 
 `version` confirms the shell can find xlflow. `doctor` confirms Excel, the bridge, and VBA-project access. Its successful JSON result has `"status": "ok"`.
@@ -21,7 +21,7 @@ If you want the fastest path:
 ```powershell
 irm https://harumiweb.github.io/xlflow/install.ps1 | iex
 xlflow version
-xlflow doctor --wsl --json
+xlflow doctor --json
 ```
 
 ### Uninstall
@@ -152,3 +152,11 @@ For source checkout development:
 ```bash
 go run ./cmd/xlflow --help
 ```
+
+## Shared Windows/WSL writer setup
+
+Upgrade both CLIs and the Windows bridge together. Shared writes use the
+volume-root `.xlflow-coordination-v1` namespace, which needs marker access
+permissions. Old concurrent writers and unsupported shared mappings are not
+safe. Crash/uncertain tokens require deliberate offline cleanup, without PID or
+TTL reclamation. See [shared-file coordination](./guides/shared-file-coordination).

@@ -282,7 +282,7 @@ func (a *app) acquireWorkbookCoordination(ctx context.Context, commandID coordin
 		return nil, nil, a.writeFailure(string(commandID), output.ExitEnvironment, coordination.MissingPolicyCode, err)
 	}
 	policy := descriptor.Policy
-	if runtime.GOOS != "windows" || !requiresWorkbookLease(policy) {
+	if (runtime.GOOS != "windows" && commandID != "pack") || !requiresWorkbookLease(policy) {
 		return coordination.NewLeaseSet(), func() {}, nil
 	}
 	if ctx == nil {
@@ -495,13 +495,16 @@ func (a *app) writeWorkbookBusyFailure(descriptor coordination.Descriptor, busy 
 	if busy.Owner != nil {
 		details["owner"] = busy.Owner
 	}
+	if busy.CommonMarker != "" {
+		details["common_marker"] = busy.CommonMarker
+	}
 	commandName := string(descriptor.ID)
 	if len(descriptor.CLI) > 0 && strings.TrimSpace(descriptor.CLI[0].Path) != "" {
 		commandName = descriptor.CLI[0].Path
 	}
 	env := output.Failure(commandName, output.Error{
 		Code:    coordination.WorkbookBusyCode,
-		Message: fmt.Sprintf("Another xlflow operation is currently using this workbook: %s. Retry after it completes.", busy.Identity.CanonicalPath),
+		Message: fmt.Sprintf("Another xlflow operation is currently using this workbook: %s. Retry after it completes. %s", busy.Identity.CanonicalPath, busy.Error()),
 		Source:  "xlflow",
 		Phase:   "coordination.acquire",
 		Details: details,

@@ -282,6 +282,43 @@ public sealed class BridgeHostTests
         Assert.Equal("BRIDGE_REQUEST_INVALID_JSON", json.RootElement.GetProperty("error").GetProperty("code").GetString());
     }
 
+    [Fact]
+    public void UnknownHandlerFailureNotifiesBorrowingParentToQuarantine()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-borrow-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "Book.xlsm");
+            using var parent = CommonFileLease.AcquirePath(path, "workbook", false, []);
+            var request = new BridgeRequest
+            {
+                Command = "new",
+                Payload = JsonSerializer.SerializeToElement(new Dictionary<string, string>
+                {
+                    ["WorkbookPath"] = path,
+                    ["CommonWorkbookLeases"] = JsonSerializer.Serialize(new[] { parent })
+                })
+            };
+            using var stdin = new StringReader(JsonSerializer.Serialize(request));
+            using var stdout = new StringWriter();
+            using var stderr = new StringWriter();
+            var registry = CommandRegistry.Create(probeExcel: null,
+                newService: new FakeNewService((_, _) => throw new InvalidOperationException("unknown cleanup")));
+            Assert.Equal(1, BridgeHost.Run([], stdin, stdout, stderr, registry));
+            using var response = JsonDocument.Parse(stdout.ToString());
+            Assert.True(response.RootElement.GetProperty("recovery").GetProperty("required").GetBoolean());
+            Assert.False(response.RootElement.GetProperty("recovery").GetProperty("cleanup_confirmed").GetBoolean());
+            Assert.True(File.Exists(parent.Marker));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
     private sealed class FakeNewService(Func<BridgeRequest, NewCommandArguments, BridgeResponse> handler) : INewService
     {
         public BridgeResponse Execute(BridgeRequest request, NewCommandArguments args, CancellationToken cancellationToken) => handler(request, args);

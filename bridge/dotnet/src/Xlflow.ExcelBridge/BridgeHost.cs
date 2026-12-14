@@ -3,6 +3,7 @@ using System.Text.Json;
 using Xlflow.ExcelBridge.Commands;
 using Xlflow.ExcelBridge.Contract;
 using Xlflow.ExcelBridge.Serialization;
+using Xlflow.ExcelBridge.Services;
 
 namespace Xlflow.ExcelBridge;
 
@@ -45,7 +46,16 @@ public static class BridgeHost
                 return 3;
             }
 
-            var response = handler.Handle(request, CancellationToken.None);
+            BridgeResponse response;
+            try { response = HandleCoordinated(request, handler, stderr); }
+            catch (IOException ex)
+            {
+                var code = ex is CommonLeaseBusyException { Scope: "source_tree" } ? "source_tree_busy"
+                    : ex is CommonLeaseBusyException ? "workbook_busy" : "coordination_acquire_failed";
+                StdinStdoutTransport.Write(stdout, BridgeResponse.Failed(request,
+                    BridgeError.Create(code, ex.Message, "coordination.acquire")));
+                return 3;
+            }
             StdinStdoutTransport.Write(stdout, response);
             return response.Status == BridgeStatus.Ok ? 0 : 1;
         }
@@ -64,5 +74,28 @@ public static class BridgeHost
                 BridgeError.Create("BRIDGE_FATAL", ex.Message, "bridge.host")));
             return 1;
         }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Unknown handler failures must quarantine the shared resources and notify the parent before returning JSON.")]
+    private static BridgeResponse HandleCoordinated(BridgeRequest request, ICommandHandler handler, TextWriter stderr)
+    {
+        using var commonLeases = CommonFileLease.ForRequest(request);
+        BridgeResponse response;
+        try { response = handler.Handle(request, CancellationToken.None); }
+        catch (Exception ex) when (commonLeases.HasLeases)
+        {
+            stderr.WriteLine(ex);
+            commonLeases.Retain();
+            return BridgeResponse.Failed(request, BridgeError.Create("BRIDGE_FATAL", ex.Message, "bridge.host")) with
+            {
+                Recovery = new BridgeRecovery { Required = true, Reason = "bridge_failure", Operation = request.Command, CleanupConfirmed = false }
+            };
+        }
+        if (response.Recovery?.Required == true)
+        {
+            commonLeases.Retain();
+        }
+
+        return response;
     }
 }

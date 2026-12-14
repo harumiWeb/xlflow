@@ -196,6 +196,30 @@ UserForm commands are delegated and acquire the lock in the Windows CLI.
 
 ## Canonical Workbook Identity
 
+### Common Windows/WSL admission layer (ADR-0080)
+
+Before mutation, upgraded Go and .NET writers additionally acquire common
+filesystem leases under the drive volume's `.xlflow-coordination-v1` directory.
+Their identities combine resource scope with the lower-case volume-relative
+canonical path, after nearest-existing-ancestor link resolution. WSL must verify
+the DrvFS mapping using local mount metadata; it must not probe Windows processes.
+Unsupported shared mappings, ambiguous aliases and storage failures block writes.
+
+An exclusive owner atomically creates the resource's writer marker, then checks
+for readers. A reader creates a unique marker, then checks for the writer. On
+contention, clean up only the caller's marker and return busy. Source hierarchies
+retain shared ancestor intents and exclusive mutation roots. Distinct resources
+and compatible readers remain independent. Native per-user leases remain active.
+Bridge children validate borrowed workbook grants and do not release them.
+
+No token is reclaimed automatically using host PIDs, age or timeouts. After a
+crash, stop all Go/.NET writers on both hosts, verify the orphan resource markers,
+and remove only those confirmed orphan markers while the system is offline.
+Never delete the namespace or a live owner's marker. Uncertain Excel execution
+must retain a shared quarantine until deliberate recovery. Old binaries do not
+participate; upgrade both CLIs and the bridge before concurrent cross-host use.
+This protocol requires atomic create-new and coherent directory visibility.
+
 A workbook identity contains:
 
 - `CanonicalPath`, a human-readable canonical Windows path for diagnostics; and
@@ -317,7 +341,7 @@ ownership. Closing the lease handle or terminating the owner process releases
 the authoritative lock. Lock and metadata filenames expose `LockID` only and
 must not contain the canonical workbook path.
 
-WSL does not acquire a Linux-side lock. With explicit `--wsl` or `XLFLOW_WSL=1` (ADR-0079), a workbook command is
+Delegated WSL commands do not acquire a Linux-side lock. Local WSL file push acquires its Linux workbook lease during publication. With explicit `--wsl` or `XLFLOW_WSL=1` (ADR-0079), a workbook command is
 delegated in full and the Windows `xlflow.exe` acquires the same lock that a
 direct Windows invocation would use.
 

@@ -2007,11 +2007,17 @@ func (a *app) doctorCommand() *cobra.Command {
 				env.Diagnostics = a.localExecutionDiagnostics(cmd)
 				if doctorConfig.CheckWorkbook {
 					workbook, openErr := os.Open(workbookArgPath(a.cwd, cfg.Excel.Path))
-					if openErr != nil {
-						return a.writeFailure("doctor", output.ExitEnvironment, "doctor_saved_workbook_unreadable", openErr)
+					if openErr == nil {
+						info, statErr := workbook.Stat()
+						if statErr == nil && !info.Mode().IsRegular() {
+							statErr = errors.New("configured workbook must be a regular file")
+						}
+						openErr = errors.Join(statErr, workbook.Close())
 					}
-					if closeErr := workbook.Close(); closeErr != nil {
-						return a.writeFailure("doctor", output.ExitEnvironment, "doctor_saved_workbook_unreadable", closeErr)
+					if openErr != nil {
+						env.Status = output.StatusFailed
+						env.Error = &output.Error{Code: "doctor_saved_workbook_unreadable", Source: "xlflow", Message: openErr.Error()}
+						return a.write(env, output.ExitEnvironment)
 					}
 					mapValue(env.Diagnostics)["saved_workbook_readable"] = true
 				}

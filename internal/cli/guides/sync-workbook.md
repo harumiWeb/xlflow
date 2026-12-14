@@ -35,7 +35,9 @@ Diff does not inspect unsaved Excel state or reconcile changes.
   verify the reported `target.path` and backup afterward. File push rejects
   `--session` and `--no-save`. To publish a separate artifact and keep the
   configured workbook unchanged, use `xlflow docs show release-artifacts`.
-- On Windows and WSL with `--wsl`, `push` defaults to the Excel backend. For iteration,
+- Before the following Excel session loop on WSL, run `export XLFLOW_WSL=1`
+  so start, push, checks, save and stop all run on Windows.
+- On Windows and WSL with opt-in enabled, `push` defaults to the Excel backend. For iteration,
   run `xlflow session start --json` for a closed workbook or reuse the matching
   session. Validate source, then run `xlflow push --fast --session --no-save --json`.
   This imports into live Excel and leaves the saved workbook unchanged.

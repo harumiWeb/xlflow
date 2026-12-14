@@ -165,6 +165,7 @@ func TestNativeLinuxInitRollsBackLatePublicationFailure(t *testing.T) {
 
 func requireNativeLinuxInit(t *testing.T) {
 	t.Helper()
+	t.Setenv("XLFLOW_WSL", "0")
 	if !isLinux(runtime.GOOS) {
 		t.Skip("saved-workbook init is enabled only on native Linux")
 	}

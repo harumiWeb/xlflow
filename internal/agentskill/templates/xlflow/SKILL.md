@@ -125,6 +125,9 @@ For a typical source-backed change verified in Excel, use this session-first loo
 Replace the focused test, macro, and inspection target with evidence returned by
 xlflow or the project contract.
 
+On WSL, first run `export XLFLOW_WSL=1` for every Windows command in this loop.
+Native Windows needs no WSL opt-in.
+
 ```bash
 xlflow status --json
 # If its structured result reports recovery required, stop here and load

@@ -389,8 +389,11 @@ MIT License
 
 CLIはLinux・WSLでローカルfileワークフローを既定とします。拡張は設定されたCLIを起動し、
 拡張ホストの環境変数を引き継ぎます。`--wsl`は自動追加しません。
-Remote WSLからWindows Excelを使う場合は、シェルで`export XLFLOW_WSL=1`を設定してから
-VS Codeを起動してください。環境変数を変更した後は拡張ホストを再起動します。
+Remote WSLからWindows Excelを使う場合は、既定シェルが対話的ログイン時に読み込む
+起動設定（Bashでは該当する`~/.bash_profile`・`~/.bash_login`・`~/.profile`）に
+`export XLFLOW_WSL=1`を設定してください。変更後はリモートのVS Codeサーバーを再起動します。
+一時的なターミナルのexportや拡張ホストの再読み込みだけでは不十分です。
+[公式の拡張ホスト環境設定](https://code.visualstudio.com/docs/remote/troubleshooting#_configure-the-environment-for-the-remote-extension-host)も参照してください。
 コマンド単位ではターミナルで`xlflow push --wsl`・`xlflow run Main.Run --wsl`を使い、
 今回だけローカル実行する場合は`--wsl=false`を指定します。両方のCLIと`/mnt/<drive>`の共有パスは
 Windows委譲時だけ必要です。言語サーバーとソース専用処理はローカルのままです。

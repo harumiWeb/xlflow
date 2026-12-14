@@ -28,6 +28,8 @@ xlflow pull --backend file --json
 
 ## Notes
 
+Auto-selection inspects Windows Excel only during Windows execution. Local Linux/WSL does not probe Windows open workbooks and reads the supported saved file, even if Excel has unsaved changes. To pull unsaved Windows Excel changes from WSL, explicitly delegate with `xlflow pull --wsl --backend excel --session` using the matching session.
+
 ::: tip
 Pull before editing if the workbook may contain newer VBA than the source tree.
 :::
@@ -40,7 +42,7 @@ Pull before editing if the workbook may contain newer VBA than the source tree.
 The file backend creates all configured source roots on a successful pull,
 including the forms directory for a workbook without UserForms.
 
-The default `auto` mode chooses the fastest safe authority. A closed, supported
+During Windows execution, the default `auto` mode chooses the fastest safe authority. A closed, supported
 `.xlsm` uses the file backend, including supported sidecar UserForms. `--session`,
 a valid matching session, a workbook open in local Excel, compatibility `frm`
 UserForm authority, or an Excel-supported format outside the file backend

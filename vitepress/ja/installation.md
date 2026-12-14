@@ -57,3 +57,11 @@ Windows本来の既定動作は変わりません。native Windows・通常のLi
 ローカルの`doctor --json`と`capabilities --json`は、ローカル実行とWindows interop未確認を報告します。
 Windows Excelの診断には`doctor --wsl --json`を使い、Windowsでworkbookを開けることも確認する場合は`--workbook`を追加します。
 Excelの状態が不確かな場合は復旧手順に従ってください。
+
+## Windows/WSLの共有writer設定
+
+両方のCLIとWindows bridgeを同時に更新してください。共有書込みにはvolume rootの
+`.xlflow-coordination-v1` namespaceへのmarkerアクセス権が必要です。
+旧バイナリによる同時書込みと非対応の共有mappingは安全性を保証できません。
+異常終了・cleanup不明時のtokenは、PIDや期限で自動回収せず、offlineで確認して復旧します。
+[共有ファイルの排他と復旧](./shared-file-coordination)を参照してください。

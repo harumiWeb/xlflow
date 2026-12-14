@@ -346,7 +346,10 @@ func newWorkbookBusyFailure(commandName string, descriptor coordination.Descript
 	if busy.Owner != nil {
 		details["owner"] = busy.Owner
 	}
-	message := fmt.Sprintf("Another xlflow operation is currently using this workbook: %s. Retry after it completes.", busy.Identity.CanonicalPath)
+	if busy.CommonMarker != "" {
+		details["common_marker"] = busy.CommonMarker
+	}
+	message := fmt.Sprintf("Another xlflow operation is currently using this workbook: %s. Retry after it completes. %s", busy.Identity.CanonicalPath, busy.Error())
 	return &coordinationFailure{
 		env: output.Failure(commandName, output.Error{
 			Code:    coordination.WorkbookBusyCode,

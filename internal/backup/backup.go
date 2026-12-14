@@ -8,18 +8,22 @@ import (
 	"io"
 	"math"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/harumiWeb/xlflow/internal/wsl"
 )
 
 const metadataFileName = "metadata.json"
 
 var (
-	removeAll = os.RemoveAll
-	writeFile = os.WriteFile
+	removeAll    = os.RemoveAll
+	writeFile    = os.WriteFile
+	runningOnWSL = wsl.IsWSL
 )
 
 const (
@@ -839,7 +843,7 @@ func scanRecord(backupRoot, dir string) (Record, scanEntryState) {
 	if info.IsDir() {
 		return Record{}, invalidMessage("missing_backup_file", "referenced backup file is a directory")
 	}
-	originalAbs, err := filepath.Abs(metadata.OriginalWorkbookPath)
+	originalAbs, err := metadataWorkbookPath(metadata.OriginalWorkbookPath)
 	if err != nil {
 		return Record{}, invalidState("unsafe_original_workbook_path", err)
 	}
@@ -939,9 +943,35 @@ func copyFile(src, dst string) (err error) {
 }
 
 func samePath(a, b string) bool {
-	aa := filepath.Clean(a)
-	bb := filepath.Clean(b)
+	aa, leftErr := metadataWorkbookPath(a)
+	bb, rightErr := metadataWorkbookPath(b)
+	if leftErr != nil || rightErr != nil {
+		return false
+	}
 	return strings.EqualFold(aa, bb)
+}
+
+// Metadata paths may have been written by the other host. Normalize their
+// comparison identity without probing Windows or changing local access paths.
+func metadataWorkbookPath(value string) (string, error) {
+	slashed := strings.ReplaceAll(value, `\`, "/")
+	if runningOnWSL() && strings.HasPrefix(slashed, "/mnt/") {
+		rest := strings.TrimPrefix(slashed, "/mnt/")
+		if len(rest) >= 1 && asciiDriveLetter(rest[0]) && (len(rest) == 1 || rest[1] == '/') {
+			slashed = rest[:1] + ":/" + strings.TrimPrefix(rest[1:], "/")
+		}
+	}
+	if len(slashed) >= 3 && asciiDriveLetter(slashed[0]) && slashed[1:3] == ":/" {
+		return strings.ToUpper(slashed[:1]) + ":" + path.Clean(slashed[2:]), nil
+	}
+	if strings.HasPrefix(slashed, "//") {
+		return "//" + strings.TrimPrefix(path.Clean(slashed), "/"), nil
+	}
+	return filepath.Abs(value)
+}
+
+func asciiDriveLetter(value byte) bool {
+	return value >= 'a' && value <= 'z' || value >= 'A' && value <= 'Z'
 }
 
 func pathWithin(parent, child string) bool {
