@@ -24,6 +24,9 @@ import (
 )
 
 type Runner struct {
+	// HostOS is supplied by CLI execution after argument/source validation.
+	// Empty leaves provider injection available to developer callers and tests.
+	HostOS           string
 	RootDir          string
 	BridgeMode       string
 	ConfigBridgeMode string
@@ -1796,6 +1799,12 @@ func (r Runner) runCoordinatedBridge(commandName string, args map[string]string,
 }
 
 func (r Runner) runWithOptions(commandName string, args map[string]string, opts commandRunOptions) (output.Envelope, int, error) {
+	if r.HostOS != "" && r.HostOS != "windows" {
+		// Keep invalid bridge configuration ahead of host availability errors.
+		if _, _, err := excelbridge.ResolveMode(r.BridgeMode, os.Getenv(excelbridge.EnvBridge), r.ConfigBridgeMode); err == nil {
+			return output.Failure(commandName, output.Error{Code: "environment", Source: "xlflow", Message: "This command requires Windows Excel; run Windows xlflow directly. From WSL, opt in with --wsl or XLFLOW_WSL=1 from a Windows-mounted project with interop enabled."}), output.ExitEnvironment, nil
+		}
+	}
 	env := output.New(commandName)
 	var err error
 	descriptor, err := coordination.LookupBridge(commandName, args)

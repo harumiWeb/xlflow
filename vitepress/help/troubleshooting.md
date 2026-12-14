@@ -69,11 +69,11 @@ Managed sessions should close their owned Excel process. External sessions only 
 
 ### Windows xlflow cannot be found
 
-Install the Windows CLI and bridge, verify Windows PATH interoperability, or set `XLFLOW_WINDOWS_EXE` to the Windows path. Re-run `xlflow doctor --json` from WSL.
+Install the Windows CLI and bridge, verify Windows PATH interoperability, or set `XLFLOW_WINDOWS_EXE` to the Windows path. Opt in and re-run `xlflow doctor --wsl --json` from WSL. Local `doctor` does not probe Windows.
 
 ### Project path cannot be translated
 
-Move the project under `/mnt/c`, `/mnt/d`, or another Windows-mounted drive. `/home/...` paths are supported for source-only commands but not Excel delegation. Related codes: `windows_xlflow_not_found`, `wsl_project_path_unsupported`, `wsl_path_translation_failed`, and `windows_xlflow_execution_failed`.
+Move the project under `/mnt/c`, `/mnt/d`, or another Windows-mounted drive. `/home/...` paths support local source and file-workbook workflows but not Windows delegation. Enable `[interop] enabled=true` in `/etc/wsl.conf` and restart WSL if interop is unavailable. Use `--wsl=false` for local file workflows. Related codes: `windows_xlflow_not_found`, `wsl_project_path_unsupported`, `wsl_path_translation_failed`, and `windows_xlflow_execution_failed`.
 
 ## Related references
 

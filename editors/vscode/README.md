@@ -55,7 +55,7 @@ In **xlflow for VSCode**, we **GUI-ify these functionalities while also providin
   scoop install xlflow
   ```
 
-- For WSL installation (note that separate installation on Windows is also required):
+- For WSL installation (Windows installation is needed only for opt-in Excel delegation):
 
   ```bash
   curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
@@ -375,3 +375,13 @@ To launch the extension in VS Code's development mode, open the repository root 
 ## License
 
 MIT License
+
+### WSL opt-in migration
+
+The CLI now defaults to local file workflows on Linux and WSL. The extension invokes
+the configured CLI and inherits its environment; it does not implicitly add `--wsl`.
+For Windows Excel actions in a Remote WSL extension host, start VS Code from a shell
+with `export XLFLOW_WSL=1` and restart the extension host after changing that environment.
+Use `xlflow push --wsl` / `xlflow run Main.Run --wsl` in a terminal for per-command opt-in,
+or `--wsl=false` for a local override. Install both CLIs and use `/mnt/<drive>` only
+when Windows delegation is needed. Language-server and source-only actions stay local.

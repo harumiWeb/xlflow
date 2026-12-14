@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+### Breaking Change
+
+- Linux, WSL, and WSL-derived containers now default to local file workflows. Windows Excel delegation requires global `--wsl` or `XLFLOW_WSL=1`; use `--wsl=false` to override the environment. Migrate Excel workflows with `xlflow push --wsl`, `xlflow run Main.Run --wsl`, or `export XLFLOW_WSL=1`. `--backend excel` alone never delegates; `--wsl --backend file` runs the Windows file backend. Local file commands and doctor no longer require Windows interop. Native Windows defaults are unchanged. See #1009 and the WSL guide.
+
 ## v0.39.1
 
 - Updated `tree-sitter-vba` to v0.15.0 for correct logical comparison grouping

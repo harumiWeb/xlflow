@@ -124,7 +124,7 @@ pull → fmt → edit → push → lint → test/run → inspect
 | [VS Code 拡張機能](editors/vscode/README.ja.md) | xlflowのあらゆる操作をGUI化し、LSPサーバーを利用した優れた開発体験                                                              |
 
 > [!IMPORTANT]
-> VBE での VBA コンパイルとマクロ実行には Windows デスクトップ版 Excel が必要です。Windows 上の xlflow は `.NET` bridge を介して **Microsoft Excel + COM** を使用します。WSL では Excel を使うコマンドを Windows 側に委譲します。
+> VBE での VBA コンパイルとマクロ実行には Windows デスクトップ版 Excel が必要です。Windows 上の xlflow は `.NET` bridge を介して **Microsoft Excel + COM** を使用します。WSLでは`--wsl`または`XLFLOW_WSL=1`を指定した場合だけWindows側へ委譲します。
 
 ---
 
@@ -331,51 +331,46 @@ task run -- --help
 
 ## WSL で開発する
 
-WSL は編集と自動化の frontend として利用でき、Excel の実行 backend は Windows のままです。
-Excel は WSL 内では起動しません。Workbook command は Windows 側の `xlflow.exe` へ委譲され、そこから同梱の `.NET` bridge と Microsoft Excel COM automation が使われます。
+LinuxはWSL・WSL由来のコンテナを含め、既定でローカルのfileワークフローを使います。
+`new`、`init`、`pull`、`push`、`pack`は、対応する保存済み`.xlsm`をWindows版xlflow・Excel・interopなしで扱えます。
+`/home`など通常のLinuxパスも利用できます。file操作の検証は構造検証であり、VBEコンパイル・マクロ実行にはWindows Excelが必要です。
 
-推奨セットアップ:
-
-1. まず Windows 側に xlflow をインストールします。installer、winget、Scoop、または Windows release ZIP を使えます。
-2. WSL shell から WSL frontend をインストールします。
+WSLからWindows Excelを使う場合は、WindowsとLinuxの両方にxlflowをインストールし、WSL interopを有効にして、共有プロジェクトを`/mnt/<drive>/...`に置きます。
 
 ```bash
 curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
+cd /mnt/c/dev/my-vba-project
+xlflow doctor --wsl --json
+xlflow push --wsl
+xlflow run Main.Run --wsl
 ```
 
-3. xlflow project は `/mnt/c/dev/my-vba-project` のような Windows-mounted path 配下に置いてください。
-
-> [!WARNING]
-> `/home/user/project` のような WSL 専用 path は、委譲された Excel automation では正式サポート外です。Windows Excel と COM から見える workbook path が必要です。
-
-作業を始める前に WSL から診断を実行します。
+Excelセッション全体で委譲する場合は、環境変数で明示的に有効化します。
 
 ```bash
-xlflow doctor --json
-```
-
-Windows Excel が設定済み workbook を開けることまで確認したい場合は `xlflow doctor --workbook --json` を使います。
-
-WSL から Windows 側の executable を見つけられない場合は、明示的に指定できます。
-
-```bash
-export XLFLOW_WINDOWS_EXE='C:\Users\you\AppData\Local\xlflow\xlflow.exe'
-```
-
-日常的な macro 開発では、Excel を開いたまま編集ループを回せる session workflow を推奨します。
-
-```bash
+export XLFLOW_WSL=1
 xlflow session start --json
 xlflow push --fast --session --no-save --json
 xlflow run Main.Run --session --json
-xlflow inspect cell --sheet Sheet1 --address A1 --session --json
 xlflow save --session --json
 xlflow session stop --json
+xlflow push --wsl=false --json  # 今回だけローカルfileバックエンド
+unset XLFLOW_WSL
 ```
 
-`run`、`test`、bridge cleanup が Excel/VBA の停止を保証できない状態で戻った場合、xlflow は workbook を quarantine します。以後の workbook command は `workbook_recovery_required` を返し、`--wait` では回避できません。`xlflow status --json` を確認し、`session stop --discard`、対応する `process cleanup`、または `xlflow recovery clear` で復旧してください。
+グローバルフラグ`--wsl`はコマンドの前後に指定できます。CLIの明示値が環境変数に優先し、`--wsl=false`で今回だけ委譲を無効化できます。
+`XLFLOW_WSL`は`1`・`0`・未設定を受け付け、その他はCLIで上書きしなければエラーです。
+Windows本来の既定動作は変わりません。native Windows・通常のLinuxで`--wsl`を要求するとエラーになります。
+ソース専用コマンドはローカルのままです。ローカルfile利用に自動委譲の警告やinterop確認は追加しません。
 
-`lint`、`fmt`、`analyze` などのソース操作は WSL 内で実行します。`new`、`init`、`run`、`doctor` などの Excel 経由の操作は Windows へ委譲します。WSL で `push` のバックエンドを省略した場合も、既定の Excel バックエンドを Windows へ委譲します。`pull --backend file` と `push --backend file` は WSL 内で保存済みファイルを扱います。ファイルバックエンドの `push` は必要に応じて Windows 側のライブセッションを確認します。
+実行先とバックエンドは独立しています。`push --wsl`はWindowsの既定Excelバックエンド、
+`push --wsl --backend file`はWindowsのfileバックエンドを使います。`--backend excel`だけでは委譲しません。
+明示委譲が失敗してもローカルへフォールバックしません。Windowsの実行ファイルを検出できない場合は`XLFLOW_WINDOWS_EXE`に`.exe`のパスを指定します。
+`/mnt/<drive>`制限は委譲時だけに適用され、`/home`はローカルで利用できます。
+
+ローカルの`doctor --json`と`capabilities --json`は、ローカル実行とWindows interop未確認を報告します。
+Windows Excelの診断には`doctor --wsl --json`を使い、Windowsでworkbookを開けることも確認する場合は`--workbook`を追加します。
+Excelの状態が不確かな場合は復旧手順に従ってください。
 
 ---
 

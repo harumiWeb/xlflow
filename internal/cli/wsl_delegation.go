@@ -6,11 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"os"
 	"os/exec"
-	"slices"
+	"os/signal"
+	"runtime"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -26,6 +27,8 @@ var (
 	translateWSLPath         = wsl.ToWindowsPath
 	translateWSLArgs         = wsl.TranslateArgs
 	newDelegatedCommand      = exec.CommandContext
+	hostOS                   = func() string { return runtime.GOOS }
+	checkWSLInterop          = wsl.CheckInterop
 )
 
 var delegatedTopLevelCommands = map[string]struct{}{
@@ -56,19 +59,33 @@ var delegatedTopLevelCommands = map[string]struct{}{
 
 var errWSLDelegated = errors.New("wsl delegated command completed")
 
-const envPullAutoProbeWarning = "XLFLOW_PULL_AUTO_PROBE_WARNING"
-
 func (a *app) delegateWSLCommand(cmd *cobra.Command) error {
-	return a.delegateWSLCommandMode(cmd, false, nil)
-}
-
-func (a *app) delegateWSLCommandMode(cmd *cobra.Command, force bool, extraEnvironment map[string]string) error {
-	if len(a.rawArgs) == 0 || !isWSL() || strings.TrimSpace(os.Getenv(wsl.EnvDelegated)) != "" {
+	requested, err := delegationRequested(cmd)
+	if err != nil {
+		return a.writeFailure(topLevelCommandName(cmd), output.ExitConfig, "wsl_args_invalid", err)
+	}
+	if !requested || strings.TrimSpace(os.Getenv(wsl.EnvDelegated)) != "" || isGeneratedCobraCommand(cmd) {
 		return nil
 	}
 	topLevel := topLevelCommandName(cmd)
-	if !force && !shouldDelegateCommand(cmd, topLevel) {
+	if hostOS() != "linux" || !isWSL() {
+		err := &wsl.Error{Code: "wsl_environment_unsupported", Message: "--wsl requires Linux running under WSL; use native Windows xlflow directly, or --wsl=false for local execution"}
+		if topLevel == "doctor" {
+			return a.writeWSLDoctorFailure(err, "", "", false)
+		}
+		return a.writeWSLFailure(topLevel, err)
+	}
+	if !shouldDelegateCommand(cmd, topLevel) {
 		return nil
+	}
+	if len(a.rawArgs) == 0 {
+		return a.writeWSLFailure(topLevel, &wsl.Error{Code: "windows_xlflow_execution_failed", Message: "delegation requires invocation arguments; invoke the xlflow CLI with --wsl"})
+	}
+	if err := checkWSLInterop(); err != nil {
+		if topLevel == "doctor" {
+			return a.writeWSLDoctorFailure(err, "", "", false)
+		}
+		return a.writeWSLFailure(topLevel, err)
 	}
 
 	ctx := cmd.Context()
@@ -89,7 +106,7 @@ func (a *app) delegateWSLCommandMode(cmd *cobra.Command, force bool, extraEnviro
 		}
 		return a.writeWSLFailure(topLevel, err)
 	}
-	args, err := translateWSLArgs(ctx, a.rawArgs)
+	args, err := translateWSLArgs(ctx, consumeWSLFlags(cmd, a.rawArgs))
 	if err != nil {
 		if topLevel == "doctor" {
 			return a.writeWSLDoctorFailure(err, windowsCWD, windowsExecutable, true)
@@ -100,7 +117,7 @@ func (a *app) delegateWSLCommandMode(cmd *cobra.Command, force bool, extraEnviro
 	if topLevel == "doctor" {
 		return a.runDelegatedDoctor(ctx, executable, windowsExecutable, windowsCWD, args)
 	}
-	return a.runDelegatedCommandWithEnvironment(ctx, topLevel, executable, args, delegatedEnvironment(extraEnvironment))
+	return a.runDelegatedCommandWithEnvironment(ctx, topLevel, executable, args, delegatedEnvironment())
 }
 
 func shouldDelegateTopLevelCommand(name string) bool {
@@ -119,19 +136,6 @@ func shouldDelegateCommand(cmd *cobra.Command, topLevel string) bool {
 			// in WSL so paths under the Linux filesystem are not delegated.
 			if descriptor.ID == "encoding.convert" {
 				return false
-			}
-			if descriptor.ID == "pull" || descriptor.ID == "push" {
-				backend := cmd.Flags().Lookup("backend")
-				if backend != nil {
-					value := strings.TrimSpace(backend.Value.String())
-					if strings.EqualFold(value, "file") {
-						return false
-					}
-					if descriptor.ID == "pull" && strings.EqualFold(value, "auto") {
-						session := cmd.Flags().Lookup("session")
-						return session != nil && strings.EqualFold(session.Value.String(), "true")
-					}
-				}
 			}
 			if descriptor.Policy.ResourceScope == coordination.ResourceWorkbook && !descriptor.Policy.ParallelSafe {
 				return true
@@ -177,7 +181,10 @@ func topLevelCommandName(cmd *cobra.Command) string {
 }
 
 func (a *app) runDelegatedCommandWithEnvironment(ctx context.Context, commandName string, executable string, args []string, environment []string) error {
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt)
+	defer stop()
 	child := newDelegatedCommand(ctx, executable, args...)
+	child.WaitDelay = 5 * time.Second
 	child.Dir = a.cwd
 	child.Stdin = os.Stdin
 	child.Stdout = a.stdoutWriter()
@@ -191,18 +198,21 @@ func (a *app) runDelegatedCommandWithEnvironment(ctx context.Context, commandNam
 	if errors.As(err, &exitErr) {
 		return output.WithExitCode(exitErr.ExitCode(), err)
 	}
-	return a.writeFailure(commandName, output.ExitEnvironment, "windows_xlflow_execution_failed", err)
+	return a.writeFailure(commandName, output.ExitEnvironment, "windows_xlflow_execution_failed", fmt.Errorf("could not launch Windows xlflow: %w; check XLFLOW_WINDOWS_EXE and Windows interop, or use --wsl=false for local execution", err))
 }
 
 func (a *app) runDelegatedDoctor(ctx context.Context, executable string, windowsExecutable string, windowsCWD string, args []string) error {
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt)
+	defer stop()
 	doctorArgs := ensureJSONFlag(args)
 	var stdout bytes.Buffer
 	child := newDelegatedCommand(ctx, executable, doctorArgs...)
+	child.WaitDelay = 5 * time.Second
 	child.Dir = a.cwd
 	child.Stdin = os.Stdin
 	child.Stdout = &stdout
 	child.Stderr = a.stderrWriter()
-	child.Env = delegatedEnvironment(nil)
+	child.Env = delegatedEnvironment()
 	runErr := child.Run()
 	exitCode := output.ExitSuccess
 	if runErr != nil {
@@ -211,7 +221,7 @@ func (a *app) runDelegatedDoctor(ctx context.Context, executable string, windows
 			exitCode = exitErr.ExitCode()
 		} else {
 			return a.writeWSLDoctorFailure(
-				&wsl.Error{Code: "windows_xlflow_execution_failed", Message: runErr.Error(), Err: runErr},
+				&wsl.Error{Code: "windows_xlflow_execution_failed", Message: fmt.Sprintf("%v; check XLFLOW_WINDOWS_EXE and Windows interop, or use --wsl=false locally", runErr), Err: runErr},
 				windowsCWD,
 				windowsExecutable,
 				true,
@@ -233,6 +243,7 @@ func (a *app) runDelegatedDoctor(ctx context.Context, executable string, windows
 		)
 	}
 	diagnostics := mapValue(env.Diagnostics)
+	diagnostics["execution"] = map[string]any{"target": "windows", "backend": "excel", "wsl_requested": true, "interop_probed": true, "interop_available": true, "unavailable_reason": nil}
 	diagnostics["host"] = map[string]any{
 		"os":      "linux",
 		"is_wsl":  true,
@@ -265,7 +276,7 @@ func (a *app) windowsVersion(ctx context.Context, executable string) string {
 	child.Dir = a.cwd
 	child.Stdout = &stdout
 	child.Stderr = a.stderrWriter()
-	child.Env = delegatedEnvironment(nil)
+	child.Env = delegatedEnvironment()
 	if err := child.Run(); err != nil {
 		return ""
 	}
@@ -324,22 +335,76 @@ func ensureJSONFlag(args []string) []string {
 	return append(result, "--json")
 }
 
-func delegatedEnvironment(extra map[string]string) []string {
+func delegatedEnvironment() []string {
 	env := append([]string{}, os.Environ()...)
+	// Forward a disabled public request even if the Windows parent environment
+	// already contains an opt-in. The internal marker is an additional guard.
+	env = setEnvironmentValue(env, "XLFLOW_WSL", "0")
 	env = setEnvironmentValue(env, wsl.EnvDelegated, "1")
 	forwarded := []string{
+		"XLFLOW_WSL",
 		wsl.EnvDelegated,
 		"XLFLOW_EXCEL_BRIDGE",
 		"XLFLOW_MODE",
 		"XLFLOW_NO_UPDATE_CHECK",
 	}
-	for _, name := range slices.Sorted(maps.Keys(extra)) {
-		value := extra[name]
-		env = setEnvironmentValue(env, name, value)
-		forwarded = append(forwarded, name)
-	}
 	env = setEnvironmentValue(env, "WSLENV", mergeWSLEnv(os.Getenv("WSLENV"), forwarded...))
 	return env
+}
+
+// CLI Boolean flags use Cobra's parsing. The environment deliberately accepts
+// only 1/0 (or unset), so misspelled persistent opt-ins fail deterministically.
+func delegationRequested(cmd *cobra.Command) (bool, error) {
+	if cmd != nil {
+		if flag := cmd.Flags().Lookup("wsl"); flag != nil && flag.Changed {
+			return cmd.Flags().GetBool("wsl")
+		}
+	}
+	switch value := strings.TrimSpace(os.Getenv("XLFLOW_WSL")); value {
+	case "", "0":
+		return false, nil
+	case "1":
+		return true, nil
+	default:
+		return false, fmt.Errorf("XLFLOW_WSL must be 1 or 0, got %q; unset it or pass --wsl=false for local execution", value)
+	}
+}
+
+// Respect value-taking flags and the positional delimiter: an argument whose
+// value happens to be --wsl must reach Windows unchanged.
+func consumeWSLFlags(cmd *cobra.Command, args []string) []string {
+	result := make([]string, 0, len(args))
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		if arg == "--" {
+			return append(result, args[i:]...)
+		}
+		if arg == "--wsl" || strings.HasPrefix(arg, "--wsl=") {
+			continue
+		}
+		result = append(result, arg)
+		if strings.HasPrefix(arg, "--") && !strings.Contains(arg, "=") && cmd != nil {
+			flag := cmd.Flags().Lookup(strings.TrimPrefix(arg, "--"))
+			if flag != nil && flag.NoOptDefVal == "" && i+1 < len(args) {
+				i++
+				result = append(result, args[i])
+			}
+		}
+	}
+	return result
+}
+
+func (a *app) localExecutionDiagnostics(cmd *cobra.Command) map[string]any {
+	requested, _ := delegationRequested(cmd)
+	backend := "excel"
+	if hostOS() == "linux" {
+		backend = "file"
+	}
+	return map[string]any{
+		"host": map[string]any{"os": hostOS(), "is_wsl": isWSL(), "distro": wslDistroName(), "version": a.buildInfo.Version},
+		"execution": map[string]any{"target": "local", "backend": backend, "wsl_requested": requested,
+			"interop_probed": false, "interop_available": nil, "unavailable_reason": nil},
+	}
 }
 
 func mergeWSLEnv(current string, names ...string) string {
@@ -415,10 +480,16 @@ func (a *app) writeWSLDoctorFailure(err error, windowsCWD string, windowsExecuta
 		Source:  "xlflow",
 		Phase:   "wsl.delegate",
 	})
+	probed := code != "wsl_environment_unsupported"
+	var available any
+	if probed {
+		available = code != "wsl_interop_unavailable"
+	}
 	env.Diagnostics = map[string]any{
+		"execution": map[string]any{"target": "windows", "backend": "excel", "wsl_requested": true, "interop_probed": probed, "interop_available": available, "unavailable_reason": message},
 		"host": map[string]any{
-			"os":      "linux",
-			"is_wsl":  true,
+			"os":      hostOS(),
+			"is_wsl":  isWSL(),
 			"distro":  wslDistroName(),
 			"version": a.buildInfo.Version,
 		},

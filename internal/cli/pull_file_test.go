@@ -16,7 +16,6 @@ import (
 	"github.com/harumiWeb/xlflow/internal/filepull"
 	"github.com/harumiWeb/xlflow/internal/output"
 	"github.com/harumiWeb/xlflow/internal/workbookuse"
-	"github.com/harumiWeb/xlflow/internal/wsl"
 )
 
 func TestPullDefaultsToAutoFileBackend(t *testing.T) {
@@ -74,56 +73,6 @@ func TestAutoPullSelectionMatrix(t *testing.T) {
 	selection, err = a.selectPullBackend(cfg, "file", false)
 	if err != nil || selection.Mode != "explicit" || selection.Reason != "explicit_backend" {
 		t.Fatalf("explicit selection = %+v, %v", selection, err)
-	}
-}
-
-func TestDelegatedAutoPullPreservesWSLProbeFailure(t *testing.T) {
-	if runtime.GOOS != "windows" {
-		t.Skip("delegated auto selection runs in Windows xlflow")
-	}
-	dir := t.TempDir()
-	writePackConfig(t, dir)
-	writePackTemplate(t, dir, readPackFixture(t, "testdata", "corpus", "p1_compiled.bin"))
-	t.Setenv(wsl.EnvDelegated, "1")
-	t.Setenv(envPullAutoProbeWarning, "WSL session status unavailable")
-	cfg, err := config.Load(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	selection, err := (&app{cwd: dir}).selectPullBackend(cfg, "auto", false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if selection.Backend != "excel" || selection.Reason != "open_state_probe_failed" || !selection.AttachOpen || selection.Warning == nil || selection.Warning.Error() != "WSL session status unavailable" {
-		t.Fatalf("selection = %+v", selection)
-	}
-}
-
-func TestAutoPullDelegatesWhenWSLSessionStateCannotBeVerified(t *testing.T) {
-	dir := t.TempDir()
-	writePackConfig(t, dir)
-	writePackTemplate(t, dir, readPackFixture(t, "testdata", "corpus", "p1_compiled.bin"))
-	if err := os.MkdirAll(filepath.Join(dir, ".xlflow"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, ".xlflow", "session.json"), []byte("{"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	cfg, err := config.Load(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	previousIsWSL := isWSL
-	isWSL = func() bool { return true }
-	t.Cleanup(func() { isWSL = previousIsWSL })
-
-	selection, err := (&app{cwd: dir}).selectPullBackend(cfg, "auto", false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if selection.Backend != "excel" || selection.Reason != "open_state_probe_failed" || selection.Warning == nil || !selection.Delegate {
-		t.Fatalf("selection = %+v", selection)
 	}
 }
 

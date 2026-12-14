@@ -37,7 +37,7 @@ tasks:
         '
 
   wsl-install:
-    desc: Install the xlflow frontend binary into the current WSL environment
+    desc: Install the Linux CLI in WSL (local file default, Windows delegation opt-in)
     cmds:
       - go install ./cmd/xlflow
       - |
@@ -46,6 +46,7 @@ tasks:
           bin="$(go env GOPATH | cut -d: -f1)/bin"
         fi
         printf "Installed xlflow to %s/xlflow\n" "$bin"
+        printf "Local file workflows are the default. Use --wsl or XLFLOW_WSL=1 for Windows Excel; --wsl=false forces local execution.\n"
         if ! command -v xlflow >/dev/null 2>&1; then
           printf "Warning: xlflow is not on PATH inside WSL. Add %s to PATH.\n" "$bin"
         fi

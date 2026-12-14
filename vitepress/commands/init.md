@@ -32,9 +32,9 @@ xlflow init LegacyBook.xlsm --with-skill --agent codex --json
 
 ## Notes
 
-On native Linux with v0.38.0 or later, run `xlflow init <workbook.xlsm>` with a saved workbook supported by [file pull](./pull). This creates `xlflow.toml`, copies the workbook into `build/`, and extracts its VBA into `src/` without Excel. Edit the copied project's sources and use `push` to update the copy or `pack --out` to create a separate artifact. See the [saved-workbook quickstart](../guides/linux-saved-workbook).
+On Linux (including WSL) with v0.38.0 or later, run `xlflow init <workbook.xlsm>` with a saved workbook supported by [file pull](./pull). This creates `xlflow.toml`, copies the workbook into `build/`, and extracts its VBA into `src/` without Excel. Edit the copied project's sources and use `push` to update the copy or `pack --out` to create a separate artifact. See the [saved-workbook quickstart](../guides/linux-saved-workbook).
 
-Use Windows Excel or WSL delegation for `.xlam`, `.xlsb`, `--with-module`, or `--userform-code-source frm`. Native Linux init refuses collisions with existing project files. If file extraction fails, correct the input and rerun in the same directory.
+Use Windows Excel or WSL delegation for `.xlam`, `.xlsb`, `--with-module`, or `--userform-code-source frm`. Linux (including WSL) init refuses collisions with existing project files. If file extraction fails, correct the input and rerun in the same directory.
 
 > [!IMPORTANT]
 > Imported UserForm projects default to `sidecar`: the bootstrap pull creates canonical Designer specs and sidecar code. Pass `--userform-code-source frm` explicitly when importing `.frm` artifacts as the code source, including workflows that rely on custom-control artifact fidelity.
@@ -85,7 +85,7 @@ Use `xlflow init` when the task matches the command description above. For a goa
 
 ## Prerequisites
 
-Start in the directory where you want to initialize the project. A supported saved `.xlsm` can be read directly on native Linux. On Windows or WSL, use `xlflow doctor --json` to check Excel and VBIDE access before initializing.
+Start in the directory where you want to initialize the project. A supported saved `.xlsm` can be read directly on Linux (including WSL). On Windows or WSL with `--wsl`, use `xlflow doctor --json` to check Excel and VBIDE access before initializing.
 
 ## What this command reads and changes
 

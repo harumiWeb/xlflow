@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; execution selection and Linux defaults amended by [ADR-0079](ADR-0079-wsl-opt-in-linux-defaults.md). Historical automatic-delegation statements below describe the original decision.
 
 ## Context
 

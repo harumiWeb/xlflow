@@ -20,7 +20,7 @@ Use `xlflow capabilities` when the task matches the command description above. F
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --json` before workbook-backed operations. Source-only commands can run without Excel; commands that read or mutate a workbook require Windows Excel and VBIDE access.
+Check the project configuration and run `xlflow doctor --json` before workbook-backed operations. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 
@@ -37,3 +37,14 @@ Combine this command with the relevant [source/workbook/session workflow](../con
 ## Common failures
 
 Read the structured `error.code`, exit code, and recovery metadata instead of scraping terminal text. The [symptom-oriented troubleshooting guide](../help/troubleshooting) maps installation, execution, session, VS Code, and WSL failures to recovery steps.
+
+## Linux and WSL diagnostics
+
+Linux (including WSL) defaults to the local file backend. Local `doctor` does not
+probe Windows or require interop. `diagnostics.host` identifies the environment;
+`diagnostics.execution` reports `target`, `backend`, `wsl_requested`, `interop_probed`,
+`interop_available`, and `unavailable_reason`. `interop_available: null` with
+`interop_probed: false` means unprobed, not unavailable. `doctor --wsl --json`
+probes Windows Excel and retains existing `host`, `windows`, and `path_translation` fields.
+`capabilities` describes the local command surface; its request field can be true while
+the source-only capabilities command itself remains local.

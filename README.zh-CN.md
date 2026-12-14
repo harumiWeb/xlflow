@@ -123,7 +123,7 @@ pull → fmt → edit → push → lint → test/run → inspect
 | [VS Code 扩展](editors/vscode/README.md) | 将 xlflow 操作整合到图形界面，并通过 LSP 服务器改善开发体验                                                       |
 
 > [!IMPORTANT]
-> xlflow 的工作簿执行以 **Windows 为主**。操作工作簿时会在 Windows 上通过 `.NET` Excel bridge 使用 **Microsoft Excel + COM**。WSL 可以作为开发前端，将 Excel 相关命令委托给 Windows 端的 xlflow。
+> xlflow 的工作簿执行以 **Windows 为主**。操作工作簿时会在 Windows 上通过 `.NET` Excel bridge 使用 **Microsoft Excel + COM**。WSL 默认使用本地 file 后端；仅通过 `--wsl` 或 `XLFLOW_WSL=1` 显式委托给 Windows。
 
 ---
 
@@ -284,51 +284,50 @@ task run -- --help
 
 ## 在 WSL 中开发
 
-WSL 可作为编辑和自动化的前端，Excel 执行后端仍运行在 Windows 上。
-Excel 不会在 WSL 内启动。操作工作簿的命令会委托给 Windows 端的 `xlflow.exe`，随后使用随包提供的 `.NET` bridge 和 Microsoft Excel COM automation。
+Linux, including WSL and WSL-derived containers, uses local file workflows by default.
+`new`, `init`, `pull`, `push`, and `pack` work with supported saved `.xlsm` files without
+Windows xlflow, Excel, or interop. Projects can live under `/home` or any normal Linux path.
+File operations validate structure; VBE compilation and macro execution still require Windows Excel.
 
-推荐的设置步骤：
-
-1. 先在 Windows 端安装 xlflow。可使用 installer、winget、Scoop 或 Windows release ZIP。
-2. 在 WSL shell 中安装 WSL frontend。
+To use Windows Excel from WSL, install xlflow on Windows and Linux, enable WSL interop,
+and keep the shared project under `/mnt/<drive>/...`.
 
 ```bash
 curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
+cd /mnt/c/dev/my-vba-project
+xlflow doctor --wsl --json
+xlflow push --wsl
+xlflow run Main.Run --wsl
 ```
 
-3. 请将 xlflow 项目放在 Windows 挂载路径下，例如 `/mnt/c/dev/my-vba-project`。
-
-> [!WARNING]
-> `/home/user/project` 等 WSL 专用路径不受委托式 Excel automation 正式支持。工作簿路径必须能被 Windows Excel 和 COM 访问。
-
-开始工作前，从 WSL 运行诊断：
+For an entire Excel session, opt in through the environment:
 
 ```bash
-xlflow doctor --json
-```
-
-若还要确认 Windows Excel 能打开已配置的工作簿，请运行 `xlflow doctor --workbook --json`。
-
-如果 WSL 找不到 Windows 端的 executable，可以显式指定：
-
-```bash
-export XLFLOW_WINDOWS_EXE='C:\Users\you\AppData\Local\xlflow\xlflow.exe'
-```
-
-日常宏开发建议使用 session 工作流，这样可以在保持 Excel 打开的同时反复编辑：
-
-```bash
+export XLFLOW_WSL=1
 xlflow session start --json
 xlflow push --fast --session --no-save --json
 xlflow run Main.Run --session --json
-xlflow inspect cell --sheet Sheet1 --address A1 --session --json
 xlflow save --session --json
 xlflow session stop --json
+xlflow push --wsl=false --json  # local file backend for this invocation
+unset XLFLOW_WSL
 ```
 
-如果 `run`、`test` 或 bridge cleanup 返回时无法确认 Excel/VBA 已停止，xlflow 会隔离该工作簿。之后的工作簿命令会返回 `workbook_recovery_required`，`--wait` 无法绕过此状态。请检查 `xlflow status --json`，并通过 `session stop --discard`、相应的 `process cleanup` 或 `xlflow recovery clear` 恢复。
+`--wsl` is global and may appear before or after the command. Explicit CLI values override
+the environment, including `--wsl=false`. `XLFLOW_WSL` accepts `1`, `0`, or unset;
+other values fail unless a CLI override is supplied. Native Windows defaults are unchanged;
+requesting `--wsl` on native Windows or ordinary Linux is an error. Source-only commands
+remain local. No automatic delegation warning or interop probe is emitted for local file use.
 
-`lint`、`fmt`、`analyze`、`diff` 等仅处理源码的命令可在 WSL 内运行。`new`、`init`、`pull`、`push`、`run`、`test`、`inspect`、`save`、`doctor` 等需要 Excel 的命令会自动委托给 Windows。
+Execution target and backend are independent: `push --wsl` uses the Windows Excel default,
+`push --wsl --backend file` uses the Windows file backend, and `--backend excel` alone
+never delegates. Explicit delegation failures do not fall back locally. If the executable
+is not discoverable, set `XLFLOW_WINDOWS_EXE` to the Windows `.exe` path.
+Only delegated paths require `/mnt/<drive>`; `/home` paths remain supported locally.
+
+Local `doctor --json` and `capabilities --json` report local execution and unprobed Windows
+interop. Use `doctor --wsl --json` for Windows Excel diagnostics, or add `--workbook`
+to check Windows workbook access. Follow the recovery guidance if Excel state is uncertain.
 
 ---
 

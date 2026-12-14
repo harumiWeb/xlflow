@@ -923,6 +923,18 @@ func (r renderer) renderDoctor(env Envelope) string {
 	workbook := objectMap(env.Workbook)
 	var b strings.Builder
 	b.WriteString(r.section("Diagnostics"))
+	execution := objectMap(diag["execution"])
+	if len(execution) > 0 {
+		b.WriteString(r.kvRows(kvRow{"Execution", stringValue(execution, "target")}, kvRow{"Backend", stringValue(execution, "backend")}, kvRow{"WSL requested", yesNo(boolValue(execution, "wsl_requested"))}))
+		if !boolValue(execution, "interop_probed") {
+			b.WriteString(r.kvRows(kvRow{"Windows interop", "not probed"}))
+		}
+		if stringValue(execution, "backend") == "file" && stringValue(execution, "target") == "local" {
+			b.WriteString(r.kvRows(kvRow{"Environment", stringValue(host, "os")}, kvRow{"WSL detected", yesNo(boolValue(host, "is_wsl"))}))
+			b.WriteString(r.renderLogs(env))
+			return b.String()
+		}
+	}
 	if boolValue(host, "is_wsl") {
 		distro := stringValue(host, "distro")
 		if distro == "" {

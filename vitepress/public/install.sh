@@ -438,7 +438,7 @@ install_xlflow() {
 
   info "Install complete."
   info "Saved-workbook setup: https://harumiweb.github.io/xlflow/guides/linux-saved-workbook"
-  info "For Windows Excel delegation from WSL: xlflow doctor --json"
+  info "Local Linux/WSL file workflows are ready. Opt in to Windows Excel from WSL: xlflow doctor --wsl --json"
   info "Release source: $release_url"
 }
 

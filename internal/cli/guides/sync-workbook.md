@@ -1,8 +1,8 @@
 # Sync source, a saved workbook, and live Excel
 
 To set up a project from a saved `.xlsm`, use
-`xlflow docs show linux-saved-workbook` on native Linux or
-`xlflow docs show start-project` on Windows or WSL.
+`xlflow docs show linux-saved-workbook` on Linux (including WSL) or
+`xlflow docs show start-project` on Windows or WSL with `--wsl`.
 Live sessions require Windows Excel, directly or through WSL delegation.
 
 Run `xlflow status --json` first. Identify the configured saved workbook, the
@@ -30,12 +30,12 @@ Diff does not inspect unsaved Excel state or reconcile changes.
 ## Source edits to keep
 
 - To update a closed, supported saved `.xlsm` in place without Excel, run
-  `xlflow push --backend file --json`. Native Linux selects this backend
+  `xlflow push --backend file --json`. Linux (including WSL) selects this backend
   when you omit `--backend`. Check the configured path in `status` first and
   verify the reported `target.path` and backup afterward. File push rejects
   `--session` and `--no-save`. To publish a separate artifact and keep the
   configured workbook unchanged, use `xlflow docs show release-artifacts`.
-- On Windows and WSL, `push` defaults to the Excel backend. For iteration,
+- On Windows and WSL with `--wsl`, `push` defaults to the Excel backend. For iteration,
   run `xlflow session start --json` for a closed workbook or reuse the matching
   session. Validate source, then run `xlflow push --fast --session --no-save --json`.
   This imports into live Excel and leaves the saved workbook unchanged.
@@ -54,3 +54,13 @@ required.
 For syntax, run `xlflow pull --help`, `xlflow push --help`, `xlflow diff --help`,
 `xlflow session --help`, or `xlflow save --help`. For execution metadata, run
 `xlflow capabilities --json`.
+
+## WSL execution selection
+
+Linux and WSL use local file workflows by default; `/home` paths need no Windows installation.
+For Windows Excel, use `xlflow push --wsl` and `xlflow run Main.Run --wsl`, or
+`export XLFLOW_WSL=1` for a session loop. Use `--wsl=false` for a local override.
+`--backend excel` alone never delegates. `push --wsl --backend file` runs the Windows file backend.
+Install both CLIs and keep delegated projects under `/mnt/<drive>/...` with interop enabled.
+`doctor --json` diagnoses local execution; `doctor --wsl --json` probes Windows Excel.
+Delegation errors never fall back. File output is structurally validated, not VBE-compiled.

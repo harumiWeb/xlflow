@@ -25,9 +25,7 @@ Stable selection reasons are `explicit_backend`, `session_requested`,
 `file_backend_unsupported_format`. An open-state failure selects Excel, requires
 attachment to an already-open matching workbook instead of opening another
 saved copy, and adds warning `pull_auto_open_state_probe_failed` with the
-original failure detail. WSL forwards a failed live-session probe to the
-delegated Windows selection so the same attachment and warning contract is
-preserved.
+original failure detail. WSL never probes Windows during local selection. Explicit delegation runs this selection on Windows.
 Explicit selections report `backend_selection=explicit`; omitted or explicit
 `--backend auto` reports `backend_selection=auto`.
 
@@ -40,9 +38,7 @@ or attaches to Excel, COM, VBIDE, or the bridge. A matching
 Unreadable session metadata produces `file_pull_session_state_unavailable`
 without changing saved-file authority.
 
-Under WSL, explicit file and the normal auto pure-Go path remain local.
-Explicit Excel, `--session`, and a validated matching live session delegate to
-Windows xlflow.
+Under WSL all backends remain local without opt-in; Excel-only requests fail clearly. Add `--wsl` or `XLFLOW_WSL=1` to execute eligible workbook commands on Windows, including an explicitly selected file backend.
 
 Successful JSON includes:
 

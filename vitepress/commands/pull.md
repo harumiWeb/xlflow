@@ -121,3 +121,12 @@ Combine this command with the relevant [source/workbook/session workflow](../con
 ## Common failures
 
 Read the structured `error.code`, exit code, and recovery metadata instead of scraping terminal text. The [symptom-oriented troubleshooting guide](../help/troubleshooting) maps installation, execution, session, VS Code, and WSL failures to recovery steps.
+
+## WSL execution target
+
+Execution and backend are independent. On Linux and WSL the default is local file
+execution. Use global `--wsl` before or after the command, or `export XLFLOW_WSL=1`,
+to run eligible workbook commands on Windows with Windows defaults. An explicit
+`--backend file` then uses the Windows file backend; `--backend excel` alone never
+delegates. `--wsl=false` overrides the environment for one local invocation.
+Explicit delegation errors never fall back. See the [WSL guide](../tutorials/wsl).

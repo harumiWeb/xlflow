@@ -57,7 +57,9 @@ func TestCapabilitiesCommandWritesV1JSONEnvelope(t *testing.T) {
 }
 
 func TestPushHelpAndCapabilitiesUseHostDefault(t *testing.T) {
-	t.Cleanup(stubWSLDelegationGlobals(t))
+	originalWSL := isWSL
+	t.Cleanup(func() { isWSL = originalWSL })
+	t.Setenv("XLFLOW_WSL", "0")
 	for _, tc := range []struct {
 		name string
 		wsl  bool
@@ -68,7 +70,7 @@ func TestPushHelpAndCapabilitiesUseHostDefault(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			isWSL = func() bool { return tc.wsl }
 			want := "excel"
-			nativeLinux := runtime.GOOS == "linux" && !tc.wsl
+			nativeLinux := hostOS() == "linux"
 			if nativeLinux {
 				want = "file"
 			}

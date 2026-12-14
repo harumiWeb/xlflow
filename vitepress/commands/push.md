@@ -10,16 +10,16 @@ xlflow push [--backend <excel|file>] [--backup <always|never>] [--fast] [--chang
 
 ## Options and Arguments
 
-| Option / argument          | Description                                                                                | Default                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `--backend <excel\|file>`  | Select the Excel/VBIDE `excel` backend or the pure-Go saved-workbook `file` backend.       | `file` on native Linux, `excel` elsewhere |
-| `--backup <always\|never>` | Choose whether to create a rollback-capable workbook backup before modifying the workbook. | always                                    |
-| `--fast`                   | Use the faster import path when supported.                                                 | false                                     |
-| `--changed-only`           | Import only changed source files.                                                          | false                                     |
-| `--preserve-designer`      | Preserve existing UserForm Designer state exactly; requires `--backend file`.              | false                                     |
-| `--session`                | Push into the managed live workbook session.                                               | false                                     |
-| `--no-save`                | Leave the session workbook dirty after import.                                             | false                                     |
-| `--json`                   | Return import results and warnings.                                                        | false                                     |
+| Option / argument          | Description                                                                                | Default                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| `--backend <excel\|file>`  | Select the Excel/VBIDE `excel` backend or the pure-Go saved-workbook `file` backend.       | `file` on Linux (including WSL), `excel` on Windows |
+| `--backup <always\|never>` | Choose whether to create a rollback-capable workbook backup before modifying the workbook. | always                                              |
+| `--fast`                   | Use the faster import path when supported.                                                 | false                                               |
+| `--changed-only`           | Import only changed source files.                                                          | false                                               |
+| `--preserve-designer`      | Preserve existing UserForm Designer state exactly; requires `--backend file`.              | false                                               |
+| `--session`                | Push into the managed live workbook session.                                               | false                                               |
+| `--no-save`                | Leave the session workbook dirty after import.                                             | false                                               |
+| `--json`                   | Return import results and warnings.                                                        | false                                               |
 
 ## Examples
 
@@ -32,8 +32,7 @@ xlflow push --backend file --preserve-designer --changed-only --json
 
 ## File backend
 
-Starting with v0.38.0, native Linux defaults to the file backend.
-On v0.37.0, select it explicitly with `--backend file`.
+Linux defaults to the file backend, including WSL after the opt-in delegation breaking change. Earlier WSL releases delegated implicitly; migrate Excel workflows with `--wsl` or `XLFLOW_WSL=1`.
 
 `--backend file` rebuilds the saved `.xlsm` directly from the tracked source
 tree — no Excel, COM, VBIDE, or bridge process — so it works on Linux,
@@ -65,8 +64,8 @@ older Excel bridge state comparison fail safely.
 Because the backend replaces the saved workbook beneath any live Excel/VBE
 state, it refuses to run — before changing anything — when the workbook looks
 open (`~$` lock file, Windows open-state probe), when a matching xlflow
-session is recorded, or when a matching WSL-side live session is detected.
-Close Excel or stop the session first, or use `--backend excel`.
+session is recorded. Local Linux does not probe Windows; foreign Windows session records conservatively block mutation.
+Close Excel or stop the session first, or use `--backend excel` on Windows (`--wsl --backend excel` from WSL).
 
 A successful file push means the workbook artifact was rebuilt and
 structurally validated — it does not mean the VBA compiled. JSON reports
@@ -169,3 +168,12 @@ Combine this command with the relevant [source/workbook/session workflow](../con
 ## Common failures
 
 Read the structured `error.code`, exit code, and recovery metadata instead of scraping terminal text. The [symptom-oriented troubleshooting guide](../help/troubleshooting) maps installation, execution, session, VS Code, and WSL failures to recovery steps.
+
+## WSL execution target
+
+Execution and backend are independent. On Linux and WSL the default is local file
+execution. Use global `--wsl` before or after the command, or `export XLFLOW_WSL=1`,
+to run eligible workbook commands on Windows with Windows defaults. An explicit
+`--backend file` then uses the Windows file backend; `--backend excel` alone never
+delegates. `--wsl=false` overrides the environment for one local invocation.
+Explicit delegation errors never fall back. See the [WSL guide](../tutorials/wsl).

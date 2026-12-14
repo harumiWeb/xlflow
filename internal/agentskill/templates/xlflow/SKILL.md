@@ -168,7 +168,7 @@ can use the spec directly; operations that import the stale `.frm` still fail
 with `FRM201`. Use an Excel pull to refresh compatibility exports before that
 import path. See [forms](references/forms.md) before switching code authority.
 
-`push` defaults to `file` on native Linux and `excel` on Windows and WSL.
+`push` defaults to `file` on Linux (including WSL) and `excel` on Windows and explicitly delegated WSL.
 The Excel backend imports VBA through VBE and compiles it. The file backend
 rebuilds the saved `.xlsm` headlessly. Choose the file backend when Excel is unavailable or
 the run is headless and the workbook is closed; it refuses to overwrite a
@@ -307,3 +307,13 @@ The installed skill is a copy bundled with the xlflow binary. After upgrading
 xlflow, review local customizations before replacing that copy, for example with
 `xlflow skill install --agent codex --force --json`. Use the project's actual
 provider (`agents`, `codex`, `claude`, `cursor`, or `gemini`) or explicit target.
+
+## WSL execution selection
+
+Linux and WSL use local file workflows by default; `/home` paths need no Windows installation.
+For Windows Excel, use `xlflow push --wsl` and `xlflow run Main.Run --wsl`, or
+`export XLFLOW_WSL=1` for a session loop. Use `--wsl=false` for a local override.
+`--backend excel` alone never delegates. `push --wsl --backend file` runs the Windows file backend.
+Install both CLIs and keep delegated projects under `/mnt/<drive>/...` with interop enabled.
+`doctor --json` diagnoses local execution; `doctor --wsl --json` probes Windows Excel.
+Delegation errors never fall back. File output is structurally validated, not VBE-compiled.

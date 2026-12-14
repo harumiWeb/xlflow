@@ -2,7 +2,7 @@
 
 Use a new directory for each project.
 
-## Native Linux
+## Linux (including WSL)
 
 For a new project, run `xlflow new Example --json` in an empty directory.
 It creates `xlflow.toml`, UTF-8 VBA source, and `build/Example.xlsm` with
@@ -56,3 +56,13 @@ the applicable guide for Excel-free paths.
 For syntax, run `xlflow new --help`, `xlflow init --help`, `xlflow status --help`,
 or `xlflow doctor --help`. For execution metadata, run
 `xlflow capabilities --json`.
+
+## WSL execution selection
+
+Linux and WSL use local file workflows by default; `/home` paths need no Windows installation.
+For Windows Excel, use `xlflow push --wsl` and `xlflow run Main.Run --wsl`, or
+`export XLFLOW_WSL=1` for a session loop. Use `--wsl=false` for a local override.
+`--backend excel` alone never delegates. `push --wsl --backend file` runs the Windows file backend.
+Install both CLIs and keep delegated projects under `/mnt/<drive>/...` with interop enabled.
+`doctor --json` diagnoses local execution; `doctor --wsl --json` probes Windows Excel.
+Delegation errors never fall back. File output is structurally validated, not VBE-compiled.

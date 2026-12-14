@@ -50,13 +50,6 @@ func IsWSLFor(goos string, getenv func(string) string, readFile func(string) ([]
 	if goos != "linux" {
 		return false
 	}
-	// Containers may inherit both the WSL kernel and WSL environment variables,
-	// but do not have the host's Windows interop or mounted-drive namespace.
-	for _, marker := range []string{"/.dockerenv", "/run/.containerenv"} {
-		if _, err := readFile(marker); err == nil {
-			return false
-		}
-	}
 	if strings.TrimSpace(getenv("WSL_INTEROP")) != "" || strings.TrimSpace(getenv("WSL_DISTRO_NAME")) != "" {
 		return true
 	}
@@ -66,6 +59,21 @@ func IsWSLFor(goos string, getenv func(string) string, readFile func(string) ([]
 	}
 	version := strings.ToLower(string(data))
 	return strings.Contains(version, "microsoft") || strings.Contains(version, "wsl")
+}
+
+// CheckInterop is deliberately separate from WSL detection and is called only
+// after an explicit delegation request. It does not start Windows processes.
+func CheckInterop() error {
+	return CheckInteropWith(os.ReadFile)
+}
+
+func CheckInteropWith(readFile func(string) ([]byte, error)) error {
+	data, err := readFile("/proc/sys/fs/binfmt_misc/WSLInterop")
+	status, _ := readFile("/proc/sys/fs/binfmt_misc/status")
+	if err != nil || !strings.HasPrefix(strings.TrimSpace(string(data)), "enabled") || strings.TrimSpace(string(status)) == "disabled" {
+		return &Error{Code: "wsl_interop_unavailable", Message: "Windows interop is unavailable; enable [interop] enabled=true in /etc/wsl.conf and restart WSL, or use --wsl=false for local file workflows", Err: err}
+	}
+	return nil
 }
 
 func DistroName() string {
@@ -92,7 +100,7 @@ func ToWindowsPathWith(ctx context.Context, path string, run CommandRunner) (str
 	if !IsWindowsDriveMount(path) {
 		return "", &Error{
 			Code:    "wsl_project_path_unsupported",
-			Message: fmt.Sprintf("path %q is not under a Windows-mounted drive such as /mnt/c", path),
+			Message: fmt.Sprintf("path %q is not under a Windows-mounted drive; move the delegated project under /mnt/c or use --wsl=false locally", path),
 		}
 	}
 	return runWSLPath(ctx, run, "-w", path)
@@ -315,7 +323,7 @@ func runWSLPath(ctx context.Context, run CommandRunner, mode string, path string
 	if err != nil {
 		return "", &Error{
 			Code:    "wsl_path_translation_failed",
-			Message: fmt.Sprintf("wslpath %s failed for %q", mode, path),
+			Message: fmt.Sprintf("wslpath %s failed for %q; repair wslpath and check Windows-mounted paths, or use --wsl=false locally", mode, path),
 			Err:     err,
 		}
 	}
@@ -323,7 +331,7 @@ func runWSLPath(ctx context.Context, run CommandRunner, mode string, path string
 	if translated == "" {
 		return "", &Error{
 			Code:    "wsl_path_translation_failed",
-			Message: fmt.Sprintf("wslpath %s returned an empty path for %q", mode, path),
+			Message: fmt.Sprintf("wslpath %s returned an empty path for %q; repair wslpath and check Windows-mounted paths, or use --wsl=false locally", mode, path),
 		}
 	}
 	return translated, nil

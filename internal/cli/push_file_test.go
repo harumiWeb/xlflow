@@ -34,7 +34,7 @@ func writePushSourceTree(t *testing.T, dir string) {
 	writePackSourceModule(t, dir, filepath.Join("src", "workbook", "ThisWorkbook.bas"), readPackFixture(t, "testdata", "disk", "p1", "workbook", "ThisWorkbook.bas"))
 }
 
-func TestIsNativeLinux(t *testing.T) {
+func TestLinuxDefaults(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		os   string
@@ -42,12 +42,12 @@ func TestIsNativeLinux(t *testing.T) {
 		want bool
 	}{
 		{name: "native Linux", os: "linux", want: true},
-		{name: "WSL", os: "linux", wsl: true},
+		{name: "WSL", os: "linux", wsl: true, want: true},
 		{name: "Windows", os: "windows"},
 		{name: "Darwin", os: "darwin"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := isNativeLinux(tc.os, tc.wsl); got != tc.want {
+			if got := isLinux(tc.os); got != tc.want {
 				t.Fatalf("isNativeLinux(%q, %t) = %t, want %t", tc.os, tc.wsl, got, tc.want)
 			}
 		})
@@ -90,7 +90,9 @@ func TestNativeLinuxDefaultPushWritesSavedWorkbook(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("native Linux default")
 	}
-	t.Cleanup(stubWSLDelegationGlobals(t))
+	originalWSL := isWSL
+	t.Cleanup(func() { isWSL = originalWSL })
+	t.Setenv("XLFLOW_WSL", "0")
 	isWSL = func() bool { return false }
 
 	dir := t.TempDir()

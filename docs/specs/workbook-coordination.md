@@ -93,8 +93,8 @@ normal JSON envelope. It does not require a project, workbook, Excel, or bridge.
 
 The v3 `pull` entry contains `"default_backend":"auto"` and
 `"backends":{"auto":{"requires_excel":true,"selection":"dynamic"},"excel":{"requires_excel":true},"file":{"requires_excel":false}}`.
-The v3 `push` entry reports `"default_backend":"file"` on native Linux and
-`"default_backend":"excel"` on Windows, WSL and other hosts, with
+The v3 `push` entry reports `"default_backend":"file"` on Linux including WSL and
+`"default_backend":"excel"` on Windows and other hosts, with
 `"backends":{"excel":{"requires_excel":true},"file":{"requires_excel":false}}`.
 Push uses a fixed host default with no `auto` selection or backend fallback.
 Command-level and auto `requires_excel` remain conservatively `true` because
@@ -249,7 +249,7 @@ in the primitive name.
 ### WSL Boundary
 
 The canonicalizer accepts Windows paths; it does not translate `/mnt/...` or
-other Linux paths. Under ADR-0011, WSL translates supported absolute paths with
+other Linux paths. With explicit `--wsl` or `XLFLOW_WSL=1` (ADR-0079), WSL translates supported absolute paths with
 `wslpath -w` and delegates the complete command to Windows `xlflow.exe`. Identity
 generation then runs in the Windows process using the translated path. A supported
 WSL-mounted path and its direct Windows representation therefore share an identity.
@@ -317,7 +317,7 @@ ownership. Closing the lease handle or terminating the owner process releases
 the authoritative lock. Lock and metadata filenames expose `LockID` only and
 must not contain the canonical workbook path.
 
-WSL does not acquire a Linux-side lock. Under ADR-0011, a workbook command is
+WSL does not acquire a Linux-side lock. With explicit `--wsl` or `XLFLOW_WSL=1` (ADR-0079), a workbook command is
 delegated in full and the Windows `xlflow.exe` acquires the same lock that a
 direct Windows invocation would use.
 
@@ -557,7 +557,7 @@ A non-parallel-safe workbook operation follows this serialized sequence:
 7. Clear matching owner metadata and release leases normally.
 
 Different workbook identities remain independent. Direct Runner and CLI
-invocations both follow this sequence. WSL delegates the full invocation and
+invocations both follow this sequence. Opted-in WSL delegates the full invocation and
 uses the Windows-side state directory; it does not create a Linux marker.
 
 ## Busy Diagnostic Contract

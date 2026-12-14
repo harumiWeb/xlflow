@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document the CLI's WSL opt-in migration: local file workflows are now the Linux/WSL default. Remote WSL Excel actions require `XLFLOW_WSL=1` in the extension host environment; terminal invocations can use `--wsl` or `--wsl=false`. No automatic delegation flag is added by the extension.
+
 ## v0.14.1
 
 - Show public constants, Enums with their members, and user-defined types in

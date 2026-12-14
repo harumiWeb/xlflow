@@ -1,6 +1,6 @@
 # Edit VBA in a saved workbook on Linux
 
-Use xlflow v0.38.0 or later on native Linux x64 with a closed, supported `.xlsm`. Keep the original
+Use xlflow v0.38.0 or later on Linux (including WSL) x64 with a closed, supported `.xlsm`. Keep the original
 and make a separate copy for editing. File operations run without Excel.
 Use Windows desktop Excel with VBA project access for VBE compilation and
 macro execution.
@@ -54,7 +54,7 @@ needs the header `Attribute VB_Name = "ModuleName"`.
 
 ## Choose where to save the change
 
-- **Update the work copy** with `xlflow push --json`. On native Linux the
+- **Update the work copy** with `xlflow push --json`. On Linux (including WSL) the
   default backend is `file`. Check `push.backend`, `target.path`, and `backup.path`
   in the result.
 - **Publish a separate workbook** with

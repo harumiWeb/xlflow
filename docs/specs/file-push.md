@@ -7,8 +7,7 @@ xlflow push [--backend excel|file] [--backup always|never] [--changed-only]
             [--preserve-designer] [--fast] [--json]
 ```
 
-With no `--backend`, native Linux (including Linux containers detected as
-local) defaults to `file`. Windows, WSL and other hosts default to `excel`.
+With no `--backend`, Linux (including WSL and containers) defaults to `file`. Windows and other hosts default to `excel`. WSL delegation is explicit with `--wsl` or `XLFLOW_WSL=1`; an opted-in invocation uses Windows defaults unless the backend is explicit.
 The Excel backend imports source through the bridge into the live or freshly
 opened project, rewrites document modules in place, and saves via Excel.
 
@@ -24,8 +23,7 @@ The file backend reads the configured source tree and the saved `.xlsm`
 package, rebuilds `xl/vbaProject.bin` with the pure-Go pack engine, and
 atomically replaces the workbook on disk. It never launches or attaches to
 Excel, COM, VBIDE, or the bridge, so it runs on Linux, containers, CI, WSL,
-and remote agents without a desktop session. Under WSL it stays local except
-for the live-session safety probe described below.
+and remote agents without a desktop session. It stays local unless Windows execution is explicitly requested with `--wsl` or `XLFLOW_WSL=1`. Even `--backend file` runs on Windows when delegation is requested.
 
 A successful file push confirms only that the artifact was rebuilt and
 structurally validated. VBA is not compiled and no VBE/runtime validation is
@@ -91,8 +89,7 @@ the workbook byte-identical.
   alive (same conservative contract as `pack`).
 - On Windows, a Restart Manager report of the workbook open in Excel, or an
   indeterminate open-state probe → `push_workbook_open`.
-- Under WSL, a matching live session on the Windows side, or a failed
-  live-session probe → `push_active_session`.
+- On Linux, a saved Windows-path session record conservatively blocks mutation without interop → `push_active_session`.
 
 ## Source pipeline
 
@@ -312,7 +309,7 @@ result is established by these gates.
 | `push_args_invalid`                    | Unknown backend, file backend with `--session`/`--no-save`, or Excel backend with `--preserve-designer`. |
 | `workbook_format_unsupported`          | File backend was requested for a non-`.xlsm` workbook.                                                   |
 | `push_workbook_open`                   | Lock file, Restart Manager open report, or indeterminate probe.                                          |
-| `push_active_session`                  | A matching xlflow session is recorded (or WSL probe failed).                                             |
+| `push_active_session`                  | A matching xlflow session is recorded (including foreign Windows session records on Linux).              |
 | `duplicate_module_name`                | Case-insensitive component-name collision across kinds.                                                  |
 | `vba_line_number_safety_failed`        | Source is unsafe for Erl instrumentation.                                                                |
 | `push_backup_failed`                   | Pre-push backup could not be created.                                                                    |

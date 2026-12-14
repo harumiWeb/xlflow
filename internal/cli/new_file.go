@@ -21,10 +21,10 @@ import (
 func (a *app) newFileWorkbook(ctx context.Context, name string, codePage uint16, withSkill bool, agent string, skipUpdateCheck bool) error {
 	workbook, err := workbookformat.NormalizeProjectWorkbookName(name)
 	if err != nil || !strings.EqualFold(filepath.Ext(workbook), workbookformat.ExtXLSM) {
-		return a.writeFailure("new", output.ExitConfig, "new_unsupported_workbook_format", fmt.Errorf("native Linux new creates .xlsm workbooks. Omit the extension or use .xlsm. Use xlflow new on Windows with Excel for add-ins or binary workbooks"))
+		return a.writeFailure("new", output.ExitConfig, "new_unsupported_workbook_format", fmt.Errorf("local Linux new creates .xlsm workbooks. Omit the extension or use .xlsm. Use xlflow new on Windows with Excel for add-ins or binary workbooks"))
 	}
 	if bridge := strings.TrimSpace(a.bridge); bridge != "" && !strings.EqualFold(bridge, "auto") {
-		return a.writeFailure("new", output.ExitConfig, "new_excel_required", fmt.Errorf("--bridge %s cannot be used with native Linux new. Omit --bridge to create the workbook with the file backend", bridge))
+		return a.writeFailure("new", output.ExitConfig, "new_excel_required", fmt.Errorf("--bridge %s cannot be used with local Linux new. Omit --bridge to create the workbook with the file backend", bridge))
 	}
 	if _, err := ovba.EncodeMBCS("", codePage); err != nil {
 		return a.writeFailure("new", output.ExitConfig, "new_unsupported_code_page", fmt.Errorf("unsupported VBA code page %d. Use --code-page 1252 or 932, or another code page supported by xlflow pack --blank", codePage))

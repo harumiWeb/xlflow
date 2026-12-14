@@ -58,6 +58,10 @@ Common examples:
 - `encoding_convert_failed`
 - `encoding_convert_rollback_failed`
 - `windows_xlflow_not_found`
+- `wsl_args_invalid` (exit 2): fix `XLFLOW_WSL` or override with `--wsl=false`.
+- `wsl_environment_unsupported` (exit 3): explicit delegation requires WSL; use native Windows directly or local execution.
+- `wsl_interop_unavailable` (exit 3): enable WSL interop and restart WSL, or use `--wsl=false`.
+- `doctor_saved_workbook_unreadable` (exit 3): local file doctor could not read the configured saved workbook.
 - `wsl_project_path_unsupported`
 - `wsl_path_translation_failed`
 - `windows_xlflow_execution_failed`
