@@ -9,6 +9,66 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class CommonFileLeaseTests
 {
     [Fact]
+    public void ConcurrentReaderWriterAdmissionNeverOverlaps()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-race-" + Guid.NewGuid().ToString("N"));
+        var key = CommonFileLease.ResourceKey("workbook", "Book.xlsm");
+        int readers = 0, writers = 0;
+        try
+        {
+            Parallel.For(0, 8, worker =>
+            {
+                for (var attempt = 0; attempt < 100; attempt++)
+                {
+                    CommonFileLease lease;
+                    var shared = worker % 2 == 0;
+                    try { lease = CommonFileLease.AcquireAt(directory, key, shared); }
+                    catch (CommonLeaseBusyException) { continue; }
+                    using (lease)
+                    {
+                        if (shared)
+                        {
+                            Interlocked.Increment(ref readers);
+                            Assert.Equal(0, Volatile.Read(ref writers));
+                            Thread.Yield();
+                            Interlocked.Decrement(ref readers);
+                        }
+                        else
+                        {
+                            Assert.Equal(1, Interlocked.Increment(ref writers));
+                            Assert.Equal(0, Volatile.Read(ref readers));
+                            Thread.Yield();
+                            Interlocked.Decrement(ref writers);
+                        }
+                    }
+                }
+            });
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    public void InvalidSourcePathRollsBackPreviouslyAcquiredWorkbook()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-invalid-path-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var workbook = Path.Combine(directory, "Book.xlsm");
+            var request = new BridgeRequest { Command = "pull", Payload = JsonSerializer.SerializeToElement(new { WorkbookPath = workbook, ModulesDir = "invalid\0source" }) };
+            Assert.Throws<ArgumentException>(() => CommonFileLease.ForRequest(request));
+            using var next = CommonFileLease.AcquirePath(workbook, "workbook", false, []);
+            Assert.True(File.Exists(next.Marker));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
     public void SubstUsesFinalVolumeNamespaceForExistingAndMissingOutputs()
     {
         if (!OperatingSystem.IsWindows())

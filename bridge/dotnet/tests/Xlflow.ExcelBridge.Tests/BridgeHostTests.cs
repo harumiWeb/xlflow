@@ -22,13 +22,15 @@ public sealed class BridgeHostTests
         try
         {
             var path = Path.Combine(directory, "Book.xlsm");
+            using (var canonical = CommonFileLease.AcquirePath(path, "workbook", false, []))
+            {
+                marker = canonical.Marker;
+            }
             var request = new BridgeRequest { Command = "new", Payload = JsonSerializer.SerializeToElement(new { WorkbookPath = path }) };
             var registry = CommandRegistry.Create(probeExcel: null, newService: new FakeNewService((req, _) =>
             {
-                var key = CommonFileLease.ResourceKey("workbook", path[3..]);
-                marker = Path.Combine(Path.GetPathRoot(path)!, ".xlflow-coordination-v1", key, "writer.json");
                 // Simulate failed ownership verification at release without deleting another token.
-                File.WriteAllText(marker, "{\"token\":\"foreign\",\"key\":\"foreign\"}");
+                File.WriteAllText(marker!, "{\"token\":\"foreign\",\"key\":\"foreign\"}");
                 return BridgeResponse.Ok(req, new Dictionary<string, object?> { ["publication"] = new { published = true } });
             }));
             using var stdin = new StringReader(JsonSerializer.Serialize(request));

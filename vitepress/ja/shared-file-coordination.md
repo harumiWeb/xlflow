@@ -53,7 +53,9 @@ cleanup後にwriterを再開します。共通markerのcleanupとExcel quarantin
 この仕組みは、対応する共有パス上の更新済みxlflow writer間の排他です。
 任意のnetwork filesystemでの分散lockや、外部editorの編集を防ぐ仕組みではありません。
 
-共通owner marker保持中は`process cleanup <pid>`も安全側に拒否します。
+`process cleanup <pid>`はPIDに一致する復旧記録がある場合にだけworkbook/common admissionを取得します。
+一致する記録がない場合、共通owner markerはprocess actionを拒否しません。
+未保存の作業を保護する保証として使わないでください。
 共通quarantineを残したまま、記録された対象Excelプロセスをまず手動で停止してください。
 両ホストの対象writerがすべて停止した後だけ、確認した孤立tokenをofflineで除去できます。
 別ホストのPIDからtokenの所有権を推定してはいけません。

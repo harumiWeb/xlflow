@@ -54,7 +54,9 @@ Excel quarantine: then use verified `xlflow recovery clear` on Windows or
 This coordinates upgraded xlflow writers on supported shared paths. It does not
 provide arbitrary network distributed locking or stop external editors.
 
-While a common owner marker remains, `process cleanup <pid>` also fails closed.
+`process cleanup <pid>` acquires workbook/common admission only when a recovery
+record matches that PID. Without a matching record, a common owner marker does
+not block the process action; do not rely on it to protect unsaved work.
 Manually stop the recorded affected Excel process first, without removing the
 common quarantine. Only after all affected writers stop may confirmed orphan
 tokens be removed offline. Do not use another host's PID to infer token ownership.

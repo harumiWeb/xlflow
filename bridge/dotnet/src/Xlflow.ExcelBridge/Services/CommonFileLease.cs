@@ -54,15 +54,7 @@ internal sealed partial class CommonFileLease : IDisposable
         var token = Guid.NewGuid().ToString("N");
         var marker = shared ? Path.Combine(readers, token + ".json") : Path.Combine(root, "writer.json");
         var lease = new CommonFileLease { Marker = marker, Key = key, Token = token };
-        FileStream file;
-        try
-        {
-            file = new FileStream(marker, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
-        }
-        catch (IOException ex) when (MarkerExists(marker))
-        {
-            throw new CommonLeaseBusyException(marker, ex);
-        }
+        var file = CreateMarker(marker);
         try
         {
             using (file)
@@ -108,6 +100,58 @@ internal sealed partial class CommonFileLease : IDisposable
         catch (FileNotFoundException) { return false; }
         catch (DirectoryNotFoundException) { return false; }
     }
+
+    private static unsafe FileStream CreateMarker(string path)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            try { return new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete); }
+            catch (IOException ex) when ((ex.HResult & 0xffff) is 80 or 183 || MarkerExists(path)) { throw new CommonLeaseBusyException(path, ex); }
+        }
+        // Preserve NT status: Win32 Access Denied conflates ACL denial with
+        // delete-pending. A second existence probe can also race with release.
+        var full = Path.GetFullPath(path);
+        var native = @"\??\" + (full.StartsWith(@"\\?\", StringComparison.Ordinal) ? full[4..] : full.StartsWith(@"\\", StringComparison.Ordinal) ? @"UNC\" + full[2..] : full);
+        if (native.Length > 32766)
+        {
+            throw new PathTooLongException("Common marker path exceeds the NT Unicode limit.");
+        }
+
+        var buffer = Marshal.StringToHGlobalUni(native);
+        SafeFileHandle? handle = null;
+        try
+        {
+            var name = new NativeUnicodeString { Length = (ushort)(native.Length * 2), MaximumLength = (ushort)((native.Length + 1) * 2), Buffer = buffer };
+            var attributes = new NativeObjectAttributes { Length = (uint)sizeof(NativeObjectAttributes), ObjectName = (nint)(&name), Attributes = 0x40 };
+            var status = CreateNativeFile(out handle, 0x00120116, &attributes, out _, 0, 0x80, 7, 2, 0x60, 0, 0);
+            if (status < 0)
+            {
+                if ((uint)status is 0xc0000035 or 0xc0000043 or 0xc0000056)
+                {
+                    throw new CommonLeaseBusyException(path);
+                }
+
+                var error = new Win32Exception((int)NativeStatusToDosError(status));
+                throw new IOException("Could not create common marker " + path + ": " + error.Message, error);
+            }
+            var stream = new FileStream(handle, FileAccess.Write);
+            handle = null; // FileStream owns the handle after successful construction.
+            return stream;
+        }
+        finally { handle?.Dispose(); Marshal.FreeHGlobal(buffer); }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeUnicodeString { internal ushort Length; internal ushort MaximumLength; internal nint Buffer; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeObjectAttributes { internal uint Length; internal nint RootDirectory; internal nint ObjectName; internal uint Attributes; internal nint SecurityDescriptor; internal nint SecurityQualityOfService; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeIOStatus { internal nint Status; internal nuint Information; }
+
+    [LibraryImport("ntdll.dll", EntryPoint = "NtCreateFile")]
+    private static unsafe partial int CreateNativeFile(out SafeFileHandle handle, uint access, NativeObjectAttributes* attributes, out NativeIOStatus ioStatus, nint allocationSize, uint fileAttributes, uint share, uint disposition, uint options, nint ea, uint eaLength);
+    [LibraryImport("ntdll.dll", EntryPoint = "RtlNtStatusToDosError")]
+    private static partial uint NativeStatusToDosError(int status);
 
     private static string CanonicalPath(string value)
     {
@@ -263,9 +307,20 @@ internal sealed partial class CommonFileLease : IDisposable
             }
             return leases;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex)
         {
-            throw leases.Rollback(ex);
+            var failure = leases.Rollback(ex);
+            if (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                throw failure;
+            }
+
+            if (failure.CleanupFailures.Count != 0)
+            {
+                ex.Data["CommonCleanupFailures"] = failure.CleanupFailures;
+            }
+
+            throw;
         }
     }
 

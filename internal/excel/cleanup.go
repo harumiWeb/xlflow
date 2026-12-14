@@ -28,3 +28,11 @@ func releaseLeaseInto(lease *coordination.Lease, env *output.Envelope) {
 	_ = lease.Release()
 	appendCleanupWarnings(env, lease.DrainCleanupWarnings())
 }
+
+func envelopeWarningMaps(warnings any) []map[string]any {
+	var result []map[string]any
+	if body, err := json.Marshal(warnings); err == nil {
+		_ = json.Unmarshal(body, &result)
+	}
+	return result
+}

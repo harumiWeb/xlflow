@@ -2006,7 +2006,7 @@ func (a *app) doctorCommand() *cobra.Command {
 				env := output.New("doctor")
 				env.Diagnostics = a.localExecutionDiagnostics(cmd)
 				if doctorConfig.CheckWorkbook {
-					workbook, openErr := os.Open(workbookArgPath(a.cwd, cfg.Excel.Path))
+					workbook, openErr := openDoctorWorkbook(workbookArgPath(a.cwd, cfg.Excel.Path))
 					if openErr == nil {
 						info, statErr := workbook.Stat()
 						if statErr == nil && !info.Mode().IsRegular() {

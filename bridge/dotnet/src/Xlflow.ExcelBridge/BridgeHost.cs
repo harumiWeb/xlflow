@@ -67,9 +67,11 @@ public static class BridgeHost
         catch (Exception ex)
         {
             stderr.WriteLine(ex);
-            StdinStdoutTransport.Write(stdout, BridgeResponse.Failed(
+            var failure = BridgeResponse.Failed(
                 BridgeRequest.Unknown,
-                BridgeError.Create("BRIDGE_FATAL", ex.Message, "bridge.host")));
+                BridgeError.Create("BRIDGE_FATAL", ex.Message, "bridge.host"));
+            StdinStdoutTransport.Write(stdout, AttachCleanupFailures(failure,
+                ex.Data["CommonCleanupFailures"] as IReadOnlyList<CommonCleanupFailure> ?? []));
             return 1;
         }
     }

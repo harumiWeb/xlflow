@@ -16,19 +16,35 @@ operation. Stop normal workbook work immediately.
 
 ## Recovery Workflow
 
-1. Run `xlflow status --json` and inspect the recovery state, reason, prior
-   operation, and recorded Excel PID when present.
-2. For an xlflow-managed session, run `xlflow session stop --discard --json`.
-   This discards uncertain unsaved state; never replace it with a save.
-3. If the affected Excel PID remains, run `xlflow process cleanup <pid> --json`
-   and confirm that the result reports termination before clearing recovery.
-4. For an external user-owned session, do not close, discard, or save the
-   workbook automatically. Ask the user to close it in Excel without saving.
-5. After the recorded process has stopped, run `xlflow recovery clear --json`.
-   Leave the marker in place when verification fails.
-6. Use `xlflow recovery clear --force --json` only after manual Excel recovery is complete and the user explicitly accepts that it removes xlflow's marker without stopping VBA, closing Excel, discarding changes, or proving workbook safety.
-7. Run `xlflow status --json` again. Resume normal workbook work only when the
-   recovery-required state is clear.
+1. Inspect recovery metadata with `xlflow status --json` on Windows. From WSL,
+   use `xlflow status --wsl --json` for Windows recovery, even if individual
+   previous commands used `--wsl` without setting `XLFLOW_WSL=1`.
+2. If a common marker remains, do not first try session stop or process cleanup.
+   Keep quarantine intact and manually stop the affected Excel process and all
+   writers for this resource on both hosts. For an external user-owned session,
+   ask the user to close it without saving; do not discard it automatically.
+   Inspect the reported resource key/token and remove only confirmed orphan
+   owner files offline while all affected writers remain stopped. Never infer
+   ownership from another host's PID. Then continue at step 6.
+3. With no retained common marker, stop an xlflow-managed session with
+   `xlflow session stop --discard --json` (from WSL, add `--wsl`). Never save
+   uncertain unsaved state.
+4. If the affected PID remains, use `xlflow process cleanup <pid> --json`
+   (from WSL, add `--wsl`) only for that affected process and confirm termination.
+   Workbook admission protects this action only when a recovery record matches
+   the PID. Without a matching record, a common marker does not block it.
+5. For an external user-owned session, ask the user to close it in Excel without
+   saving. Do not close, discard, or save that workbook automatically.
+6. After the affected process has stopped and common orphan cleanup is complete,
+   run `xlflow recovery clear --json` on Windows or
+   `xlflow recovery clear --wsl --json` from WSL. Keep recovery metadata when
+   verification fails; a local WSL clear does not clear Windows metadata.
+7. Use `recovery clear --force` only after manual Excel recovery is complete and the
+   user explicitly accepts that it removes xlflow's marker without stopping VBA,
+   closing Excel, discarding changes, proving safety,
+   or bypass common markers. From WSL, add `--wsl` for Windows recovery.
+8. Verify with `xlflow status --json` on Windows or
+   `xlflow status --wsl --json` from WSL. Resume only when recovery is clear.
 
 ## Process Cleanup Boundaries
 
@@ -47,7 +63,9 @@ Re-orient after recovery: establish source authority again, start or attach a
 fresh session as appropriate, and repeat the normal proof loop. Do not assume
 that source, disk, or live workbook state survived the interrupted operation.
 
-While a common owner marker remains, `process cleanup <pid>` also fails closed.
+`process cleanup <pid>` acquires workbook/common admission only when a recovery
+record matches that PID. Without a matching record, a common owner marker does
+not block the process action; do not rely on it to protect unsaved work.
 Manually stop the recorded affected Excel process first, without removing the
 common quarantine. Only after all affected writers stop may confirmed orphan
 tokens be removed offline. Do not use another host's PID to infer token ownership.

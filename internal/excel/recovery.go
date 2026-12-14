@@ -21,6 +21,7 @@ type recoveryLease struct {
 }
 
 var anyExcelProcessRunningFunc = anyExcelProcessRunning
+var processRecoveryState = (*coordination.Lease).RecoveryState
 
 func (r Runner) recoveryManager() (*coordination.Manager, error) {
 	if r.Coordination != nil {
@@ -108,7 +109,7 @@ func (r Runner) acquireProcessRecoveryLeases(opts ProcessCleanupOptions) (result
 			}
 			return nil, newCoordinationSetupFailure("process cleanup", "coordination_acquire_failed", acquireErr)
 		}
-		state, stateErr := lease.RecoveryState()
+		state, stateErr := processRecoveryState(lease)
 		if stateErr != nil {
 			_ = lease.Release()
 			release()

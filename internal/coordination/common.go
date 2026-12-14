@@ -172,7 +172,7 @@ func tryCommon(namespace, key string, shared bool) (*CommonLease, error) {
 	if shared {
 		marker = filepath.Join(readers, token+".json")
 	}
-	file, err := os.OpenFile(marker, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	file, err := createCommonMarker(marker)
 	if errors.Is(err, os.ErrExist) {
 		return nil, &CommonBusyError{Marker: marker}
 	}

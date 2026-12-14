@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -665,6 +666,9 @@ func (r Runner) pushCanonicalForms(cfg config.Config, opts PushOptions, componen
 	if runErr != nil || code != output.ExitSuccess || prepared.Status != output.StatusOK {
 		return prepared, code, runErr
 	}
+	defer func() {
+		resultEnv.Warnings = appendEnvelopeObjects(resultEnv.Warnings, envelopeWarningMaps(prepared.Warnings))
+	}()
 	baseline, err := os.ReadFile(preparedPath)
 	if err != nil {
 		return output.Failure("push", output.Error{Code: "push_stage_failed", Message: fmt.Sprintf("read prepared workbook copy: %v", err), Source: "xlflow", Phase: "compile_canonical_forms"}), output.ExitEnvironment, nil
@@ -1078,6 +1082,9 @@ func (r Runner) formWriteWithCompiler(
 		prepared.Command = "form " + opts.Action
 		return prepared, code, runErr
 	}
+	defer func() {
+		resultEnv.Warnings = appendEnvelopeObjects(resultEnv.Warnings, envelopeWarningMaps(prepared.Warnings))
+	}()
 	baseline, err := os.ReadFile(preparedPath)
 	if err != nil {
 		return output.Failure("form "+opts.Action, output.Error{Code: "form_write_stage_failed", Message: fmt.Sprintf("read prepared workbook copy: %v", err), Source: "xlflow", Phase: "compile_form"}), output.ExitEnvironment, nil
@@ -1375,6 +1382,17 @@ func (r Runner) ProcessCleanup(opts ProcessCleanupOptions) (resultEnv output.Env
 	if opts.PID > 0 {
 		args["TargetPid"] = strconv.Itoa(opts.PID)
 	}
+	// Keep the manager until terminal rendering even when every recovery entry
+	// changed generation and its temporary lease was released during admission.
+	if runtime.GOOS == "windows" && r.Coordination == nil {
+		manager, err := r.recoveryManager()
+		if err != nil {
+			failure := newCoordinationSetupFailure("process cleanup", "coordination_init_failed", err)
+			return failure.env, failure.exitCode, nil
+		}
+		r.Coordination = manager
+	}
+	defer func() { appendCleanupWarnings(&resultEnv, r.Coordination.DrainCleanupWarnings()) }()
 	leases, failure := r.acquireProcessRecoveryLeases(opts)
 	if failure != nil {
 		failure.env.Command = "process cleanup"

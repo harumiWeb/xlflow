@@ -109,7 +109,11 @@ vocabularies of `resource_scope`, `operation_kind`, `parallel_safe`,
 fields. Version 3 adds the optional backend `selection` field and changes pull's
 default to dynamic auto selection. Command-level `requires_excel` describes the
 safest host requirement. Use the selected backend entry for the effective
-Excel requirement, using `default_backend` when no flag was supplied. The
+Excel requirement, using the execution target's `default_backend` when no flag was supplied.
+`capabilities` runs locally on WSL even with `XLFLOW_WSL=1`; its local file
+default and `requires_excel: false` do not describe a subsequent delegated push.
+A delegated push without `--backend` uses the Windows Excel default. Interpret
+requirements using the target/backend pair, not the local capabilities default. The
 `capabilities` command itself is included with ID and path `capabilities`.
 
 `requires_excel` is an advisory field. `build` reports `true` for its
@@ -192,7 +196,9 @@ lease-scoped recovery check and publication API.
 `form.new`, source rename, and source delete remain `resource_scope: none` and
 do not open or lock a workbook. Their later workbook application occurs through
 coordinated `push`. Under WSL the source-only steps remain local; workbook-backed
-UserForm commands are delegated and acquire the lock in the Windows CLI.
+UserForm commands delegate and acquire the Windows CLI lock only with `--wsl`
+or `XLFLOW_WSL=1`. Without opt-in they remain local and report that Windows
+Excel is required, without a Windows CLI lock or Windows probe.
 
 ## Canonical Workbook Identity
 
@@ -726,7 +732,11 @@ It holds the set through source discovery, transformation, artifact staging,
 validation, and atomic workbook replacement. It also acquires a non-waiting
 workbook lease for the mutation window, after the file-push safety gate (Office
 lock files, recorded sessions, and Windows-only open-workbook probes). Failure
-to acquire that lease releases all source leases before returning busy.
+to acquire that lease releases all source leases before returning: contention
+returns `workbook_busy`, while other acquisition failures (including permission
+errors) return `coordination_acquire_failed`. Windows create-new admission
+uses NT status to distinguish delete-pending/sharing contention from genuine
+access denial; Win32 Access Denied alone is never treated as busy.
 
 Global acquisition order is resource kind first (`workbook`, then
 `source_tree`) and LockID second. Release order is reversed. A future command
@@ -761,7 +771,10 @@ rollback releases, preserve the original acquisition code, and attach each
 remaining marker path separately. A successful publication stays successful with
 `coordination_cleanup_failed` warnings; the warning does not undo the write.
 Go library results expose cleanup warnings and CLI/bridge terminal envelopes
-render them after release. Known-PID process cleanup also requires common
-admission: while a common marker is retained, stop the affected Excel process
-manually before offline orphan-token cleanup. No cleanup route bypasses common
-quarantine or uses a foreign host PID to reclaim tokens.
+render them after release, including skipped recovery entries and warnings from
+bridge preparation before local compilation/import. Known-PID process cleanup
+acquires workbook/common admission only for matching recovery records. Without
+a matching record, a common marker does not block process termination. Do not
+rely on it to protect unsaved work. While recovering a retained marker, stop
+the affected Excel process manually before offline orphan-token cleanup. No
+workbook writer bypasses quarantine or uses a foreign host PID to reclaim tokens.

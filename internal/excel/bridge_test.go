@@ -574,7 +574,7 @@ func TestRunnerDotNetFormWriteCompilesBetweenPrepareAndImport(t *testing.T) {
 					if err := os.WriteFile(req.Args["PreparedWorkbookPath"], []byte("baseline workbook"), 0o600); err != nil {
 						t.Fatal(err)
 					}
-					return excelbridge.Response{Stdout: []byte(`{"protocol_version":1,"status":"ok","command":"form-write","logs":[]}`)}
+					return excelbridge.Response{Stdout: []byte(`{"protocol_version":1,"status":"ok","command":"form-write","logs":[],"warnings":[{"code":"coordination_cleanup_failed","marker":"form-prepare-reader.json"}]}`)}
 				case "import":
 					compiled, err := os.ReadFile(req.Args["CompiledWorkbookPath"])
 					if err != nil || string(compiled) != "compiled workbook" {
@@ -611,6 +611,10 @@ func TestRunnerDotNetFormWriteCompilesBetweenPrepareAndImport(t *testing.T) {
 	}
 	if strings.Join(phases, ",") != "prepare,import" {
 		t.Fatalf("bridge phases = %v", phases)
+	}
+	warnings, _ := json.Marshal(env.Warnings)
+	if !strings.Contains(string(warnings), "form-prepare-reader.json") {
+		t.Fatalf("prepare cleanup warning lost: %s", warnings)
 	}
 	formsPayload, ok := env.Forms.(map[string]interface{})
 	if !ok || formsPayload["action"] != "build" || formsPayload["name"] != "UserForm1" {

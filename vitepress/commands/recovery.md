@@ -98,8 +98,10 @@ remaining state.
 
 ## Other recovery paths
 
-When a common marker is retained, the xlflow actions below cannot acquire the
-resource, including known-PID `process cleanup`. Manually stop the affected
+When a common marker is retained, workbook-bound recovery cannot acquire the
+resource. Known-PID `process cleanup` acquires workbook/common admission only
+when a recovery record matches the PID. Without that record, the common marker
+does not block termination and does not protect unsaved work. Manually stop the affected
 Excel PID and all writers for that resource first; keep common quarantine in
 place until controlled offline token cleanup. Then use verified recovery.
 The actions below apply after that step, or when no common marker exists.
