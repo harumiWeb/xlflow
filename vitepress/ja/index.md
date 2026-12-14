@@ -8,6 +8,7 @@ VS Code、Git、AI エージェント向けの Excel VBA 開発環境です。VB
 - [VS Code で VBA を開発する](./vscode)
 - [AI エージェントで開発する](./ai-agent)
 - [インストールと初期設定](./installation)
+- [macOS の導入とファイル操作](./macos)
 - [トラブルシューティング](./troubleshooting)
 - [FAQ](./faq)
 
