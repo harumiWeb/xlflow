@@ -101,9 +101,11 @@ type ProbeResult struct {
 // Manager owns the filesystem namespace used for OS lock handles and
 // diagnostic ownership metadata.
 type Manager struct {
-	dir          string
-	pollInterval time.Duration
-	common       bool
+	cleanupMu     sync.Mutex
+	cleanupErrors []*CleanupError
+	dir           string
+	pollInterval  time.Duration
+	common        bool
 }
 
 // NewManager creates a manager rooted at stateDir. A single shared directory
@@ -151,6 +153,7 @@ func (m *Manager) Acquire(ctx context.Context, req AcquireRequest) (*Lease, erro
 			return nil, err
 		}
 		common, err = AcquireCommon(ctx, namespace, key, req.Shared, req.Wait)
+		m.recordCleanup(err)
 		var busy *CommonBusyError
 		if errors.As(err, &busy) {
 			return nil, &BusyError{Identity: req.Identity, ResourceScope: req.ResourceScope, CommonMarker: busy.Marker}
@@ -161,7 +164,12 @@ func (m *Manager) Acquire(ctx context.Context, req AcquireRequest) (*Lease, erro
 	}
 	lease, err := m.acquireLocal(ctx, req)
 	if err != nil {
-		return nil, errors.Join(err, common.Release())
+		if cleanupErr := common.Release(); cleanupErr != nil {
+			failure := &CleanupError{Marker: common.Marker, Cause: cleanupErr, During: err}
+			m.recordCleanup(failure)
+			return nil, failure
+		}
+		return nil, err
 	}
 	lease.common = common
 	return lease, nil
@@ -383,7 +391,10 @@ func (l *Lease) Release() error {
 	if l == nil {
 		return nil
 	}
-	l.once.Do(func() { l.err = errors.Join(l.release(), l.common.Release()) })
+	l.once.Do(func() {
+		l.err = errors.Join(l.release(), l.common.Release())
+		l.manager.recordCleanup(l.err)
+	})
 	return l.err
 }
 

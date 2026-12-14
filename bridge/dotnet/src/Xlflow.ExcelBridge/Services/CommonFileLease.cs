@@ -1,14 +1,17 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Win32.SafeHandles;
 using Xlflow.ExcelBridge.Contract;
 
 namespace Xlflow.ExcelBridge.Services;
 
 // Atomic create-new markers are shared by Windows and DrvFS. Native Windows
 // byte-range locks and Linux flock do not exclude each other on that boundary.
-internal sealed class CommonFileLease : IDisposable
+internal sealed partial class CommonFileLease : IDisposable
 {
     private static readonly string[] WorkbookFields = ["WorkbookPath", "BaseWorkbookPath", "OutputWorkbookPath", "SaveAsPath"];
     private static readonly string[] SourceFields = ["ModulesDir", "ClassesDir", "FormsDir", "WorkbookDir"];
@@ -21,6 +24,7 @@ internal sealed class CommonFileLease : IDisposable
     private bool _borrowed;
     private bool _disposed;
     private bool _retained;
+    internal Action<string> RemoveMarker { get; init; } = File.Delete;
 
     internal static string ResourceKey(string scope, string relative)
     {
@@ -67,11 +71,15 @@ internal sealed class CommonFileLease : IDisposable
                 file.Write(owner);
             }
         }
-        catch
+        catch (Exception original)
         {
             // Only this create-new caller owns this marker, including when
             // publication of the diagnostic JSON failed midway.
-            File.Delete(marker);
+            try { File.Delete(marker); }
+            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException)
+            {
+                throw new CommonAcquisitionException(original, [new(marker, cleanup.Message)]);
+            }
             throw;
         }
         try
@@ -83,9 +91,13 @@ internal sealed class CommonFileLease : IDisposable
 
             return lease;
         }
-        catch
+        catch (Exception original)
         {
-            lease.Dispose();
+            try { lease.Dispose(); }
+            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException or JsonException)
+            {
+                throw new CommonAcquisitionException(original, [new(marker, cleanup.Message)]);
+            }
             throw;
         }
     }
@@ -100,22 +112,64 @@ internal sealed class CommonFileLease : IDisposable
     private static string CanonicalPath(string value)
     {
         var full = Path.GetFullPath(value);
-        var volume = Path.GetPathRoot(full) ?? throw new IOException("Missing common coordination volume.");
-        var current = volume;
-        foreach (var component in full[volume.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        var tail = new Stack<string>();
+        var candidate = full;
+        while (true)
         {
-            current = Path.Combine(current, component);
-            if (File.Exists(current) || Directory.Exists(current))
+            using var handle = OpenPath(candidate, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero);
+            if (!handle.IsInvalid)
             {
-                FileSystemInfo info = Directory.Exists(current) ? new DirectoryInfo(current) : new FileInfo(current);
-                var target = info.ResolveLinkTarget(true);
-                if (target is not null)
+                var final = FinalPath(handle);
+                foreach (var component in tail)
                 {
-                    current = target.FullName;
+                    final = Path.Combine(final, component);
                 }
+                return Path.GetFullPath(final);
             }
+            var error = Marshal.GetLastPInvokeError();
+            if (error is not (2 or 3))
+            {
+                throw new IOException("Could not resolve common coordination final path: " + candidate, new Win32Exception(error));
+            }
+
+            var parent = Path.GetDirectoryName(candidate);
+            if (string.IsNullOrEmpty(parent))
+            {
+                throw new IOException("Could not resolve common coordination volume: " + full);
+            }
+
+            tail.Push(Path.GetFileName(candidate));
+            candidate = parent;
         }
-        return current;
+    }
+
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+    private static partial SafeFileHandle OpenPath(string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", SetLastError = true)]
+    private static unsafe partial uint GetFinalPath(SafeFileHandle handle, char* buffer, uint length, uint flags);
+
+    private static unsafe string FinalPath(SafeFileHandle handle)
+    {
+        var buffer = new char[512];
+        while (true)
+        {
+            uint length;
+            fixed (char* pointer = buffer) { length = GetFinalPath(handle, pointer, (uint)buffer.Length, 0); }
+            if (length == 0)
+            {
+                throw new IOException("Could not resolve common coordination final path", new Win32Exception(Marshal.GetLastPInvokeError()));
+            }
+
+            if (length >= buffer.Length) { buffer = new char[length + 1]; continue; }
+            var path = new string(buffer, 0, (int)length);
+            if (path.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase))
+            {
+                return @"\\" + path[8..];
+            }
+
+            return path.StartsWith(@"\\?\", StringComparison.OrdinalIgnoreCase) ? path[4..] : path;
+        }
     }
 
     internal static CommonFileLease AcquirePath(string value, string scope, bool shared, IReadOnlyList<CommonFileLease> grants)
@@ -143,7 +197,7 @@ internal sealed class CommonFileLease : IDisposable
             }
 
             using var owner = JsonDocument.Parse(File.ReadAllText(expected));
-            if (owner.RootElement.GetProperty("token").GetString() != grant.Token || owner.RootElement.GetProperty("key").GetString() != key)
+            if (!OwnerMatches(owner.RootElement, grant.Token, key))
             {
                 throw new IOException("Common coordination borrow grant does not match its owner.");
             }
@@ -152,6 +206,11 @@ internal sealed class CommonFileLease : IDisposable
         }
         try { return AcquireAt(stateRoot, key, shared); }
         catch (CommonLeaseBusyException ex) { throw new CommonLeaseBusyException(ex.Marker, ex, scope); }
+        catch (CommonAcquisitionException ex) when (ex.InnerException is CommonLeaseBusyException)
+        {
+            var busy = (CommonLeaseBusyException)ex.InnerException;
+            throw new CommonAcquisitionException(new CommonLeaseBusyException(busy.Marker, busy, scope), ex.CleanupFailures);
+        }
     }
 
     internal static CommonLeaseSet ForRequest(BridgeRequest request)
@@ -166,7 +225,9 @@ internal sealed class CommonFileLease : IDisposable
         {
             var rawGrants = BridgePayload.GetString(request.Payload, "CommonWorkbookLeases");
             var grants = string.IsNullOrEmpty(rawGrants) ? [] : JsonSerializer.Deserialize<CommonFileLease[]>(rawGrants) ?? [];
-            var workbooks = WorkbookFields
+            var observer = request.Command.Equals("session", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(BridgePayload.GetString(request.Payload, "Action"), "status", StringComparison.OrdinalIgnoreCase);
+            var workbooks = (observer ? [] : WorkbookFields)
                 .Select(key => BridgePayload.GetString(request.Payload, key)).Where(value => !string.IsNullOrWhiteSpace(value))
                 .Select(value => CanonicalPath(value!)).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
             foreach (var workbook in workbooks)
@@ -202,7 +263,10 @@ internal sealed class CommonFileLease : IDisposable
             }
             return leases;
         }
-        catch { leases.Dispose(); throw; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            throw leases.Rollback(ex);
+        }
     }
 
     internal void Retain()
@@ -221,14 +285,19 @@ internal sealed class CommonFileLease : IDisposable
         }
 
         using var owner = JsonDocument.Parse(File.ReadAllText(Marker));
-        if (owner.RootElement.GetProperty("token").GetString() != Token || owner.RootElement.GetProperty("key").GetString() != Key)
+        if (!OwnerMatches(owner.RootElement, Token, Key))
         {
             throw new IOException("Common coordination owner changed; refusing foreign-token cleanup.");
         }
 
-        File.Delete(Marker);
+        RemoveMarker(Marker);
         _disposed = true;
     }
+
+    private static bool OwnerMatches(JsonElement owner, string token, string key) =>
+        owner.ValueKind == JsonValueKind.Object &&
+        owner.TryGetProperty("token", out var recordedToken) && recordedToken.ValueKind == JsonValueKind.String && recordedToken.GetString() == token &&
+        owner.TryGetProperty("key", out var recordedKey) && recordedKey.ValueKind == JsonValueKind.String && recordedKey.GetString() == key;
 }
 
 internal sealed class CommonLeaseBusyException(string marker, Exception? inner = null, string scope = "workbook")
@@ -250,18 +319,41 @@ internal sealed class CommonLeaseSet : IDisposable
             lease.Retain();
         }
     }
-    public void Dispose()
+    internal CommonAcquisitionException Rollback(Exception original) => new(original, ReleaseFailures());
+
+    internal IReadOnlyList<CommonCleanupFailure> ReleaseFailures()
     {
-        List<Exception> errors = [];
+        List<CommonCleanupFailure> errors = [];
         for (var index = _leases.Count - 1; index >= 0; index--)
         {
             try { _leases[index].Dispose(); }
-            catch (IOException ex) { errors.Add(ex); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                errors.Add(new CommonCleanupFailure(_leases[index].Marker, ex.Message));
+            }
         }
         _leases.Clear();
-        if (errors.Count != 0)
+        return errors;
+    }
+
+    public void Dispose()
+    {
+        var failures = ReleaseFailures();
+        if (failures.Count != 0)
         {
-            throw new AggregateException(errors);
+            throw new IOException("Common coordination cleanup failed: " + string.Join("; ", failures.Select(failure => failure.Marker + ": " + failure.Error)));
         }
     }
+}
+
+internal sealed record CommonCleanupFailure(string Marker, string Error);
+
+internal sealed class CommonAcquisitionException(Exception original, IReadOnlyList<CommonCleanupFailure> cleanup)
+    : IOException(original.Message, original)
+{
+    internal string Code { get; } = original is CommonAcquisitionException prior ? prior.Code
+        : original is CommonLeaseBusyException { Scope: "source_tree" } ? "source_tree_busy"
+        : original is CommonLeaseBusyException ? "workbook_busy" : "coordination_acquire_failed";
+    internal IReadOnlyList<CommonCleanupFailure> CleanupFailures { get; } = original is CommonAcquisitionException priorFailure
+        ? priorFailure.CleanupFailures.Concat(cleanup).ToArray() : cleanup;
 }

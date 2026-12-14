@@ -20,11 +20,22 @@ UNC・`\\wsl$`・network/mapped drive・独自のDrvFS alias・確認できな�
 同一になるとは保証しません。Go/.NETのUnicode表の相違による別keyを避けるため、
 大小文字のある非ASCII文字は安全側に失敗します。日本語など大小文字のない名前は利用できます。
 
+WindowsのSUBST・junctionは最終DOS volumeへ解決してからnamespaceを選びます。
+未作成の出力も既存の祖先から解決します。DrvFSのsubtree bindはドライブルートの
+mappingではないため拒否します。
+
 ## 並行実行と復旧
 
 原子的なcreate-new reader/writer markerで共有／排他leaseを取得します。
 source rootは祖先にshared intentを持ち、独立した資源や互換性のあるreaderは並行実行できます。
 busyエラーは確認対象のmarkerまたはreader directoryを示します。
+
+`session status`は並行観測を維持します。ローカルLinux/WSLの`status`では、
+未確認のWindows sessionと保存状態をunknownにします。`XLFLOW_WSL=1`設定中も、
+ローカル確認には`doctor --wsl=false`を使ってください。
+owner tokenの解除に失敗すると`coordination_cleanup_failed`で残存markerを通知します。
+完了したpublicationは成功のまま保持します。markerが次のwriterを拒否する場合があるため、
+再試行の前にwarningを確認してください。
 
 正常終了・cancelでは所有者自身のtokenだけを解放します。異常終了やExcel cleanup不明時には
 markerが残り、新しい書込みを拒否します。tokenに有効期限はなく、host PIDによる自動回収も
@@ -41,3 +52,8 @@ cleanup後にwriterを再開します。共通markerのcleanupとExcel quarantin
 
 この仕組みは、対応する共有パス上の更新済みxlflow writer間の排他です。
 任意のnetwork filesystemでの分散lockや、外部editorの編集を防ぐ仕組みではありません。
+
+共通owner marker保持中は`process cleanup <pid>`も安全側に拒否します。
+共通quarantineを残したまま、記録された対象Excelプロセスをまず手動で停止してください。
+両ホストの対象writerがすべて停止した後だけ、確認した孤立tokenをofflineで除去できます。
+別ホストのPIDからtokenの所有権を推定してはいけません。

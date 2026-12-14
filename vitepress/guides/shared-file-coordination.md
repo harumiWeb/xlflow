@@ -21,11 +21,22 @@ volume-mount aliases are not claimed equivalent. Non-ASCII characters with case
 variants fail safely to avoid Go/.NET Unicode-table disagreement; uncased names
 such as Japanese text remain supported.
 
+Windows SUBST and junction paths resolve through the final DOS volume before
+selecting the namespace, including missing output paths through their existing
+ancestors. A DrvFS subtree bind is not a drive-root mapping and is rejected.
+
 ## Concurrency and recovery
 
 Atomic create-new reader/writer markers coordinate shared/exclusive admission.
 Source roots retain shared ancestor intents. Independent resources and compatible
 readers remain concurrent. Busy failures identify the marker or reader directory.
+
+`session status` remains a parallel observer. Local Linux/WSL `status` leaves
+unprobed Windows session and saved-state values unknown. Use
+`doctor --wsl=false` for local checks even when `XLFLOW_WSL=1` is set.
+If owner-token release fails, `coordination_cleanup_failed` identifies the
+remaining marker; a completed publication stays successful. Inspect the warning
+before retrying, because the retained marker can block later writers.
 
 Completion and cancellation release only the owner's tokens. A crash or uncertain
 Excel result leaves markers that block new writes. Tokens never expire and are
@@ -42,3 +53,8 @@ Excel quarantine: then use verified `xlflow recovery clear` on Windows or
 
 This coordinates upgraded xlflow writers on supported shared paths. It does not
 provide arbitrary network distributed locking or stop external editors.
+
+While a common owner marker remains, `process cleanup <pid>` also fails closed.
+Manually stop the recorded affected Excel process first, without removing the
+common quarantine. Only after all affected writers stop may confirmed orphan
+tokens be removed offline. Do not use another host's PID to infer token ownership.

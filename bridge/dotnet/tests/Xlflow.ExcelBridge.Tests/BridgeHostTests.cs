@@ -9,6 +9,63 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class BridgeHostTests
 {
     [Fact]
+    public void PublishedSuccessSurvivesCleanupFailureAndReportsMarker()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-release-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        string? marker = null;
+        try
+        {
+            var path = Path.Combine(directory, "Book.xlsm");
+            var request = new BridgeRequest { Command = "new", Payload = JsonSerializer.SerializeToElement(new { WorkbookPath = path }) };
+            var registry = CommandRegistry.Create(probeExcel: null, newService: new FakeNewService((req, _) =>
+            {
+                var key = CommonFileLease.ResourceKey("workbook", path[3..]);
+                marker = Path.Combine(Path.GetPathRoot(path)!, ".xlflow-coordination-v1", key, "writer.json");
+                // Simulate failed ownership verification at release without deleting another token.
+                File.WriteAllText(marker, "{\"token\":\"foreign\",\"key\":\"foreign\"}");
+                return BridgeResponse.Ok(req, new Dictionary<string, object?> { ["publication"] = new { published = true } });
+            }));
+            using var stdin = new StringReader(JsonSerializer.Serialize(request));
+            using var stdout = new StringWriter();
+            using var stderr = new StringWriter();
+            Assert.Equal(0, BridgeHost.Run([], stdin, stdout, stderr, registry));
+            using var response = JsonDocument.Parse(stdout.ToString());
+            Assert.True(response.RootElement.GetProperty("publication").GetProperty("published").GetBoolean());
+            var warning = Assert.Single(response.RootElement.GetProperty("warnings").EnumerateArray());
+            Assert.Equal("coordination_cleanup_failed", warning.GetProperty("code").GetString());
+            Assert.Equal(marker, warning.GetProperty("marker").GetString());
+            Assert.True(File.Exists(marker));
+        }
+        finally
+        {
+            if (marker is not null)
+            {
+                File.Delete(marker); // Controlled offline cleanup of this test's simulated token.
+            }
+
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public void HandlerIOExceptionWithoutLeasesIsFatalRatherThanAcquisitionFailure()
+    {
+        using var stdin = new StringReader("{\"protocol_version\":1,\"command\":\"doctor\",\"payload\":{}}");
+        using var stdout = new StringWriter();
+        using var stderr = new StringWriter();
+        var registry = CommandRegistry.Create(() => throw new IOException("handler failure"));
+        Assert.Equal(1, BridgeHost.Run([], stdin, stdout, stderr, registry));
+        using var response = JsonDocument.Parse(stdout.ToString());
+        Assert.Equal("BRIDGE_FATAL", response.RootElement.GetProperty("error").GetProperty("code").GetString());
+    }
+
+    [Fact]
     public void VersionJsonWritesBridgeInfo()
     {
         using var stdout = new StringWriter();

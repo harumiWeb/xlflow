@@ -2327,7 +2327,7 @@ func (a *app) pullCommand() *cobra.Command {
 					if a.wait {
 						pullCtx, stopSignal = signal.NotifyContext(pullCtx, os.Interrupt)
 					}
-					env, code, err = a.pullFromFile(pullCtx, cfg, selection.Mode == "explicit")
+					env, code, err = a.pullFromFile(pullCtx, cfg, true)
 					stopSignal()
 				} else {
 					err = a.withExcelProgress("Exporting VBA source", commandOpts, func() error {
@@ -2460,6 +2460,12 @@ func (a *app) pullFromFile(ctx context.Context, cfg config.Config, warnMatchingS
 		unsupported := workbookformat.UnsupportedError{Capability: "pull --backend file", Extension: filepath.Ext(workbookPath)}
 		return output.Envelope{}, output.ExitConfig, a.writeUnsupportedWorkbookFormat("pull", unsupported)
 	}
+	// Inspect only local metadata before touching the source tree. A recorded
+	// Windows session can contain unsaved changes that local file reads cannot see.
+	sessionWarning := output.Envelope{}
+	if warnMatchingSession {
+		a.attachFilePullSessionWarning(&sessionWarning, workbookPath)
+	}
 	manager, err := a.coordinationManager()
 	if err != nil {
 		return output.Envelope{}, output.ExitEnvironment, a.writeFailure("pull", output.ExitEnvironment, "coordination_init_failed", err)
@@ -2473,6 +2479,7 @@ func (a *app) pullFromFile(ctx context.Context, cfg config.Config, warnMatchingS
 		return output.Envelope{}, filePullExitCode(err), a.writeFailure("pull", filePullExitCode(err), filePullErrorCode(err), err)
 	}
 	env := output.New("pull")
+	env.Warnings = sessionWarning.Warnings
 	env.Workbook = map[string]any{
 		"path": displayPath(a.cwd, workbookPath), "session": false, "session_mode": "none",
 		"session_requested": false, "dirty": false, "needs_save": false,
@@ -2490,9 +2497,6 @@ func (a *app) pullFromFile(ctx context.Context, cfg config.Config, warnMatchingS
 	env.Session = map[string]any{"active": false, "mode": "none", "source_of_truth": "saved_workbook"}
 	componentCount := result.Modules.Standard + result.Modules.Class + result.Modules.Document + result.Modules.Form
 	env.Logs = append(env.Logs, fmt.Sprintf("extracted %d VBA component(s) from saved workbook", componentCount))
-	if warnMatchingSession {
-		a.attachFilePullSessionWarning(&env, workbookPath)
-	}
 	return env, output.ExitSuccess, nil
 }
 
@@ -2523,6 +2527,10 @@ func (a *app) attachFilePullSessionWarning(env *output.Envelope, workbookPath st
 		return
 	}
 	if !found {
+		return
+	}
+	if hostOS() == "linux" && (strings.HasPrefix(metadata.WorkbookPath, `\\`) || (len(metadata.WorkbookPath) >= 3 && metadata.WorkbookPath[1] == ':')) {
+		env.Warnings = append(anySlice(env.Warnings), map[string]any{"code": "file_pull_live_session_ignored", "message": "A Windows session record exists and was not probed; saved-file pull ignores potentially unsaved Excel/VBE state. Use --wsl with the matching session for live changes."})
 		return
 	}
 	match, identityErr := coordination.SameFileIdentity(a.cwd, metadata.WorkbookPath, workbookPath)
@@ -4574,7 +4582,7 @@ func (a *app) statusCommand() *cobra.Command {
 			if sourceOfTruth, ok := sessionState["source_of_truth"]; ok {
 				statePayload["source_of_truth"] = sourceOfTruth
 			}
-			if boolValueForCLI(sessionState, "recovery_required") {
+			if boolValueForCLI(sessionState, "unprobed") || boolValueForCLI(sessionState, "recovery_required") {
 				statePayload["workbook_saved"] = nil
 			} else if boolValueForCLI(sessionState, "active") {
 				statePayload["workbook_saved"] = !boolValueForCLI(sessionState, "save_required")
@@ -4737,7 +4745,12 @@ func (a *app) buildStatusSession(cfg config.Config, workbookPath string) map[str
 		"workbook_open":        false,
 		"metadata":             nil,
 	}
-	if runtime.GOOS != "windows" {
+	if hostOS() != "windows" {
+		session["unprobed"] = true
+		for _, field := range []string{"active", "dirty", "save_required", "live_newer_than_disk", "running", "workbook_open"} {
+			session[field] = nil
+		}
+		session["source_of_truth"] = "unprobed"
 		return session
 	}
 	status, ok := a.inspectSessionStatus(cfg)
@@ -9073,8 +9086,13 @@ func (a *app) addPreflightWaiverWarnings(env *output.Envelope) {
 }
 
 func (a *app) addConfigWarnings(env *output.Envelope) {
-	if env == nil || len(a.configWarnings) == 0 {
+	if env == nil {
 		return
+	}
+	// Terminal results must expose cleanup failures before serialization.
+	a.activeLeases.Release()
+	if a.coordination != nil {
+		env.Warnings = mergeWarningsUnique(env.Warnings, a.coordination.DrainCleanupWarnings())
 	}
 	warnings := anySlice(env.Warnings)
 	for _, warning := range a.configWarnings {

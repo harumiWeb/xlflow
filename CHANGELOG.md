@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Shared-file coordination now resolves SUBST paths to the same final volume in Go and .NET, preserves parallel session status, and reports failed marker cleanup without hiding successful publication. Local status marks Windows session state as unprobed; recovery guidance keeps retained common quarantine in place until manual process shutdown and offline token inspection.
+
 ### Breaking Change
 
 - Upgraded Windows/WSL CLIs and the .NET bridge now coordinate shared workbook/source writes through volume-root common owner markers, in addition to native leases. Upgrade both CLIs and the bridge together; older concurrent writers are unsupported. Namespace permission errors, unsupported shared mappings and non-ASCII case aliases fail safely. Crash/uncertain tokens require deliberate offline recovery; host PIDs or timeouts never reclaim another owner's token. See the shared-file coordination guide and ADR-0080.

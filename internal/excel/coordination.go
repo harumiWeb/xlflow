@@ -213,7 +213,7 @@ func tasklistRows(out []byte) ([][]string, error) {
 	}
 }
 
-func (r Runner) acquireBridgeCoordination(commandName string, args map[string]string, descriptor coordination.Descriptor) (*coordination.Lease, bool, *coordinationFailure) {
+func (r Runner) acquireBridgeCoordination(commandName string, args map[string]string, descriptor coordination.Descriptor) (resultLease *coordination.Lease, resultOwned bool, resultFailure *coordinationFailure) {
 	policy := descriptor.Policy
 	if runtime.GOOS != "windows" || !runnerRequiresWorkbookLease(policy) {
 		return nil, false, nil
@@ -255,6 +255,11 @@ func (r Runner) acquireBridgeCoordination(commandName string, args map[string]st
 			return nil, false, newCoordinationSetupFailure(commandName, "coordination_init_failed", err)
 		}
 	}
+	defer func() {
+		if resultFailure != nil {
+			appendCleanupWarnings(&resultFailure.env, manager.DrainCleanupWarnings())
+		}
+	}()
 	lease, err := manager.Acquire(context.Background(), coordination.AcquireRequest{
 		Identity:      identity,
 		Command:       descriptor.ID,

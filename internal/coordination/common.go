@@ -87,7 +87,7 @@ func commonLocation(identity ResourceIdentity, scope ResourceScope) (string, str
 }
 
 func commonLinuxLocation(canonical string, body []byte, scope ResourceScope) (string, string, error) {
-	var mount, source, filesystem, options string
+	var mount, mountRoot, source, filesystem, options string
 	for _, line := range strings.Split(string(body), "\n") {
 		parts := strings.SplitN(line, " - ", 2)
 		if len(parts) != 2 {
@@ -100,6 +100,7 @@ func commonLinuxLocation(canonical string, body []byte, scope ResourceScope) (st
 		candidate := unescapeMountPath(before[4])
 		if (canonical == candidate || strings.HasPrefix(canonical, strings.TrimSuffix(candidate, "/")+"/")) && len(candidate) > len(mount) {
 			mount, source, filesystem, options = candidate, unescapeMountPath(after[1]), after[0], after[2]
+			mountRoot = unescapeMountPath(before[3])
 		}
 	}
 	switch filesystem {
@@ -112,7 +113,7 @@ func commonLinuxLocation(canonical string, body []byte, scope ResourceScope) (st
 	if filesystem == "9p" && !strings.Contains(options, "aname=drvfs") {
 		return "", "", fmt.Errorf("unverified shared filesystem for common coordination: %s", canonical)
 	}
-	if len(mount) != len("/mnt/c") || !strings.HasPrefix(mount, "/mnt/") || mount[5] < 'a' || mount[5] > 'z' ||
+	if mountRoot != "/" || len(mount) != len("/mnt/c") || !strings.HasPrefix(mount, "/mnt/") || mount[5] < 'a' || mount[5] > 'z' ||
 		!strings.EqualFold(source, mount[5:]+`:\`) {
 		return "", "", fmt.Errorf("common coordination requires a verified /mnt/<drive> root mount; unsupported alias: %s", canonical)
 	}
@@ -185,7 +186,10 @@ func tryCommon(namespace, key string, shared bool) (*CommonLease, error) {
 	if err := errors.Join(writeErr, closeErr); err != nil {
 		// This process created the marker, and no successor can enter until
 		// it is removed. Do not infer ownership from foreign or partial JSON.
-		return nil, errors.Join(err, os.Remove(marker))
+		if cleanupErr := removeCommonMarker(marker); cleanupErr != nil {
+			return nil, &CleanupError{Marker: marker, Cause: cleanupErr, During: err}
+		}
+		return nil, err
 	}
 	var checkErr error
 	if shared {
@@ -203,7 +207,10 @@ func tryCommon(namespace, key string, shared bool) (*CommonLease, error) {
 		}
 	}
 	if checkErr != nil {
-		return nil, errors.Join(checkErr, lease.Release())
+		if cleanupErr := lease.Release(); cleanupErr != nil {
+			return nil, &CleanupError{Marker: marker, Cause: cleanupErr, During: checkErr}
+		}
+		return nil, checkErr
 	}
 	return lease, nil
 }
@@ -232,12 +239,16 @@ func (l *CommonLease) Release() error {
 			err = errors.New("common coordination ownership changed; refusing foreign-token cleanup")
 		}
 		if err == nil {
-			err = os.Remove(l.Marker)
+			err = removeCommonMarker(l.Marker)
 		}
-		l.err = err
+		if err != nil {
+			l.err = &CleanupError{Marker: l.Marker, Cause: err}
+		}
 	})
 	return l.err
 }
+
+var removeCommonMarker = os.Remove
 
 func (l *Lease) CommonGrant() string {
 	if l == nil || l.common == nil {
@@ -245,6 +256,13 @@ func (l *Lease) CommonGrant() string {
 	}
 	body, _ := json.Marshal(l.common)
 	return string(body)
+}
+
+func (l *Lease) CommonMarker() string {
+	if l == nil || l.common == nil {
+		return ""
+	}
+	return l.common.Marker
 }
 
 func (l *Lease) RetainCommon() {

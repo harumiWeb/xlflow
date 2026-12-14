@@ -216,7 +216,10 @@ func (a *app) coordinationTargets(cmd *cobra.Command, args []string, commandID c
 		} else {
 			template = workbookArgPath(a.cwd, template)
 		}
-		return []string{configured, template, workbookArgPath(a.cwd, out)}, true
+		if blank, _ := cmd.Flags().GetBool("blank"); blank {
+			return []string{workbookArgPath(a.cwd, out)}, true
+		}
+		return []string{template, workbookArgPath(a.cwd, out)}, true
 	case "run":
 		cfg, ok := a.coordinationConfig()
 		if !ok {
@@ -282,7 +285,7 @@ func (a *app) acquireWorkbookCoordination(ctx context.Context, commandID coordin
 		return nil, nil, a.writeFailure(string(commandID), output.ExitEnvironment, coordination.MissingPolicyCode, err)
 	}
 	policy := descriptor.Policy
-	if (runtime.GOOS != "windows" && commandID != "pack") || !requiresWorkbookLease(policy) {
+	if (runtime.GOOS != "windows" && commandID != "pack" && commandID != "rollback" && commandID != "recovery.clear") || !requiresWorkbookLease(policy) {
 		return coordination.NewLeaseSet(), func() {}, nil
 	}
 	if ctx == nil {

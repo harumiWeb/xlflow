@@ -8165,6 +8165,18 @@ func TestStatusJSONSessionFieldShape(t *testing.T) {
 	if got.Session == nil {
 		t.Fatal("expected session in JSON envelope")
 	}
+	if hostOS() != "windows" {
+		if got.Session["unprobed"] != true {
+			t.Fatal("local session must be explicitly unprobed")
+		}
+		for _, field := range []string{"running", "workbook_open", "metadata"} {
+			value, exists := got.Session[field]
+			if !exists || value != nil {
+				t.Fatalf("unprobed session.%s must be present and null: %#v", field, got.Session)
+			}
+		}
+		return
+	}
 
 	if got.Session["running"] == nil {
 		t.Fatal("expected session.running in status JSON (must match session status contract)")

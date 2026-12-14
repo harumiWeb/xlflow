@@ -48,12 +48,10 @@ public static class BridgeHost
 
             BridgeResponse response;
             try { response = HandleCoordinated(request, handler, stderr); }
-            catch (IOException ex)
+            catch (CommonAcquisitionException ex)
             {
-                var code = ex is CommonLeaseBusyException { Scope: "source_tree" } ? "source_tree_busy"
-                    : ex is CommonLeaseBusyException ? "workbook_busy" : "coordination_acquire_failed";
-                StdinStdoutTransport.Write(stdout, BridgeResponse.Failed(request,
-                    BridgeError.Create(code, ex.Message, "coordination.acquire")));
+                var failure = BridgeResponse.Failed(request, BridgeError.Create(ex.Code, ex.Message, "coordination.acquire"));
+                StdinStdoutTransport.Write(stdout, AttachCleanupFailures(failure, ex.CleanupFailures));
                 return 3;
             }
             StdinStdoutTransport.Write(stdout, response);
@@ -86,7 +84,7 @@ public static class BridgeHost
         {
             stderr.WriteLine(ex);
             commonLeases.Retain();
-            return BridgeResponse.Failed(request, BridgeError.Create("BRIDGE_FATAL", ex.Message, "bridge.host")) with
+            response = BridgeResponse.Failed(request, BridgeError.Create("BRIDGE_FATAL", ex.Message, "bridge.host")) with
             {
                 Recovery = new BridgeRecovery { Required = true, Reason = "bridge_failure", Operation = request.Command, CleanupConfirmed = false }
             };
@@ -96,6 +94,33 @@ public static class BridgeHost
             commonLeases.Retain();
         }
 
-        return response;
+        return AttachCleanupFailures(response, commonLeases.ReleaseFailures());
+    }
+
+    private static BridgeResponse AttachCleanupFailures(BridgeResponse response, IReadOnlyList<CommonCleanupFailure> failures)
+    {
+        if (failures.Count == 0)
+        {
+            return response;
+        }
+
+        var extensions = new Dictionary<string, object?>(response.Extensions);
+        var warnings = new List<object>();
+        if (extensions.TryGetValue("warnings", out var existing))
+        {
+            var json = JsonSerializer.SerializeToElement(existing);
+            if (json.ValueKind == JsonValueKind.Array)
+            {
+                warnings.AddRange(json.EnumerateArray().Select(item => (object)item.Clone()));
+            }
+        }
+        warnings.AddRange(failures.Select(failure => (object)new Dictionary<string, object?>
+        {
+            ["code"] = "coordination_cleanup_failed",
+            ["marker"] = failure.Marker,
+            ["message"] = "Could not release common coordination marker: " + failure.Marker + ": " + failure.Error
+        }));
+        extensions["warnings"] = warnings;
+        return response with { Extensions = extensions };
     }
 }

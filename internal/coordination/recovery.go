@@ -49,9 +49,10 @@ type RecoveryPublication struct {
 }
 
 type RecoveryState struct {
-	Required bool
-	Invalid  bool
-	Metadata *RecoveryMetadata
+	CommonMarker string
+	Required     bool
+	Invalid      bool
+	Metadata     *RecoveryMetadata
 }
 
 func (s RecoveryState) Reason() string {
@@ -72,6 +73,9 @@ func RecoveryDetails(identity WorkbookIdentity, state RecoveryState) map[string]
 		"wait_will_resolve": false,
 		"recovery_actions":  RecoveryActions(state),
 	}
+	if state.CommonMarker != "" {
+		details["common_marker"] = state.CommonMarker
+	}
 	if metadata := state.Metadata; metadata != nil {
 		details["operation"] = metadata.Operation
 		details["recorded_at"] = metadata.RecordedAt.UTC().Format(time.RFC3339Nano)
@@ -89,6 +93,9 @@ func RecoveryDetails(identity WorkbookIdentity, state RecoveryState) map[string]
 }
 
 func RecoveryActions(state RecoveryState) []string {
+	if state.CommonMarker != "" {
+		return []string{"manually stop the affected Excel PID and all writers for this resource on both hosts", "inspect and remove only confirmed orphan owner tokens offline: " + state.CommonMarker, "then run xlflow recovery clear (from WSL, --wsl); --force never bypasses common markers"}
+	}
 	actions := make([]string, 0, 3)
 	if metadata := state.Metadata; metadata != nil {
 		if strings.EqualFold(metadata.Session.Owner, "external") {
@@ -212,6 +219,11 @@ func (l *Lease) RecoveryState() (RecoveryState, error) {
 		state, err = l.manager.readRecovery(l.identity)
 		return err
 	})
+	// A marker owned by this temporary inspection lease is released normally;
+	// it is not retained quarantine requiring manual process termination.
+	if l.common != nil && !l.common.retained && state.CommonMarker == l.common.Marker {
+		state.CommonMarker = ""
+	}
 	return state, err
 }
 
@@ -308,7 +320,26 @@ func (m *Manager) recoveryPath(identity WorkbookIdentity) string {
 	return filepath.Join(m.dir, identity.LockID+recoveryFileSuffix)
 }
 
-func (m *Manager) readRecovery(identity WorkbookIdentity) (RecoveryState, error) {
+func (m *Manager) readRecovery(identity WorkbookIdentity) (state RecoveryState, resultErr error) {
+	defer func() {
+		if resultErr != nil || !state.Required || !m.common {
+			return
+		}
+		namespace, key, err := commonLocation(identity, ResourceWorkbook)
+		if err != nil {
+			resultErr = err
+			return
+		}
+		if namespace == "" {
+			return
+		}
+		marker := filepath.Join(namespace, key, "writer.json")
+		if _, err := os.Lstat(marker); err == nil {
+			state.CommonMarker = marker
+		} else if !errors.Is(err, os.ErrNotExist) {
+			resultErr = err
+		}
+	}()
 	data, err := os.ReadFile(m.recoveryPath(identity))
 	if errors.Is(err, os.ErrNotExist) {
 		return RecoveryState{}, nil

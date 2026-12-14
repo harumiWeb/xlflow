@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Xlflow.ExcelBridge.Contract;
@@ -7,6 +8,56 @@ namespace Xlflow.ExcelBridge.Tests;
 
 public sealed class CommonFileLeaseTests
 {
+    [Fact]
+    public void SubstUsesFinalVolumeNamespaceForExistingAndMissingOutputs()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-subst-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var existing = DriveInfo.GetDrives().Select(drive => drive.Name[..2]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var aliasDrive = Enumerable.Range('D', 'Z' - 'D' + 1).Reverse().Select(letter => ((char)letter) + ":").First(drive => !existing.Contains(drive));
+        RunSubst(aliasDrive, directory);
+        try
+        {
+            foreach (var name in new[] { "Book.xlsm", "missing/child/Output.xlsm" })
+            {
+                var real = Path.Combine(directory, name);
+                if (name == "Book.xlsm")
+                {
+                    File.WriteAllText(real, "sentinel");
+                }
+
+                var alias = Path.Combine(aliasDrive + Path.DirectorySeparatorChar, name);
+                string marker;
+                using (var writer = CommonFileLease.AcquirePath(real, "workbook", false, []))
+                {
+                    marker = writer.Marker;
+                    Assert.Equal(marker, Assert.Throws<CommonLeaseBusyException>(() => CommonFileLease.AcquirePath(alias, "workbook", false, [])).Marker);
+                }
+                using var throughAlias = CommonFileLease.AcquirePath(alias, "workbook", false, []);
+                Assert.Equal(marker, throughAlias.Marker);
+            }
+        }
+        finally { RunSubst(aliasDrive, "/D"); Directory.Delete(directory, true); }
+    }
+
+    private static void RunSubst(string drive, string target)
+    {
+        var start = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "subst.exe"))
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        start.ArgumentList.Add(drive); start.ArgumentList.Add(target);
+        using var process = Process.Start(start) ?? throw new IOException("Could not start controlled SUBST fixture.");
+        process.WaitForExit();
+        Assert.Equal(0, process.ExitCode);
+    }
+
     [Theory]
     [InlineData("push")]
     [InlineData("PUSH")]
@@ -43,7 +94,7 @@ public sealed class CommonFileLeaseTests
 
             Assert.True(File.Exists(parent.Marker));
             using var sourceWriter = CommonFileLease.AcquirePath(source, "source_tree", false, []);
-            Assert.Throws<CommonLeaseBusyException>(() => CommonFileLease.ForRequest(request));
+            Assert.Equal("source_tree_busy", Assert.Throws<CommonAcquisitionException>(() => CommonFileLease.ForRequest(request)).Code);
             Assert.True(File.Exists(parent.Marker));
             sourceWriter.Dispose();
             // Partial failure released its ancestors; an unrelated sibling still works.
@@ -100,9 +151,66 @@ public sealed class CommonFileLeaseTests
     [Fact]
     public void CaseScopeAndUnicodeKeyBoundariesMatchGo()
     {
+        Assert.Equal("3cf5a7045ce2ca7e4ff841d3450741e834a4211c5ba5357c2a59bc183d0adfa2", CommonFileLease.ResourceKey("workbook", "project/build/book.xlsm"));
+        Assert.Equal("57203d7f6b9771fdbe77419f8fd4aca7649fd4e1ce0f2e41d50ffb8e70cec72a", CommonFileLease.ResourceKey("source_tree", "資料/部品"));
         Assert.Equal(CommonFileLease.ResourceKey("workbook", @"Project\Book.xlsm"), CommonFileLease.ResourceKey("workbook", "project/book.xlsm"));
         Assert.NotEqual(CommonFileLease.ResourceKey("workbook", "Book.xlsm"), CommonFileLease.ResourceKey("source_tree", "Book.xlsm"));
         Assert.Throws<IOException>(() => CommonFileLease.ResourceKey("workbook", "Ä.xlsm"));
         Assert.NotEmpty(CommonFileLease.ResourceKey("workbook", "資料/Book.xlsm"));
+    }
+
+    [Fact]
+    public void SessionStatusRemainsAnObserverWhileMutatingActionsAreBlocked()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-status-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "Book.xlsm");
+            using var writer = CommonFileLease.AcquirePath(path, "workbook", false, []);
+            foreach (var action in new[] { "status", "STATUS", "stop", "save" })
+            {
+                var request = new BridgeRequest { Command = "session", Payload = JsonSerializer.SerializeToElement(new { WorkbookPath = path, Action = action }) };
+                if (action.Equals("status", StringComparison.OrdinalIgnoreCase))
+                {
+                    using var observer = CommonFileLease.ForRequest(request);
+                    Assert.False(observer.HasLeases);
+                }
+                else
+                {
+                    Assert.Equal("workbook_busy", Assert.Throws<CommonAcquisitionException>(() => CommonFileLease.ForRequest(request)).Code);
+                }
+            }
+            Assert.True(File.Exists(writer.Marker));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "CommonLeaseSet owns and releases the injected leases; the denied marker is removed through its original owner.")]
+    public void RollbackPreservesScopedFailureAndContinuesAfterAccessDenied()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-rollback-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var first = CommonFileLease.AcquireAt(directory, CommonFileLease.ResourceKey("source_tree", "a"), false);
+            using var second = CommonFileLease.AcquireAt(directory, CommonFileLease.ResourceKey("source_tree", "b"), false);
+            using var leases = new CommonLeaseSet();
+            leases.Add(new CommonFileLease { Marker = first.Marker, Key = first.Key, Token = first.Token });
+            leases.Add(new CommonFileLease { Marker = second.Marker, Key = second.Key, Token = second.Token, RemoveMarker = _ => throw new UnauthorizedAccessException("injected denial") });
+            var failure = leases.Rollback(new CommonLeaseBusyException("contended", scope: "source_tree"));
+            Assert.Equal("source_tree_busy", failure.Code);
+            Assert.Equal(second.Marker, Assert.Single(failure.CleanupFailures).Marker);
+            Assert.False(File.Exists(first.Marker));
+            Assert.True(File.Exists(second.Marker));
+            // The set removed first's token, so its original handle must not attempt a second removal.
+            first.Retain();
+        }
+        finally { Directory.Delete(directory, true); }
     }
 }

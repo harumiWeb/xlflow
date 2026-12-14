@@ -59,6 +59,7 @@ type Options struct {
 
 // Result describes a completed file-backend push.
 type Result struct {
+	CleanupWarnings []map[string]any
 	// WorkbookPath is the normalized configured workbook path.
 	WorkbookPath string
 	// PublishPath is the canonical path the artifact was published to.
@@ -90,7 +91,7 @@ func Push(root string, cfg config.Config, workbookPath string, opts Options) (Re
 // PushContext runs one file-backend push while holding exclusive leases on the
 // managed source roots and shared leases on their ancestors, matching the
 // pull backend's coordination contract.
-func PushContext(ctx context.Context, root string, cfg config.Config, workbookPath string, opts Options) (Result, error) {
+func PushContext(ctx context.Context, root string, cfg config.Config, workbookPath string, opts Options) (result Result, resultErr error) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -103,6 +104,7 @@ func PushContext(ctx context.Context, root string, cfg config.Config, workbookPa
 		}
 	}
 	statePath := opts.StatePath
+	defer func() { result.CleanupWarnings = manager.CleanupWarnings() }()
 	if strings.TrimSpace(statePath) == "" {
 		statePath = filepath.Join(root, ".xlflow", "state", "push.json")
 	}
@@ -225,7 +227,7 @@ func PushContext(ctx context.Context, root string, cfg config.Config, workbookPa
 		return Result{}, fmt.Errorf("%w: %w", ErrPublish, err)
 	}
 
-	result := Result{
+	result = Result{
 		WorkbookPath: normalizeFingerprintPath(workbookPath),
 		PublishPath:  identity.CanonicalPath,
 		Backup:       record,

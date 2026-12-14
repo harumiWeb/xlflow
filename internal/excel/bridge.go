@@ -619,7 +619,7 @@ func buildPushScriptArgs(root string, cfg config.Config, opts PushOptions) map[s
 	}
 }
 
-func (r Runner) pushCanonicalForms(cfg config.Config, opts PushOptions, components []sourceinventory.Component, canonicalNames []string) (output.Envelope, int, error) {
+func (r Runner) pushCanonicalForms(cfg config.Config, opts PushOptions, components []sourceinventory.Component, canonicalNames []string) (resultEnv output.Envelope, resultCode int, resultErr error) {
 	tempDir, err := os.MkdirTemp("", "xlflow-push-compiler-")
 	if err != nil {
 		return output.Failure("push", output.Error{Code: "push_stage_failed", Message: err.Error(), Source: "xlflow", Phase: "prepare_compiler"}), output.ExitEnvironment, nil
@@ -659,7 +659,7 @@ func (r Runner) pushCanonicalForms(cfg config.Config, opts PushOptions, componen
 		return failure.env, failure.exitCode, nil
 	}
 	if ownsLease && lease != nil {
-		defer func() { _ = lease.Release() }()
+		defer func() { releaseLeaseInto(lease, &resultEnv) }()
 	}
 	prepared, code, runErr := r.runCoordinatedBridge("push", prepareArgs, opts.Keepalive, lease)
 	if runErr != nil || code != output.ExitSuccess || prepared.Status != output.StatusOK {
@@ -982,7 +982,7 @@ func (r Runner) ListForms(cfg config.Config, opts SessionCommandOptions) (output
 	return r.run("list", buildListFormsScriptArgs(r.RootDir, cfg, opts), opts.Keepalive)
 }
 
-func (r Runner) InspectForm(cfg config.Config, opts InspectFormOptions) (output.Envelope, int, error) {
+func (r Runner) InspectForm(cfg config.Config, opts InspectFormOptions) (resultEnv output.Envelope, resultCode int, resultErr error) {
 	args := buildInspectFormScriptArgs(r.RootDir, cfg, opts)
 	basis := strings.ToLower(strings.TrimSpace(opts.Basis))
 	var snapshotDir string
@@ -1007,7 +1007,7 @@ func (r Runner) InspectForm(cfg config.Config, opts InspectFormOptions) (output.
 		return failure.env, failure.exitCode, nil
 	}
 	if ownsLease && lease != nil {
-		defer func() { _ = lease.Release() }()
+		defer func() { releaseLeaseInto(lease, &resultEnv) }()
 	}
 	env, code, err := r.runCoordinatedBridge("inspect-form", args, opts.Keepalive, lease)
 	env.Command = "inspect"
@@ -1050,7 +1050,7 @@ func (r Runner) formWriteWithCompiler(
 	cfg config.Config,
 	opts FormWriteOptions,
 	compile func(string, config.Config, []byte, FormWriteOptions) ([]byte, error),
-) (output.Envelope, int, error) {
+) (resultEnv output.Envelope, resultCode int, resultErr error) {
 	opts.Action = strings.ToLower(strings.TrimSpace(opts.Action))
 	scriptArgs, err := buildFormWriteScriptArgs(r.RootDir, cfg, opts)
 	if err != nil {
@@ -1071,7 +1071,7 @@ func (r Runner) formWriteWithCompiler(
 		return failure.env, failure.exitCode, nil
 	}
 	if ownsLease && lease != nil {
-		defer func() { _ = lease.Release() }()
+		defer func() { releaseLeaseInto(lease, &resultEnv) }()
 	}
 	prepared, code, runErr := r.runCoordinatedBridge("form-write", scriptArgs, opts.Keepalive, lease)
 	if runErr != nil || code != output.ExitSuccess || prepared.Status != output.StatusOK {
@@ -1362,7 +1362,7 @@ func (r Runner) ProcessList(opts ProcessListOptions) (output.Envelope, int, erro
 	return env, code, err
 }
 
-func (r Runner) ProcessCleanup(opts ProcessCleanupOptions) (output.Envelope, int, error) {
+func (r Runner) ProcessCleanup(opts ProcessCleanupOptions) (resultEnv output.Envelope, resultCode int, resultErr error) {
 	action := strings.TrimSpace(opts.Action)
 	if action == "" {
 		action = "cleanup"
@@ -1380,7 +1380,12 @@ func (r Runner) ProcessCleanup(opts ProcessCleanupOptions) (output.Envelope, int
 		failure.env.Command = "process cleanup"
 		return failure.env, failure.exitCode, nil
 	}
-	defer releaseRecoveryLeases(leases)
+	defer func() {
+		releaseRecoveryLeases(leases)
+		for _, held := range leases {
+			appendCleanupWarnings(&resultEnv, held.lease.DrainCleanupWarnings())
+		}
+	}()
 	env, code, err := r.run("process", args)
 	env.Command = "process cleanup"
 	clearRecoveredProcessMarkers(&env, opts, leases)
@@ -1798,7 +1803,7 @@ func (r Runner) runCoordinatedBridge(commandName string, args map[string]string,
 	})
 }
 
-func (r Runner) runWithOptions(commandName string, args map[string]string, opts commandRunOptions) (output.Envelope, int, error) {
+func (r Runner) runWithOptions(commandName string, args map[string]string, opts commandRunOptions) (resultEnv output.Envelope, resultCode int, resultErr error) {
 	publishRecovery := func(env output.Envelope, code int, lease *coordination.Lease, recovery ScriptRecovery) (output.Envelope, int, error) {
 		if recovery.Required {
 			r.BorrowedLeases.RetainCommon()
@@ -1836,7 +1841,7 @@ func (r Runner) runWithOptions(commandName string, args map[string]string, opts 
 		}
 	}
 	if lease != nil && ownsLease {
-		defer func() { _ = lease.Release() }()
+		defer func() { releaseLeaseInto(lease, &resultEnv) }()
 	}
 	grants := r.BorrowedLeases.CommonGrants()
 	if grant := lease.CommonGrant(); grant != "" {
@@ -2298,6 +2303,10 @@ func publishWorkbookRecovery(env output.Envelope, exitCode int, lease *coordinat
 		public["session"] = map[string]any{"active": metadata.Session.Active, "owner": metadata.Session.Owner}
 	}
 	env.Recovery = public
+	if marker := lease.CommonMarker(); marker != "" {
+		public["common_marker"] = marker
+		public["recovery_actions"] = coordination.RecoveryActions(coordination.RecoveryState{Required: true, Metadata: metadata, CommonMarker: marker})
+	}
 	env.Warnings = appendEnvelopeObject(env.Warnings, map[string]any{
 		"code":    coordination.WorkbookRecoveryRequiredCode,
 		"message": "The workbook was quarantined because Excel/VBA cleanup could not be confirmed. Use an explicit recovery action before retrying workbook commands.",

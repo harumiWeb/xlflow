@@ -54,7 +54,7 @@ On Windows, `doctor` uses the `.NET` bridge in `auto` mode. The nested `diagnost
 
 When no `xlflow.toml` exists in the current workspace, successful output also includes `diagnostics.project_config.found: false` plus warnings and hints. Project-dependent checks, including workbook opening, are skipped.
 
-Under WSL, `doctor` invokes Windows xlflow and augments the Windows result with:
+Under WSL, `doctor --wsl` invokes Windows xlflow and augments the Windows result with:
 
 - `diagnostics.host`: Linux/WSL detection, distro, and WSL xlflow version.
 - `diagnostics.windows`: Windows xlflow path/version plus bridge and Excel availability.
@@ -100,7 +100,7 @@ A version mismatch between WSL and Windows xlflow is reported as a warning but d
 }
 ```
 
-With `--workbook`, successful output also includes the configured workbook path and `diagnostics.workbook_openable: true`.
+On Windows or explicitly delegated WSL execution, `--workbook` includes the configured path and `diagnostics.workbook_openable: true`. Local Linux/WSL `doctor --wsl=false --workbook` checks regular-file readability and reports `diagnostics.saved_workbook_readable: true`, without Excel/VBIDE validation.
 
 WSL output includes the same Windows diagnostics plus the delegation boundary:
 
@@ -199,7 +199,7 @@ Use `xlflow doctor` when the task matches the command description above. For a g
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 

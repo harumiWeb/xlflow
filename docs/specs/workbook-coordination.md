@@ -723,16 +723,16 @@ retains its historical workbook coordination contract.
 managed roots (module, class, forms, and document-module roots — the forms
 root participates because this backend reads and rewrites UserForm artifacts).
 It holds the set through source discovery, transformation, artifact staging,
-validation, and atomic workbook replacement. It likewise skips the workbook
-lease: the staged artifact is fully built and validated before a single atomic
-publish, so live-state ordering belongs to the file-push safety gate (Office
-lock files, recorded sessions, open-workbook probes) rather than to a
-long-held workbook lock.
+validation, and atomic workbook replacement. It also acquires a non-waiting
+workbook lease for the mutation window, after the file-push safety gate (Office
+lock files, recorded sessions, and Windows-only open-workbook probes). Failure
+to acquire that lease releases all source leases before returning busy.
 
 Global acquisition order is resource kind first (`workbook`, then
 `source_tree`) and LockID second. Release order is reversed. A future command
-that needs both kinds must follow this order instead of acquiring source roots
-before entering workbook coordination.
+that waits for both kinds must follow this order. File push may already hold
+source roots only because its subsequent workbook acquisition never waits;
+contention aborts and releases its source roots rather than creating a cycle.
 
 ## Out of Scope for This Version
 
@@ -745,3 +745,23 @@ This contract does not add:
 
 Those features must consume this registry, identity, and lock contract rather
 than creating parallel policy lists or workbook key algorithms.
+
+## Common admission failure and observer contract
+
+Resolve Windows resource paths through an open handle to the final DOS volume,
+including SUBST and nearest existing ancestors for missing outputs. DrvFS
+mountinfo must describe the full volume root (`root=/`), not a subtree bind.
+Session status remains a parallel-safe observer and takes no exclusive common
+workbook admission. Local status reports unprobed Windows session fields as null
+and does not claim that the workbook is saved. Saved-file auto pull discloses
+recorded Windows sessions using local metadata, without probing Windows.
+
+Cleanup failure is operational, not retryable contention. Attempt all owned
+rollback releases, preserve the original acquisition code, and attach each
+remaining marker path separately. A successful publication stays successful with
+`coordination_cleanup_failed` warnings; the warning does not undo the write.
+Go library results expose cleanup warnings and CLI/bridge terminal envelopes
+render them after release. Known-PID process cleanup also requires common
+admission: while a common marker is retained, stop the affected Excel process
+manually before offline orphan-token cleanup. No cleanup route bypasses common
+quarantine or uses a foreign host PID to reclaim tokens.

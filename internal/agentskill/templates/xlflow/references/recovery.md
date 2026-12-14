@@ -46,3 +46,8 @@ workbook operation.
 Re-orient after recovery: establish source authority again, start or attach a
 fresh session as appropriate, and repeat the normal proof loop. Do not assume
 that source, disk, or live workbook state survived the interrupted operation.
+
+While a common owner marker remains, `process cleanup <pid>` also fails closed.
+Manually stop the recorded affected Excel process first, without removing the
+common quarantine. Only after all affected writers stop may confirmed orphan
+tokens be removed offline. Do not use another host's PID to infer token ownership.

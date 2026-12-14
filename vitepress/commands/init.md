@@ -87,7 +87,7 @@ Use `xlflow init` when the task matches the command description above. For a goa
 
 ## Prerequisites
 
-Start in the directory where you want to initialize the project. A supported saved `.xlsm` can be read directly on Linux (including WSL). On Windows, use `xlflow doctor --json`; on WSL, use `xlflow doctor --wsl --json` to check Excel and VBIDE access before initializing.
+Start in the directory where you want to initialize the project. A supported saved `.xlsm` can be read directly on Linux (including WSL). Before local Linux/WSL initialization, use `xlflow doctor --wsl=false --json`. On Windows, use `xlflow doctor --json`; only before delegated WSL initialization use `xlflow doctor --wsl --json` to check Windows Excel and VBIDE access.
 
 ## What this command reads and changes
 

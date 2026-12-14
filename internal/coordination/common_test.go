@@ -6,11 +6,55 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 )
+
+func TestCommonRecoveryActionsKeepQuarantineDuringManualProcessShutdown(t *testing.T) {
+	state := RecoveryState{Required: true, CommonMarker: "owned-writer.json", Metadata: &RecoveryMetadata{ExcelPID: 12345}}
+	actions := strings.Join(RecoveryActions(state), "\n")
+	if !strings.Contains(actions, "manually stop") || !strings.Contains(actions, state.CommonMarker) || strings.Contains(actions, "process cleanup") {
+		t.Fatalf("unsafe recovery instruction: %s", actions)
+	}
+}
+
+func TestCommonRecoveryDistinguishesTemporaryInspectionFromRetainedQuarantine(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows shared namespace")
+	}
+	m, err := NewDefaultManager()
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := NewWorkbookIdentity(t.TempDir(), "Book.xlsm")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lease, err := m.Acquire(t.Context(), AcquireRequest{Identity: id, Command: "run", OperationKind: OperationExecute, ResourceScope: ResourceWorkbook})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Remove(lease.CommonMarker()); _ = os.Remove(m.recoveryPath(id)) })
+	if _, err := lease.PublishRecovery(RecoveryPublication{Reason: "test uncertain", Operation: "run"}); err != nil {
+		t.Fatal(err)
+	}
+	state, err := lease.RecoveryState()
+	if err != nil || state.CommonMarker != "" {
+		t.Fatalf("temporary marker treated as retained: %+v %v", state, err)
+	}
+	lease.RetainCommon()
+	if err := lease.Release(); err != nil {
+		t.Fatal(err)
+	}
+	state, err = m.readRecovery(id)
+	if err != nil || state.CommonMarker != lease.CommonMarker() {
+		t.Fatalf("retained marker missing: %+v %v", state, err)
+	}
+}
 
 // TestCommonInteropProcess is a developer-only cross-process harness. Ordinary
 // tests never start another host, and production commands cannot invoke it.
@@ -257,6 +301,18 @@ func TestCommonPartialFailureAndInvalidStorageFailClosed(t *testing.T) {
 }
 
 func TestCommonKeyScopeCaseAndUnicodeBoundaries(t *testing.T) {
+	for _, vector := range []struct {
+		scope      ResourceScope
+		path, want string
+	}{
+		{ResourceWorkbook, "project/build/book.xlsm", "3cf5a7045ce2ca7e4ff841d3450741e834a4211c5ba5357c2a59bc183d0adfa2"},
+		{ResourceSourceTree, "資料/部品", "57203d7f6b9771fdbe77419f8fd4aca7649fd4e1ce0f2e41d50ffb8e70cec72a"},
+	} {
+		got, err := CommonKey(vector.scope, vector.path)
+		if err != nil || got != vector.want {
+			t.Fatalf("protocol vector %q: %s %v", vector.path, got, err)
+		}
+	}
 	left, _ := CommonKey(ResourceWorkbook, `Project\build\Book.xlsm`)
 	right, _ := CommonKey(ResourceWorkbook, "project/build/book.xlsm")
 	if left != right {
@@ -283,15 +339,89 @@ func TestCommonMountVerificationNeverAssumesMapping(t *testing.T) {
 		t.Fatalf("verified mount: %s %s %v", root, key, err)
 	}
 	for _, fixture := range []string{
+		"2 1 0:1 /subtree /mnt/c rw - 9p C:\\134 rw,aname=drvfs\n",
 		"2 1 0:1 / /custom rw - 9p C:\\134 rw,aname=drvfs\n",
 		"2 1 0:1 / /custom rw - cifs //server/share rw\n",
 		"2 1 0:1 / /custom rw - 9p unknown rw\n",
 	} {
-		if _, _, err := commonLinuxLocation("/custom/Book.xlsm", []byte(local+fixture), ResourceWorkbook); err == nil {
+		path := "/custom/Book.xlsm"
+		if strings.Contains(fixture, "/mnt/c") {
+			path = "/mnt/c/Book.xlsm"
+		}
+		if _, _, err := commonLinuxLocation(path, []byte(local+fixture), ResourceWorkbook); err == nil {
 			t.Fatalf("unverified mapping admitted: %s", fixture)
 		}
 	}
 	if root, _, err := commonLinuxLocation("/home/dev/Book.xlsm", []byte(local+drive), ResourceWorkbook); root != "" || err != nil {
 		t.Fatalf("local Linux depended on Windows: %s, %v", root, err)
+	}
+}
+
+func TestCommonCleanupFailureStopsWaitingAndPreservesHolder(t *testing.T) {
+	root := t.TempDir()
+	key, _ := CommonKey(ResourceWorkbook, "Book.xlsm")
+	writer, err := AcquireCommon(t.Context(), root, key, false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = writer.Release() }()
+	remove := removeCommonMarker
+	t.Cleanup(func() { removeCommonMarker = remove })
+	var attempts int
+	removeCommonMarker = func(path string) error { attempts++; return os.ErrPermission }
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	_, err = AcquireCommon(ctx, root, key, true, true)
+	var cleanup *CleanupError
+	if !errors.As(err, &cleanup) || errors.Is(err, ErrWorkbookBusy) || attempts != 1 {
+		t.Fatalf("retried cleanup failure: %v, attempts=%d", err, attempts)
+	}
+	if cleanup.Marker == writer.Marker {
+		t.Fatal("cleanup targeted another owner")
+	}
+	if _, err := os.Stat(writer.Marker); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir(filepath.Join(root, key, "readers"))
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("orphan evidence: %v %v", entries, err)
+	}
+	removeCommonMarker = remove
+}
+
+func TestCommonReleaseFailureIsAvailableToResultRenderer(t *testing.T) {
+	manager, err := NewManager(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := NewWorkbookIdentity(t.TempDir(), "Book.xlsm")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lease, err := manager.Acquire(t.Context(), AcquireRequest{Identity: id, Command: "pack", OperationKind: OperationMutate, ResourceScope: ResourceWorkbook})
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, _ := CommonKey(ResourceWorkbook, "Book.xlsm")
+	lease.common, err = AcquireCommon(t.Context(), t.TempDir(), key, false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A successor/foreign token must be retained, and its diagnostic must survive Release.
+	if err := os.WriteFile(lease.common.Marker, []byte(`{"token":"foreign","key":"foreign"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := lease.Release(); err == nil {
+		t.Fatal("foreign marker cleanup succeeded")
+	}
+	warnings := manager.CleanupWarnings()
+	if len(warnings) != 1 || warnings[0]["marker"] != lease.common.Marker || warnings[0]["code"] != "coordination_cleanup_failed" {
+		t.Fatalf("warnings: %#v", warnings)
+	}
+	if len(manager.DrainCleanupWarnings()) != 1 || len(manager.DrainCleanupWarnings()) != 0 {
+		t.Fatal("warning drain lost or repeated result")
+	}
+	if _, err := os.Stat(lease.common.Marker); err != nil {
+		t.Fatal("foreign marker removed", err)
 	}
 }

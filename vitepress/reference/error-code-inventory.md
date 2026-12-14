@@ -255,6 +255,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `conversion_type_mismatch`
 - `coordinate_system`
 - `coordination_acquire_failed`
+- `coordination_cleanup_failed`
 - `coordination_identity_failed`
 - `coordination_init_failed`
 - `coordination_policy_missing`

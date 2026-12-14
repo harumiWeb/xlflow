@@ -57,7 +57,7 @@ func (r Runner) recoveryProbePIDs() ([]int, error) {
 	return result, nil
 }
 
-func (r Runner) acquireProcessRecoveryLeases(opts ProcessCleanupOptions) ([]recoveryLease, *coordinationFailure) {
+func (r Runner) acquireProcessRecoveryLeases(opts ProcessCleanupOptions) (resultLeases []recoveryLease, resultFailure *coordinationFailure) {
 	if runtime.GOOS != "windows" {
 		return nil, nil
 	}
@@ -65,6 +65,11 @@ func (r Runner) acquireProcessRecoveryLeases(opts ProcessCleanupOptions) ([]reco
 	if err != nil {
 		return nil, newCoordinationSetupFailure("process cleanup", "coordination_init_failed", err)
 	}
+	defer func() {
+		if resultFailure != nil {
+			appendCleanupWarnings(&resultFailure.env, manager.DrainCleanupWarnings())
+		}
+	}()
 	entries, err := manager.ListRecoveries()
 	if err != nil {
 		return nil, newCoordinationSetupFailure("process cleanup", coordination.RecoveryCheckFailedCode, err)
