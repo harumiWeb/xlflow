@@ -736,7 +736,11 @@ to acquire that lease releases all source leases before returning: contention
 returns `workbook_busy`, while other acquisition failures (including permission
 errors) return `coordination_acquire_failed`. Windows create-new admission
 uses NT status to distinguish delete-pending/sharing contention from genuine
-access denial; Win32 Access Denied alone is never treated as busy.
+access denial; Win32 Access Denied alone is never treated as busy. The .NET
+Unix create-new path treats only raw `EEXIST` (errno 17) as contention. It must
+not reinterpret Unix errno as a Win32 HRESULT or probe the name after failure:
+the prior owner may already have unlinked it. Permission and other I/O failures
+remain operational errors.
 
 Global acquisition order is resource kind first (`workbook`, then
 `source_tree`) and LockID second. Release order is reversed. A future command

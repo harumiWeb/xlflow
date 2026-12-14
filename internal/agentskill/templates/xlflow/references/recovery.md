@@ -23,7 +23,9 @@ operation. Stop normal workbook work immediately.
    Keep quarantine intact and manually stop the affected Excel process and all
    writers for this resource on both hosts. For an external user-owned session,
    ask the user to close it without saving; do not discard it automatically.
-   Inspect the reported resource key/token and remove only confirmed orphan
+   `status --json` reports the `common_marker` path, not the owner token. Read
+   that exact marker's JSON file and inspect its `key` and `token` fields before
+   confirming an orphan. Remove only confirmed orphan
    owner files offline while all affected writers remain stopped. Never infer
    ownership from another host's PID. Then continue at step 6.
 3. With no retained common marker, stop an xlflow-managed session with

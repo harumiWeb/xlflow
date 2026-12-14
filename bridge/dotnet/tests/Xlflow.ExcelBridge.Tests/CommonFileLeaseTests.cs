@@ -9,6 +9,51 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class CommonFileLeaseTests
 {
     [Fact]
+    public void UnixCreateCollisionSurvivesUnlinkWithoutMaskingPermissionErrors()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-errno-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var marker = Path.Combine(directory, "writer.json");
+        try
+        {
+            File.WriteAllText(marker, "existing owner");
+            var collision = Assert.Throws<IOException>(() =>
+            {
+                using var unexpected = new FileStream(marker, FileMode.CreateNew, FileAccess.Write);
+            });
+            Assert.Equal(17, collision.HResult); // native EEXIST from this runtime
+            File.Delete(marker); // the other owner releases before the catch filter runs
+            Assert.False(File.Exists(marker));
+            Assert.True(CommonFileLease.IsUnixCreateCollision(collision));
+            foreach (var errno in new[] { 1, 5, 13, 28, 80, 183 })
+            {
+                Assert.False(CommonFileLease.IsUnixCreateCollision(new IOException("operational failure", errno)));
+            }
+
+            // Root can bypass ordinary Unix mode denial; the raw-code checks
+            // above still apply when running an elevated test container.
+            if (Environment.UserName == "root")
+            {
+                return;
+            }
+
+            var denied = Path.Combine(directory, "denied");
+            var key = CommonFileLease.ResourceKey("workbook", "Book.xlsm");
+            var protectedDirectory = Path.Combine(denied, key);
+            Directory.CreateDirectory(Path.Combine(protectedDirectory, "readers"));
+            File.SetUnixFileMode(protectedDirectory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            try { Assert.Throws<UnauthorizedAccessException>(() => CommonFileLease.AcquireAt(denied, key, false)); }
+            finally { File.SetUnixFileMode(protectedDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); }
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
     public void ConcurrentReaderWriterAdmissionNeverOverlaps()
     {
         var directory = Path.Combine(Path.GetTempPath(), "xlflow-race-" + Guid.NewGuid().ToString("N"));

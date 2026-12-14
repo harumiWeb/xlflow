@@ -42,7 +42,9 @@ markerが残り、新しい書込みを拒否します。tokenに有効期限は
 行いません。WindowsとWSLではPID空間が異なります。
 
 offline復旧では、両ホストの対象資源を扱うCLI・bridge・Excel writerをすべて停止し、
-cleanup中も停止状態を保ちます。報告されたowner fileのresource keyとtokenを確認し、
+cleanup中も停止状態を保ちます。
+statusが返す`common_marker`はpathであり、owner tokenを含みません。
+孤立と判断する前に、そのmarkerのJSON fileから`key`と`token`を読んで確認してください。
 孤立したと確認できた`.json` markerだけを削除してください。namespaceとreader directoryは
 残します。実行中のowner tokenやnamespaceそのものを削除・置換してはいけません。
 cleanup後にwriterを再開します。共通markerのcleanupとExcel quarantineの解除は別です。

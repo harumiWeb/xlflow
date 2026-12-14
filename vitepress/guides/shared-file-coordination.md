@@ -43,8 +43,10 @@ Excel result leaves markers that block new writes. Tokens never expire and are
 never reclaimed using host PIDs; Windows and WSL have different PID spaces.
 
 For offline recovery, stop all CLI/bridge/Excel writers for the affected resource
-on both hosts and keep them stopped. Inspect the exact reported owner files,
-resource keys and tokens; remove only confirmed orphan `.json` markers. Keep the
+on both hosts and keep them stopped. Inspect the exact owner file at the
+`common_marker` path from status. Status does not include the owner token;
+read the marker's JSON `key` and `token` fields before confirming an orphan.
+Remove only confirmed orphan `.json` markers. Keep the
 namespace and reader directories. Never delete a live token or replace the
 namespace. Restart writers only after cleanup. Common cleanup is separate from
 Excel quarantine: then use verified `xlflow recovery clear` on Windows or

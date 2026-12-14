@@ -106,7 +106,7 @@ internal sealed partial class CommonFileLease : IDisposable
         if (!OperatingSystem.IsWindows())
         {
             try { return new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete); }
-            catch (IOException ex) when ((ex.HResult & 0xffff) is 80 or 183 || MarkerExists(path)) { throw new CommonLeaseBusyException(path, ex); }
+            catch (IOException ex) when (IsUnixCreateCollision(ex)) { throw new CommonLeaseBusyException(path, ex); }
         }
         // Preserve NT status: Win32 Access Denied conflates ACL denial with
         // delete-pending. A second existence probe can also race with release.
@@ -140,6 +140,11 @@ internal sealed partial class CommonFileLease : IDisposable
         }
         finally { handle?.Dispose(); Marshal.FreeHGlobal(buffer); }
     }
+
+    // .NET Unix IO exceptions preserve raw errno, not a Win32 HRESULT. EEXIST
+    // is definitive even if the previous owner unlinks before we handle it.
+    // Never classify access denial or an unrelated IO failure by probing a name.
+    internal static bool IsUnixCreateCollision(IOException error) => error.HResult == 17;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct NativeUnicodeString { internal ushort Length; internal ushort MaximumLength; internal nint Buffer; }
