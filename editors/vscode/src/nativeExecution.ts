@@ -60,6 +60,7 @@ export function legacyRequiresExcel(args: string[]): boolean {
     "attach",
     "check",
     "macros",
+    "list",
     "runner",
     "process",
     "edit",
@@ -67,6 +68,9 @@ export function legacyRequiresExcel(args: string[]): boolean {
     "export-image",
   ]);
   if (command === "test") return !args.includes("list");
+  if (command === "pull" || command === "push") return flagValue(args, "--backend") !== "file";
+  if (command === "module" && args.includes("install")) return enabled(args, "--push");
+  if (command === "inspect" && args.includes("form")) return true;
   if (command === "build" && enabled(args, "--dry-run")) return false;
   if (enabled(args, "--session") || flagValue(args, "--backend") === "excel") return true;
   if (command === "form")
