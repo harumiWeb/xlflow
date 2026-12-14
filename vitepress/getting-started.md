@@ -1,5 +1,7 @@
 # Getting Started
 
+On macOS 15+ arm64/Intel, use the same file workflow below; see [Mac setup](./guides/macos) for release assets, signing and lock limits. Mac Excel does not provide CLI automation.
+
 xlflow turns an Excel VBA workbook into a project you can understand and change outside the VBA editor. You edit ordinary files in `src/`, check them before Excel opens, then deliberately copy them into the workbook when you are ready.
 
 If that is all new to you, start with one idea: **the source folder is where you work; the workbook is what Excel runs.** `pull` copies VBA out of Excel, and `push` copies your edited source back in. A live session is only a faster, still-unsaved copy of the workbook.

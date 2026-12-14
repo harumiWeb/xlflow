@@ -39,9 +39,9 @@
 
 # :surfing_man: xlflow
 
-**xlflow** is an Excel VBA development framework for the AI agent era. It supports Windows and native Linux and lets you manage VBA source files in version control.
+**xlflow** is an Excel VBA development framework for the AI agent era. It supports Windows, native Linux, and native macOS and lets you manage VBA source files in version control.
 
-On native Linux, you can work with a supported, saved `.xlsm` without installing Excel. With the workbook closed, extract its VBA, edit and statically validate the source, then write the changes back to the work copy or produce a separate macro-enabled `.xlsm`. See [Native Linux installation (x86-64)](#native-linux-x86-64).
+On native Linux and macOS, you can work with a supported, saved `.xlsm` without installing Excel. With the workbook closed, extract its VBA, edit and statically validate the source, then write the changes back to the work copy or produce a separate macro-enabled `.xlsm`. See [Native Linux installation (x86-64)](#native-linux-x86-64).
 
 With Windows desktop Excel, you can also work with live `.xlsm`, `.xlam`, and `.xlsb` files, compile VBA in the VBE, and run and test macros from the command line.
 
@@ -170,7 +170,7 @@ In addition, since the state of the UserForm is saved in YAML format internally,
 
 | Runtime                           | Workflow                                                                                                                         |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Windows / Linux                   | Extract, edit, statically validate, and write VBA in a supported saved `.xlsm` without Excel. Use the `file` backend on Windows. |
+| Windows / Linux / macOS           | Extract, edit, statically validate, and write VBA in a supported saved `.xlsm` without Excel. Use the `file` backend on Windows. |
 | Windows + desktop Microsoft Excel | Live workbook operations, Excel-backed project setup, VBA compilation in the VBE, and macro execution and testing.               |
 
 The Windows Excel workflow uses Excel COM through the .NET bridge (`auto` or `dotnet`). The legacy PowerShell bridge was removed in v0.16.0.
@@ -186,7 +186,7 @@ The Windows Excel workflow uses Excel COM through the .NET bridge (`auto` or `do
 
 ## Installation
 
-Choose [native Linux (x86-64)](#native-linux-x86-64), [Windows](#quick-install-on-windows), or [WSL with Windows Excel](#wsl-development).
+Choose [native macOS (arm64/x86_64)](#native-macos-arm64x86_64), [native Linux (x86-64)](#native-linux-x86-64), [Windows](#quick-install-on-windows), or [WSL with Windows Excel](#wsl-development).
 
 ### Native Linux (x86-64)
 
@@ -238,6 +238,21 @@ xlflow lint --json
 
 Open the result in Windows desktop Excel to compile it in the VBE and run its macros. For supported inputs and verification steps, see the [Linux saved-workbook quickstart](vitepress/guides/linux-saved-workbook.md) or run `xlflow docs show linux-saved-workbook`.
 
+### Native macOS (arm64/x86_64)
+
+macOS 15+ uses the same local file backend as Linux. Native Mac support is
+unreleased: select a published tag containing `xlflow_darwin_arm64.tar.gz` or
+`xlflow_darwin_x86_64.tar.gz`. The POSIX installer detects OS/architecture and
+verifies `checksums-darwin.txt`; rerun it to update. No Excel, .NET, Go or
+Homebrew runtime is required for prebuilt binaries.
+
+See [Mac installation, signing and file workflows](vitepress/guides/macos.md).
+Mac binaries have an ad-hoc signature, without Developer ID notarization;
+respect Gatekeeper and verify the source/digest. Close Excel before file
+writes: Mac Excel open-state and cross-host shared-volume exclusion are not
+guaranteed. VBA execution and live UserForm builds require Windows Excel;
+Mac `--backend excel` and WSL opt-in fail explicitly.
+
 ### Quick install on Windows
 
 ```powershell
@@ -278,7 +293,7 @@ scoop install xlflow
 
 ### GitHub Releases
 
-Download prebuilt Windows and Linux x64 binaries from:
+Download prebuilt Windows/Linux x64 and macOS arm64/x86_64 binaries from releases that include those platform assets:
 
 [https://github.com/harumiWeb/xlflow/releases](https://github.com/harumiWeb/xlflow/releases)
 

@@ -257,7 +257,11 @@ func TestDelegateWSLCommandPreservesStreamsArgumentsAndExitCode(t *testing.T) {
 			t.Fatalf("stdout did not report WSLENV entry %q:\n%s", want, stdout.String())
 		}
 	}
-	if !strings.Contains(stdout.String(), "CWD="+dir) {
+	physicalDir, resolveErr := filepath.EvalSymlinks(dir)
+	if resolveErr != nil {
+		t.Fatal(resolveErr)
+	}
+	if !strings.Contains(stdout.String(), "CWD="+physicalDir) {
 		t.Fatalf("stdout did not report delegated cwd:\n%s", stdout.String())
 	}
 	if !strings.Contains(stderr.String(), "helper stderr") {

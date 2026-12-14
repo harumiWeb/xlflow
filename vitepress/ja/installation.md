@@ -1,5 +1,7 @@
 # インストール
 
+macOS 15 以降の arm64/Intel の導入・更新と署名の制限は [Mac ガイド](./macos)を参照してください。Mac 対応は未リリースのため Darwin 資産を含む公開タグを選んでください。
+
 v0.38.0 以降の Linux x64 で保存済みの `.xlsm` を編集する場合は、[Linux クイックスタート](../guides/linux-saved-workbook)を参照してください。
 
 ## Windows と WSL

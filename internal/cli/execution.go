@@ -27,7 +27,11 @@ func (a *app) rejectUnavailableExecution(cmd *cobra.Command) error {
 		requiresExcel = false
 	case "pull", "push":
 		backend, _ := commandFlagString(cmd, "backend")
-		requiresExcel = strings.EqualFold(backend, "excel") || boolFlag(cmd, "session")
+		requiresExcel = strings.EqualFold(backend, "excel") || (strings.EqualFold(backend, "auto") && boolFlag(cmd, "session"))
+		// Keep portable backend argument conflicts ahead of host availability.
+		if d.ID == "push" && boolFlag(cmd, "preserve-designer") {
+			requiresExcel = false
+		}
 	case "inspect.workbook", "inspect.sheets", "inspect.range", "inspect.used-range", "inspect.cell":
 		requiresExcel = boolFlag(cmd, "session")
 	case "build":

@@ -20,7 +20,11 @@ func TestDarwinCoordinationCaseAndUnicodeAliases(t *testing.T) {
 	if a.LockID != b.LockID {
 		t.Fatalf("alias keys differ: %v %v", a, b)
 	}
-	if a.CanonicalPath != filepath.Join(base, "Café.xlsm") {
+	physicalBase, err := filepath.EvalSymlinks(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.CanonicalPath != filepath.Join(physicalBase, "Café.xlsm") {
 		t.Fatalf("IO spelling changed: %s", a.CanonicalPath)
 	}
 }

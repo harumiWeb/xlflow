@@ -199,7 +199,7 @@ Use `xlflow doctor` when the task matches the command description above. For a g
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux, WSL and macOS without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 
@@ -219,7 +219,7 @@ Read the structured `error.code`, exit code, and recovery metadata instead of sc
 
 ## Linux and WSL diagnostics
 
-Linux (including WSL) defaults to the local file backend. Local `doctor` does not
+Linux (including WSL) and macOS default to the local file backend. Local `doctor` does not
 probe Windows or require interop. `diagnostics.host` identifies the environment;
 `diagnostics.execution` reports `target`, `backend`, `wsl_requested`, `interop_probed`,
 `interop_available`, and `unavailable_reason`. `interop_available: null` with

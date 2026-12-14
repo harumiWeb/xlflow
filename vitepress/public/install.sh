@@ -375,6 +375,9 @@ install_xlflow() {
 
   cleanup() {
     rm -rf "$tmp_root"
+    if [ -n "${staged_install:-}" ]; then
+      rm -f "$staged_install"
+    fi
   }
   trap cleanup EXIT
   trap 'exit 1' INT TERM
@@ -438,13 +441,14 @@ install_xlflow() {
 
   info "Installing to $install_dir"
   mkdir -p "$install_dir"
-  cp "$xlflow_bin" "$install_dir/xlflow"
-  chmod 0755 "$install_dir/xlflow"
-
+  staged_install=$(mktemp "$install_dir/.xlflow-install.XXXXXXXX")
+  cp "$xlflow_bin" "$staged_install"
+  chmod 0755 "$staged_install"
+  info "Verifying candidate before replacing installation"
+  without_tokens "$staged_install" version
+  mv -f "$staged_install" "$install_dir/xlflow"
+  staged_install=""
   ensure_path_profile
-
-  info "Verifying installation"
-  without_tokens "$install_dir/xlflow" version
 
   info "Install complete."
   info "Saved-workbook setup: https://harumiweb.github.io/xlflow/guides/linux-saved-workbook"

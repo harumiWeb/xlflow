@@ -7,7 +7,7 @@ also need to be saved.
 
 ## Pack without Excel
 
-On Linux (including WSL), start from scratch with `xlflow new Example --json` or
+On Linux (including WSL) and macOS, start from scratch with `xlflow new Example --json` or
 import a saved `.xlsm` with `xlflow init Existing.xlsm --json`.
 See `xlflow docs show start-project` for both workflows.
 Run a check, then publish to a separate `.xlsm`:

@@ -201,6 +201,11 @@ class InstallerTest(unittest.TestCase):
                     route(f"{PINNED}/checksums-darwin.txt", body="checksums"),
                 ], ("--version", TAG), system="Darwin", machine=machine, archive_name=archive)
 
+    def test_unsupported_platform_preserves_installation(self):
+        for system, machine in (("Darwin", "ppc64"), ("Linux", "aarch64"), ("FreeBSD", "x86_64")):
+            with self.subTest(system=system, machine=machine):
+                self.run_case("curl", [], error=("unsupported OS/architecture",), system=system, machine=machine)
+
     def test_standard_downloads(self):
         for client in ("curl", "wget"):
             with self.subTest(client=client, mode="latest"):

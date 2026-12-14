@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add native macOS 15+ arm64/Intel file workflows with Linux-equivalent defaults, structured early rejection of Windows Excel/delegation requests, execution diagnostics and Darwin Unicode/case lease keys. Add native hosted tests, CGO archives and checksum-verified installer architecture selection. Darwin binaries have ad-hoc integrity signatures without Developer ID notarization; Mac Excel-open and cross-host locks are not guaranteed.
+
 - Classify .NET Unix create-new contention using raw EEXIST rather than Windows error codes or a racy existence probe, preserving real permission failures. Clarify how offline recovery reads owner keys/tokens from marker JSON.
 
 - Keep shared-file create/delete races distinct from permission failures on Windows in Go and .NET, preserve partial-acquisition and preparation cleanup diagnostics, and reject FIFO workbook paths without blocking local doctor. Clarify matched-PID cleanup limits and explicit Windows recovery from WSL.

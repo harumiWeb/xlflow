@@ -1,5 +1,17 @@
 # xlflow for Visual Studio Code
 
+## Native macOS
+
+Use the native macOS 15+ arm64/Intel CLI via `xlflow.path` or PATH. The extension
+does not bundle/download the CLI; its update check opens release guidance.
+LSP, source operations and UserForm Designer authoring work locally. Live
+Run/Test/Session/Save and UserForm Build actions require Windows Excel and are
+gated using CLI execution capabilities. Older CLI metadata falls back
+conservatively; update the CLI if portable actions are unavailable.
+See [Mac setup and signing limits](https://harumiweb.github.io/xlflow/guides/macos).
+After changing CLI path/environment, reload the extension host. A macOS
+`XLFLOW_WSL=1` is invalid; clear it or use `--wsl=false` at the CLI.
+
 [English](README.md) | [日本語](https://github.com/harumiWeb/xlflow/blob/main/editors/vscode/README.ja.md)
 
 **xlflow for Visual Studio Code** is an extension that enhances usability of the Excel VBA macro development support tool [xlflow](https://github.com/harumiWeb/xlflow) within VSCode.

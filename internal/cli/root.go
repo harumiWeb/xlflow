@@ -207,10 +207,7 @@ func (a *app) rootCommand() *cobra.Command {
 		a.updateChecker = newGitHubReleaseChecker(nil)
 	}
 	portableFile := usesFileBackend(hostOS())
-	pushDefault := "excel"
-	if portableFile {
-		pushDefault = "file"
-	}
+	pushDefault := localDefaultBackend(hostOS())
 	root := &cobra.Command{
 		Use:           "xlflow",
 		Short:         "Agent-ready VBA development framework",
@@ -3724,8 +3721,8 @@ func (a *app) packActiveSession(candidates []string) (string, bool, error) {
 	if err != nil || !found {
 		return "", false, err
 	}
-	// Shared Windows session records cannot be validated against Linux file
-	// identities without interop. Refuse conservatively without probing Windows.
+	// Shared Windows session records cannot be validated against local file
+	// identities without a verified mapping. Refuse conservatively without probing Windows.
 	if usesFileBackend(hostOS()) && (strings.HasPrefix(metadata.WorkbookPath, `\\`) || (len(metadata.WorkbookPath) >= 3 && metadata.WorkbookPath[1] == ':')) {
 		return metadata.WorkbookPath, true, nil
 	}

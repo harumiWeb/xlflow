@@ -90,6 +90,7 @@ import {
 import {
   capabilityOperationForArgs,
   parseCapabilitiesEnvelope,
+  requiresExcelExecution,
   supportedCapabilityVersion,
 } from "../../src/capabilities";
 import {
@@ -190,6 +191,47 @@ async function runAssertions(config: vscode.WorkspaceConfiguration): Promise<voi
     },
   });
   assert.ok(capabilities, "latest capability output should parse while ignoring unknown fields");
+  const nativeMac = parseCapabilitiesEnvelope({
+    status: "ok",
+    capabilities: { capability_version: 3, commands: capabilities!.commands },
+    diagnostics: {
+      execution: {
+        native_excel_available: false,
+        windows_delegation_supported: false,
+        wsl_requested: false,
+      },
+    },
+  });
+  assert.strictEqual(nativeMac?.excel_execution_supported, false);
+  const explicitWSL = parseCapabilitiesEnvelope({
+    status: "ok",
+    capabilities: { capability_version: 3, commands: capabilities!.commands },
+    diagnostics: {
+      execution: {
+        native_excel_available: false,
+        windows_delegation_supported: true,
+        wsl_requested: true,
+      },
+    },
+  });
+  assert.strictEqual(explicitWSL?.excel_execution_supported, true);
+  assert.strictEqual(
+    capabilities!.excel_execution_supported,
+    undefined,
+    "legacy metadata remains distinguishable",
+  );
+  const filePush = {
+    commandID: "push",
+    capability: {
+      ...capabilities!.commands.push,
+      default_backend: "file",
+      backends: { file: { requires_excel: false }, excel: { requires_excel: true } },
+    },
+  };
+  assert.strictEqual(requiresExcelExecution(filePush, ["push"]), false);
+  assert.strictEqual(requiresExcelExecution(filePush, ["push", "--backend=excel"]), true);
+  assert.strictEqual(requiresExcelExecution(filePush, ["push", "--backend", "excel"]), true);
+  assert.strictEqual(requiresExcelExecution(filePush, ["push", "--session"]), true);
 
   const v1Capabilities = parseCapabilitiesEnvelope({
     status: "ok",

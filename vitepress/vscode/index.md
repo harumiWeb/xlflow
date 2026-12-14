@@ -1,5 +1,7 @@
 # xlflow for Visual Studio Code
 
+Native macOS supports source/LSP and UserForm Designer editing with the installed Mac CLI. Windows Excel actions are capability-gated; the extension does not download a CLI. See [Mac setup](../guides/macos).
+
 The extension makes xlflow a first-class VBA development environment. It combines project operations with a VBA language server and delegates execution to the CLI. Think of it as the place to write and understand VBA, while Excel remains the place that opens and runs the workbook.
 
 Start with a folder that contains `xlflow.toml`. When VS Code opens that folder, the extension knows which workbook belongs to the source files. Opening a lone `.bas` file is useful for reading code, but it cannot safely offer project actions such as pull, push, or sessions.

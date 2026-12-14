@@ -71,7 +71,7 @@ func Capture(ctx context.Context, path string) (*Snapshot, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sourceedit: resolve path: %w", err)
 	}
-	absPath = filepath.Clean(absPath)
+	absPath = platformCapturePath(filepath.Clean(absPath))
 	pathInfo, err := lstatNoLinks(absPath)
 	if err != nil {
 		return nil, fmt.Errorf("sourceedit: inspect target: %w", err)

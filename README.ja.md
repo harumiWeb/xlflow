@@ -39,9 +39,9 @@
 
 # :surfing_man: xlflow
 
-**xlflow** は、AIエージェント時代のための Excel VBA 開発フレームワークです。Windows とネイティブ Linux に対応し、VBA をソースファイルとしてバージョン管理できます。
+**xlflow** は、AIエージェント時代のための Excel VBA 開発フレームワークです。Windows、ネイティブ Linux、ネイティブ macOS に対応し、VBA をソースファイルとしてバージョン管理できます。
 
-ネイティブ Linux では、対応する保存済みの `.xlsm` を Excel のインストールなしで扱えます。閉じたブックから VBA を抽出し、ソースを編集して静的に検証したあと、作業コピーに書き戻すか、別のマクロ有効ブック（`.xlsm`）として出力できます。[ネイティブ Linux (x86-64) のインストール手順](#ネイティブ-linux-x86-64)を参照してください。
+ネイティブ Linux と macOS では、対応する保存済みの `.xlsm` を Excel のインストールなしで扱えます。閉じたブックから VBA を抽出し、ソースを編集して静的に検証したあと、作業コピーに書き戻すか、別のマクロ有効ブック（`.xlsm`）として出力できます。[ネイティブ Linux (x86-64) のインストール手順](#ネイティブ-linux-x86-64)を参照してください。
 
 Windows デスクトップ版 Excel があれば、Excel 上の `.xlsm`、`.xlam`、`.xlsb` の操作や、VBE での VBA のコンパイル、マクロの実行とテストもコマンドラインから行えます。
 
@@ -157,7 +157,7 @@ VSCode 拡張機能では、UserForm Designer も提供しています。
 
 | 動作環境                                 | ワークフロー                                                                                                                       |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Windows / Linux                          | Excel なしで、対応する保存済みの `.xlsm` 内の VBA を抽出、編集、静的検証、書き戻し。Windows では `file` バックエンドを使用します。 |
+| Windows / Linux / macOS                  | Excel なしで、対応する保存済みの `.xlsm` 内の VBA を抽出、編集、静的検証、書き戻し。Windows では `file` バックエンドを使用します。 |
 | Windows + デスクトップ版 Microsoft Excel | Excel 上のブックの操作、Excel 経由のプロジェクト作成、VBE での VBA のコンパイル、マクロの実行とテスト。                            |
 
 Windows Excel を使うワークフローでは、.NET bridge（`auto` または `dotnet`）を介して Excel COM を利用します。レガシー PowerShell bridge は v0.16.0 で削除されました。
@@ -173,7 +173,7 @@ Windows Excel を使うワークフローでは、.NET bridge（`auto` または
 
 ## インストール
 
-[ネイティブ Linux (x86-64)](#ネイティブ-linux-x86-64)、[Windows](#windows-クイックインストール)、[Windows Excel と組み合わせる WSL](#wsl-で開発する) から選んでください。
+[ネイティブ macOS](#ネイティブ-macos-arm64x86_64)、[ネイティブ Linux (x86-64)](#ネイティブ-linux-x86-64)、[Windows](#windows-クイックインストール)、[Windows Excel と組み合わせる WSL](#wsl-で開発する) から選んでください。
 
 ### ネイティブ Linux (x86-64)
 
@@ -225,6 +225,21 @@ xlflow lint --json
 
 VBE でのコンパイルとマクロ実行は、出力したブックを Windows デスクトップ版 Excel で開いて確認します。対応する入力や確認手順は、[Linux の保存済みブック向けクイックスタート](vitepress/guides/linux-saved-workbook.md) または `xlflow docs show linux-saved-workbook` を参照してください。
 
+### ネイティブ macOS (arm64/x86_64)
+
+macOS 15 以降で Linux と共通のローカル file バックエンドを使います。
+Mac 対応は未リリースです。`xlflow_darwin_arm64.tar.gz` または
+`xlflow_darwin_x86_64.tar.gz` を含む公開タグを選んでください。
+POSIX インストーラは OS/CPU を判定し、`checksums-darwin.txt` を検証します。
+更新も同じスクリプトで行います。配布バイナリに Excel/.NET/Go/Homebrew は不要です。
+
+[Mac の導入・署名・ファイル操作](vitepress/ja/macos.md)を参照してください。
+署名は ad-hoc のみで Developer ID 公証はありません。Gatekeeper の案内に従い、
+由来と digest を確認してください。書き込み前に Excel を閉じてください。
+Mac Excel の open-state 検出と別ホストの共有 volume 排他は保証しません。
+VBA 実行とライブ UserForm build には Windows Excel が必要で、Mac での
+`--backend excel` と WSL opt-in は明示的に失敗します。
+
 ### Windows クイックインストール
 
 ```powershell
@@ -265,7 +280,7 @@ scoop install xlflow
 
 ### GitHub Releases
 
-Windows x64 と Linux x64 向けの事前ビルド済みバイナリは次のページから取得できます。
+Windows/Linux x64 と macOS arm64/x86_64 のバイナリは、各プラットフォームの資産を含む release から取得できます。
 
 [https://github.com/harumiWeb/xlflow/releases](https://github.com/harumiWeb/xlflow/releases)
 

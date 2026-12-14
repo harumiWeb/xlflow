@@ -38,21 +38,24 @@ jobs:
           uname -a
           test "$(go env GOOS)" = darwin
           test "$(go env GOARCH)" = '${{ matrix.arch }}'
+      - name: Build native release candidate and verify system dependencies
+        run: sh scripts/release/build-darwin.sh dev
       - name: Portable Go tests
         run: |
           set -o pipefail
           mkdir -p dist
           go test ./... -timeout 20m 2>&1 | tee dist/tests.txt
       - name: Vet
+        if: ${{ !cancelled() }}
         run: go vet ./...
-      - name: Build native release candidate and verify system dependencies
-        run: sh scripts/release/build-darwin.sh dev
       - name: Execute archived CLI file workflows
+        if: ${{ !cancelled() }}
         run: |
           mkdir -p "$RUNNER_TEMP/xlflow-native"
           tar -xzf dist/xlflow_darwin_*.tar.gz -C "$RUNNER_TEMP/xlflow-native"
           python3 scripts/test-portable-workflows.py "$RUNNER_TEMP/xlflow-native/xlflow" --evidence dist/workflows.json
       - name: Test POSIX installer
+        if: ${{ !cancelled() }}
         run: python3 scripts/test-linux-installer.py -v
       - uses: actions/upload-artifact@v4
         if: always()

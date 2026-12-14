@@ -7,7 +7,7 @@ xlflow push [--backend excel|file] [--backup always|never] [--changed-only]
             [--preserve-designer] [--fast] [--json]
 ```
 
-With no `--backend`, Linux (including WSL and containers) defaults to `file`. Windows and other hosts default to `excel`. WSL delegation is explicit with `--wsl` or `XLFLOW_WSL=1`; an opted-in invocation uses Windows defaults unless the backend is explicit.
+With no `--backend`, Linux (including WSL and containers) and macOS default to `file`. Windows defaults to `excel`. WSL delegation is explicit with `--wsl` or `XLFLOW_WSL=1`; an opted-in invocation uses Windows defaults unless the backend is explicit.
 The Excel backend imports source through the bridge into the live or freshly
 opened project, rewrites document modules in place, and saves via Excel.
 

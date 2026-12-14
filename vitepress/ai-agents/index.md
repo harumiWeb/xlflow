@@ -1,5 +1,7 @@
 # AI Agents
 
+On macOS, use local file/source workflows and `doctor --json`; never request WSL delegation or Excel sessions. Transfer artifacts to Windows Excel for compile/run acceptance. See [Mac boundaries](../guides/macos).
+
 xlflow gives coding agents a stable interface for Excel VBA projects: source files, JSON output, explicit exit codes, diagnostics, sessions, and visual inspection commands. An agent does not need to click through Excel to make progress; it can change source, run a controlled command, and inspect an observable result.
 
 The safety boundary matters: agents edit `src/`, `push` places that source into Excel, and `save --session` is the explicit point where a live experiment becomes the workbook file on disk.

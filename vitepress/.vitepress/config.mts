@@ -151,6 +151,7 @@ function guideSidebar() {
       text: "How-to Guides",
       items: [
         { text: "Overview", link: "/guides/" },
+        { text: "Native macOS", link: "/guides/macos" },
         { text: "Source control", link: "/guides/source-control" },
         { text: "Sessions and recovery", link: "/guides/sessions" },
         { text: "Run and debug VBA", link: "/guides/debugging" },

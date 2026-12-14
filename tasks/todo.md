@@ -1425,8 +1425,6 @@ CI or publication is claimed.
 
 # Issue #961: multi-file Quick Fix preview
 
-<!-- Native macOS implementation is tracked at the end of this file. -->
-
 - [x] Inspect merged CLI/specification boundaries; create and read-back validate the English issue before implementation.
 - [x] Reuse single-file preview for explicit, ordered/deduplicated multi-file previews with one eligible rule and no multi-file writes.
 - [x] Preserve single-file apply/output; test error/cancellation, ownership, encoding, aliases, unchanged results and exact per-file parity without writes.

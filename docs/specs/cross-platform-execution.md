@@ -38,6 +38,14 @@ cache/config paths use Go OS facilities; no `/proc` or Windows process probe
 is required on macOS. Source encodings remain UTF-8 with existing 1252/932
 OVBA conversions.
 
+Source edits retain their strict rejection of user-controlled symlinks. On
+Darwin only, the exact OS aliases `/var`, `/tmp` and `/etc` are rewritten to
+`/private/...` after verifying their expected link target, before capture.
+The user-controlled remainder is never passed through `EvalSymlinks`.
+Capture, stale checks and publication then retain the physical path. This
+supports macOS's standard temporary directories without permitting arbitrary
+source symlink traversal.
+
 APFS can be case-sensitive or case-insensitive and supports canonically
 equivalent Unicode names. Darwin coordination keys use Unicode NFD and case
 folding without rewriting IO filenames. This intentionally serializes some

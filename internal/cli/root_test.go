@@ -168,6 +168,7 @@ func TestRootCommandIncludesVersionCommand(t *testing.T) {
 }
 
 func TestTestCommandRejectsUnsupportedSessionIsolationBeforeBridge(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	if err := config.Write(filepath.Join(dir, config.FileName), config.Default()); err != nil {
 		t.Fatal(err)
@@ -203,6 +204,7 @@ func TestTestCommandRejectsUnsupportedSessionIsolationBeforeBridge(t *testing.T)
 }
 
 func TestTestCommandRejectsExecutionControlInvalidArgsBeforeBridge(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	tests := []struct {
 		name string
 		args []string
@@ -515,6 +517,7 @@ func TestEnsureLSPTypeDBGeneratedSkipsCurrentDatabase(t *testing.T) {
 }
 
 func TestBridgeFlagRejectsRemovedPowerShellValue(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	var stdout bytes.Buffer
 	a := &app{cwd: dir, stdout: &stdout, stderr: &bytes.Buffer{}}
@@ -943,6 +946,7 @@ End Sub
 }
 
 func TestCheckCommandReturnsSuccessForWarningOnlyDiagnostics(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := writeCLIInlineSuppressionProject(t, "check", `Option Explicit
 Public Sub Run()
   On Error Resume Next
@@ -4791,6 +4795,7 @@ func TestInspectStateForWorkbookExcludesStatusOnlyFields(t *testing.T) {
 }
 
 func TestInspectFormCommandUsesInspectFormArgsInvalidCode(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	var stdout bytes.Buffer
 	a := &app{
 		cwd:    t.TempDir(),
@@ -4820,6 +4825,7 @@ func TestInspectFormCommandUsesInspectFormArgsInvalidCode(t *testing.T) {
 }
 
 func TestFormSnapshotCommandUsesFormSnapshotArgsInvalidCode(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	var stdout bytes.Buffer
 	a := &app{
 		cwd:    t.TempDir(),
@@ -4849,6 +4855,7 @@ func TestFormSnapshotCommandUsesFormSnapshotArgsInvalidCode(t *testing.T) {
 }
 
 func TestFormBuildCommandReturnsSpecParseMetadata(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	specPath := filepath.Join(dir, "src", "forms", "specs", "UserForm1.yaml")
 	if err := os.MkdirAll(filepath.Dir(specPath), 0o755); err != nil {
@@ -4894,6 +4901,7 @@ func TestFormBuildCommandReturnsSpecParseMetadata(t *testing.T) {
 }
 
 func TestFormBuildReturnsStrictSpecValidationIssuesBeforeConfig(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	specPath := filepath.Join(dir, "src", "forms", "specs", "UserForm1.yaml")
 	if err := os.MkdirAll(filepath.Dir(specPath), 0o755); err != nil {
@@ -4962,6 +4970,7 @@ func hasCLISpecIssue(issues []struct {
 }
 
 func TestFormBuildSidecarModeRunsSourcePreflightBeforeExcel(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "src", "forms", "specs"), 0o755); err != nil {
 		t.Fatal(err)
@@ -5071,6 +5080,7 @@ code_source = "sidecar"
 }
 
 func TestFormBuildSidecarModeRejectsAttributeContaminatedSidecarBeforeExcel(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "src", "forms", "specs"), 0o755); err != nil {
 		t.Fatal(err)
@@ -7045,6 +7055,7 @@ func createInspectCommandFixture(t *testing.T, dir string) {
 }
 
 func TestRunHeadlessPreflightRejectsGUIBoundariesBeforeExcel(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	cfg := config.Default()
 	if err := config.Write(filepath.Join(dir, config.FileName), cfg); err != nil {
@@ -7069,6 +7080,7 @@ func TestRunHeadlessPreflightRejectsGUIBoundariesBeforeExcel(t *testing.T) {
 }
 
 func TestRunPushInputConflictPrecedesHeadlessGUIPreflight(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	cfg := config.Default()
 	if err := config.Write(filepath.Join(dir, config.FileName), cfg); err != nil {
@@ -7097,6 +7109,7 @@ func TestRunPushInputConflictPrecedesHeadlessGUIPreflight(t *testing.T) {
 }
 
 func TestRunHeadlessPreflightRejectsFullyQualifiedRawDialogsBeforeExcel(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	for _, tc := range []struct {
 		name string
 		expr string
@@ -7599,6 +7612,7 @@ func TestPushCommandReturnsValidationForBlockingAnalysisFindings(t *testing.T) {
 }
 
 func TestSourcePreflightBlocksCompileEquivalentSemanticFindings(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	cases := []struct {
 		name          string
 		body          string
@@ -7752,6 +7766,7 @@ End Sub
 }
 
 func TestRunCommandReturnsValidationForBlockingAnalysisFindings(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	cfg := config.Default()
 	if err := config.Write(filepath.Join(dir, config.FileName), cfg); err != nil {
@@ -7776,6 +7791,7 @@ func TestRunCommandReturnsValidationForBlockingAnalysisFindings(t *testing.T) {
 }
 
 func TestRunCommandRejectsDiagnosticAndGUICompileErrorsTogether(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	dir := t.TempDir()
 	cfg := config.Default()
 	if err := config.Write(filepath.Join(dir, config.FileName), cfg); err != nil {

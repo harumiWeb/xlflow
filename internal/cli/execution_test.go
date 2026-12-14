@@ -9,6 +9,15 @@ import (
 	"github.com/harumiWeb/xlflow/internal/output"
 )
 
+// These preflight contract tests model a supported Windows Excel command.
+// Native Mac tests separately assert refusal before source preparation.
+func useWindowsExcelHostForTest(t *testing.T) {
+	t.Helper()
+	original := hostOS
+	hostOS = func() string { return "windows" }
+	t.Cleanup(func() { hostOS = original })
+}
+
 func TestDarwinRejectsExcelAndDelegationBeforeEffects(t *testing.T) {
 	t.Cleanup(stubWSLDelegationGlobals(t))
 	hostOS = func() string { return "darwin" }
@@ -27,7 +36,7 @@ func TestDarwinRejectsExcelAndDelegationBeforeEffects(t *testing.T) {
 		{"run", "Main.Run"}, {"test"}, {"check"}, {"session", "start"}, {"save", "--session"},
 		{"inspect", "workbook", "--session"}, {"form", "build", "missing.json"},
 		{"module", "install", "--push"}, {"build"}, {"macros"}, {"process", "list"},
-		{"new", "--wsl"}, {"new"},
+		{"new", "--wsl"}, {"doctor", "--wsl"}, {"new"},
 	} {
 		t.Run(args[0], func(t *testing.T) {
 			t.Setenv("XLFLOW_WSL", "0")

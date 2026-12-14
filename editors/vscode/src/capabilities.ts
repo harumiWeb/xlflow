@@ -1,3 +1,9 @@
+import {
+  legacyRequiresExcel,
+  parseExecutionSupport,
+  requiresExcelExecution,
+} from "./nativeExecution";
+export { requiresExcelExecution } from "./nativeExecution";
 import * as vscode from "vscode";
 import type { XlflowChannels } from "./logging";
 import { runXlflowJsonCommand } from "./xlflow";
@@ -202,36 +208,6 @@ export class XlflowCapabilitiesService {
   }
 }
 
-// Older CLIs do not advertise portable new/init. Keep known live entry points
-// conservative while source operations continue to work without metadata.
-function legacyRequiresExcel(args: string[]): boolean {
-  const live = new Set([
-    "new",
-    "init",
-    "run",
-    "test",
-    "build",
-    "session",
-    "save",
-    "attach",
-    "check",
-    "macros",
-    "runner",
-    "process",
-    "edit",
-    "ui",
-    "export-image",
-  ]);
-  return (
-    args.some((arg) => live.has(arg)) ||
-    args.includes("--session") ||
-    args.includes("--backend=excel") ||
-    (args.includes("--backend") && args[args.indexOf("--backend") + 1] === "excel") ||
-    (args.includes("form") &&
-      args.some((arg) => ["build", "apply", "snapshot", "export-image"].includes(arg)))
-  );
-}
-
 export function parseCapabilitiesEnvelope(value: unknown): XlflowCapabilities | undefined {
   if (!isRecord(value) || value.status !== "ok" || !isRecord(value.capabilities)) {
     return undefined;
@@ -251,36 +227,12 @@ export function parseCapabilitiesEnvelope(value: unknown): XlflowCapabilities | 
       commands[id] = parsed;
     }
   }
-  const execution =
-    isRecord(value.diagnostics) && isRecord(value.diagnostics.execution)
-      ? value.diagnostics.execution
-      : undefined;
-  const excelSupported =
-    execution && typeof execution.native_excel_available === "boolean"
-      ? execution.native_excel_available ||
-        (execution.windows_delegation_supported === true && execution.wsl_requested === true)
-      : undefined;
+  const excelSupported = parseExecutionSupport(value.diagnostics);
   return {
     capability_version: raw.capability_version,
     commands,
     ...(excelSupported === undefined ? {} : { excel_execution_supported: excelSupported }),
   };
-}
-
-export function requiresExcelExecution(
-  operation: XlflowCapabilityOperation,
-  args: string[],
-): boolean {
-  if (args.includes("--session") || args.includes("--session=true")) return true;
-  if (operation.commandID === "module.install")
-    return args.includes("--push") || args.includes("--push=true");
-  if (operation.commandID === "build" && args.includes("--dry-run")) return false;
-  const backendIndex = args.indexOf("--backend");
-  const backend =
-    args.find((arg) => arg.startsWith("--backend="))?.slice("--backend=".length) ??
-    (backendIndex >= 0 ? args[backendIndex + 1] : operation.capability.default_backend);
-  const selected = backend ? operation.capability.backends?.[backend] : undefined;
-  return selected?.requires_excel ?? operation.capability.requires_excel;
 }
 
 export function capabilityOperationForArgs(

@@ -64,7 +64,7 @@ func (a *app) delegateWSLCommand(cmd *cobra.Command) error {
 	if err != nil {
 		return a.writeFailure(topLevelCommandName(cmd), output.ExitConfig, "wsl_args_invalid", err)
 	}
-	if !requested || strings.TrimSpace(os.Getenv(wsl.EnvDelegated)) != "" || isGeneratedCobraCommand(cmd) {
+	if !requested || (hostOS() != "darwin" && strings.TrimSpace(os.Getenv(wsl.EnvDelegated)) != "") || isGeneratedCobraCommand(cmd) {
 		return nil
 	}
 	topLevel := topLevelCommandName(cmd)
@@ -396,10 +396,7 @@ func consumeWSLFlags(cmd *cobra.Command, args []string) []string {
 
 func (a *app) localExecutionDiagnostics(cmd *cobra.Command) map[string]any {
 	requested, _ := delegationRequested(cmd)
-	backend := "excel"
-	if usesFileBackend(hostOS()) {
-		backend = "file"
-	}
+	backend := localDefaultBackend(hostOS())
 	return map[string]any{
 		"host": map[string]any{"os": hostOS(), "arch": runtime.GOARCH, "is_wsl": hostOS() == "linux" && isWSL(), "distro": wslDistroName(), "version": a.buildInfo.Version},
 		"execution": map[string]any{"target": "local", "backend": backend, "wsl_requested": requested,
@@ -414,6 +411,13 @@ func availableBackends(goos string) []string {
 		return []string{"file", "excel"}
 	}
 	return []string{"file"}
+}
+
+func localDefaultBackend(goos string) string {
+	if usesFileBackend(goos) {
+		return "file"
+	}
+	return "excel"
 }
 
 func delegationUnavailableReason(goos string) any {
@@ -502,10 +506,13 @@ func (a *app) writeWSLDoctorFailure(err error, windowsCWD string, windowsExecuta
 		available = code != "wsl_interop_unavailable"
 	}
 	env.Diagnostics = map[string]any{
-		"execution": map[string]any{"target": "windows", "backend": "excel", "wsl_requested": true, "interop_probed": probed, "interop_available": available, "unavailable_reason": message},
+		"execution": map[string]any{"target": "windows", "backend": "excel", "wsl_requested": true, "interop_probed": probed, "interop_available": available, "unavailable_reason": message,
+			"default_backend": localDefaultBackend(hostOS()), "available_backends": availableBackends(hostOS()),
+			"native_excel_available": hostOS() == "windows", "windows_delegation_supported": hostOS() == "linux" && isWSL()},
 		"host": map[string]any{
 			"os":      hostOS(),
-			"is_wsl":  isWSL(),
+			"arch":    runtime.GOARCH,
+			"is_wsl":  hostOS() == "linux" && isWSL(),
 			"distro":  wslDistroName(),
 			"version": a.buildInfo.Version,
 		},

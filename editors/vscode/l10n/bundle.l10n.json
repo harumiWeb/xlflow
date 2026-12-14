@@ -1,4 +1,5 @@
 {
+  "This operation requires Windows Excel. Local file and source workflows remain available.": "This operation requires Windows Excel. Local file and source workflows remain available.",
   "Go to Definition": "Go to Definition",
   "Configure [excel].path in xlflow.toml before building forms.": "Configure [excel].path in xlflow.toml before building forms.",
   "A UserForm build is already in progress.": "A UserForm build is already in progress.",

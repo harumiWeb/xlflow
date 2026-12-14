@@ -142,6 +142,16 @@ jobs:
             exit 1
           fi
       - run: go build ./...
+      - name: Execute Linux CLI portable file workflows
+        run: |
+          mkdir -p dist-linux
+          go build -o dist-linux/xlflow ./cmd/xlflow
+          python3 scripts/test-portable-workflows.py dist-linux/xlflow --evidence dist-linux/workflows.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-portable-${{ github.sha }}
+          path: dist-linux/
       - run: go test ./...
       - run: dotnet test bridge/dotnet/tests/Xlflow.ExcelBridge.Tests/Xlflow.ExcelBridge.Tests.csproj
       - run: go vet ./...
