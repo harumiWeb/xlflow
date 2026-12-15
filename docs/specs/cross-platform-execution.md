@@ -79,6 +79,11 @@ comes from CLI capability diagnostics; legacy CLIs use one conservative
 Windows-only fallback. Palette/context commands and managed/terminal command
 runners gate live operations; UserForm builds gate before saving drafts.
 Capabilities are advisory UI metadata; the CLI remains the enforcement point.
+Automatic session refreshes on unsupported execution targets remain inactive
+in local file mode, without a live session query or warning. Configuration
+changes re-evaluate the CLI capability; explicit session/live actions retain
+the normal rejection guard. Backend descriptors must include their default in
+the backend map, including portable doctor, so the editor retains them.
 
 ## Native builds and distribution
 

@@ -2,7 +2,12 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { XlflowChannels } from "./logging";
 import type { XlflowCapabilityOperation, XlflowBusyOperation } from "./capabilities";
-import { resolveWorkspaceRoot, runXlflowCommand, runXlflowJsonCommand } from "./xlflow";
+import {
+  resolveWorkspaceRoot,
+  runXlflowCommand,
+  runXlflowJsonCommand,
+  xlflowCapabilities,
+} from "./xlflow";
 
 export type SessionState =
   | "unknown"
@@ -158,6 +163,24 @@ export class SessionManager implements vscode.Disposable {
       this.snapshot = this.withManagedOperation({
         state: "unknown",
         lastError: vscode.l10n.t("No workspace folder is open."),
+      });
+      this.updateStatusBar();
+      this.emitter.fire(this.snapshot);
+      return;
+    }
+
+    // Background refreshes are UI bookkeeping, not requests to use Excel.
+    // Keep explicit status/actions on the ordinary guarded command path.
+    if (
+      options.prompt !== true &&
+      options.showOutput !== true &&
+      (await xlflowCapabilities()?.excelExecutionSupported()) === false
+    ) {
+      this.snapshot = this.withManagedOperation({
+        state: "inactive",
+        session: { active: false, mode: "file" },
+        workspaceFolder: folder,
+        lastCheckedAt: new Date(),
       });
       this.updateStatusBar();
       this.emitter.fire(this.snapshot);

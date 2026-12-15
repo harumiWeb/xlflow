@@ -350,6 +350,7 @@ func (a *app) capabilitiesCommand(pushDefault string, portableFile bool) *cobra.
 				doctor := capabilities.Commands["doctor"]
 				doctor.RequiresExcel = false
 				doctor.DefaultBackend = "file"
+				doctor.Backends = map[string]coordination.BackendCapability{"file": {}}
 				capabilities.Commands["doctor"] = doctor
 				pull := capabilities.Commands["pull"]
 				pull.Backends["auto"] = coordination.BackendCapability{Selection: "dynamic"}

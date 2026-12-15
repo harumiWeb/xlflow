@@ -2,12 +2,41 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"testing"
 
+	"github.com/harumiWeb/xlflow/internal/coordination"
 	"github.com/harumiWeb/xlflow/internal/output"
 )
+
+func TestPortableDoctorCapabilitiesBackendContract(t *testing.T) {
+	t.Cleanup(stubWSLDelegationGlobals(t))
+	for _, platform := range []string{"darwin", "linux"} {
+		t.Run(platform, func(t *testing.T) {
+			hostOS = func() string { return platform }
+			t.Setenv("XLFLOW_WSL", "0")
+			stdout, err := runBuildCommandForTest(t.TempDir(), "capabilities", "--json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var envelope struct {
+				Capabilities struct {
+					Commands map[string]coordination.CommandCapability `json:"commands"`
+				} `json:"capabilities"`
+			}
+			if err := json.Unmarshal([]byte(stdout), &envelope); err != nil {
+				t.Fatal(err)
+			}
+			doctor := envelope.Capabilities.Commands["doctor"]
+			file, ok := doctor.Backends["file"]
+			if doctor.DefaultBackend != "file" || doctor.RequiresExcel || len(doctor.Backends) != 1 || !ok || file.RequiresExcel {
+				t.Fatalf("doctor backend contract: %#v", doctor)
+			}
+		})
+	}
+}
 
 // These preflight contract tests model a supported Windows Excel command.
 // Native Mac tests separately assert refusal before source preparation.

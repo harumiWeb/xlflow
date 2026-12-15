@@ -95,6 +95,10 @@ export class XlflowCapabilitiesService {
     this.loadPromise = undefined;
   }
 
+  async excelExecutionSupported(): Promise<boolean> {
+    return (await this.load())?.excel_execution_supported ?? process.platform === "win32";
+  }
+
   async beforeManagedCommand(
     args: string[],
   ): Promise<XlflowCapabilityOperation | undefined | "blocked"> {
@@ -168,8 +172,7 @@ export class XlflowCapabilitiesService {
     args: string[],
     operation: XlflowCapabilityOperation | undefined,
   ): Promise<boolean> {
-    const capabilities = await this.load();
-    const supported = capabilities?.excel_execution_supported ?? process.platform === "win32";
+    const supported = await this.excelExecutionSupported();
     if (
       supported ||
       !(operation ? requiresExcelExecution(operation, args) : legacyRequiresExcel(args))

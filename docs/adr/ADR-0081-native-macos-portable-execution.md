@@ -2,8 +2,9 @@
 
 ## Status
 
-Proposed. Implementation is authorized by the owner's Issue #1011 scope;
-merge and support acceptance remain subject to native validation and review.
+Proposed; implemented under the owner's Issue #1011 scope. Both native
+architectures passed acceptance at `448a1929`; merge remains subject to
+independent review and validation of subsequent corrections.
 Extends the execution selection in ADR-0079 without changing the verified
 Windows/WSL admission boundary in ADR-0080.
 
@@ -91,7 +92,7 @@ Developer ID signing or notarization when credentials are unavailable.
 
 ## Evidence and Related Contracts
 
-- Issue [#1011](https://github.com/harumiWeb/xlflow/issues/1011), draft PR
+- Issue [#1011](https://github.com/harumiWeb/xlflow/issues/1011), review-ready PR
   [#1013](https://github.com/harumiWeb/xlflow/pull/1013).
 - [Cross-platform contract](../specs/cross-platform-execution.md),
   [CLI contract](../specs/cli-contract.md),
@@ -102,6 +103,13 @@ Developer ID signing or notarization when credentials are unavailable.
   `internal/sourceedit/path_darwin_test.go`, `scripts/test-portable-workflows.py`.
 - `.github/workflows/macos.yml`, `scripts/release/build-darwin.sh`,
   `editors/vscode/src/nativeExecution.ts` and its focused tests.
-- Real arm64 archive E2E, both native build artifacts and SHA/uname evidence
-  have been observed during implementation. Final-revision complete native
-  checks remain a merge gate; this ADR does not assert that pending CI passed.
+- [Both native jobs](https://github.com/harumiWeb/xlflow/actions/runs/49317916175)
+  passed full portable tests, vet, archive execution and installer checks at
+  `448a1929`. Both archive hashes, native uname, Mach-O and source merge parents
+  were independently verified. [Foreground comparisons](https://github.com/harumiWeb/xlflow/actions/runs/49317916182)
+  also passed on both architectures, including expected negative-control failures.
+- Independent review identified automatic editor session refresh and doctor
+  descriptor consistency corrections. Automatic unsupported refreshes use local
+  inactive state without invoking a live command; explicit actions retain the
+  live guard. Real CLI JSON must preserve every descriptor through the editor
+  parser. Subsequent revisions require their own CI and artifact evidence.
