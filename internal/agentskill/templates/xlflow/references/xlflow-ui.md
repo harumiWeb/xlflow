@@ -1,5 +1,10 @@
 # XlflowUI Dialog Reference
 
+Dependency boundary: this reference applies only when `XlflowUI` is installed.
+`new --plain` does not include it. Do not introduce wrapper calls or install a
+dependency implicitly. Keep standalone entrypoints unattended through explicit
+arguments and return values; obtain owner authorization before `module install`.
+
 Load this reference when the task depends on `MsgBox`, `InputBox`, file pickers, or future interactive VBA helpers that should remain usable in headless `run`, `test`, or agent workflows.
 
 ## Core Rule

@@ -120,6 +120,7 @@ func TestWSLOptInPrecedenceAndFlagPlacement(t *testing.T) {
 		{name: "trailing flag", args: []string{"run", "Main.Run", "--wsl"}, delegated: true},
 		{name: "file on Windows", args: []string{"push", "--wsl", "--backend", "file"}, delegated: true},
 		{name: "Windows default", args: []string{"push", "--wsl"}, delegated: true},
+		{name: "plain new", args: []string{"new", "Standalone.xlsm", "--plain", "--wsl"}, delegated: true},
 		{name: "CLI overrides invalid env", env: "invalid", args: []string{"run", "Main.Run", "--wsl"}, delegated: true},
 		{name: "disable env", env: "1", args: []string{"run", "Main.Run", "--wsl=false"}, code: "environment"},
 		{name: "invalid env", env: "true", args: []string{"run", "Main.Run"}, code: "wsl_args_invalid"},
@@ -152,6 +153,9 @@ func TestWSLOptInPrecedenceAndFlagPlacement(t *testing.T) {
 				}
 				if tc.name == "Windows default" && strings.Contains(stdout.String(), "--backend") {
 					t.Fatalf("Linux default leaked: %s", &stdout)
+				}
+				if tc.name == "plain new" && !strings.Contains(stdout.String(), "new|Standalone.xlsm|--plain") {
+					t.Fatalf("plain creation option lost: %s", &stdout)
 				}
 				if tc.name == "file on Windows" && !strings.Contains(stdout.String(), "--backend|file") {
 					t.Fatalf("explicit backend lost: %s", &stdout)

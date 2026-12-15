@@ -1,5 +1,14 @@
 # Getting Started
 
+For standalone VBA, use `xlflow new Standalone --plain`. It keeps ordinary
+directories/config and `Main.Run`, and omits bundled helpers and dependent
+samples/tests from source and workbook. No mode is stored: sync/build/pack do not
+install missing helpers, and later `xlflow module install` remains available.
+Lint, formatting, analysis and LSP work within their normal platform limits.
+Use `--with-skill --agent codex` for agent guidance that checks actual dependencies.
+Windows uses Excel creation, Linux/macOS use file generation, and WSL delegates to
+Windows only with `--wsl`. See [new](./commands/new) for format and code-page limits.
+
 On macOS 15+ arm64/Intel, use the same file workflow below; see [Mac setup](./guides/macos) for release assets, signing and lock limits. Mac Excel does not provide CLI automation.
 
 xlflow turns an Excel VBA workbook into a project you can understand and change outside the VBA editor. You edit ordinary files in `src/`, check them before Excel opens, then deliberately copy them into the workbook when you are ready.
