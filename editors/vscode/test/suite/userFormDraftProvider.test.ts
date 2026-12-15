@@ -1485,19 +1485,27 @@ async function assertNativeSaveIncludesQueuedEdit(
   const internal = provider as unknown as {
     checkpoints: DraftCheckpointStore;
     edits: DocumentEditQueue;
+    checkpointCancellation: vscode.CancellationTokenSource;
   };
   const write = internal.checkpoints.write.bind(internal.checkpoints);
   const run = internal.edits.run.bind(internal.edits);
+  const automaticToken = internal.checkpointCancellation.token;
+  const nativeWrites: Awaited<ReturnType<DraftCheckpointStore["write"]>>[] = [];
+  const automaticWrites: Awaited<ReturnType<DraftCheckpointStore["write"]>>[] = [];
+  let armed = false;
   let checkpointStarted = false;
   let editQueued = false;
   let release!: () => void;
   const barrier = new Promise<void>((resolve) => (release = resolve));
   internal.checkpoints.write = async (...args) => {
-    if (!checkpointStarted) {
+    const native = args[2] !== automaticToken;
+    if (armed && native && !checkpointStarted) {
       checkpointStarted = true;
       await barrier;
     }
-    return write(...args);
+    const checkpoint = await write(...args);
+    if (armed) (native ? nativeWrites : automaticWrites).push(checkpoint);
+    return checkpoint;
   };
   internal.edits.run = (...args) => {
     if (checkpointStarted) editQueued = true;
@@ -1513,6 +1521,16 @@ async function assertNativeSaveIncludesQueuedEdit(
       () => document.state.text.includes("Before queued checkpoint edit") && tab()?.isDirty,
       "the initial queued-checkpoint edit to dirty the native tab",
     );
+    // onDidChange also queues an automatic checkpoint. Finish it before
+    // arming the gate, so only the native Save command can enter the barrier.
+    await internal.edits.exclusive(source.uri, async () => {});
+    assert.strictEqual(internal.edits.hasPending(source.uri), false);
+    assert.strictEqual(
+      (await internal.checkpoints.read(source.uri))?.state.text,
+      document.state.text,
+      "the initial automatic checkpoint has drained before native Save",
+    );
+    armed = true;
     saving = vscode.commands.executeCommand("workbench.action.files.save");
     await waitFor(() => checkpointStarted, "native Save checkpoint I/O inside the URI queue");
     await postTestEdit(panel, document, 70001, "Native Save");
@@ -1520,7 +1538,24 @@ async function assertNativeSaveIncludesQueuedEdit(
     assert.strictEqual(document.state.text.includes("Before queued checkpoint edit"), true);
     release();
     await saving;
-    await waitFor(() => document.state.text === expected, "the queued Webview edit to apply");
+    // Read the native-owned snapshot immediately, before any further awaits.
+    // A subsequent automatic checkpoint must not satisfy this assertion.
+    const savedByNative = nativeWrites.at(-1);
+    assert.strictEqual(
+      savedByNative?.state.text,
+      expected,
+      "native Save's own checkpoint must include the queued edit when Save completes",
+    );
+    assert.strictEqual(document.state.text, expected, "Save drains the queued Webview edit");
+    assert.strictEqual(savedByNative?.state.revision, document.state.revision);
+    console.log(
+      "Native checkpoint ownership:",
+      JSON.stringify({
+        nativeRevisions: nativeWrites.map((checkpoint) => checkpoint.state.revision),
+        automaticRevisions: automaticWrites.map((checkpoint) => checkpoint.state.revision),
+        completedRevision: document.state.revision,
+      }),
+    );
     assert.strictEqual(
       (await new DraftCheckpointStore(checkpointRoot).read(source.uri))?.state.text,
       expected,
@@ -1544,6 +1579,8 @@ async function assertNativeSaveIncludesQueuedEdit(
   } catch (error) {
     await captureNativeSaveFailure(vscode.workspace.workspaceFolders![0].uri.fsPath, {
       error: String(error),
+      nativeWrites,
+      automaticWrites,
       ...(await nativeSaveObservation(document, source, checkpointRoot)),
     });
     throw error;

@@ -61,7 +61,12 @@ async function main(): Promise<void> {
   } catch (error) {
     failed = true;
     console.error(`Native test failure artifacts retained at ${temporaryRoot}`);
-    const artifactRoot = path.join(extensionDevelopmentPath, "test-artifacts");
+    const artifactRoot = path.join(
+      extensionDevelopmentPath,
+      "test-artifacts",
+      path.basename(temporaryRoot),
+    );
+    console.error(`Native test failure artifact directory: ${artifactRoot}`);
     for (const [source, name] of [
       [workspaceRoot, "workspace"],
       [path.join(temporaryRoot, "user-data", "logs"), "logs"],

@@ -1,3 +1,12 @@
+# PR #1016: native checkpoint Save review follow-up
+
+- [x] Verify both CodeRabbit findings at e0082eaf against artifact-copy and automatic checkpoint paths.
+- [x] Isolate failure evidence by run without deleting previous or current evidence.
+- [x] Drain the initial automatic checkpoint before arming native Save's storage barrier; assert native-owned checkpoint content at Save completion so later automatic writes cannot mask a regression.
+- [x] Verify the unwrapped native Save entry point fails on the old one-pass implementation and passes on the repair on Windows and Linux; compile/TypeScript, native Save suites and extension lint pass.
+- [x] Prepare the validated English PR/Issue follow-up descriptions and Japanese evidence report without closing the original timeout investigation.
+- [ ] Inspect fresh exact-head CI/review after the review-fix push and address any valid remaining findings.
+
 # Issue #966: inactive conditional-compilation source
 
 ## PR #969 review follow-up
