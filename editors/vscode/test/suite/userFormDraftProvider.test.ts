@@ -1459,7 +1459,9 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
         await captureNativeSaveFailure(vscode.workspace.workspaceFolders![0].uri.fsPath, {
           error: String(error),
           boundary: "pending Auto Save before close",
-          conditions: await pendingCheckpointConditions(),
+          conditions: await pendingCheckpointConditions().catch((conditionError) => ({
+            checkpointReadError: String(conditionError),
+          })),
           expectedEvents: 6 + nativeEditOffset,
           actualEvents: events.length,
           expectedText: autoSavedExpected,
