@@ -1155,11 +1155,40 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
       "stale callbacks preserve the clean external source",
     );
 
+    const waitForNativeEdit = async (
+      expectedEvents: number,
+      expectedText: string,
+      description: string,
+    ): Promise<void> => {
+      const conditions = () => ({
+        editAccepted: events.length === expectedEvents,
+        draftMatches: customDocument!.state.text === expectedText,
+        draftDirty: customDocument!.state.dirty,
+        nativeTabDirty: findCustomTab(viewType, designerUri)?.isDirty === true,
+      });
+      try {
+        // Provider events arrive before VS Code acknowledges the edit in its
+        // tab model. Both observations must refer to this edit before saving.
+        await waitFor(() => Object.values(conditions()).every(Boolean), description);
+      } catch (error) {
+        await captureNativeSaveFailure(vscode.workspace.workspaceFolders![0].uri.fsPath, {
+          error: String(error),
+          boundary: description,
+          conditions: conditions(),
+          expectedEvents,
+          actualEvents: events.length,
+          expectedText,
+          ...(await nativeSaveObservation(customDocument!, sourceDocument, checkpointRoot)),
+        });
+        throw error;
+      }
+    };
     const secondExpected = replaceCaption(externalExpected, "Webview Save");
     await postTestEdit(transportPanel!, customDocument, 2, "Webview Save");
-    await waitFor(
-      () => events.length === 2 + nativeEditOffset,
-      "the second registered Webview edit",
+    await waitForNativeEdit(
+      2 + nativeEditOffset,
+      secondExpected,
+      "the second registered Webview edit and native tab dirty acknowledgement",
     );
     assert.strictEqual(findCustomTab(viewType, designerUri)?.isDirty, true);
     await transportPanel!.webview.postMessage({ type: "xlflow-test-save" });
@@ -1174,9 +1203,10 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
     const diskBeforeConflict = await readFile(uri.fsPath, "utf8");
     const localConflict = replaceCaption(secondExpected, "Designer Conflict");
     await postTestEdit(transportPanel!, customDocument, 3, "Designer Conflict");
-    await waitFor(
-      () => events.length === 3 + nativeEditOffset,
-      "the registered Webview conflict draft edit",
+    await waitForNativeEdit(
+      3 + nativeEditOffset,
+      localConflict,
+      "the registered Webview conflict draft edit and native tab dirty acknowledgement",
     );
     assert.strictEqual(customDocument.state.dirty, true, "a pending conflict draft is dirty");
     assert.strictEqual(findCustomTab(viewType, designerUri)?.isDirty, true);
@@ -1396,14 +1426,49 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
         "the published baseline to reach the Webview",
       );
       autoSavedExpected = replaceCaption(autoSavedExpected, "Pending after Auto Save");
-      await postTestEdit(transportPanel!, customDocument, 5, "Pending after Auto Save");
-      await waitFor(
-        () =>
+      // A clean tab can still describe the preceding edit until VS Code
+      // receives this edit. Observe its dirty transition before accepting clean.
+      let pendingNativeDirtyObserved = false;
+      const pendingTabChanges = vscode.window.tabGroups.onDidChangeTabs((event) => {
+        const tab = findCustomTab(viewType, designerUri);
+        if (
           events.length === 6 + nativeEditOffset &&
-          customDocument!.state.dirty &&
-          findCustomTab(viewType, designerUri)?.isDirty === false,
-        "a fresh pending draft to be internally checkpointed before close",
-      );
+          customDocument!.state.text === autoSavedExpected &&
+          tab?.isDirty &&
+          event.changed.includes(tab)
+        )
+          pendingNativeDirtyObserved = true;
+      });
+      const pendingCheckpointConditions = async () => ({
+        editAccepted: events.length === 6 + nativeEditOffset,
+        draftMatches: customDocument!.state.text === autoSavedExpected,
+        draftDirty: customDocument!.state.dirty,
+        nativeDirtyObserved: pendingNativeDirtyObserved,
+        nativeTabClean: findCustomTab(viewType, designerUri)?.isDirty === false,
+        checkpointMatches:
+          (await new DraftCheckpointStore(checkpointRoot).read(uri))?.state.text ===
+          autoSavedExpected,
+      });
+      try {
+        await postTestEdit(transportPanel!, customDocument, 5, "Pending after Auto Save");
+        await waitForAsync(
+          async () => Object.values(await pendingCheckpointConditions()).every(Boolean),
+          "a fresh pending draft to be natively acknowledged and checkpointed before close",
+        );
+      } catch (error) {
+        await captureNativeSaveFailure(vscode.workspace.workspaceFolders![0].uri.fsPath, {
+          error: String(error),
+          boundary: "pending Auto Save before close",
+          conditions: await pendingCheckpointConditions(),
+          expectedEvents: 6 + nativeEditOffset,
+          actualEvents: events.length,
+          expectedText: autoSavedExpected,
+          ...(await nativeSaveObservation(customDocument!, sourceDocument, checkpointRoot)),
+        });
+        throw error;
+      } finally {
+        pendingTabChanges.dispose();
+      }
       assert.strictEqual(await readFile(uri.fsPath, "utf8"), diskAfterAutoSave);
     } finally {
       try {
