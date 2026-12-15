@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile } from "fs/promises";
+import { cp, mkdtemp, mkdir, rm, writeFile } from "fs/promises";
 import { createServer } from "net";
 import * as os from "os";
 import * as path from "path";
@@ -21,6 +21,8 @@ async function main(): Promise<void> {
   const workspaceRoot = path.join(temporaryRoot, "workspace");
   const cdpPort = await availableTcpPort();
   process.env.XLFLOW_VSCODE_TEST_CDP_PORT = String(cdpPort);
+  if (process.argv.includes("--designer-save")) process.env.XLFLOW_NATIVE_SAVE_TEST_ONLY = "1";
+  let failed = false;
 
   try {
     await mkdir(path.join(workspaceRoot, "src", "forms", "specs"), { recursive: true });
@@ -56,8 +58,28 @@ async function main(): Promise<void> {
         "--disable-extensions",
       ],
     });
+  } catch (error) {
+    failed = true;
+    console.error(`Native test failure artifacts retained at ${temporaryRoot}`);
+    const artifactRoot = path.join(
+      extensionDevelopmentPath,
+      "test-artifacts",
+      path.basename(temporaryRoot),
+    );
+    console.error(`Native test failure artifact directory: ${artifactRoot}`);
+    for (const [source, name] of [
+      [workspaceRoot, "workspace"],
+      [path.join(temporaryRoot, "user-data", "logs"), "logs"],
+    ]) {
+      try {
+        await cp(source, path.join(artifactRoot, name), { recursive: true });
+      } catch (copyError) {
+        console.error(`Could not copy native test artifacts from ${source}:`, copyError);
+      }
+    }
+    throw error;
   } finally {
-    await cleanupTemporaryRoot(temporaryRoot, workspaceRoot);
+    if (!failed) await cleanupTemporaryRoot(temporaryRoot, workspaceRoot);
   }
 }
 

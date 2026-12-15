@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep Designer native checkpoint Save consistent with edits accepted during storage I/O, without publishing source until an explicit Designer Save.
+
 - Add opt-in `xlflow new --plain` for standalone VBA projects without bundled xlflow helper modules or dependent samples/tests, including embedded workbook generation, agent dependency guidance and unchanged later explicit module installation.
 
 - Preserve workbook extensions in private canonical UserForm compiler copies.

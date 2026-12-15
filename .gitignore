@@ -25,6 +25,7 @@ xlflow.toml
 .idea/
 
 tmp_workspaces/
+/editors/vscode/test-artifacts/
 node_modules/
 
 .gocache/

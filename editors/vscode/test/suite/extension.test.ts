@@ -4,7 +4,10 @@ import { runUserFormEditorAssertions } from "./userFormEditor.test";
 import { runUserFormEditAssertions } from "./userFormEdits.test";
 import { runUserFormProviderAssertions } from "./userFormProvider.test";
 import { runUserFormClipboardAssertions } from "./userFormClipboard.test";
-import { runUserFormDraftProviderAssertions } from "./userFormDraftProvider.test";
+import {
+  assertRegisteredProviderNativeSave,
+  runUserFormDraftProviderAssertions,
+} from "./userFormDraftProvider.test";
 import { runUserFormEventsAssertions } from "./userFormEvents.test";
 import { runOpenDesignerTests } from "./openDesigner.test";
 import { runUserFormBuildAssertions } from "./userFormBuild.test";
@@ -129,6 +132,10 @@ async function runAssertions(config: vscode.WorkspaceConfiguration): Promise<voi
     vscode.extensions.getExtension("harumiweb.xlflow-vscode");
   assert.ok(extension, "extension should be discoverable");
   await extension.activate();
+  if (process.env.XLFLOW_NATIVE_SAVE_TEST_ONLY) {
+    await assertRegisteredProviderNativeSave(extension.extensionUri);
+    return;
+  }
   await runOpenDesignerTests();
   await runUserFormBuildAssertions();
   assertLocalizationResources(extension.extensionPath);
