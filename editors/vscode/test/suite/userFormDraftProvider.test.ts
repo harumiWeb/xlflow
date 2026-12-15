@@ -1,10 +1,11 @@
 import * as assert from "assert";
-import { NativeDesignerMouse } from "./designerNativeMouse";
+import { NativeDesignerMouse, captureNativeSaveFailure } from "./designerNativeMouse";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "fs/promises";
 import * as path from "path";
 import * as vscode from "vscode";
 import type { XlflowLanguageClientManager } from "../../src/client";
 import { DraftCheckpointStore } from "../../src/userFormEditor/checkpoint";
+import type { DocumentEditQueue } from "../../src/userFormEditor/edits";
 import { UserFormCustomDocument } from "../../src/userFormEditor/customDocument";
 import { UserFormEditorProvider } from "../../src/userFormEditor/provider";
 import { designerResourceUri } from "../../src/userFormEditor/resource";
@@ -686,7 +687,7 @@ async function assertBackupRestoreRevertAndSaveAs(extensionUri: vscode.Uri): Pro
   });
 }
 
-async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Promise<void> {
+export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Promise<void> {
   const fixture = await createWorkspaceFixture("yaml");
   const { directory, uri } = fixture;
   const designerUri = designerResourceUri(uri);
@@ -974,14 +975,30 @@ async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Pro
     await waitFor(() => nativePanel!.active, "restore Designer focus before toolbar Undo");
 
     await vscode.commands.executeCommand("workbench.action.files.save");
-    await waitForAsync(
-      async () =>
-        sourceDocument.getText() === yamlSource &&
-        (await readFile(uri.fsPath, "utf8")) === yamlSource &&
-        customDocument!.state.dirty &&
-        findCustomTab(viewType, designerUri)?.isDirty === false,
-      "generic native Save to checkpoint the draft and clear only the custom-tab dirty state",
-    );
+    try {
+      await waitForAsync(
+        async () =>
+          sourceDocument.getText() === yamlSource &&
+          (await readFile(uri.fsPath, "utf8")) === yamlSource &&
+          customDocument!.state.dirty &&
+          findCustomTab(viewType, designerUri)?.isDirty === false,
+        "generic native Save to checkpoint the draft and clear only the custom-tab dirty state",
+      );
+    } catch (error) {
+      await captureNativeSaveFailure(vscode.workspace.workspaceFolders![0].uri.fsPath, {
+        error: String(error),
+        panelActive: nativePanel!.active,
+        panelVisible: nativePanel!.visible,
+        conditions: {
+          sourceUnchanged: sourceDocument.getText() === yamlSource,
+          diskUnchanged: (await readFile(uri.fsPath, "utf8")) === yamlSource,
+          draftDirty: customDocument.state.dirty,
+          tabClean: findCustomTab(viewType, designerUri)?.isDirty === false,
+        },
+        ...(await nativeSaveObservation(customDocument, sourceDocument, checkpointRoot)),
+      });
+      throw error;
+    }
     assert.strictEqual(
       (await new DraftCheckpointStore(checkpointRoot).read(uri))?.state.text,
       firstExpected,
@@ -992,6 +1009,21 @@ async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Pro
       true,
       "native checkpoint acknowledgement does not clear the Designer draft badge",
     );
+
+    await assertNativeSaveIncludesQueuedEdit(
+      provider,
+      customDocument,
+      transportPanel!,
+      sourceDocument,
+      checkpointRoot,
+      () => findCustomTab(viewType, designerUri),
+    );
+    assert.strictEqual(
+      events.length,
+      3,
+      "the checkpoint concurrency case emits two native edit events",
+    );
+    const nativeEditOffset = 2;
 
     nativePanel!.reveal(nativePanel!.viewColumn);
     await waitFor(() => nativePanel!.active, "restore Designer focus before explicit publication");
@@ -1125,7 +1157,10 @@ async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Pro
 
     const secondExpected = replaceCaption(externalExpected, "Webview Save");
     await postTestEdit(transportPanel!, customDocument, 2, "Webview Save");
-    await waitFor(() => events.length === 2, "the second registered Webview edit");
+    await waitFor(
+      () => events.length === 2 + nativeEditOffset,
+      "the second registered Webview edit",
+    );
     assert.strictEqual(findCustomTab(viewType, designerUri)?.isDirty, true);
     await transportPanel!.webview.postMessage({ type: "xlflow-test-save" });
     await waitForAsync(
@@ -1139,7 +1174,10 @@ async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Pro
     const diskBeforeConflict = await readFile(uri.fsPath, "utf8");
     const localConflict = replaceCaption(secondExpected, "Designer Conflict");
     await postTestEdit(transportPanel!, customDocument, 3, "Designer Conflict");
-    await waitFor(() => events.length === 3, "the registered Webview conflict draft edit");
+    await waitFor(
+      () => events.length === 3 + nativeEditOffset,
+      "the registered Webview conflict draft edit",
+    );
     assert.strictEqual(customDocument.state.dirty, true, "a pending conflict draft is dirty");
     assert.strictEqual(findCustomTab(viewType, designerUri)?.isDirty, true);
 
@@ -1186,7 +1224,7 @@ async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Pro
 
     await transportPanel!.webview.postMessage({ type: "xlflow-test-resolve", choice: "source" });
     await waitFor(
-      () => events.length === 4 && !customDocument!.state.conflicted,
+      () => events.length === 4 + nativeEditOffset && !customDocument!.state.conflicted,
       "the registered Webview source-conflict resolution event",
     );
     assert.deepStrictEqual(confirmedResolutions, ["source"]);
@@ -1274,7 +1312,10 @@ async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Pro
       await filesConfiguration.update("autoSave", "afterDelay", configurationTarget);
       autoSavedExpected = replaceCaption(externalConflict, "Auto Saved");
       await postTestEdit(transportPanel!, customDocument, 4, "Auto Saved");
-      await waitFor(() => events.length === 5, "the final autosave draft edit event");
+      await waitFor(
+        () => events.length === 5 + nativeEditOffset,
+        "the final autosave draft edit event",
+      );
       await waitForAsync(
         async () =>
           sourceDocument.getText() === externalConflict &&
@@ -1358,7 +1399,7 @@ async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Pro
       await postTestEdit(transportPanel!, customDocument, 5, "Pending after Auto Save");
       await waitFor(
         () =>
-          events.length === 6 &&
+          events.length === 6 + nativeEditOffset &&
           customDocument!.state.dirty &&
           findCustomTab(viewType, designerUri)?.isDirty === false,
         "a fresh pending draft to be internally checkpointed before close",
@@ -1429,6 +1470,126 @@ async function assertRegisteredProviderNativeSave(extensionUri: vscode.Uri): Pro
     await rm(uri.fsPath, { force: true, maxRetries: 5, retryDelay: 100 });
     await rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+}
+
+async function assertNativeSaveIncludesQueuedEdit(
+  provider: UserFormEditorProvider,
+  document: UserFormCustomDocument,
+  panel: vscode.WebviewPanel,
+  source: vscode.TextDocument,
+  checkpointRoot: vscode.Uri,
+  tab: () => vscode.Tab | undefined,
+): Promise<void> {
+  // Delay storage inside the real URI queue, without wrapping the native Save
+  // callback. This models slow checkpoint I/O while another Webview edit arrives.
+  const internal = provider as unknown as {
+    checkpoints: DraftCheckpointStore;
+    edits: DocumentEditQueue;
+  };
+  const write = internal.checkpoints.write.bind(internal.checkpoints);
+  const run = internal.edits.run.bind(internal.edits);
+  let checkpointStarted = false;
+  let editQueued = false;
+  let release!: () => void;
+  const barrier = new Promise<void>((resolve) => (release = resolve));
+  internal.checkpoints.write = async (...args) => {
+    if (!checkpointStarted) {
+      checkpointStarted = true;
+      await barrier;
+    }
+    return write(...args);
+  };
+  internal.edits.run = (...args) => {
+    if (checkpointStarted) editQueued = true;
+    return run(...args);
+  };
+  const sourceBefore = source.getText();
+  const diskBefore = await readFile(source.uri.fsPath, "utf8");
+  const expected = document.state.text;
+  let saving: Thenable<unknown> | undefined;
+  try {
+    await postTestEdit(panel, document, 70000, "Before queued checkpoint edit");
+    await waitFor(
+      () => document.state.text.includes("Before queued checkpoint edit") && tab()?.isDirty,
+      "the initial queued-checkpoint edit to dirty the native tab",
+    );
+    saving = vscode.commands.executeCommand("workbench.action.files.save");
+    await waitFor(() => checkpointStarted, "native Save checkpoint I/O inside the URI queue");
+    await postTestEdit(panel, document, 70001, "Native Save");
+    await waitFor(() => editQueued, "the Webview edit to queue behind checkpoint I/O");
+    assert.strictEqual(document.state.text.includes("Before queued checkpoint edit"), true);
+    release();
+    await saving;
+    await waitFor(() => document.state.text === expected, "the queued Webview edit to apply");
+    assert.strictEqual(
+      (await new DraftCheckpointStore(checkpointRoot).read(source.uri))?.state.text,
+      expected,
+      "native Save must checkpoint edits accepted during I/O before acknowledging a clean tab",
+    );
+    await waitFor(
+      () => tab()?.isDirty === false,
+      "native Save to acknowledge the latest checkpoint",
+    );
+    assert.strictEqual(document.state.dirty, true, "checkpointing retains the pending draft");
+    assert.strictEqual(
+      source.getText(),
+      sourceBefore,
+      "checkpointing leaves the source buffer unchanged",
+    );
+    assert.strictEqual(
+      await readFile(source.uri.fsPath, "utf8"),
+      diskBefore,
+      "checkpointing leaves disk unchanged",
+    );
+  } catch (error) {
+    await captureNativeSaveFailure(vscode.workspace.workspaceFolders![0].uri.fsPath, {
+      error: String(error),
+      ...(await nativeSaveObservation(document, source, checkpointRoot)),
+    });
+    throw error;
+  } finally {
+    release();
+    if (saving)
+      await saving.then(
+        () => undefined,
+        () => undefined,
+      );
+    internal.checkpoints.write = write;
+    internal.edits.run = run;
+  }
+}
+
+async function nativeSaveObservation(
+  document: UserFormCustomDocument,
+  source: vscode.TextDocument,
+  checkpointRoot: vscode.Uri,
+) {
+  return {
+    vscodeVersion: vscode.version,
+    sourceText: source.getText(),
+    sourceDirty: source.isDirty,
+    sourceClosed: source.isClosed,
+    diskText: await readFile(source.uri.fsPath, "utf8").catch((error) => String(error)),
+    draft: document.state.serialize(),
+    checkpoint: await new DraftCheckpointStore(checkpointRoot)
+      .read(source.uri)
+      .catch((error) => ({ error: String(error) })),
+    activeTextEditor: vscode.window.activeTextEditor?.document.uri.toString(),
+    groups: vscode.window.tabGroups.all.map((group) => ({
+      active: group.isActive,
+      column: group.viewColumn,
+      tabs: group.tabs.map((tab) => ({
+        active: tab.isActive,
+        dirty: tab.isDirty,
+        label: tab.label,
+        viewType: tab.input instanceof vscode.TabInputCustom ? tab.input.viewType : undefined,
+        uri:
+          tab.input instanceof vscode.TabInputCustom || tab.input instanceof vscode.TabInputText
+            ? tab.input.uri.toString()
+            : undefined,
+      })),
+    })),
+  };
 }
 
 async function assertCheckpointRecovery(

@@ -129,6 +129,14 @@ to extension internal storage only. AutoSave, File Save All, and menu Save use
 this callback and never write YAML, YML, or JSON. The native tab dirty marker
 therefore tracks the internal checkpoint, while a separate **YAML/JSON not
 applied** badge indicates that the draft has not been published to source.
+If a Designer edit arrives while checkpoint storage I/O holds the URI queue,
+drain that accepted work and checkpoint the latest draft revision before the
+native Save callback completes. VS Code acknowledges the current native edit
+index on callback completion; an earlier snapshot must not leave a newer draft
+with a clean tab and stale recovery data. The native Save regression suite
+(`pnpm --dir editors/vscode test:designer-save`) schedules this boundary through
+the registered Custom Editor and also verifies explicit publication from a
+clean native tab.
 Neither the extension nor the Designer changes the user's global
 `files.autoSave` setting. Regular source-text editing and its configured
 AutoSave behavior continue normally; edits in that document appear in the

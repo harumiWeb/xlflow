@@ -12,6 +12,9 @@ export interface EditClient {
 // Shared across panels: no concurrent edit generation/application for one URI.
 export class DocumentEditQueue {
   private pending = new Map<string, Promise<unknown>>();
+  hasPending(uri: vscode.Uri): boolean {
+    return this.pending.has(uri.toString());
+  }
   async exclusive<T>(uri: vscode.Uri, action: () => Promise<T>): Promise<T> {
     const key = uri.toString();
     const previous = this.pending.get(key) ?? Promise.resolve();

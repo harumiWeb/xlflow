@@ -1,4 +1,33 @@
 import { get as httpGet } from "http";
+import { mkdir, writeFile } from "fs/promises";
+import * as path from "path";
+
+export async function captureNativeSaveFailure(root: string, state: unknown): Promise<void> {
+  const directory = path.join(root, "native-save-failure");
+  console.error("Native Save failure state:", JSON.stringify(state));
+  try {
+    await mkdir(directory, { recursive: true });
+    await writeFile(path.join(directory, "state.json"), JSON.stringify(state, null, 2));
+    const targets = await getCdpTargets(Number(process.env.XLFLOW_VSCODE_TEST_CDP_PORT));
+    const target = targets.find((item) => item.type === "page" && item.webSocketDebuggerUrl);
+    if (!target?.webSocketDebuggerUrl) return;
+    const cdp = await CdpClient.connect(target.webSocketDebuggerUrl);
+    try {
+      const focus = await cdp.send("Runtime.evaluate", {
+        expression:
+          "JSON.stringify({focused: document.hasFocus(), activeElement: document.activeElement?.outerHTML.slice(0,1500), selectedRows: [...document.querySelectorAll('.monaco-list-row.focused, .monaco-list-row.selected')].map(row => row.outerHTML.slice(0,1500))})",
+        returnByValue: true,
+      });
+      await writeFile(path.join(directory, "focus.json"), JSON.stringify(focus, null, 2));
+      const image = await cdp.send<{ data: string }>("Page.captureScreenshot");
+      await writeFile(path.join(directory, "workbench.png"), Buffer.from(image.data, "base64"));
+    } finally {
+      cdp.close();
+    }
+  } catch (error) {
+    console.error("Could not capture native Save failure artifacts:", error);
+  }
+}
 
 type CdpSocket = {
   addEventListener(

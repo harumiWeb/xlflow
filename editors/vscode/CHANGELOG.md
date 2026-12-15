@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Include Designer edits queued during native checkpoint Save before clearing the tab dirty marker. Generic Save still checkpoints only; explicit Designer Save publishes source even when the native tab is clean.
+
 - Keep automatic session refresh quiet and inactive during local Mac/Linux/WSL file workflows, including startup, configuration changes and file-operation completion. Preserve explicit live-operation warnings and Windows/opt-in session queries.
 
 - Support native macOS CLI source/LSP/UserForm editing; use CLI execution capabilities for live command enablement and managed/terminal guards, with conservative legacy metadata handling. Disable live UserForm builds before draft publication on unsupported hosts. CLI acquisition and updates remain explicit installation steps.

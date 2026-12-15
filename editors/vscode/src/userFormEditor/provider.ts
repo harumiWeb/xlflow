@@ -534,9 +534,16 @@ export class UserFormEditorProvider
     token: vscode.CancellationToken,
   ): Promise<void> {
     try {
-      await this.edits.exclusive(document.sourceUri, () =>
-        this.checkpointDocument(document, token),
-      );
+      let revision = document.state.revision;
+      do {
+        await this.edits.exclusive(document.sourceUri, async () => {
+          revision = document.state.revision;
+          await this.checkpointDocument(document, token);
+        });
+        // VS Code marks the current native edit index saved when this callback
+        // completes. Include edits accepted while checkpoint I/O held the queue
+        // before acknowledging that index, even when they ran after our write.
+      } while (this.edits.hasPending(document.sourceUri) || document.state.revision !== revision);
     } catch (error) {
       if (!(error instanceof vscode.CancellationError)) {
         document.saveError = String(error);
