@@ -1,5 +1,10 @@
 # xlflow Debugging Reference
 
+Dependency boundary: `XlflowDebug.Log` examples require the installed helper.
+For `new --plain` or other projects without it, keep normal error handlers,
+line numbers, `Erl` and `Debug.Print`; do not add helper calls or install modules
+implicitly. Immediate Window output is not xlflow's structured debug stream.
+
 This document describes the default debugging workflow for unclear VBA runtime and compile failures. Load it when `xlflow run` or `xlflow test` fails and the structured diagnostics alone do not identify the root cause.
 
 ## Default Order

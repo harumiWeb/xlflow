@@ -18,7 +18,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/workbookformat"
 )
 
-func (a *app) newFileWorkbook(ctx context.Context, name string, codePage uint16, withSkill bool, agent string, skipUpdateCheck bool) error {
+func (a *app) newFileWorkbook(ctx context.Context, name string, codePage uint16, withSkill bool, agent string, skipUpdateCheck bool, plain bool) error {
 	workbook, err := workbookformat.NormalizeProjectWorkbookName(name)
 	if err != nil || !strings.EqualFold(filepath.Ext(workbook), workbookformat.ExtXLSM) {
 		return a.writeFailure("new", output.ExitConfig, "new_unsupported_workbook_format", fmt.Errorf("local file-backend new creates .xlsm workbooks. Omit the extension or use .xlsm. Use xlflow new on Windows with Excel for add-ins or binary workbooks"))
@@ -46,7 +46,7 @@ func (a *app) newFileWorkbook(ctx context.Context, name string, codePage uint16,
 	}
 	defer func() { _ = os.RemoveAll(stage) }()
 
-	result, err := project.StageNewSources(stage, workbook)
+	result, err := project.StageNewSourcesWithOptions(stage, workbook, project.NewOptions{Plain: plain})
 	if err != nil {
 		return a.writeFailure("new", output.ExitEnvironment, "new_failed", err)
 	}

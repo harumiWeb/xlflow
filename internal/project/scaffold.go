@@ -57,6 +57,11 @@ type InitOptions struct {
 	UserFormCodeSource string
 }
 
+// NewOptions controls generation only; it is never stored in project config.
+type NewOptions struct {
+	Plain bool
+}
+
 func Init(cwd, workbookPath string) (InitResult, error) {
 	return InitWithOptions(cwd, workbookPath, InitOptions{UserFormCodeSource: "sidecar"})
 }
@@ -86,7 +91,7 @@ func InitWithOptions(cwd, workbookPath string, opts InitOptions) (InitResult, er
 	destPath := filepath.Join(cwd, "build", filepath.Base(workbookPath))
 	result, err = createScaffold(cwd, destPath, projectName(workbookPath), func(path string) error {
 		return copyFile(workbookPath, path)
-	}, codeSource, false, false)
+	}, codeSource, false, false, false)
 	if err != nil {
 		return InitResult{}, err
 	}
@@ -94,28 +99,36 @@ func InitWithOptions(cwd, workbookPath string, opts InitOptions) (InitResult, er
 }
 
 func New(cwd, workbookName string, createWorkbook WorkbookCreator) (InitResult, error) {
+	return NewWithOptions(cwd, workbookName, createWorkbook, NewOptions{})
+}
+
+func NewWithOptions(cwd, workbookName string, createWorkbook WorkbookCreator, opts NewOptions) (InitResult, error) {
 	if createWorkbook == nil {
 		return InitResult{}, errors.New("workbook creator is required")
 	}
-	return stageNew(cwd, workbookName, createWorkbook)
+	return stageNew(cwd, workbookName, createWorkbook, opts)
 }
 
 // StageNewSources prepares the project in a private staging directory. Its
 // caller must build the workbook at the returned path before publication.
 func StageNewSources(stage, workbookName string) (InitResult, error) {
-	return stageNew(stage, workbookName, nil)
+	return StageNewSourcesWithOptions(stage, workbookName, NewOptions{})
 }
 
-func stageNew(cwd, workbookName string, createWorkbook WorkbookCreator) (InitResult, error) {
+func StageNewSourcesWithOptions(stage, workbookName string, opts NewOptions) (InitResult, error) {
+	return stageNew(stage, workbookName, nil, opts)
+}
+
+func stageNew(cwd, workbookName string, createWorkbook WorkbookCreator, opts NewOptions) (InitResult, error) {
 	name, err := normalizeWorkbookName(workbookName)
 	if err != nil {
 		return InitResult{}, err
 	}
 	destPath := filepath.Join(cwd, "build", name)
-	return createScaffold(cwd, destPath, projectName(name), createWorkbook, "", true, true)
+	return createScaffold(cwd, destPath, projectName(name), createWorkbook, "", true, !opts.Plain, opts.Plain)
 }
 
-func createScaffold(cwd, destPath, name string, createWorkbook WorkbookCreator, userFormCodeSource string, scaffoldWorkbookModules bool, scaffoldRuntimeHelper bool) (InitResult, error) {
+func createScaffold(cwd, destPath, name string, createWorkbook WorkbookCreator, userFormCodeSource string, scaffoldWorkbookModules bool, scaffoldRuntimeHelper bool, plain bool) (InitResult, error) {
 	var result InitResult
 	configPath := filepath.Join(cwd, config.FileName)
 	moduleDir := filepath.Join(cwd, "src", "modules")
@@ -123,14 +136,20 @@ func createScaffold(cwd, destPath, name string, createWorkbook WorkbookCreator, 
 	sheet1Path := filepath.Join(cwd, "src", "workbook", "Sheet1.bas")
 	sampleTestPath := filepath.Join(cwd, "src", "modules", "Tests", "SampleTests.bas")
 	protectedPaths := []string{destPath, configPath}
-	protectedPaths = append(protectedPaths, bundledModuleConflictPaths(moduleDir, scaffoldBaseModuleTemplates())...)
+	baseModules := scaffoldBaseModuleTemplates()
+	if plain {
+		baseModules = []bundledModuleTemplate{{fileName: "Main.bas", body: plainMainModule}}
+	}
+	protectedPaths = append(protectedPaths, bundledModuleConflictPaths(moduleDir, baseModules)...)
 	if scaffoldRuntimeHelper {
 		protectedPaths = append(protectedPaths, bundledModuleConflictPaths(moduleDir, scaffoldRuntimeHelperModuleTemplates())...)
 	}
 	if scaffoldWorkbookModules {
 		protectedPaths = append(protectedPaths, thisWorkbookPath, sheet1Path)
 	}
-	protectedPaths = append(protectedPaths, sampleTestPath)
+	if !plain {
+		protectedPaths = append(protectedPaths, sampleTestPath)
+	}
 	for _, path := range protectedPaths {
 		if _, err := os.Stat(path); err == nil {
 			return result, fmt.Errorf("refusing to overwrite existing file: %s", path)
@@ -168,6 +187,9 @@ func createScaffold(cwd, destPath, name string, createWorkbook WorkbookCreator, 
 	cfg.Project.Name = name
 	cfg.Excel.Path = result.Workbook
 	cfg.Build.Exclude = scaffoldBuildExcludes(cfg.Src)
+	if plain {
+		cfg.Build.Exclude = []string{filepath.ToSlash(filepath.Join(cfg.Src.Modules, "Tests", "**"))}
+	}
 	if strings.TrimSpace(userFormCodeSource) != "" {
 		cfg.UserForm.CodeSource = userFormCodeSource
 	}
@@ -177,7 +199,7 @@ func createScaffold(cwd, destPath, name string, createWorkbook WorkbookCreator, 
 	result.ConfigPath = config.FileName
 	result.Created = append(result.Created, config.FileName)
 
-	installedDefaults, err := installBundledModules(cwd, moduleDir, scaffoldBaseModuleTemplates())
+	installedDefaults, err := installBundledModules(cwd, moduleDir, baseModules)
 	if err != nil {
 		return result, err
 	}
@@ -203,10 +225,12 @@ func createScaffold(cwd, destPath, name string, createWorkbook WorkbookCreator, 
 			result.Created = append(result.Created, filepath.ToSlash(rel(cwd, item.path)))
 		}
 	}
-	if err := writeExclusive(sampleTestPath, sampleTestModule); err != nil {
-		return result, err
+	if !plain {
+		if err := writeExclusive(sampleTestPath, sampleTestModule); err != nil {
+			return result, err
+		}
+		result.Created = append(result.Created, filepath.ToSlash(rel(cwd, sampleTestPath)))
 	}
-	result.Created = append(result.Created, filepath.ToSlash(rel(cwd, sampleTestPath)))
 
 	gitignorePath := filepath.Join(cwd, ".gitignore")
 	updatedGitignore, err := ensureGitignore(gitignorePath)
@@ -2052,6 +2076,14 @@ Private Function DecodeWorkbookDefinedName(ByVal refersTo As String) As String
 	End If
 	DecodeWorkbookDefinedName = Replace$(refersTo, Chr$(34) & Chr$(34), Chr$(34))
 End Function
+`
+
+const plainMainModule = `Attribute VB_Name = "Main"
+Option Explicit
+
+Public Sub Run()
+    Debug.Print "Hello, world!"
+End Sub
 `
 
 const defaultMainModule = `Attribute VB_Name = "Main"

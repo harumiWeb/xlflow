@@ -417,6 +417,14 @@ to check Windows workbook access. Follow the recovery guidance if Excel state is
 
 ## Quick start
 
+For standalone VBA without bundled xlflow runtime dependencies, use
+`xlflow new Standalone --plain`. It preserves the usual directories/configuration
+and a standard `Main.Run` entrypoint while omitting helper-dependent samples/tests.
+Lint, format, analysis, LSP, sync, build and pack retain their normal platform
+support. No project mode is stored; pull/push/build/pack do not install absent
+helpers, and later `xlflow module install` is supported. See
+[the standalone example](examples/standalone-vba/README.md).
+
 This workflow uses Windows Excel. To edit a saved `.xlsm` on native Linux, see [Native Linux (x86-64)](#native-linux-x86-64).
 
 ### 1. Create or initialize a project
@@ -862,7 +870,7 @@ Use `[analyze].disabled_rules = ["VBA205"]` to disable configurable analyzer rul
 
 ## xlflow Dedicated Built-in Modules
 
-In new projects, the following helper modules are scaffolded on the workbook side:
+In new projects created without `--plain`, the following helper modules are scaffolded on the workbook side:
 
 - `src/modules/Xlflow/XlflowRuntime.bas`
 - `src/modules/Xlflow/XlflowUI.bas`

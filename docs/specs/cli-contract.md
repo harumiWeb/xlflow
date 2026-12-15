@@ -1,5 +1,28 @@
 # xlflow CLI Contract
 
+## Dependency-free new scaffold
+
+`new [workbook] --plain` is an opt-in, scaffold-time option on every supported
+`new` platform/backend. The ordinary default scaffold is unchanged. Plain creates
+`Main.Run` using only standard VBA (`Debug.Print "Hello, world!"`) and the ordinary
+document modules/directories/config/gitignore. It omits every bundled `Xlflow*`
+module, dependent App/Ui samples, SampleTests and the absent XlflowAssert build
+exclusion. The generated workbook must independently contain the same dependency
+policy; absence in the disk tree alone is insufficient evidence.
+
+No plain setting is persisted. Missing helpers are valid for pull/push/build/pack;
+these operations never install them solely because they are absent. Explicit
+`module install` remains supported. Helper-dependent operations keep their normal
+diagnostics; `generate test` produces an XlflowAssert-dependent example, not a
+dependency-free test runtime. Agent instructions must inspect actual helper
+presence before following helper examples or adding dependencies.
+
+Native Windows uses Excel creation (xlsm/xlam/xlsb). Native Linux/macOS and local
+WSL use the file backend (xlsm, supported code pages including 1252/932). Opt-in
+`new --plain --wsl` forwards the flag to Windows. The option does not alter format,
+code-page, collision, staged publication, source lease or session safety rules.
+File generation/extraction proves structure, never VBE compilation or execution.
+
 ## Scope
 
 Native macOS execution, capability additions, release artifacts and filesystem

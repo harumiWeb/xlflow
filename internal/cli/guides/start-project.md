@@ -2,6 +2,17 @@
 
 Use a new directory for each project.
 
+Use `xlflow new Standalone --plain --json` for VBA without bundled xlflow
+runtime dependencies. This keeps `Main.Run` (standard VBA `Debug.Print`), document
+modules, directories and configuration, and omits helper-dependent samples/tests.
+Lint, formatting, analysis, LSP, sync, build and pack remain available within their
+normal platform/backend limits. `--plain` is a creation option only; no mode is
+stored. Later `xlflow module install` explicitly adds helpers. Ordinary pull,
+push, build and pack do not install missing helpers. Helper-specific examples and
+`generate test` require their helpers; inspect source before using them.
+From WSL, `xlflow new Standalone --plain --wsl` forwards the creation option to
+Windows Excel. Native Linux/macOS use file generation, with no Excel validation.
+
 ## Linux (including WSL) and macOS
 
 For a new project, run `xlflow new Example --json` in an empty directory.

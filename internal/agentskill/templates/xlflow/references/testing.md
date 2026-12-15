@@ -1,5 +1,11 @@
 # xlflow Testing Reference
 
+Dependency boundary: the `XlflowAssert` examples below require an installed helper.
+`new --plain` omits these dependent samples. Inspect source before adding tests;
+preserve standalone VBA dependencies and use ordinary VBA checks/`Err.Raise` for
+custom tests, or ask the owner before explicitly running `module install`.
+`generate test` emits an `XlflowAssert` sample and requires that helper before use.
+
 This document describes how to write, organize, run, and debug VBA tests with xlflow. Load it when the task involves creating, fixing, or reasoning about workbook-side test code.
 
 ## Test Discovery
