@@ -1625,6 +1625,7 @@ func normalizeUIButtonID(value string) string {
 
 func (a *app) newCommand(portableFile bool) *cobra.Command {
 	var withSkill bool
+	var plain bool
 	var skillAgent string
 	var noUpdateCheck bool
 
@@ -1653,7 +1654,7 @@ func (a *app) newCommand(portableFile bool) *cobra.Command {
 				runOpts := commandOpts
 				var excelEnv output.Envelope
 				var excelCode int
-				result, err := project.New(a.cwd, workbook, func(path string) error {
+				result, err := project.NewWithOptions(a.cwd, workbook, func(path string) error {
 					env, code, err := a.runExcelWithProgress("Creating workbook", runOpts, func() (output.Envelope, int, error) {
 						return a.excelRunner().New(path, runOpts)
 					})
@@ -1669,7 +1670,7 @@ func (a *app) newCommand(portableFile bool) *cobra.Command {
 						return errors.New("workbook creation failed")
 					}
 					return nil
-				})
+				}, project.NewOptions{Plain: plain})
 				if err != nil {
 					if excelCode != 0 {
 						return a.write(excelEnv, excelCode)
@@ -1718,10 +1719,11 @@ func (a *app) newCommand(portableFile bool) *cobra.Command {
 			if len(args) == 1 {
 				name = args[0]
 			}
-			return a.newFileWorkbook(cmd.Context(), name, codePage, withSkill, skillAgent, noUpdateCheck)
+			return a.newFileWorkbook(cmd.Context(), name, codePage, withSkill, skillAgent, noUpdateCheck, plain)
 		}
 	}
 	cmd.Flags().BoolVar(&withSkill, "with-skill", false, "install the bundled xlflow AI agent skill")
+	cmd.Flags().BoolVar(&plain, "plain", false, "create a project without xlflow-specific VBA helper modules")
 	cmd.Flags().StringVar(&skillAgent, "agent", "", "skill provider target: agents, codex, claude, cursor, or gemini")
 	cmd.Flags().BoolVar(&noUpdateCheck, "no-update-check", false, "skip the interactive GitHub release update check during project scaffolding")
 	return cmd

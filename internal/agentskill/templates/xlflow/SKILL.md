@@ -255,6 +255,18 @@ saved-file generation are separate workflows; do not start Excel merely to run
 pack or file push. Load their references and report the evidence those paths
 actually provide.
 
+## VBA dependency policy
+
+`xlflow new --plain` creates a dependency-free VBA scaffold. Before using any
+`XlflowAssert`, `XlflowRuntime`, `XlflowUI`, or `XlflowDebug` API, inspect the actual
+source and confirm that helper is installed. Missing helpers are a valid project
+state. Do not add helper calls or install modules implicitly in standalone projects.
+Use standard VBA and explicit arguments/return values; `Debug.Print` and ordinary
+error handlers remain available. Helper-specific examples in the references apply
+only when their helper is present. Obtain explicit project-owner authorization
+before `xlflow module install` when adding runtime dependencies. `--plain` is only
+a creation option, never a permanent restriction on later explicit installation.
+
 ## Scope Boundaries
 
 - Use xlflow to discover current capabilities instead of preserving command

@@ -835,7 +835,13 @@ analyzer ルールは `[analyze].disabled_rules = ["VBA205"]` のように無効
 
 ## xlflow 専用組み込みモジュール
 
-新しい project では、workbook 側 helper module として
+xlflow 固有の VBA 実行時依存を含めない場合は `xlflow new Standalone --plain` を使います。
+通常のディレクトリと設定、標準 VBA の `Main.Run` を保ち、補助モジュールとそれに依存するサンプル／テストを省きます。
+lint、format、解析、LSP、同期、build、pack の対応範囲は従来どおりです。
+永続的なモードは保存せず、pull／push／build／pack が不在の補助モジュールを自動導入することもありません。
+後から `xlflow module install` で明示的に追加できます。[単独 VBA の例](examples/standalone-vba/README.md)も参照してください。
+
+`--plain` を付けずに作成した新しい project では、workbook 側 helper module として
 
 - `src/modules/Xlflow/XlflowRuntime.bas`
 - `src/modules/Xlflow/XlflowUI.bas`

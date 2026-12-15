@@ -5,7 +5,7 @@ Create a new xlflow project and macro-enabled workbook or Excel add-in.
 ## Usage
 
 ```bash
-xlflow new [workbook] [--with-skill] [--agent <provider>] [--no-update-check]
+xlflow new [workbook] [--plain] [--with-skill] [--agent <provider>] [--no-update-check]
 ```
 
 ## Options and Arguments
@@ -14,6 +14,7 @@ xlflow new [workbook] [--with-skill] [--agent <provider>] [--no-update-check]
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------- |
 | `workbook`           | Workbook filename or project name. `.xlsm` is appended when omitted. Explicit `.xlsm`, `.xlam`, and `.xlsb` are accepted. | Book.xlsm |
 | `--with-skill`       | Install the bundled AI-agent skill after scaffolding.                                                                     | false     |
+| `--plain`            | Create a project without xlflow-specific VBA helper modules or dependent samples/tests.                                   | false     |
 | `--agent <provider>` | Select the target agent skill provider, such as `codex`.                                                                  | -         |
 | `--no-update-check`  | Skip the startup update check.                                                                                            | false     |
 
@@ -32,6 +33,18 @@ xlflow new Sales.xlsm --with-skill --agent codex --json
 ```
 
 ## Notes
+
+`xlflow new Standalone --plain` embeds only standard `Main.Run` and workbook
+document modules. It preserves ordinary directories, config, gitignore and optional
+agent skills. The generated entrypoint uses `Debug.Print "Hello, world!"`.
+There is no persistent plain mode: later `xlflow module install` is supported.
+Pull, push, build and pack do not install helpers merely because they are absent.
+Helper-dependent features and generated test examples require explicit helper
+installation; lint, format, analysis, LSP and supported file workflows remain
+available without bundled VBA helpers. See the [standalone example](https://github.com/harumiWeb/xlflow/tree/main/examples/standalone-vba).
+`xlflow new Standalone --plain --with-skill --agent codex` installs guidance that
+respects the project's actual helper dependencies. From WSL use `--wsl` explicitly
+for Windows Excel creation; native Linux/macOS creation stays file-only.
 
 Local Linux/WSL/macOS creation supports only `.xlsm`. `.xlam` and `.xlsb` require Windows Excel, using `--wsl` from WSL.
 
