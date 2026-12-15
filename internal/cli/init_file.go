@@ -20,7 +20,7 @@ import (
 func (a *app) initSavedWorkbook(ctx context.Context, workbook, codeSource string, withModule, withSkill bool, agent string, skipUpdateCheck bool) error {
 	switch {
 	case !strings.EqualFold(filepath.Ext(workbook), workbookformat.ExtXLSM):
-		return a.writeFailure("init", output.ExitConfig, "init_excel_required", fmt.Errorf("local Linux init supports saved .xlsm workbooks. Use xlflow init on Windows with Excel for %q", workbook))
+		return a.writeFailure("init", output.ExitConfig, "init_excel_required", fmt.Errorf("local file-backend init supports saved .xlsm workbooks. Use xlflow init on Windows with Excel for %q", workbook))
 	case withModule:
 		return a.writeFailure("init", output.ExitConfig, "init_excel_required", fmt.Errorf("--with-module requires Windows Excel. Omit it to initialize from the saved workbook"))
 	}
@@ -32,7 +32,7 @@ func (a *app) initSavedWorkbook(ctx context.Context, workbook, codeSource string
 		return a.writeFailure("init", output.ExitConfig, "init_failed", fmt.Errorf("userform code source must be one of frm, sidecar"))
 	}
 	if bridge := strings.TrimSpace(a.bridge); bridge != "" && !strings.EqualFold(bridge, "auto") {
-		return a.writeFailure("init", output.ExitConfig, "init_excel_required", fmt.Errorf("--bridge %s cannot be used with local Linux init. Omit --bridge to initialize from the saved workbook", bridge))
+		return a.writeFailure("init", output.ExitConfig, "init_excel_required", fmt.Errorf("--bridge %s cannot be used with local file-backend init. Omit --bridge to initialize from the saved workbook", bridge))
 	}
 	workbook = workbookArgPath(a.cwd, workbook)
 	info, err := os.Stat(workbook)

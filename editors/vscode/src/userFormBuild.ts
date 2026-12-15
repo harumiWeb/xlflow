@@ -4,7 +4,7 @@ import type { XlflowChannels } from "./logging";
 import type { XlflowProjectStateService } from "./projectState";
 import type { SessionManager } from "./session";
 import { discoverUserForms, readExcelPathFromToml, readFormsRootFromToml } from "./sidebar";
-import { runXlflowJsonCommand } from "./xlflow";
+import { runXlflowJsonCommand, xlflowCapabilities } from "./xlflow";
 import {
   collectFormBuildSources,
   executeFormBuild,
@@ -91,6 +91,9 @@ export class UserFormBuildController {
   ) {}
 
   async build(value?: unknown, all = false): Promise<void> {
+    if ((await xlflowCapabilities()?.beforeTerminalCommand(["form", "build"])) === false) {
+      return;
+    }
     if (this.building) {
       void vscode.window.showWarningMessage(
         vscode.l10n.t("A UserForm build is already in progress."),

@@ -100,7 +100,7 @@ func assertBlankCodePageGuidance(t *testing.T, root string) {
 	text := readNewSource(t, root, config.FileName)
 	for _, line := range []string{
 		"# VBA project code page when generating a blank workbook (`xlflow pack --blank`).",
-		"# Native Linux `new --code-page` selects the initial workbook's code page.",
+		"# Linux/macOS `new --code-page` selects the initial workbook's code page.",
 		"# Changing this later does not change a saved workbook's encoding.",
 		"# `push --backend file` uses the code page embedded in the existing workbook.",
 		"# For a different code page, use `pack --blank` to generate a separate fresh artifact.",
@@ -295,7 +295,7 @@ func TestNativeLinuxNewConcurrentNamesShareProjectLease(t *testing.T) {
 
 func requireNativeLinuxNew(t *testing.T) {
 	t.Helper()
-	if runtime.GOOS != "linux" {
+	if !usesFileBackend(runtime.GOOS) {
 		t.Skip("requires the Linux CLI")
 	}
 	originalWSL := isWSL

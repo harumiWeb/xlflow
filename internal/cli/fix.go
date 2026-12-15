@@ -400,5 +400,13 @@ func fixProjectPath(root, path string) string {
 	if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
 		return filepath.ToSlash(relative)
 	}
+	// Capture retains a physical path for strict publication checks (for
+	// example /private/var on Darwin). Resolve only the display root here so
+	// error details keep the same project-relative contract as successful fixes.
+	if physicalRoot, resolveErr := filepath.EvalSymlinks(root); resolveErr == nil && physicalRoot != root {
+		if relative, relErr := filepath.Rel(physicalRoot, path); relErr == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+			return filepath.ToSlash(relative)
+		}
+	}
 	return filepath.ToSlash(path)
 }

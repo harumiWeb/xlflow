@@ -555,9 +555,9 @@ Example:
 
 Source: `docs/specs/cli-contract.md`.
 
-## Linux and WSL diagnostics
+## Linux, WSL and macOS diagnostics
 
-Linux (including WSL) defaults to the local file backend. Local `doctor` does not
+Linux (including WSL) and macOS default to the local file backend. Local `doctor` does not
 probe Windows or require interop. `diagnostics.host` identifies the environment;
 `diagnostics.execution` reports `target`, `backend`, `wsl_requested`, `interop_probed`,
 `interop_available`, and `unavailable_reason`. `interop_available: null` with
@@ -566,4 +566,10 @@ probes Windows Excel and retains existing `host`, `windows`, and `path_translati
 `capabilities` describes the local command surface; its request field can be true while
 the source-only capabilities command itself remains local.
 
-Local Linux `doctor --workbook` checks saved-file readability only, reports `diagnostics.saved_workbook_readable`, and does not assert Excel/VBIDE access. An unreadable configured file fails with `doctor_saved_workbook_unreadable` (exit 3).
+`diagnostics.host.arch` identifies the CLI architecture. Execution metadata also
+reports `default_backend`, `available_backends`, `native_excel_available` and
+`windows_delegation_supported`. macOS has only the file backend, no native
+Excel automation, and no Windows delegation; absent COM is normal. Explicit
+Mac Excel or WSL delegation requests fail before command effects.
+
+Local Linux/macOS `doctor --workbook` checks saved-file readability only, reports `diagnostics.saved_workbook_readable`, and does not assert Excel/VBIDE access. An unreadable configured file fails with `doctor_saved_workbook_unreadable` (exit 3).

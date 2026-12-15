@@ -46,7 +46,7 @@ that Excel instance. When both are true, `session.active` is true. Use
 lock. `recovery_required: true` means Excel-side completion is uncertain and
 unsafe workbook commands remain blocked even when `busy` is false.
 
-On local Linux/WSL, no Windows session is probed: `session.unprobed` is true,
+On local Linux/WSL/macOS, no Windows session is probed: `session.unprobed` is true,
 the session booleans and `state.workbook_saved` are null even outside recovery.
 Treat null as unknown. `--wsl=false` forces this local view despite an environment
 opt-in; use `status --wsl` for Windows session state.
@@ -143,7 +143,7 @@ Use `xlflow status` when the task matches the command description above. For a g
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux, WSL and macOS without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 

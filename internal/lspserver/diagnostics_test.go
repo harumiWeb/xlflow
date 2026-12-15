@@ -3,6 +3,7 @@ package lspserver
 import (
 	"context"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -150,6 +151,7 @@ func TestLargeDidOpenFastPublishesBeforeWorkspaceIndexReady(t *testing.T) {
 	// Keep the background index and interactive Fast analysis independently
 	// schedulable while the test holds the index at its semantic checkpoint.
 	s.analysisScheduler = newAnalysisScheduler(2)
+	s.performance = newPerformanceRecorder(true, log.New(io.Discard, "", 0))
 	started := make(chan struct{})
 	release := make(chan struct{})
 	var releaseOnce sync.Once
@@ -201,6 +203,7 @@ func TestInteractiveRequestsCompleteWhileFullDiagnosticsIsRunning(t *testing.T) 
 	s, timers, cleanup := newDiagnosticsTestServer(t)
 	defer cleanup()
 	s.analysisScheduler = newAnalysisScheduler(2)
+	s.performance = newPerformanceRecorder(true, log.New(io.Discard, "", 0))
 
 	fullStarted := make(chan struct{})
 	releaseFull := make(chan struct{})
@@ -269,16 +272,59 @@ func assertInteractiveRequestsComplete(t *testing.T, s *Server, uri string) {
 		}},
 	}
 	for _, request := range requests {
+		// Publication can precede the Fast worker's deferred permit release.
+		// Already-running Fast work is not preemptible; isolate the reservation
+		// guarantee from that legitimate, short-lived contention.
+		deadline := time.NewTimer(jsonrpcDiagnosticsWaitTimeout)
+		ticker := time.NewTicker(time.Millisecond)
+		for s.analysisScheduler.state(analysisWorkFast).Current != 0 {
+			select {
+			case <-ticker.C:
+			case <-deadline.C:
+				ticker.Stop()
+				t.Fatal("Fast worker did not release its permit after publication")
+			}
+		}
+		deadline.Stop()
+		ticker.Stop()
+		if state := s.analysisScheduler.state(analysisWorkBackground); state.Current != 1 {
+			t.Fatalf("%s needs the background gate held, state = %+v", request.name, state)
+		}
+		beforeWaits := s.performance.counterTotal(performanceCounterInteractivePermitWaits)
+		started := time.Now()
 		done := make(chan error, 1)
 		go func() { done <- request.run() }()
-		select {
-		case err := <-done:
-			if err != nil {
-				t.Fatalf("%s while background work runs: %v", request.name, err)
+		deadline = time.NewTimer(jsonrpcDiagnosticsWaitTimeout)
+		ticker = time.NewTicker(time.Millisecond)
+		for {
+			select {
+			case err := <-done:
+				deadline.Stop()
+				ticker.Stop()
+				if err != nil {
+					t.Fatalf("%s while background work runs: %v", request.name, err)
+				}
+				if got := s.performance.counterTotal(performanceCounterInteractivePermitWaits); got != beforeWaits {
+					t.Fatalf("%s entered the permit wait queue behind held background work", request.name)
+				}
+				if state := s.analysisScheduler.state(analysisWorkBackground); state.Current != 1 {
+					t.Fatalf("%s completed only after background release: %+v", request.name, state)
+				}
+				t.Logf("%s completed with background held: elapsed=%s queued_permits=0", request.name, time.Since(started))
+				goto completed
+			case <-ticker.C:
+				if s.analysisScheduler.waiterCount(analysisWorkInteractive) != 0 {
+					deadline.Stop()
+					ticker.Stop()
+					t.Fatalf("%s queued behind held background work", request.name)
+				}
+			case <-deadline.C:
+				ticker.Stop()
+				t.Fatalf("%s did not complete while background held: interactive=%+v queued=%d", request.name,
+					s.analysisScheduler.state(analysisWorkInteractive), s.analysisScheduler.waiterCount(analysisWorkInteractive))
 			}
-		case <-time.After(time.Second):
-			t.Fatalf("%s waited behind background work", request.name)
 		}
+	completed:
 	}
 }
 
@@ -1084,8 +1130,13 @@ func TestDocumentLifecycleSerializesCloseAndReopen(t *testing.T) {
 func TestDiagnosticsSlowDocumentDoesNotBlockAnotherDocument(t *testing.T) {
 	s, timers, cleanup := newDiagnosticsTestServer(t)
 	defer cleanup()
+	// This fixture deliberately blocks one worker. Provide two permits rather
+	// than depending on the runner's CPU-derived production budget (one permit
+	// on a three-core Mac). Scheduler-budget behavior has separate tests.
+	s.analysisScheduler = newAnalysisScheduler(2)
 	started := make(chan string, 4)
 	releaseA := make(chan struct{})
+	defer close(releaseA) // Release before cleanup even when an assertion fails.
 	s.diagnostics = func(_ context.Context, doc intel.Document) []intel.Diagnostic {
 		started <- doc.URI
 		if doc.Version == 2 && filepath.Base(doc.Path) == "A.bas" {
@@ -1105,7 +1156,6 @@ func TestDiagnosticsSlowDocumentDoesNotBlockAnotherDocument(t *testing.T) {
 	changeDiagnosticsTestDocument(t, s, ctx, uriB, 2)
 	timers.snapshot()[2].Fire()
 	wantURI(t, started, uriB)
-	close(releaseA)
 }
 
 func TestDiagnosticsShutdownStopsTimersCancelsAndWaitsForWorkers(t *testing.T) {

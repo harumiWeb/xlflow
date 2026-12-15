@@ -33,7 +33,7 @@ xlflow new Sales.xlsm --with-skill --agent codex --json
 
 ## Notes
 
-Local Linux/WSL creation supports only `.xlsm`. `.xlam` and `.xlsb` require Windows Excel, using `--wsl` from WSL.
+Local Linux/WSL/macOS creation supports only `.xlsm`. `.xlam` and `.xlsb` require Windows Excel, using `--wsl` from WSL.
 
 ::: tip
 Use `--with-skill --agent codex` when the project will be maintained primarily by an AI coding agent.
@@ -77,7 +77,7 @@ Use `xlflow new` when the task matches the command description above. For a goal
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux, WSL and macOS without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 

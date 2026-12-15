@@ -65,6 +65,16 @@ Managed sessions should close their owned Excel process. External sessions only 
 
 `workbook_recovery_required` is not lock contention and cannot be fixed with `--wait`. Follow [recovery](../commands/recovery): inspect status, stop/discard or close Excel without saving, clear the verified marker, and confirm status before resuming.
 
+## Native macOS
+
+Use the Mac arm64 or Intel archive for your running shell architecture and a
+release that includes Darwin assets. Check `xlflow version --verbose --json`
+and `xlflow doctor --json`; set `xlflow.path` if VS Code does not inherit your
+terminal PATH. `XLFLOW_WSL=1` is invalid on Mac; unset it or pass `--wsl=false`.
+Excel-only errors are expected even with Mac Excel installed. See the
+[Mac guide](../guides/macos) for checksum/Gatekeeper guidance and file-lock
+limits. Never disable system security to work around a failed launch.
+
 ## WSL
 
 ### Windows xlflow cannot be found

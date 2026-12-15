@@ -1452,3 +1452,26 @@ CI or publication is claimed.
 - [x] Add regression coverage for backup loss/corruption during restore, including unavailable fallback storage; all four cases fail before the fix and pass afterwards.
 - [x] Revalidate backups after failed restore before selecting recovery material; sourceedit race tests pass (3.543s) and focused Quick Fix CLI tests pass (8.068s).
 - [x] Commit the correction and complete bounded Pass 2 independent review; preserve both reports and remove both review worktrees and their sessions.
+
+# Issue #1011: native macOS and portable execution
+
+## Independent review corrections (448a1929)
+
+- [x] Verify F1 automatic session refresh and F2 doctor descriptor loss against the real classes and retained Darwin CLI envelope.
+- [x] Keep automatic unsupported session refresh inactive and quiet; preserve explicit live guards and test activation/config invalidation/file-operation refresh plus Windows/opt-in execution. Real-class regression fails on 448a1929 and passes after correction; Windows full extension tests pass.
+- [x] Complete doctor backend metadata and verify real local CLI JSON through the extension parser; add the real Linux CLI/editor contract to CI. Retained Darwin JSON reproduces the descriptor loss; portable Go contracts pass. Update evidence counts (76 test skips, 6 testless packages), ADR and status notes.
+- [ ] Run relevant checks, push the bounded correction, and retain exact new-head CI/native artifact and limited re-review gates.
+
+- [x] Investigate exact main `28d62ea4917bbe38ffe79ff9a2eac956e333a497`, actual command paths and WSL #1009/#1010; create English Issue and validate local/GitHub body before implementation.
+- [x] Share Linux/macOS file defaults; reject Mac Excel/delegation before effects; retain shared Windows/WSL admission and add Darwin Unicode/case coordination keys.
+- [x] Add native arm64/amd64 runner builds, archive execution, file E2E and installer architecture selection; audit editor execution entry points.
+- [x] Finish English/Japanese docs, CLI/embedded guides and extension capability tests.
+- [x] Inspect native run49317916175 and existing-platform CI at 448a1929; independently match both candidates and retain Japanese evidence (76 test skips and 6 testless packages per architecture).
+- [x] Make PR #1013 ready after native acceptance; record external review-provider limits and obtain independent read-only review. F1/F2 corrections and bounded re-review remain in the correction checklist above; no publication or merge.
+
+## PR #1013 Intel native foreground investigation
+
+- [x] Compare the failing fixture and production scheduler/handlers with main; preserve run 49306281698 and distinguish elapsed parsing from permit admission.
+- [x] Assert foreground admission and completion while the background gate remains held; retain deterministic priority/cancellation coverage and record elapsed time separately. Windows focused 10 repeats and race 3 repeats passed; WSL baseline/current each 20 repeats passed on 3 CPUs with 6 load workers, including a detected scheduling negative control.
+- [x] Inspect native comparisons run49317916182: old/new each ten repeats per architecture passed; deliberate scheduling regression failed as expected. Inspect both native candidate provenances at 448a1929.
+- [x] Update Japanese report and validated English PR read-back; request actual review after native acceptance. External providers skipped; independent review completed with F1/F2 follow-up.

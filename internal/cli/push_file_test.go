@@ -44,10 +44,10 @@ func TestLinuxDefaults(t *testing.T) {
 		{name: "native Linux", os: "linux", want: true},
 		{name: "WSL", os: "linux", wsl: true, want: true},
 		{name: "Windows", os: "windows"},
-		{name: "Darwin", os: "darwin"},
+		{name: "Darwin", os: "darwin", want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := isLinux(tc.os); got != tc.want {
+			if got := usesFileBackend(tc.os); got != tc.want {
 				t.Fatalf("isNativeLinux(%q, %t) = %t, want %t", tc.os, tc.wsl, got, tc.want)
 			}
 		})
@@ -87,7 +87,7 @@ func TestPushPreserveDesignerRejectsExcelBackendsBeforeConfigLoad(t *testing.T) 
 }
 
 func TestNativeLinuxDefaultPushWritesSavedWorkbook(t *testing.T) {
-	if runtime.GOOS != "linux" {
+	if !usesFileBackend(runtime.GOOS) {
 		t.Skip("native Linux default")
 	}
 	originalWSL := isWSL

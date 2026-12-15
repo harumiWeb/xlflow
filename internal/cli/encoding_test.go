@@ -215,6 +215,7 @@ func TestEncodingConvertRequiresFrom(t *testing.T) {
 }
 
 func TestCheckEncodingPreflightStopsBeforeDoctor(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	root := t.TempDir()
 	writeEncodingConfig(t, root)
 	writeEncodingFile(t, root, "src/modules/Bad.bas", []byte("Sub Bad()\n\xff\nEnd Sub\n"))
@@ -376,6 +377,7 @@ func TestDirectLintAndAnalyzeRejectSidecarFormEncoding(t *testing.T) {
 }
 
 func TestFormMigrateSidecarRejectsInvalidFRMBeforeExcelInspection(t *testing.T) {
+	useWindowsExcelHostForTest(t)
 	root := t.TempDir()
 	writeEncodingConfig(t, root)
 	writeEncodingFile(t, root, config.FileName, []byte(`[src]

@@ -138,7 +138,7 @@ Use `xlflow recovery` when the task matches the command description above. For a
 
 On WSL, plain `xlflow recovery clear` runs locally only without a delegation request. `XLFLOW_WSL=1` delegates it; use `xlflow recovery clear --wsl=false` to force local execution. To inspect and clear the Windows-side marker from delegated execution, use `xlflow status --wsl --json` and `xlflow recovery clear --wsl --json`.
 
-Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux, WSL and macOS without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 

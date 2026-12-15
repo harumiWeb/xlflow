@@ -32,11 +32,11 @@ xlflow push --backend file --preserve-designer --changed-only --json
 
 ## File backend
 
-Linux defaults to the file backend, including WSL after the opt-in delegation breaking change. Earlier WSL releases delegated implicitly; migrate Excel workflows with `--wsl` or `XLFLOW_WSL=1`.
+Linux and macOS default to the file backend, including WSL after the opt-in delegation breaking change. Earlier WSL releases delegated implicitly; migrate WSL Excel workflows with `--wsl` or `XLFLOW_WSL=1`. Mac Windows delegation is unsupported.
 
 `--backend file` rebuilds the saved `.xlsm` directly from the tracked source
 tree — no Excel, COM, VBIDE, or bridge process — so it works on Linux,
-containers, CI runners, WSL, and remote coding agents. It uses canonical
+macOS, containers, CI runners, WSL, and remote coding agents. It uses canonical
 FormSpecs to add supported UserForms, apply supported Designer edits, and
 embed BMP/JPEG assets for Image controls. See the [UserForm specification](../reference/userform-spec)
 for `picture.path` and `picture.remove`.

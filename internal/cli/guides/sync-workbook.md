@@ -1,7 +1,7 @@
 # Sync source, a saved workbook, and live Excel
 
 To set up a project from a saved `.xlsm`, use
-`xlflow docs show linux-saved-workbook` on Linux (including WSL) or
+`xlflow docs show linux-saved-workbook` on Linux (including WSL) and macOS or
 `xlflow docs show start-project` on Windows or WSL with `--wsl`.
 Live sessions require Windows Excel, directly or through WSL delegation.
 
@@ -30,7 +30,7 @@ Diff does not inspect unsaved Excel state or reconcile changes.
 ## Source edits to keep
 
 - To update a closed, supported saved `.xlsm` in place without Excel, run
-  `xlflow push --backend file --json`. Linux (including WSL) selects this backend
+  `xlflow push --backend file --json`. Linux (including WSL) and macOS selects this backend
   when you omit `--backend`. Check the configured path in `status` first and
   verify the reported `target.path` and backup afterward. File push rejects
   `--session` and `--no-save`. To publish a separate artifact and keep the
@@ -59,7 +59,7 @@ For syntax, run `xlflow pull --help`, `xlflow push --help`, `xlflow diff --help`
 
 ## WSL execution selection
 
-Linux and WSL use local file workflows by default; `/home` paths need no Windows installation.
+Linux, WSL and macOS use local file workflows by default; `/home` paths need no Windows installation.
 For Windows Excel, use `xlflow push --wsl` and `xlflow run Main.Run --wsl`, or
 `export XLFLOW_WSL=1` for a session loop. Use `--wsl=false` for a local override.
 `--backend excel` alone never delegates. `push --wsl --backend file` runs the Windows file backend.

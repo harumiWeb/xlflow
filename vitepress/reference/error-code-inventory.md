@@ -76,6 +76,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `auto_open`
 - `auto_session`
 - `automation_security`
+- `available_backends`
 - `backend_selection`
 - `backup_cleanup_failed`
 - `backup_delete`
@@ -294,6 +295,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `declare_sub`
 - `declare_sub_statement`
 - `def_type_statement`
+- `default_backend`
 - `default_component_folders`
 - `default_entry`
 - `default_member`
@@ -911,6 +913,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `mutator_count`
 - `named_argument`
 - `named_argument_count`
+- `native_excel_available`
 - `nearby_code`
 - `needs_save`
 - `negative_rerun_failed`
@@ -1547,6 +1550,8 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `wildcard_like_input`
 - `window_not_found`
 - `window_style`
+- `windows_delegation_supported`
+- `windows_delegation_unsupported`
 - `windows_path`
 - `windows_xlflow_execution_failed`
 - `windows_xlflow_not_found`

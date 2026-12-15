@@ -277,6 +277,11 @@ mode, and contents after staging and again immediately before its publication.
 Staging artifacts use same-directory `.sourceedit-*.tmp` files. On successful
 commit or successful rollback, remove temporary artifacts.
 
+On macOS, source capture recognizes only the verified OS root aliases `/var`,
+`/tmp` and `/etc`, retaining their `/private/...` path for subsequent checks
+and publication. User-controlled source symlinks remain rejected; the remainder
+of the input path is never resolved through arbitrary links.
+
 If publication fails or cancellation occurs before all changed files are
 published, restore published targets in reverse publication order while
 ignoring cancellation during recovery. Before restoring each target, verify

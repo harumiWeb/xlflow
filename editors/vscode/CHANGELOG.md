@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Keep automatic session refresh quiet and inactive during local Mac/Linux/WSL file workflows, including startup, configuration changes and file-operation completion. Preserve explicit live-operation warnings and Windows/opt-in session queries.
+
+- Support native macOS CLI source/LSP/UserForm editing; use CLI execution capabilities for live command enablement and managed/terminal guards, with conservative legacy metadata handling. Disable live UserForm builds before draft publication on unsupported hosts. CLI acquisition and updates remain explicit installation steps.
+
 - Document the CLI's WSL opt-in migration: local file workflows are now the Linux/WSL default. Remote WSL Excel actions require `XLFLOW_WSL=1` in the extension host environment; terminal invocations can use `--wsl` or `--wsl=false`. No automatic delegation flag is added by the extension.
 
 ## v0.14.1

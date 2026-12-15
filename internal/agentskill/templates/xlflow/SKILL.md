@@ -171,7 +171,7 @@ can use the spec directly; operations that import the stale `.frm` still fail
 with `FRM201`. Use an Excel pull to refresh compatibility exports before that
 import path. See [forms](references/forms.md) before switching code authority.
 
-`push` defaults to `file` on Linux (including WSL) and `excel` on Windows and explicitly delegated WSL.
+`push` defaults to `file` on Linux (including WSL) and macOS and `excel` on Windows and explicitly delegated WSL.
 The Excel backend imports VBA through VBE and compiles it. The file backend
 rebuilds the saved `.xlsm` headlessly. Choose the file backend when Excel is unavailable or
 the run is headless and the workbook is closed; it refuses to overwrite a
@@ -313,10 +313,14 @@ provider (`agents`, `codex`, `claude`, `cursor`, or `gemini`) or explicit target
 
 ## WSL execution selection
 
-Linux and WSL use local file workflows by default; `/home` paths need no Windows installation.
+Linux, WSL and macOS use local file workflows by default; `/home` paths need no Windows installation.
 For Windows Excel, use `xlflow push --wsl` and `xlflow run Main.Run --wsl`, or
 `export XLFLOW_WSL=1` for a session loop. Use `--wsl=false` for a local override.
 `--backend excel` alone never delegates. `push --wsl --backend file` runs the Windows file backend.
 Install both CLIs and keep delegated projects under `/mnt/<drive>/...` with interop enabled.
 `doctor --json` diagnoses local execution; `doctor --wsl --json` probes Windows Excel.
 Delegation errors never fall back. File output is structurally validated, not VBE-compiled.
+
+## Native macOS boundary
+
+macOS 15+ arm64/amd64 uses the Linux-equivalent file backend. Use new/init/pull/push/pack, source analysis, LSP and source UserForm authoring locally. Do not call Excel-only run/test/session/live form commands or request --wsl/XLFLOW_WSL=1. Mac Excel does not enable automation. Close all workbook writers; Office owner-file absence is not proof of closure. Native Mac leases do not establish cross-host shared-volume exclusion or a Windows/WSL common namespace. File validation does not prove VBE compilation.

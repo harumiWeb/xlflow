@@ -18,6 +18,7 @@ import {
   runXlflowCommand,
   runXlflowJsonCommand,
   runXlflowTerminalCommand,
+  xlflowCapabilities,
   workbookBusyRetryArgs,
 } from "./xlflow";
 
@@ -390,6 +391,7 @@ export function registerCommands(
       );
     }),
     vscode.commands.registerCommand("xlflow.runMacro", async () => {
+      if ((await xlflowCapabilities()?.beforeTerminalCommand(["run"])) === false) return;
       const runChoice = await runArgsWithOptionalPush(
         ["run", "--interactive"],
         channels,
@@ -1661,6 +1663,7 @@ async function runProcedure(
   sessionManager: SessionManager,
   hooks: CommandRefreshHooks,
 ): Promise<void> {
+  if ((await xlflowCapabilities()?.beforeTerminalCommand(["run"])) === false) return;
   const args = normalizeRunProcedureArgs(value);
   if (args === undefined) {
     vscode.window.showWarningMessage(
@@ -1771,6 +1774,7 @@ async function runTestProcedureFromCodeLens(
   sessionManager: SessionManager,
   hooks: CommandRefreshHooks,
 ): Promise<void> {
+  if ((await xlflowCapabilities()?.beforeTerminalCommand(["test"])) === false) return;
   const args = normalizeRunProcedureArgs(value);
   if (args === undefined) {
     vscode.window.showWarningMessage(

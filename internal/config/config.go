@@ -1413,7 +1413,7 @@ func renderPackConfig(cfg PackConfig) string {
 		"# Valid values: \"template\", \"source\". Blank mode is always source-authoritative.\n"+
 		"[pack]\nuserform_topology = %q\n\n"+
 		"# VBA project code page when generating a blank workbook (`xlflow pack --blank`).\n"+
-		"# Native Linux `new --code-page` selects the initial workbook's code page.\n"+
+		"# Linux/macOS `new --code-page` selects the initial workbook's code page.\n"+
 		"# Changing this later does not change a saved workbook's encoding.\n"+
 		"# `push --backend file` uses the code page embedded in the existing workbook.\n"+
 		"# For a different code page, use `pack --blank` to generate a separate fresh artifact.\n"+

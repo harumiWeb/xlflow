@@ -1,5 +1,7 @@
 # Installation
 
+For native macOS 15+ arm64/Intel installation, signing limits and updates, see the [Mac guide](./guides/macos). macOS support is unreleased; select a tag containing Darwin assets.
+
 For the native Linux x64 workflow in v0.38.0 and later, follow the [saved-workbook quickstart](./guides/linux-saved-workbook) to install the CLI and edit VBA in an existing `.xlsm`.
 
 ## Recommended for Windows users

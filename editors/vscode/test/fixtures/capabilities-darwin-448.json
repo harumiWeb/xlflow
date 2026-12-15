@@ -1,0 +1,976 @@
+{
+  "status": "ok",
+  "command": "capabilities",
+  "error": null,
+  "logs": ["capability version: 3", "commands: 86"],
+  "diagnostics": {
+    "execution": {
+      "available_backends": ["file"],
+      "backend": "file",
+      "default_backend": "file",
+      "interop_available": null,
+      "interop_probed": false,
+      "native_excel_available": false,
+      "target": "local",
+      "unavailable_reason": "windows_delegation_unsupported",
+      "windows_delegation_supported": false,
+      "wsl_requested": false
+    },
+    "host": {
+      "arch": "arm64",
+      "distro": "",
+      "is_wsl": false,
+      "os": "darwin",
+      "version": "dev"
+    }
+  },
+  "warnings": null,
+  "capabilities": {
+    "capability_version": 3,
+    "commands": {
+      "analyze": {
+        "cli_paths": ["analyze"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "architecture": {
+        "cli_paths": ["architecture"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "attach": {
+        "cli_paths": ["attach"],
+        "resource_scope": "excel_instance",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "backup.delete": {
+        "cli_paths": ["backup delete"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "backup.list": {
+        "cli_paths": ["backup list"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "backup.prune": {
+        "cli_paths": ["backup prune"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "build": {
+        "cli_paths": ["build"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "capabilities": {
+        "cli_paths": ["capabilities"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "check": {
+        "cli_paths": ["check"],
+        "resource_scope": "excel_instance",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": true
+      },
+      "diff": {
+        "cli_paths": ["diff"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": false
+      },
+      "docs.list": {
+        "cli_paths": ["docs list"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "docs.show": {
+        "cli_paths": ["docs show"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "doctor": {
+        "cli_paths": ["doctor"],
+        "resource_scope": "excel_instance",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false,
+        "default_backend": "file"
+      },
+      "edit.cell": {
+        "cli_paths": ["edit cell"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "edit.columns": {
+        "cli_paths": ["edit columns"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "edit.formula": {
+        "cli_paths": ["edit formula"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "edit.range": {
+        "cli_paths": ["edit range"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "edit.rows": {
+        "cli_paths": ["edit rows"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "edit.sheet.add": {
+        "cli_paths": ["edit sheet add"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "encoding.check": {
+        "cli_paths": ["encoding check"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "encoding.convert": {
+        "cli_paths": ["encoding convert"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "export-image": {
+        "cli_paths": ["export-image"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "fix": {
+        "cli_paths": ["fix"],
+        "resource_scope": "source_tree",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "fmt": {
+        "cli_paths": ["fmt"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "form.apply": {
+        "cli_paths": ["form apply"],
+        "resource_scope": "workbook",
+        "operation_kind": "designer",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "form.build": {
+        "cli_paths": ["form build"],
+        "resource_scope": "workbook",
+        "operation_kind": "designer",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "form.export-image": {
+        "cli_paths": ["form export-image"],
+        "resource_scope": "workbook",
+        "operation_kind": "designer",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "form.migrate.sidecar": {
+        "cli_paths": ["form migrate sidecar"],
+        "resource_scope": "workbook",
+        "operation_kind": "designer",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "form.new": {
+        "cli_paths": ["form new"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "form.snapshot": {
+        "cli_paths": ["form snapshot"],
+        "resource_scope": "workbook",
+        "operation_kind": "designer",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "formulas.inspect": {
+        "cli_paths": ["formulas inspect"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "formulas.pull": {
+        "cli_paths": ["formulas pull"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": false
+      },
+      "generate.test": {
+        "cli_paths": ["generate test"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "graph.dependencies": {
+        "cli_paths": ["graph dependencies"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "impact": {
+        "cli_paths": ["impact"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "init": {
+        "cli_paths": ["init"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": false,
+        "default_backend": "file",
+        "backends": {
+          "excel": {
+            "requires_excel": true
+          },
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "inspect-gui": {
+        "cli_paths": ["inspect-gui"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "inspect.calls": {
+        "cli_paths": ["inspect calls"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "inspect.cell": {
+        "cli_paths": ["inspect cell"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true,
+        "default_backend": "file",
+        "backends": {
+          "excel": {
+            "requires_excel": true
+          },
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "inspect.form": {
+        "cli_paths": ["inspect form"],
+        "resource_scope": "workbook",
+        "operation_kind": "designer",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "inspect.range": {
+        "cli_paths": ["inspect range"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true,
+        "default_backend": "file",
+        "backends": {
+          "excel": {
+            "requires_excel": true
+          },
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "inspect.sheets": {
+        "cli_paths": ["inspect sheets"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true,
+        "default_backend": "file",
+        "backends": {
+          "excel": {
+            "requires_excel": true
+          },
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "inspect.symbols": {
+        "cli_paths": ["inspect symbols"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "inspect.used-range": {
+        "cli_paths": ["inspect used-range"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true,
+        "default_backend": "file",
+        "backends": {
+          "excel": {
+            "requires_excel": true
+          },
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "inspect.workbook": {
+        "cli_paths": ["inspect workbook"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true,
+        "default_backend": "file",
+        "backends": {
+          "excel": {
+            "requires_excel": true
+          },
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "lint": {
+        "cli_paths": ["lint"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "list.forms": {
+        "cli_paths": ["list forms"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "lsp": {
+        "cli_paths": ["lsp"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "macros": {
+        "cli_paths": ["macros"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "metrics": {
+        "cli_paths": ["metrics"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "module.install": {
+        "cli_paths": ["module install"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": false
+      },
+      "module.new": {
+        "cli_paths": ["module new"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "module.remove": {
+        "cli_paths": ["module remove"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "module.rename": {
+        "cli_paths": ["module rename"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "new": {
+        "cli_paths": ["new"],
+        "resource_scope": "source_tree",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false,
+        "default_backend": "file",
+        "backends": {
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "pack": {
+        "cli_paths": ["pack"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": false
+      },
+      "process.cleanup": {
+        "cli_paths": ["process cleanup"],
+        "resource_scope": "excel_instance",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "recover",
+        "requires_excel": true
+      },
+      "process.list": {
+        "cli_paths": ["process list"],
+        "resource_scope": "excel_instance",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "observe",
+        "requires_excel": true
+      },
+      "pull": {
+        "cli_paths": ["pull"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true,
+        "default_backend": "auto",
+        "backends": {
+          "auto": {
+            "requires_excel": false,
+            "selection": "dynamic"
+          },
+          "excel": {
+            "requires_excel": true
+          },
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "push": {
+        "cli_paths": ["push"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true,
+        "default_backend": "file",
+        "backends": {
+          "excel": {
+            "requires_excel": true
+          },
+          "file": {
+            "requires_excel": false
+          }
+        }
+      },
+      "recovery.clear": {
+        "cli_paths": ["recovery clear"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "recover",
+        "requires_excel": false
+      },
+      "rollback": {
+        "cli_paths": ["rollback"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": false
+      },
+      "rules": {
+        "cli_paths": ["rules"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "run": {
+        "cli_paths": ["run"],
+        "resource_scope": "workbook",
+        "operation_kind": "execute",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "runner.install": {
+        "cli_paths": ["runner install"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "runner.remove": {
+        "cli_paths": ["runner remove"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "runner.status": {
+        "cli_paths": ["runner status"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "save": {
+        "cli_paths": ["save"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "session.attach": {
+        "cli_paths": ["session attach"],
+        "resource_scope": "excel_instance",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "session.start": {
+        "cli_paths": ["session start"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "session.status": {
+        "cli_paths": ["session status"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "observe",
+        "requires_excel": true
+      },
+      "session.stop": {
+        "cli_paths": ["session stop"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "recover",
+        "requires_excel": true
+      },
+      "skill.install": {
+        "cli_paths": ["skill install"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "status": {
+        "cli_paths": ["status"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "observe",
+        "requires_excel": false
+      },
+      "test": {
+        "cli_paths": ["test"],
+        "resource_scope": "workbook",
+        "operation_kind": "execute",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "test.list": {
+        "cli_paths": ["test list"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "type.db.clean": {
+        "cli_paths": ["type db clean"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "type.db.init": {
+        "cli_paths": ["type db init"],
+        "resource_scope": "excel_instance",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": true
+      },
+      "type.db.refresh": {
+        "cli_paths": ["type db refresh"],
+        "resource_scope": "excel_instance",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": true
+      },
+      "type.db.status": {
+        "cli_paths": ["type db status"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "ui.button.add": {
+        "cli_paths": ["ui button add"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "ui.button.list": {
+        "cli_paths": ["ui button list"],
+        "resource_scope": "workbook",
+        "operation_kind": "read",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "ui.button.remove": {
+        "cli_paths": ["ui button remove"],
+        "resource_scope": "workbook",
+        "operation_kind": "mutate",
+        "parallel_safe": false,
+        "retryable_when_busy": true,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "block",
+        "requires_excel": true
+      },
+      "update": {
+        "cli_paths": ["update"],
+        "resource_scope": "none",
+        "operation_kind": "mutate",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "update.check": {
+        "cli_paths": ["update check"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      },
+      "version": {
+        "cli_paths": ["version"],
+        "resource_scope": "none",
+        "operation_kind": "read",
+        "parallel_safe": true,
+        "retryable_when_busy": false,
+        "default_wait_policy": "fail",
+        "recovery_behavior": "not_applicable",
+        "requires_excel": false
+      }
+    }
+  }
+}

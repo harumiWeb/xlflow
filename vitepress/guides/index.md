@@ -1,5 +1,7 @@
 # How-to guides
 
+- [Native macOS installation and file workflows](./macos)
+
 Use these guides when you know the outcome you want and need the shortest safe path.
 
 - [Edit VBA in a saved workbook on Linux](./linux-saved-workbook)

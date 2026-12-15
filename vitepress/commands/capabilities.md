@@ -20,7 +20,7 @@ Use `xlflow capabilities` when the task matches the command description above. F
 
 ## Prerequisites
 
-Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux and WSL without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
+Check the project configuration and run `xlflow doctor --wsl=false --json` before local workbook-backed operations. For Windows execution from WSL, use `xlflow doctor --wsl --json` to check Windows Excel and the bridge before delegated commands. Source and supported saved-file workflows run locally on Linux, WSL and macOS without Excel. Live Excel commands require Windows Excel and VBIDE; WSL delegation requires `--wsl` or `XLFLOW_WSL=1`. Use `--wsl=false` for a local override.
 
 ## What this command reads and changes
 
@@ -38,9 +38,15 @@ Combine this command with the relevant [source/workbook/session workflow](../con
 
 Read the structured `error.code`, exit code, and recovery metadata instead of scraping terminal text. The [symptom-oriented troubleshooting guide](../help/troubleshooting) maps installation, execution, session, VS Code, and WSL failures to recovery steps.
 
-## Linux and WSL diagnostics
+## Linux, WSL and macOS diagnostics
 
-Linux (including WSL) defaults to the local file backend. Local `doctor` does not
+Native macOS 15+ arm64/amd64 selects file execution. `diagnostics.host.arch`
+reports the CLI architecture; `execution.default_backend`, `available_backends`,
+`native_excel_available` and `windows_delegation_supported` separate local
+features from Windows automation. Mac native Excel and Windows delegation are
+unsupported. An absent COM runtime is normal for local doctor.
+
+Linux (including WSL) and macOS default to the local file backend. Local `doctor` does not
 probe Windows or require interop. `diagnostics.host` identifies the environment;
 `diagnostics.execution` reports `target`, `backend`, `wsl_requested`, `interop_probed`,
 `interop_available`, and `unavailable_reason`. `interop_available: null` with

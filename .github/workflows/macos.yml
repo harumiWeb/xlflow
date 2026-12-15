@@ -1,0 +1,64 @@
+name: Native macOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native Darwin (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: amd64
+    env:
+      CGO_ENABLED: "1"
+      CC: clang
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify native host
+        run: |
+          uname -a
+          test "$(go env GOOS)" = darwin
+          test "$(go env GOARCH)" = '${{ matrix.arch }}'
+      - name: Build native release candidate and verify system dependencies
+        run: sh scripts/release/build-darwin.sh dev
+      - name: Portable Go tests
+        run: |
+          set -o pipefail
+          mkdir -p dist
+          go test -json ./... -timeout 20m 2>&1 | tee dist/tests.jsonl
+      - name: Vet
+        if: ${{ !cancelled() }}
+        run: go vet ./...
+      - name: Execute archived CLI file workflows
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/xlflow-native"
+          tar -xzf dist/xlflow_darwin_*.tar.gz -C "$RUNNER_TEMP/xlflow-native"
+          python3 scripts/test-portable-workflows.py "$RUNNER_TEMP/xlflow-native/xlflow" --evidence dist/workflows.json
+      - name: Test POSIX installer
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-linux-installer.py -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: darwin-${{ matrix.arch }}-${{ github.sha }}
+          path: dist/
