@@ -17,6 +17,14 @@ import (
 
 const vbaProjectEntry = "xl/vbaProject.bin"
 
+func compilerWorkbookPaths(tempDir, workbook string) (baseline, compiled string) {
+	// SaveCopyAs preserves the workbook format, and the compiler preserves all
+	// package entries except vbaProject.bin. Excel must reopen that same format
+	// under its own extension (not an unconditional .xlsm name).
+	ext := filepath.Ext(workbook)
+	return filepath.Join(tempDir, "baseline"+ext), filepath.Join(tempDir, "compiled"+ext)
+}
+
 func discoverPushCompilerInputs(root string, cfg config.Config) ([]sourceinventory.Component, []string, error) {
 	components, err := sourceinventory.Discover(sourceinventory.Options{
 		Root:                                  root,

@@ -278,20 +278,23 @@ func TestPushFileBackendRejectsProtectedProject(t *testing.T) {
 }
 
 func TestPushFileBackendRejectsNonXlsm(t *testing.T) {
-	dir := t.TempDir()
-	writePackConfig(t, dir)
-	// Point the configured workbook at a non-macro-enabled extension.
-	body, err := os.ReadFile(filepath.Join(dir, "xlflow.toml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	body = bytes.ReplaceAll(body, []byte("Book.xlsm"), []byte("Book.xlsx"))
-	if err := os.WriteFile(filepath.Join(dir, "xlflow.toml"), body, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	stdout, err := runBuildCommandForTest(dir, "--json", "push", "--backend", "file")
-	if err == nil || output.ExitCode(err) != output.ExitConfig {
-		t.Fatalf("stdout=%s err=%v", stdout, err)
+	for _, extension := range []string{"xlsx", "xlam", "xlsb"} {
+		t.Run(extension, func(t *testing.T) {
+			dir := t.TempDir()
+			writePackConfig(t, dir)
+			body, err := os.ReadFile(filepath.Join(dir, "xlflow.toml"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			body = bytes.ReplaceAll(body, []byte("Book.xlsm"), []byte("Book."+extension))
+			if err := os.WriteFile(filepath.Join(dir, "xlflow.toml"), body, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			stdout, err := runBuildCommandForTest(dir, "--json", "push", "--backend", "file")
+			if err == nil || output.ExitCode(err) != output.ExitConfig || jsonErrorCode(t, stdout) != "workbook_format_unsupported" {
+				t.Fatalf("stdout=%s err=%v", stdout, err)
+			}
+		})
 	}
 }
 
