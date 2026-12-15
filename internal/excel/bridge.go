@@ -626,8 +626,7 @@ func (r Runner) pushCanonicalForms(cfg config.Config, opts PushOptions, componen
 		return output.Failure("push", output.Error{Code: "push_stage_failed", Message: err.Error(), Source: "xlflow", Phase: "prepare_compiler"}), output.ExitEnvironment, nil
 	}
 	defer func() { _ = os.RemoveAll(tempDir) }()
-	preparedPath := filepath.Join(tempDir, "baseline.xlsm")
-	compiledPath := filepath.Join(tempDir, "compiled.xlsm")
+	preparedPath, compiledPath := compilerWorkbookPaths(tempDir, workbookPath(r.RootDir, cfg.Excel.Path))
 	namesJSON, err := json.Marshal(canonicalNames)
 	if err != nil {
 		return output.Failure("push", output.Error{Code: "push_stage_failed", Message: err.Error(), Source: "xlflow", Phase: "prepare_compiler"}), output.ExitEnvironment, nil
@@ -1066,8 +1065,7 @@ func (r Runner) formWriteWithCompiler(
 		return output.Failure("form "+opts.Action, output.Error{Code: "form_write_stage_failed", Message: err.Error(), Source: "xlflow", Phase: "prepare_compiler"}), output.ExitEnvironment, nil
 	}
 	defer func() { _ = os.RemoveAll(tempDir) }()
-	preparedPath := filepath.Join(tempDir, "baseline.xlsm")
-	compiledPath := filepath.Join(tempDir, "compiled.xlsm")
+	preparedPath, compiledPath := compilerWorkbookPaths(tempDir, scriptArgs["WorkbookPath"])
 	scriptArgs["Phase"] = "prepare"
 	scriptArgs["PreparedWorkbookPath"] = preparedPath
 	lease, ownsLease, failure := r.beginBridgeTransaction("form-write", scriptArgs)

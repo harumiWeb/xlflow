@@ -39,6 +39,19 @@ The bridge imports those components into the target with
 compiled artifact, with no imperative Designer-property writes. See
 [ADR-0072](../adr/ADR-0072-userform-canonical-compiler-and-persisted-dimensions.md).
 
+Excel-backed canonical push and `form build` / `form apply` retain the configured
+workbook extension on both private baseline and compiled copies (`.xlsm`,
+`.xlam`, or `.xlsb`). `SaveCopyAs` preserves the format; the compiler preserves
+every package entry except `xl/vbaProject.bin`, including content types and
+binary workbook parts. The adapter does not convert the source with `SaveAs`,
+change `IsAddin`, or rewrite content types. Session copies still capture live
+unsaved state, and the existing import rollback and save rules apply.
+This does not change public `pack`'s `.xlsm` output contract or `.xlsb` template
+rejection, expand file-backend push beyond `.xlsm`, add legacy CFB
+(`.xls` / `.xla` / `.xlt`) compilation, or repair input files whose
+extension already disagrees with their actual format. Legacy CFB inputs cannot
+be compiled as ZIP packages and fail before compiled-form import.
+
 Successful JSON includes:
 
 ```json

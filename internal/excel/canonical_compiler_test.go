@@ -1,16 +1,170 @@
 package excel
 
 import (
+	"archive/zip"
+	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/config"
+	excelbridge "github.com/harumiWeb/xlflow/internal/excel/bridge"
+	"github.com/harumiWeb/xlflow/internal/output"
 	"github.com/harumiWeb/xlflow/internal/pack"
 	"github.com/harumiWeb/xlflow/internal/sourceinventory"
 	forms "github.com/harumiWeb/xlflow/internal/vba/userforms/spec"
 )
+
+// These are bridge-request/compiler tests, not Excel format-validation tests.
+// The opaque package entries deliberately include binary payloads so compiling
+// a form must not rewrite the workbook type or any unrelated package content.
+func TestCanonicalCompilerPreservesWorkbookFormatAcrossBridgePhases(t *testing.T) {
+	workbook, _, err := pack.BuildBlankWorkbook([]pack.SourceModule{
+		{Name: "ThisWorkbook", Type: pack.ModuleTypeDocument, Source: "Option Explicit\n"},
+		{Name: "Sheet1", Type: pack.ModuleTypeDocument, Source: "Option Explicit\n"},
+		{Name: "UserForm1", Type: pack.ModuleTypeForm, FormSpec: &forms.FormSpec{
+			SchemaVersion: 1, Kind: "xlflow.userform", Basis: "designer",
+			Form: forms.FormSpecForm{Name: "UserForm1"}, Controls: []forms.FormSpecControl{},
+		}},
+	}, pack.BlankOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	projectBytes, err := readWorkbookVBAProject(workbook)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, extension := range []string{".xlsm", ".xlam", ".xlsb", ".XLAM"} {
+		for _, action := range []string{"build", "apply", "push"} {
+			for _, session := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/%s/session=%v", extension, action, session), func(t *testing.T) {
+					root := t.TempDir()
+					cfg := config.Default()
+					cfg.Excel.Path = filepath.Join("build", "Book"+extension)
+					cfg.UserForm.CodeSource = "sidecar"
+					specPath := filepath.Join(cfg.Src.Forms, "specs", "UserForm1.json")
+					specBody := []byte(`{"schemaVersion":1,"kind":"xlflow.userform","basis":"designer","form":{"name":"UserForm1"},"controls":[]}`)
+					if err := os.MkdirAll(filepath.Join(root, filepath.Dir(specPath)), 0o755); err != nil {
+						t.Fatal(err)
+					}
+					if err := os.WriteFile(filepath.Join(root, specPath), specBody, 0o600); err != nil {
+						t.Fatal(err)
+					}
+					component, err := discoverFormWriteComponent(root, cfg, specPath, "UserForm1")
+					if err != nil {
+						t.Fatal(err)
+					}
+					workbookPart := "workbook.xml"
+					contentType := "application/vnd.ms-excel.sheet.macroEnabled.main+xml"
+					if strings.EqualFold(extension, ".xlam") {
+						contentType = "application/vnd.ms-excel.addin.macroEnabled.main+xml"
+					} else if extension == ".xlsb" {
+						workbookPart = "workbook.bin"
+						contentType = "application/vnd.ms-excel.sheet.binary.macroEnabled.main"
+					}
+					entries := map[string][]byte{
+						vbaProjectEntry:              projectBytes,
+						"[Content_Types].xml":        []byte(fmt.Sprintf(`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/xl/%s" ContentType="%s"/></Types>`, workbookPart, contentType)),
+						"xl/_rels/workbook.xml.rels": []byte("unchanged relationships"),
+						"custom/opaque.bin":          {0, 255, 3, 128, 17},
+					}
+					if strings.EqualFold(extension, ".xlsb") {
+						entries["xl/workbook.bin"] = []byte{0, 255, 128, 42}
+					} else {
+						entries["xl/workbook.xml"] = []byte("unchanged workbook XML")
+					}
+					var baseline bytes.Buffer
+					writer := zip.NewWriter(&baseline)
+					for name, body := range entries {
+						entry, err := writer.Create(name)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if _, err := entry.Write(body); err != nil {
+							t.Fatal(err)
+						}
+					}
+					if err := writer.Close(); err != nil {
+						t.Fatal(err)
+					}
+					original := bridgeProviderForMode
+					t.Cleanup(func() { bridgeProviderForMode = original })
+					var phases, privatePaths []string
+					bridgeProviderForMode = func(_ string, mode excelbridge.Mode) excelbridge.Provider {
+						return callbackBridgeProvider{name: string(mode), responseFunc: func(req excelbridge.Request) excelbridge.Response {
+							phase := req.Args["Phase"]
+							phases = append(phases, phase)
+							if req.Args["WorkbookPath"] != filepath.Join(root, cfg.Excel.Path) || req.Args["UseSession"] != strconv.FormatBool(session) || req.Args["NoSave"] != strconv.FormatBool(session) {
+								t.Fatalf("target or session/save intent changed: %+v", req.Args)
+							}
+							key, basename := "PreparedWorkbookPath", "baseline"
+							if phase == "import" {
+								key, basename = "CompiledWorkbookPath", "compiled"
+							} else if phase != "prepare" {
+								t.Fatalf("unexpected phase %q", phase)
+							}
+							path := req.Args[key]
+							privatePaths = append(privatePaths, path)
+							if filepath.Base(path) != basename+extension || path == req.Args["WorkbookPath"] {
+								t.Fatalf("%s = %q; want private %s%s", key, path, basename, extension)
+							}
+							if phase == "prepare" {
+								if err := os.WriteFile(path, baseline.Bytes(), 0o600); err != nil {
+									t.Fatal(err)
+								}
+							} else {
+								body, err := os.ReadFile(path)
+								if err != nil {
+									t.Fatal(err)
+								}
+								reader, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
+								if err != nil {
+									t.Fatal(err)
+								}
+								if len(reader.File) != len(entries) {
+									t.Fatalf("package entries changed: got %d, want %d", len(reader.File), len(entries))
+								}
+								for _, entry := range reader.File {
+									got, err := readZipEntry(entry)
+									if err != nil {
+										t.Fatal(err)
+									}
+									if entry.Name != vbaProjectEntry && !bytes.Equal(got, entries[entry.Name]) {
+										t.Errorf("unrelated package entry %q changed", entry.Name)
+									}
+								}
+							}
+							return excelbridge.Response{Stdout: []byte(`{"protocol_version":1,"status":"ok","command":"` + req.Command + `"}`)}
+						}}
+					}
+					runner := Runner{RootDir: root, BridgeMode: "dotnet"}
+					var env output.Envelope
+					var code int
+					if action == "push" {
+						env, code, err = runner.pushCanonicalForms(cfg, PushOptions{Session: session, NoSave: session}, []sourceinventory.Component{*component}, []string{"UserForm1"})
+					} else {
+						env, code, err = runner.FormWrite(cfg, FormWriteOptions{Action: action, SpecPath: specPath, Spec: *component.FormSpec, Overwrite: true, Session: session, NoSave: session})
+					}
+					if err != nil || code != output.ExitSuccess {
+						t.Fatalf("result: code=%d err=%v error=%+v", code, err, env.Error)
+					}
+					if !reflect.DeepEqual(phases, []string{"prepare", "import"}) {
+						t.Fatalf("phases = %v", phases)
+					}
+					for _, path := range privatePaths {
+						if _, err := os.Stat(path); !os.IsNotExist(err) {
+							t.Errorf("private workbook was not cleaned: %q (%v)", path, err)
+						}
+					}
+				})
+			}
+		}
+	}
+}
 
 func TestPushPackSourcesCarriesCanonicalSpecAndCodeSidecarMetadata(t *testing.T) {
 	spec := &forms.FormSpec{Form: forms.FormSpecForm{Name: "CanonicalForm"}}
