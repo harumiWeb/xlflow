@@ -1,0 +1,66 @@
+name: Homebrew candidates
+
+on:
+  pull_request:
+    paths:
+      - "scripts/release/**"
+      - ".github/workflows/release.yml"
+      - ".github/workflows/homebrew.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/release/**"
+      - ".github/workflows/release.yml"
+      - ".github/workflows/homebrew.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    name: Homebrew candidate (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: darwin_arm64
+          - runner: macos-15-intel
+            target: darwin_x86_64
+          - runner: ubuntu-24.04
+            target: linux_x86_64
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_FROM_API: "1"
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version-file: go.mod
+      - uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2
+      - name: Build a local candidate, never a public release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            sh scripts/release/build-darwin.sh v0.40.0
+          else
+            mkdir -p dist stage
+            CGO_ENABLED=1 CC=gcc go build -trimpath -ldflags "-s -w -X main.version=v0.40.0 -X main.commit=$GITHUB_SHA" -o stage/xlflow ./cmd/xlflow
+            cp LICENSE README.md stage/
+            tar -czf dist/xlflow_linux_x86_64.tar.gz -C stage xlflow LICENSE README.md
+            (cd dist && sha256sum xlflow_linux_x86_64.tar.gz > checksums-linux.txt)
+          fi
+      - name: Validate generator and publication negative controls
+        run: python3 -m unittest discover -s scripts/release -p 'test_homebrew.py' -v
+      - name: Ruby syntax, style, audit, install, version and saved-file tests
+        run: python3 scripts/release/homebrew.py smoke dist '${{ matrix.target }}' v0.40.0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: homebrew-candidate-${{ matrix.target }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist/

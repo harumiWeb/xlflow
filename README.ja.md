@@ -177,72 +177,28 @@ Windows Excel を使うワークフローでは、.NET bridge（`auto` または
 
 ### ネイティブ Linux (x86-64)
 
-インストーラーは GitHub の最新リリースの公開 URL から標準アセットを取得し、アーカイブのチェックサムを検証して、既定で `~/.local/bin` にインストールします。
-
 ```sh
-curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
-export PATH="$HOME/.local/bin:$PATH"
-xlflow version
+curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
 ```
 
-特定のリリースをインストールするには、`sh install-xlflow.sh --version v0.38.0` を実行します。ダウンロードに失敗した場合は、インストーラーが表示するタグとアセットの直接 URL を使い、`--version` を指定して再試行するか、同じリリースのチェックサムファイルでアーカイブを手動検証してください。
-
-GitHub API は、標準アーカイブが見つからないときに旧形式のファイル名を調べるためだけに使います。API の利用制限にかかった場合は、`GH_TOKEN`（または `GITHUB_TOKEN`）を設定し、タグを指定した再試行に `--github-auth` を追加してください。
-
-#### VBA プロジェクトを新規作成する
-
-空のディレクトリで実行します。
-
-```sh
-xlflow new Example --json
-xlflow module new Greeting --type standard --json
-# src/modules/Greeting.bas を編集します。
-xlflow lint --json
-xlflow push --backend file --json
-xlflow pack --blank --out Deliverable.xlsm --json
-```
-
-`new` は `xlflow.toml`、UTF-8 の VBA ソース、ひな形の VBA を組み込んだ `build/Example.xlsm` を作成します。名前を省略すると `build/Book.xlsm` になります。VBA プロジェクトの既定コードページは 1252 です。日本語の VBA テキストには `xlflow new Example --code-page 932 --json` を使います。
-
-`push` は作業コピーを更新します。`pack --blank` はシートが 1 枚の別ブックを出力します。手作業で blank pack 用のソースを用意する場合は、`src/workbook/ThisWorkbook.bas` と `src/workbook/Sheet1.bas` を使います。ドキュメントモジュールはファイル名で識別されます。出力を確認するには、別の空のディレクトリで `xlflow init /path/to/Deliverable.xlsm --json` を実行して VBA を取り出します。
-
-#### 保存済みブックの VBA を編集する
-
-対応する `.xlsm` を閉じてから、新しいディレクトリに置いてください。`Existing.xlsm` を実際のファイル名に置き換えて実行します。
-
-```sh
-xlflow init Existing.xlsm --json
-```
-
-`init` は元のブックをそのまま残し、`build/Existing.xlsm` に作業コピーを作成して、VBA を `src/` に抽出します。`src/` 内のファイルを編集し、ソースを検証します。
-
-```sh
-xlflow lint --json
-```
-
-- `xlflow push --json` で、既定の `file` バックエンドを使って作業コピーを更新します。
-- `xlflow pack --out Deliverable.xlsm --json` で、作業コピーを変更せずに別のブックを出力します。
-
-VBE でのコンパイルとマクロ実行は、出力したブックを Windows デスクトップ版 Excel で開いて確認します。対応する入力や確認手順は、[Linux の保存済みブック向けクイックスタート](vitepress/guides/linux-saved-workbook.md) または `xlflow docs show linux-saved-workbook` を参照してください。
+チェックサムを検証し、CLI を `~/.local/bin` に導入します。Linux と WSL は既定で
+ローカルの file ワークフローを使い、VBE コンパイルとマクロ実行には native Windows
+Excel が必要です。[導入・更新](https://harumiweb.github.io/xlflow/ja/installation)と
+[保存済みブックのクイックスタート](https://harumiweb.github.io/xlflow/guides/linux-saved-workbook)を参照してください。
 
 ### ネイティブ macOS (arm64/x86_64)
 
-macOS 15 以降で Linux と共通のローカル file バックエンドを使います。
-Mac 対応は未リリースです。`xlflow_darwin_arm64.tar.gz` または
-`xlflow_darwin_x86_64.tar.gz` を含む公開タグを選んでください。
-POSIX インストーラは OS/CPU を判定し、`checksums-darwin.txt` を検証します。
-更新も同じスクリプトで行います。配布バイナリに Excel/.NET/Go/Homebrew は不要です。
+macOS 15 以降が必要です。最初の受け入れ済み stable v0.40.0 以降のリリース公開と
+tap formula PR のマージ後、Homebrew で導入できます。
 
-[Mac の導入・署名・ファイル操作](vitepress/ja/macos.md)を参照してください。
+```sh
+brew install harumiweb/xlflow/xlflow
+```
 
-PR では Intel macOS で実行検証し、arm64 は実行せずクロスビルドします。
-公開前には両アーキテクチャのネイティブ候補受入が必須です。
-[macOS CI 契約](docs/specs/macos-ci-acceptance.md)を参照してください。
-署名は ad-hoc のみで Developer ID 公証はありません。Gatekeeper の案内に従い、
-由来と digest を確認してください。書き込み前に Excel を閉じてください。
-Mac Excel の open-state 検出と別ホストの共有 volume 排他は保証しません。
-VBA 実行とライブ UserForm build には Windows Excel が必要で、Mac での
-`--backend excel` と WSL opt-in は明示的に失敗します。
+**現在 tap に formula はなく、このコマンドはまだ利用できません。** v0.39 の旧版は
+Mac 向けの代替にはなりません。macOS はローカルの file ワークフローを使い、Excel の
+ライブ操作には native Windows Excel が必要です。単体インストーラー、更新、ad-hoc
+署名・Gatekeeper の制限は [Mac の導入ガイド](https://harumiweb.github.io/xlflow/ja/macos)を参照してください。
 
 ### Windows クイックインストール
 
@@ -350,52 +306,12 @@ task run -- --help
 
 ## WSL で開発する
 
-共通のクロスホストleaseを使うため、両方のCLIとWindows bridgeを同時に更新してください。
-共有ドライブ操作には`<drive>:\.xlflow-coordination-v1`へのアクセス権が必要です。
-異常終了で残ったtokenは、両ホストの対象writerを停止してからoffline復旧します。
-旧バイナリ、UNC・独自の共有マッピング、非ASCII文字の大小文字aliasは非対応です。
-[共有ファイルの排他と復旧](vitepress/ja/shared-file-coordination.md)も参照してください。
+WSL は既定でローカルの file ワークフローを使います。Windows Excel を操作する場合は
+両方の CLI と Windows bridge を導入し、WSL interop を有効にして `/mnt/<drive>/...`
+配下のプロジェクトで `--wsl` を明示します。
 
-LinuxはWSL・WSL由来のコンテナを含め、既定でローカルのfileワークフローを使います。
-`new`、`init`、`pull`、`push`、`pack`は、対応する保存済み`.xlsm`をWindows版xlflow・Excel・interopなしで扱えます。
-`/home`など通常のLinuxパスも利用できます。file操作の検証は構造検証であり、VBEコンパイル・マクロ実行にはWindows Excelが必要です。
-
-WSLからWindows Excelを使う場合は、WindowsとLinuxの両方にxlflowをインストールし、WSL interopを有効にして、共有プロジェクトを`/mnt/<drive>/...`に置きます。
-
-```bash
-curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
-cd /mnt/c/dev/my-vba-project
-xlflow doctor --wsl --json
-xlflow push --wsl
-xlflow run Main.Run --wsl
-```
-
-Excelセッション全体で委譲する場合は、環境変数で明示的に有効化します。
-
-```bash
-export XLFLOW_WSL=1
-xlflow session start --json
-xlflow push --fast --session --no-save --json
-xlflow run Main.Run --session --json
-xlflow save --session --json
-xlflow session stop --json
-xlflow push --wsl=false --json  # 今回だけローカルfileバックエンド
-unset XLFLOW_WSL
-```
-
-グローバルフラグ`--wsl`はコマンドの前後に指定できます。CLIの明示値が環境変数に優先し、`--wsl=false`で今回だけ委譲を無効化できます。
-`XLFLOW_WSL`は`1`・`0`・未設定を受け付け、その他はCLIで上書きしなければエラーです。
-Windows本来の既定動作は変わりません。native Windows・通常のLinuxで`--wsl`を要求するとエラーになります。
-ソース専用コマンドはローカルのままです。ローカルfile利用に自動委譲の警告やinterop確認は追加しません。
-
-実行先とバックエンドは独立しています。`push --wsl`はWindowsの既定Excelバックエンド、
-`push --wsl --backend file`はWindowsのfileバックエンドを使います。`--backend excel`だけでは委譲しません。
-明示委譲が失敗してもローカルへフォールバックしません。Windowsの実行ファイルを検出できない場合は`XLFLOW_WINDOWS_EXE`に`.exe`のパスを指定します。
-`/mnt/<drive>`制限は委譲時だけに適用され、`/home`はローカルで利用できます。
-
-ローカルの`doctor --json`と`capabilities --json`は、ローカル実行とWindows interop未確認を報告します。
-Windows Excelの診断には`doctor --wsl --json`を使い、Windowsでworkbookを開けることも確認する場合は`--workbook`を追加します。
-Excelの状態が不確かな場合は復旧手順に従ってください。
+[WSL の導入とセッション操作](https://harumiweb.github.io/xlflow/ja/installation#wslの明示的なwindows委譲)と
+[共有ファイルの排他・復旧](https://harumiweb.github.io/xlflow/ja/shared-file-coordination)を参照してください。
 
 ---
 

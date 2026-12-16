@@ -7,6 +7,21 @@ releases do not acquire Mac support merely by updating the installer script.
 
 ## Install and update
 
+Homebrew is prepared in the [official tap](https://github.com/harumiWeb/homebrew-xlflow),
+but the tap currently has no formula. After the first accepted stable v0.40.0-or-newer
+release is public and its tap formula PR passes CI and is merged:
+
+```sh
+brew install harumiweb/xlflow/xlflow
+brew update && brew upgrade harumiweb/xlflow/xlflow
+```
+
+Until then these commands cannot install xlflow. No v0.40 asset is assumed to
+exist, and v0.39 is not a Mac fallback. See [Homebrew installation](../installation#homebrew-on-macos-and-linux)
+for architecture selection, supported Linux restrictions and uninstalling.
+
+### Standalone installer
+
 Download and review the [POSIX installer](../installation). Run it with an
 exact release tag containing Mac assets:
 

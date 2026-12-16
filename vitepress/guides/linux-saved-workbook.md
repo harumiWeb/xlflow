@@ -11,9 +11,9 @@ macro execution.
 
 ## Install the Linux x64 CLI
 
-While v0.37.0 is the latest published release, the installer downloads v0.37.0.
-Once v0.38.0 is available, use the install script to fetch the latest Linux x64
-release and verify its published checksum:
+Use the install script to fetch the latest published Linux x64 release and verify
+its checksum. For Homebrew availability and the Linux glibc restriction, see
+[installation](../installation#homebrew-on-macos-and-linux).
 
 ```sh
 curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh
@@ -29,9 +29,8 @@ installation, download `xlflow_linux_x86_64.tar.gz` and
 `sha256sum --ignore-missing -c checksums-linux.txt`, extract the archive,
 and put `xlflow` on your PATH.
 
-To try this workflow before v0.38.0 is released, build from a checkout that includes
-it. Use the Go version specified in `go.mod` and a C compiler, then run the following
-from the repository root:
+To build from source, use the Go version specified in `go.mod` and a C compiler,
+then run the following from the repository root:
 
 ```sh
 mkdir -p "$HOME/.local/bin"
@@ -39,6 +38,28 @@ CGO_ENABLED=1 go build -o "$HOME/.local/bin/xlflow" ./cmd/xlflow
 export PATH="$HOME/.local/bin:$PATH"
 xlflow version
 ```
+
+## Create a project from scratch
+
+In an empty directory:
+
+```sh
+xlflow new Example --json
+xlflow module new Greeting --type standard --json
+# Edit src/modules/Greeting.bas.
+xlflow lint --json
+xlflow push --backend file --json
+xlflow pack --blank --out Deliverable.xlsm --json
+```
+
+`new` creates `xlflow.toml`, UTF-8 VBA source and `build/Example.xlsm` with the
+scaffold VBA embedded. Omit the name for `build/Book.xlsm`. The default VBA code
+page is 1252; use `xlflow new Example --code-page 932 --json` for Japanese text.
+`push` updates the work copy; `pack --blank` creates a separate one-sheet workbook.
+For hand-written blank-pack source, use document-module filenames
+`src/workbook/ThisWorkbook.bas` and `src/workbook/Sheet1.bas`. Re-extract the result
+with `xlflow init /path/to/Deliverable.xlsm --json` in a fresh directory to verify
+its source, then transfer to Windows Excel for VBE compile and macro execution.
 
 ## Set up a work copy and inspect the VBA
 

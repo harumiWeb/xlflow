@@ -4,6 +4,61 @@ macOS 15 以降の arm64/Intel の導入・更新と署名の制限は [Mac ガ�
 
 v0.38.0 以降の Linux x64 で保存済みの `.xlsm` を編集する場合は、[Linux クイックスタート](../guides/linux-saved-workbook)を参照してください。
 
+## Homebrew（macOS と Linux）
+
+[公式 tap](https://github.com/harumiWeb/homebrew-xlflow) は README・LICENSE・CI のみで
+初期化しており、**現在 formula はなく Homebrew ではまだ導入できません。** 最初の
+受け入れ済み stable v0.40.0 以降の GitHub Release 公開と、生成した tap formula PR の
+CI 成功・マージ後に次を使います。
+
+```sh
+brew install harumiweb/xlflow/xlflow
+xlflow version
+```
+
+対応は macOS 15 以降の arm64/Intel と、Homebrew 対応環境で **system glibc 2.39 以降**を
+備えた Linux x86_64 です。Linux の CGO アーカイブは Ubuntu 24.04 で検証し、static/musl
+バイナリではありません。Linux arm64、Alpine、旧 glibc、Windows Homebrew は対象外です。
+Apple Silicon のネイティブ Homebrew は arm64、Rosetta 環境は Intel 版を選びます。
+
+formula は公式 Release のアーカイブ URL と SHA256 を固定し、CLI・README・MIT license
+だけを導入します。Go のビルドや Windows bridge の導入は行いません。Mac の署名は
+ad-hoc のみで Developer ID・公証はありません。[Mac の署名・Gatekeeper](./macos)を参照してください。
+
+更新は `brew update && brew upgrade harumiweb/xlflow/xlflow`、削除は `brew uninstall xlflow`、
+tap も不要なら `brew untap harumiweb/xlflow` です。`xlflow update check --json` は確認だけで、
+Homebrew 管理の CLI は Homebrew で更新します。tap は PR 審査中、GitHub Release より遅れます。
+初回 formula の公開までは Linux は下記の単体インストーラーを使い、Mac は Darwin 資産の
+実在する公開タグを選びます。v0.39 は Mac 向けの代替になりません。
+
+## Linux の単体インストーラー
+
+```sh
+curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh
+# スクリプトを確認してから実行します。
+sh install-xlflow.sh
+export PATH="$HOME/.local/bin:$PATH"
+xlflow version
+```
+
+同じ公開リリースの checksum を検証し、既定で `~/.local/bin` に導入します。
+導入先は `XLFLOW_INSTALL_DIR` または `--install-dir`、PATH の自動変更を止める場合は
+`--no-modify-path` を指定します。更新は再実行、削除は `sh install-xlflow.sh --uninstall`、
+公開版を固定する場合は `sh install-xlflow.sh --version v0.39.1` を使います。
+
+失敗時は表示されたタグと直接 URL を確認して `--version` で再試行するか、同じ
+[GitHub Release](https://github.com/harumiWeb/xlflow/releases) の `xlflow_linux_x86_64.tar.gz` と
+`checksums-linux.txt` を取得します。`sha256sum --ignore-missing -c checksums-linux.txt` で
+対象のファイル名・digest を確認してから展開し PATH に置いてください。標準の公開 URL
+には API は不要です。標準アセットがない場合の旧ファイル名検索だけ API を使います。
+その検索が rate limit にかかる場合は `GH_TOKEN` または `GITHUB_TOKEN` を設定し、
+タグ指定の再試行に `--github-auth` を追加します。別タグの checksum を混ぜないでください。
+利用できる場合、`gh attestation verify xlflow_linux_x86_64.tar.gz --repo harumiWeb/xlflow` で
+checksum と別にビルド由来を検証できます。
+
+Linux/macOS は既定で閉じた保存済みファイルを扱います。[ブックの作成・編集](../guides/linux-saved-workbook)を
+参照してください。VBE コンパイル・マクロ実行には native Windows デスクトップ Excel が必要です。
+
 ## Windows と WSL
 
 Windows 版の `xlflow` CLI と `.NET` Excel bridge をインストールし、Excel の Trust Center で **VBA プロジェクト オブジェクト モデルへのアクセスを信頼する** を有効にします。
