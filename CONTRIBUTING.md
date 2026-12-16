@@ -164,6 +164,15 @@ migrated.
 
 ## Release preflight
 
+macOS PR validation runs the complete Intel native suite and an Apple SDK CGO
+arm64 cross-build without target execution. Main, daily and manual checks run
+both native architectures. Release publication waits for all platform
+candidates and exact native Darwin source/hash acceptance; it reuses the tested
+archive bytes. See [macOS CI and release acceptance](docs/specs/macos-ci-acceptance.md)
+for check names, failure classification and recovery. A PR pass does not claim
+arm64 runtime acceptance. Changes to required-check settings need separate
+owner authorization.
+
 Before a release that touches workbook automation, VBA import/export, run/test behavior, session handling, or other Excel COM paths, do not rely on CI alone.
 
 Run the repo-local `xlflow-tmp-workspace-e2e` skill against fresh `tmp_workspaces` and verify at least:

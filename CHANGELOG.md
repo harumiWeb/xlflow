@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Separate macOS PR validation (full Intel native acceptance plus Apple SDK arm64 cross-build without target execution) from main/daily/manual native acceptance on both architectures. Stage all platform release candidates before publication, verify native Darwin source/host/tested hashes, and publish the same accepted archive bytes with architecture-specific evidence.
+
 - Keep Designer native checkpoint Save consistent with edits accepted during storage I/O, without publishing source until an explicit Designer Save.
 
 - Add opt-in `xlflow new --plain` for standalone VBA projects without bundled xlflow helper modules or dependent samples/tests, including embedded workbook generation, agent dependency guidance and unchanged later explicit module installation.

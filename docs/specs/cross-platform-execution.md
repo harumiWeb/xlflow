@@ -87,9 +87,11 @@ the backend map, including portable doctor, so the editor retains them.
 
 ## Native builds and distribution
 
-CGO is required by tree-sitter. Each Darwin architecture builds and executes
-natively with the runner's clang and Apple SDK; no third-party runtime is
-introduced. Deployment target is macOS 15.0, matching the oldest tested native
+CGO is required by tree-sitter. Release candidates for each Darwin architecture
+build and execute natively with the runner's clang and Apple SDK; no third-party
+runtime is introduced. PRs execute the Intel suite and cross-build arm64 on
+Intel without claiming arm64 runtime acceptance. Main, daily and manual checks
+execute both architectures. Deployment target is macOS 15.0, matching the oldest tested native
 runner. `otool -L` rejects non-system dynamic dependencies. Candidate archives
 use `xlflow_darwin_arm64.tar.gz` and `xlflow_darwin_x86_64.tar.gz`; combined
 release hashes are `checksums-darwin.txt`. Native runner evidence and binary
@@ -110,10 +112,18 @@ Official references, checked during implementation:
 
 ## Verification contract
 
-Native CI executes both architectures, portable Go tests and vet, native
+Main/daily/manual and release native acceptance execute both architectures,
+portable Go tests and vet, native
 archive extraction, 1252/932 new/init/pull/push/pack source-preservation checks,
 UserForm round trips, saved-file inspection, lint/fmt/analyze, LSP initialize
 and shutdown, doctor/capabilities, unsupported requests and no Windows probes.
 Existing Unix and Darwin alias tests cover lease and publication contracts.
 Windows/Linux/WSL evidence must be reported separately. Actual Mac Excel open
 detection, cross-host locks and Developer ID/Gatekeeper approval are unverified.
+
+The always-emitted `macOS PR gate` requires native Intel acceptance and Apple
+SDK arm64 compile/link/inspection. It does not claim native arm64 execution.
+Native candidates must match the exact source, architecture and tested binary
+hash before release; all-platform candidates precede formal publication. See
+[macOS CI and release acceptance](macos-ci-acceptance.md) for gates, evidence,
+failure classification and recovery boundaries.

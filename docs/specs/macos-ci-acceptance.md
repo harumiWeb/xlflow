@@ -1,0 +1,120 @@
+# macOS CI and release acceptance
+
+This is the owner-approved CI policy extending ADR-0081. The support baseline
+remains macOS 15+ on arm64 and x86_64. No paid runner, self-hosted Mac, path
+selection, automatic retry or required-check settings change is included.
+
+## Execution and check names
+
+| Event                                      | Execution                                                                                                                                                                                                                                                                         | Aggregate result                                             |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Every PR, including documentation changes  | `Darwin native (amd64)` on `macos-15-intel`: native archive, full portable Go tests, vet, installer and extracted CLI E2E. `Darwin cross-build (arm64, not executed)` on Intel: Apple SDK CGO compile/link, ad-hoc signature, Mach-O/minOS/dylib inspection; no target execution. | `macOS PR gate`                                              |
+| main push, daily schedule, manual workflow | `Native Darwin (arm64)` on `macos-15`; `Native Darwin (x86_64)` on Intel. Both run the complete native suite.                                                                                                                                                                     | `macOS native acceptance`                                    |
+| `v*` tag push                              | Stage Windows and Linux with their existing tests, bridge/build/smoke/SBOM checks and GoReleaser `--skip=publish`. Stage both Darwin architectures with the complete native suite.                                                                                                | `Release acceptance`, followed by `Publish accepted release` |
+
+PR and main/manual modes share `.github/workflows/macos.yml`. Schedule runs on
+the default branch. No workflow-level PR path filter is used. The Ubuntu PR
+aggregate uses `always()` and requires the exact named job set with every
+result equal to `success`. Failure, cancellation, skipped, absent and unknown
+are unsuccessful. A green PR gate proves Intel runtime and arm64 build
+acceptance only; an arm64-specific runtime regression can reach main. Native
+main failures require correction or revert and prevent release acceptance;
+they are not converted into successful checks to keep merges moving.
+
+No existing PR's already authorized merge criteria are changed retroactively.
+The owner controls any future GitHub required-check migration. First observe
+the exact new check name and source, then change required settings explicitly.
+If a merge queue is later introduced, add its event before requiring these
+checks for that queue. The path-filtered foreground investigation is a separate
+specialized check and is not represented as a permanent all-PR gate.
+
+## Build and evidence boundary
+
+`build-darwin.sh` admits the native host architecture. `crossbuild-darwin.sh`
+admits only an Intel Mac targeting arm64 and never executes that target.
+They share Apple SDK compile/package mechanics in `archive-darwin.sh`, which
+keeps CGO enabled and sets the explicit clang architecture, SDK and macOS15
+deployment target. `go build ./...` and the candidate CLI build must succeed.
+Cross-built archives are retained in a distinctly named cross-build artifact
+and their evidence mode is `cross-build`; native acceptance rejects them.
+
+`darwin-evidence.py record` validates thin Mach-O executable architecture,
+macOS15.0.0 minimum, system-only load dependencies and a strict ad-hoc signature.
+It binds the archive to its binary bytes, source commit/tree/parents, version,
+host uname/architecture, Apple SDK/clang/Go, image, run ID and attempt. Source
+commit identity distinguishes PR head, synthetic merge, squash commit and tag
+commit; these are not interchangeable even when their trees match.
+
+The native test command creates an incomplete acceptance record before running
+Go JSON tests, vet, the installer suite and `test-portable-workflows.py` against
+the binary extracted from that archive. Commands must exit successfully; a
+failed command cannot produce a passed acceptance record. E2E checks preserve
+the existing 1252/932, UserForm, source-preservation, unsupported request,
+no-Windows-probe, doctor/capabilities and LSP contracts. Nonzero expected CLI
+outcomes inside that harness retain their explicitly asserted semantics.
+
+Evidence filenames include the archive architecture (`arm64` or `x86_64`),
+including `tests-darwin-*.jsonl`, `vet-darwin-*.log`,
+`installer-darwin-*.log`, `workflows-darwin-*.json` and its log. Acceptance hashes
+all evidence files. Verification requires both native architectures, matching
+source/version/tree/parents/run/attempt, complete passed package results,
+passed E2E and its actual binary hash/host, archive/binary hashes, exact checksum
+entries and inspected Mach-O metadata. Missing or changed evidence blocks
+publication. Retain ordinary conditional Go test skips as skips; never report
+them as executed tests.
+
+## Publication and recovery
+
+Candidate build jobs have read-only repository permissions. `Release
+acceptance` always evaluates all three platform job results, resolves the tag
+to the expected checkout commit and verifies both Darwin candidate manifests
+plus Windows/Linux archive checksums and SBOM presence. It uploads verified
+candidate bytes as one run/attempt-specific artifact. The publisher downloads
+that exact artifact, rechecks it, and does no build. Generated Windows release
+notes and package manifests are retained; package publication waits until the
+accepted release is public.
+
+Publication creates a draft for the existing tag (`--verify-tag`), uploads all
+accepted archives/checksums/SBOMs and Darwin JSON/log evidence, attests them, and
+only then makes the release public. A partial upload or attestation failure
+leaves a draft. Existing releases are not overwritten by an automatic rerun;
+inspect and recover the original verified bytes deliberately. Never rebuild
+after acceptance to replace a public archive. Windows real Excel/VBIDE/pack
+release preflight remains a separate local requirement; hosted smoke tests do
+not establish it. File E2E never establishes VBE compilation or macro behavior.
+
+Artifacts and evidence are scoped to run attempt. A failed-jobs-only rerun that
+retains an earlier attempt's successful architecture cannot satisfy a later
+attempt's aggregate evidence check; this fails closed instead of mixing files.
+If a retry is separately authorized, rerun the complete candidate acceptance
+set and preserve both attempts. There is no retry automation or paid fallback.
+Scheduling/capacity cancellation remains non-success; do not change labels or
+claim skipped native execution passed to satisfy a gate.
+
+## Infrastructure classification and verification
+
+`runner_id=0`, empty steps, and explicit hosted acquisition/capacity annotations
+mean the provider did not run tests. This is infrastructure failure, distinct
+from a test regression after execution starts and from deliberate cancellation.
+It neither proves a code regression nor supplies native acceptance. Raising a
+job execution timeout does not reserve a host or repair acquisition capacity.
+
+Offline controls in `scripts/release/test_acceptance.py` exercise job result
+states, missing/tampered candidates, architecture/minOS/dylib/source/run/hash
+mismatches, incomplete/failed tests/E2E, and command/host refusal. Synthetic
+Mach-O fixtures exercise parsers only; they are not native execution evidence.
+`scripts/cicontract` checks event routes and publication dependencies and uses
+unsafe DAG mutations as negative controls. Actual Intel cross-build/native and
+both native acceptance modes still require fresh real macOS runner evidence.
+
+Official references checked 2026-12-16:
+
+- [Standard runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+  and [macOS15 GA](https://github.blog/changelog/2025-04-10-github-actions-macos-15-and-windows-2025-images-are-now-generally-available/):
+  standard `macos-15` arm64 and `macos-15-intel`; changing image does not guarantee capacity.
+- [Required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks):
+  workflow path skips can stay pending; conditional job skips must not mask a failed dependency.
+- [Apple cross-architecture builds](https://developer.apple.com/documentation/apple-silicon/building-a-universal-macos-binary)
+  and [Go CGO](https://go.dev/cmd/cgo/): build/link evidence is separate from target execution.
+- [GoReleaser skip publishing](https://goreleaser.com/quick-start/)
+  and [GitHub release CLI](https://cli.github.com/manual/gh_release_create).

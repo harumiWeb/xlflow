@@ -1,3 +1,12 @@
+# macOS CI capacity strategy
+
+- [x] Confirm owner-approved PR Intel native + arm64 crossbuild design against current main, Issue #1011, ADR-0081 and release publication order.
+- [ ] Separate crossbuild from native archive acceptance; retain architecture/source/host/hash evidence and fail closed on incomplete candidates.
+- [ ] Emit a stable PR aggregate gate; run both native architectures on main, daily and manual acceptance.
+- [ ] Stage Windows/Linux/Darwin candidates before any formal release or package publication; publish tested bytes only.
+- [ ] Cover failed/cancelled/skipped jobs and malformed/missing/tampered provenance with automated tests; update ADR/spec/CI guide and English/Japanese guidance.
+- [ ] Verify locally and on actual Mac runners using a validation PR; retain exact-head remote outcomes and remaining limitations without tagging, merging or releasing.
+
 # PR #1016: native checkpoint Save review follow-up
 
 - [x] Verify both CodeRabbit findings at e0082eaf against artifact-copy and automatic checkpoint paths.
