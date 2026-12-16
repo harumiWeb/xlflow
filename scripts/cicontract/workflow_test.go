@@ -12,10 +12,30 @@ import (
 )
 
 type step struct {
+	If   string            `yaml:"if"`
+	ID   string            `yaml:"id"`
+	Env  map[string]string `yaml:"env"`
 	Name string            `yaml:"name"`
 	Run  string            `yaml:"run"`
 	Uses string            `yaml:"uses"`
 	With map[string]string `yaml:"with"`
+}
+
+type matrix struct {
+	Include []struct {
+		Runner string `yaml:"runner"`
+		Arch   string `yaml:"arch"`
+	} `yaml:"include"`
+	Expression string
+}
+
+func (m *matrix) UnmarshalYAML(value *yaml.Node) error {
+	if value.Kind == yaml.ScalarNode {
+		m.Expression = value.Value
+		return nil
+	}
+	type plain matrix
+	return value.Decode((*plain)(m))
 }
 
 type job struct {
@@ -24,15 +44,11 @@ type job struct {
 	Needs       yaml.Node         `yaml:"needs"`
 	RunsOn      string            `yaml:"runs-on"`
 	Permissions map[string]string `yaml:"permissions"`
+	Outputs     map[string]string `yaml:"outputs"`
 	Steps       []step            `yaml:"steps"`
 	Strategy    struct {
-		FailFast bool `yaml:"fail-fast"`
-		Matrix   struct {
-			Include []struct {
-				Runner string `yaml:"runner"`
-				Arch   string `yaml:"arch"`
-			} `yaml:"include"`
-		} `yaml:"matrix"`
+		FailFast bool   `yaml:"fail-fast"`
+		Matrix   matrix `yaml:"matrix"`
 	} `yaml:"strategy"`
 }
 
@@ -107,6 +123,11 @@ func releaseContract(w workflow) error {
 	if !strings.Contains(w.Jobs["build-darwin"].commands(), "darwin-evidence.py test") {
 		return fmt.Errorf("native suite missing")
 	}
+	for _, target := range []string{"build-darwin", "build-linux"} {
+		if !strings.Contains(w.Jobs[target].commands(), "scripts/release/homebrew.py smoke dist") {
+			return fmt.Errorf("release must install/test the exact native candidate through Homebrew: %s", target)
+		}
+	}
 	if w.Jobs["build-darwin"].Strategy.FailFast {
 		return fmt.Errorf("preserve other architecture evidence")
 	}
@@ -153,6 +174,15 @@ func TestReleasePublicationContract(t *testing.T) {
 		"one architecture": func(w *workflow) {
 			j := w.Jobs["build-darwin"]
 			j.Strategy.Matrix.Include = j.Strategy.Matrix.Include[:1]
+			w.Jobs["build-darwin"] = j
+		},
+		"missing native Homebrew": func(w *workflow) {
+			j := w.Jobs["build-darwin"]
+			for i := range j.Steps {
+				if strings.Contains(j.Steps[i].Run, "homebrew.py smoke") {
+					j.Steps[i].Run = "echo removed"
+				}
+			}
 			w.Jobs["build-darwin"] = j
 		},
 	} {
@@ -293,5 +323,104 @@ func TestMacOSRoutesAndAlwaysEmittedPRGate(t *testing.T) {
 	}
 	if len(want) != 0 {
 		t.Fatal("native architecture missing")
+	}
+}
+
+func homebrewContract(w workflow) error {
+	if len(w.On) != 2 || len(w.Jobs) != 3 || !reflect.DeepEqual(w.Permissions, map[string]string{"contents": "read"}) {
+		return fmt.Errorf("Homebrew routes must stay read-only PR/main only")
+	}
+	for _, event := range []string{"pull_request", "push"} {
+		var trigger struct {
+			Paths    []string `yaml:"paths"`
+			Branches []string `yaml:"branches"`
+		}
+		node, ok := w.On[event]
+		if !ok || node.Decode(&trigger) != nil || !reflect.DeepEqual(trigger.Paths, []string{
+			"scripts/release/**", ".github/workflows/release.yml", ".github/workflows/homebrew.yml",
+		}) || (event == "push" && !reflect.DeepEqual(trigger.Branches, []string{"main"})) {
+			return fmt.Errorf("Homebrew planner/build inputs must still trigger PR/main: %s", event)
+		}
+	}
+	plan, candidate, gate := w.Jobs["plan"], w.Jobs["candidate"], w.Jobs["gate"]
+	if plan.Name != "Homebrew plan" || plan.If != "" || plan.RunsOn != "ubuntu-latest" ||
+		!reflect.DeepEqual(plan.Outputs, map[string]string{"matrix": "${{ steps.route.outputs.matrix }}"}) ||
+		strings.TrimSpace(plan.commands()) != "python3 scripts/release/homebrew-ci.py plan" {
+		return fmt.Errorf("explicit planner output required")
+	}
+	if candidate.Name != "Homebrew candidate (${{ matrix.target }})" || candidate.If != "" ||
+		!reflect.DeepEqual(candidate.needs(), []string{"plan"}) || candidate.Strategy.FailFast ||
+		candidate.Strategy.Matrix.Expression != "${{ fromJSON(needs.plan.outputs.matrix) }}" ||
+		candidate.RunsOn != "${{ matrix.runner }}" {
+		return fmt.Errorf("candidates must consume the successful exact plan")
+	}
+	found := false
+	for _, s := range candidate.Steps {
+		if s.Name == "Ruby syntax, style, audit, install, version and saved-file tests" {
+			found = s.If == "" && s.Run == "python3 scripts/release/homebrew.py smoke dist '${{ matrix.target }}' v0.40.0"
+		}
+	}
+	if !found || !strings.Contains(candidate.commands(), "scripts/release/build-darwin.sh") ||
+		!strings.Contains(candidate.commands(), "go build -trimpath") {
+		return fmt.Errorf("every native candidate must build and execute the complete Homebrew smoke")
+	}
+	if gate.Name != "Homebrew candidate gate" || gate.If != "always()" ||
+		!reflect.DeepEqual(gate.needs(), []string{"plan", "candidate"}) ||
+		strings.TrimSpace(gate.commands()) != "python3 scripts/release/homebrew-ci.py gate" {
+		return fmt.Errorf("planner and candidate results must always be aggregated")
+	}
+	found = false
+	for _, s := range gate.Steps {
+		if s.Run == "python3 scripts/release/homebrew-ci.py gate" {
+			found = reflect.DeepEqual(s.Env, map[string]string{
+				"HOMEBREW_MATRIX": "${{ needs.plan.outputs.matrix }}", "GATE_NEEDS": "${{ toJSON(needs) }}",
+			})
+		}
+	}
+	if !found {
+		return fmt.Errorf("gate must verify the actual matrix and needs outcomes")
+	}
+	return nil
+}
+
+func TestHomebrewPlannedRoutesAndFailClosedAggregate(t *testing.T) {
+	if err := homebrewContract(readWorkflow(t, "homebrew")); err != nil {
+		t.Fatal(err)
+	}
+	for _, mutation := range []string{"no planner", "empty output", "different matrix", "skip candidate", "skip gate", "partial gate", "missing smoke", "conditional smoke", "missing outcomes"} {
+		t.Run(mutation, func(t *testing.T) {
+			w := readWorkflow(t, "homebrew")
+			plan, candidate, gate := w.Jobs["plan"], w.Jobs["candidate"], w.Jobs["gate"]
+			switch mutation {
+			case "no planner":
+				candidate.Needs = yaml.Node{}
+			case "empty output":
+				plan.Outputs = nil
+			case "different matrix":
+				candidate.Strategy.Matrix.Expression = "${{ fromJSON('[]') }}"
+			case "skip candidate":
+				candidate.If = "false"
+			case "skip gate":
+				gate.If = "success()"
+			case "partial gate":
+				gate.Needs.Content = gate.Needs.Content[:1]
+			case "missing smoke", "conditional smoke":
+				for i := range candidate.Steps {
+					if strings.Contains(candidate.Steps[i].Run, "homebrew.py smoke") {
+						if mutation == "missing smoke" {
+							candidate.Steps[i].Run = "echo removed"
+						} else {
+							candidate.Steps[i].If = "false"
+						}
+					}
+				}
+			case "missing outcomes":
+				gate.Steps[len(gate.Steps)-1].Env = nil
+			}
+			w.Jobs["plan"], w.Jobs["candidate"], w.Jobs["gate"] = plan, candidate, gate
+			if homebrewContract(w) == nil {
+				t.Fatal("unsafe Homebrew route accepted")
+			}
+		})
 	}
 }

@@ -75,6 +75,16 @@ them as executed tests.
 
 ## Publication and recovery
 
+Homebrew candidate CI follows the same pre-merge/post-merge native boundary:
+PRs install/test Intel macOS and Linux candidates, while main pushes require
+native arm64 macOS, Intel macOS and Linux. The separate macOS PR Intel/cross-build
+and main/release both-native contracts above remain unchanged. PR cross-builds
+do not prove arm64 installation. The exact recovery signer merge commit must
+pass both native macOS and all three Homebrew hosts on main before recovery;
+`recovery.validate` checks those official run identities and executed results
+through the Actions API. Main capacity failure continues to stop publication.
+See [Homebrew routing and trust boundary](./homebrew-release.md#candidate-ci-routing).
+
 Candidate build jobs have read-only repository permissions. `Release
 acceptance` always evaluates all three platform job results, resolves the tag
 to the expected checkout commit and verifies both Darwin candidate manifests

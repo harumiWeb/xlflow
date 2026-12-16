@@ -130,6 +130,10 @@ def bind_archive(directory, artifact):
 
 
 def validate(directory, *, published=False):
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        context(os.environ)
+        gates = module('recovery_main_acceptance', 'main-acceptance.py')
+        print(json.dumps({'recovery_main_gates': gates.verify(os.environ['GITHUB_SHA'], gh)}))
     artifact = origin()
     bind_archive(directory, artifact)
     verify_native_copy(directory)
