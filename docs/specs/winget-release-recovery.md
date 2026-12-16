@@ -24,6 +24,13 @@ step uses its own secret.
 
 ## Recover from the original Windows artifacts
 
+New release runs scope the handoff artifact as
+`windows-package-manifests-<source-sha>-<run-attempt>` and publish packages only
+after all-platform acceptance. Always select the same accepted attempt as the
+published Windows archive; never mix a rebuilt ZIP with earlier manifests.
+The historical artifact name and v0.39.0 recovery example below remain valid
+for that original run.
+
 Use the `windows-package-manifests` artifact from the original release run and
 the Windows ZIP and `checksums.txt` from the existing GitHub Release. Confirm
 the artifact is still available, then download these files into a fresh

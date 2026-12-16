@@ -1,3 +1,24 @@
+# macOS CI capacity strategy
+
+## CodeRabbit attestation documentation follow-up
+
+- [x] Verify discussion_r4939283501 against the release workflow's archive/checksum/SBOM attestation subjects; Darwin JSON/log evidence is uploaded separately.
+- [x] Audit related ADR/spec/English/Japanese guidance and correct only the overstated publication paragraph; do not extend workflow/runtime guarantees.
+- [ ] Validate documentation and the scoped diff, push normally, resolve the thread, and distinguish the new documentation SHA from the accepted 621d66f9 native checkpoint while observing fresh PR checks and incremental review.
+
+## Independent review provenance correction
+
+- [x] Reproduce parent loss in a depth-one checkout and retrieve the exact commit object's raw tree/ordered parents.
+- [x] Bind each architecture's provenance to the expected source object; reject matching-but-wrong or unavailable metadata.
+- [x] Add real Git shallow/merge/root/ordered-parent/replace-ref controls and consistent-tamper acceptance controls; Python 19 tests, workflow contracts and actionlint pass. Push the bounded correction and inspect new-head remote outcomes separately.
+
+- [x] Confirm owner-approved PR Intel native + arm64 crossbuild design against current main, Issue #1011, ADR-0081 and release publication order.
+- [x] Separate crossbuild from native archive acceptance; retain architecture/source/host/hash evidence and fail closed on incomplete candidates.
+- [x] Emit a stable PR aggregate gate; run both native architectures on main, daily and manual acceptance.
+- [x] Stage Windows/Linux/Darwin candidates before any formal release or package publication; publish tested bytes only.
+- [x] Cover failed/cancelled/skipped jobs and malformed/missing/tampered provenance with automated tests; update ADR/spec/CI guide and English/Japanese guidance.
+- [ ] Verify locally and on actual Mac runners using a validation PR; retain exact-head remote outcomes and remaining limitations without tagging, merging or releasing.
+
 # Issue #1012: subsequent native edit acknowledgement synchronization
 
 - [x] PR #1019 review follow-up: preserve failure capture when the diagnostic checkpoint read rejects; real invalid/unreadable checkpoint cases prove missing-before/retained-after state artifacts and original error identity. Keep the success-path predicate strict; compile, all 16 Node assertions, lint/format and Windows 1.150 full native synchronization pass.

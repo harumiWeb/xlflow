@@ -247,6 +247,10 @@ verifies `checksums-darwin.txt`; rerun it to update. No Excel, .NET, Go or
 Homebrew runtime is required for prebuilt binaries.
 
 See [Mac installation, signing and file workflows](vitepress/guides/macos.md).
+
+PR validation executes Intel macOS and cross-builds arm64 without running it.
+Both architectures must pass native candidate acceptance before release;
+see the [macOS CI contract](docs/specs/macos-ci-acceptance.md).
 Mac binaries have an ad-hoc signature, without Developer ID notarization;
 respect Gatekeeper and verify the source/digest. Close Excel before file
 writes: Mac Excel open-state and cross-host shared-volume exclusion are not

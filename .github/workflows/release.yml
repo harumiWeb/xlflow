@@ -6,10 +6,7 @@ on:
       - "v*"
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
-  artifact-metadata: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -19,7 +16,7 @@ env:
   GORELEASER_VERSION: v2.16.0
 
 jobs:
-  release-windows:
+  build-windows:
     runs-on: windows-latest
 
     steps:
@@ -91,7 +88,7 @@ jobs:
         with:
           distribution: goreleaser
           version: ${{ env.GORELEASER_VERSION }}
-          args: release --clean --config .goreleaser.yaml
+          args: release --clean --skip=publish --config .goreleaser.yaml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CGO_ENABLED: "1"
@@ -146,34 +143,30 @@ jobs:
           "archive_path=$($archivePath.FullName)" >> $env:GITHUB_OUTPUT
           "sbom_path=$($sbomPath.FullName)" >> $env:GITHUB_OUTPUT
 
-      - name: Attest release archives
-        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
+      - name: Save tested Windows candidates
+        uses: actions/upload-artifact@v4
         with:
-          subject-checksums: ${{ steps.artifacts.outputs.checksum_path }}
-
-      - name: Attest checksums file
-        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
-        with:
-          subject-path: ${{ steps.artifacts.outputs.checksum_path }}
-
-      - name: Attest SBOM artifact
-        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
-        with:
-          subject-path: ${{ steps.artifacts.outputs.sbom_path }}
+          name: release-windows-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/xlflow_windows_x86_64.zip
+            dist/checksums.txt
+            dist/*.sbom.json
+            dist/CHANGELOG.md
+          if-no-files-found: error
 
       # The package jobs report a missing handoff artifact independently.
       - name: Save generated package manifests
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: windows-package-manifests
+          name: windows-package-manifests-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             dist/scoop
             dist/winget
           if-no-files-found: error
 
   publish-windows-packages:
-    needs: release-windows
+    needs: publish
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -191,7 +184,7 @@ jobs:
       - name: Download package manifests
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: windows-package-manifests
+          name: windows-package-manifests-${{ github.sha }}-${{ github.run_attempt }}
           path: package-manifests
 
       - name: Publish Scoop manifest
@@ -208,7 +201,7 @@ jobs:
 
   build-darwin:
     runs-on: ${{ matrix.runner }}
-    needs: release-windows
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -224,48 +217,22 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go test ./... -timeout 20m
+      - name: Native Darwin archive
+        run: sh scripts/release/build-darwin.sh "$GITHUB_REF_NAME"
+      - name: Native Go, vet, installer and extracted candidate E2E
         env:
           CGO_ENABLED: "1"
           CC: clang
-      - name: Native Darwin archive
-        run: sh scripts/release/build-darwin.sh "$GITHUB_REF_NAME"
-      - name: Execute candidate file workflow
-        run: |
-          mkdir -p "$RUNNER_TEMP/xlflow-native"
-          tar -xzf dist/xlflow_darwin_*.tar.gz -C "$RUNNER_TEMP/xlflow-native"
-          python3 scripts/test-portable-workflows.py "$RUNNER_TEMP/xlflow-native/xlflow" --evidence dist/workflows.json
+          MACOSX_DEPLOYMENT_TARGET: "15.0"
+        run: python3 scripts/release/darwin-evidence.py test dist '${{ matrix.arch }}'
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: release-darwin-${{ matrix.arch }}
+          name: release-darwin-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
           path: dist/
 
-  release-darwin:
+  build-linux:
     runs-on: ubuntu-latest
-    needs: build-darwin
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: release-darwin-*
-          path: dist
-          merge-multiple: true
-      - name: Verify and upload Darwin archives
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          cd dist
-          cat checksums-darwin-arm64.txt checksums-darwin-x86_64.txt > checksums-darwin.txt
-          sha256sum --check checksums-darwin.txt
-          gh release upload "$GITHUB_REF_NAME" xlflow_darwin_*.tar.gz checksums-darwin.txt evidence-darwin-*.txt dependencies-darwin-*.txt
-      - uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb
-        with:
-          subject-checksums: dist/checksums-darwin.txt
-
-  release-linux:
-    runs-on: ubuntu-latest
-    needs:
-      - release-windows
 
     steps:
       - name: Check out repository
@@ -362,26 +329,110 @@ jobs:
           echo "archive_path=$archive_path" >> "$GITHUB_OUTPUT"
           echo "sbom_path=$sbom_path" >> "$GITHUB_OUTPUT"
 
-      - name: Upload Linux artifacts to GitHub Release
+      - name: Save tested Linux candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/xlflow_linux_x86_64.tar.gz
+            dist/checksums-linux.txt
+            dist/*.sbom.json
+          if-no-files-found: error
+
+  acceptance:
+    name: Release acceptance
+    if: always()
+    needs: [build-windows, build-linux, build-darwin]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require every platform candidate
+        env:
+          GATE_NEEDS: ${{ toJSON(needs) }}
+        run: python3 scripts/release/check-gate.py build-windows build-linux build-darwin
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*-${{ github.sha }}-${{ github.run_attempt }}
+          path: candidates
+          merge-multiple: true
+      - name: Verify exact tagged source and both native Darwin candidates
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$SOURCE_SHA"
+          python3 scripts/release/darwin-evidence.py verify candidates "$SOURCE_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          cd candidates
+          sha256sum --check checksums.txt
+          sha256sum --check checksums-linux.txt
+          sha256sum --check checksums-darwin.txt
+          test -s CHANGELOG.md
+          test -n "$(find . -maxdepth 1 -name '*windows*.sbom.json' -print -quit)"
+          test -n "$(find . -maxdepth 1 -name '*linux*.sbom.json' -print -quit)"
+      - name: Preserve verified bytes for publication without rebuilding
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-verified-${{ github.sha }}-${{ github.run_attempt }}
+          path: candidates/
+          if-no-files-found: error
+
+  publish:
+    name: Publish accepted release
+    needs: acceptance
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-verified-${{ github.sha }}-${{ github.run_attempt }}
+          path: candidates
+      - name: Revalidate downloaded candidate bytes
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 scripts/release/darwin-evidence.py verify candidates "$SOURCE_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          cd candidates
+          sha256sum --check checksums.txt
+          sha256sum --check checksums-linux.txt
+          sha256sum --check checksums-darwin.txt
+      - name: Stage release as draft with all accepted assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" \
-            "${{ steps.linux-artifacts.outputs.archive_path }}" \
-            "${{ steps.linux-artifacts.outputs.checksum_path }}" \
-            "${{ steps.linux-artifacts.outputs.sbom_path }}"
-
-      - name: Attest Linux release archive
-        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
+          cd candidates
+          prerelease=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md "${prerelease[@]}"
+          gh release upload "$GITHUB_REF_NAME" xlflow_windows_x86_64.zip xlflow_linux_x86_64.tar.gz xlflow_darwin_*.tar.gz checksums.txt checksums-linux.txt checksums-darwin.txt checksums-darwin-*.txt *.sbom.json evidence-darwin-*.json acceptance-darwin-*.json workflows-darwin-*.json workflows-darwin-*.log tests-darwin-*.jsonl vet-darwin-*.log installer-darwin-*.log dependencies-darwin-*.txt
+      - name: Attest accepted archives
+        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb
         with:
-          subject-checksums: ${{ steps.linux-artifacts.outputs.checksum_path }}
-
-      - name: Attest Linux checksums file
-        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
+          subject-checksums: candidates/checksums.txt
+      - uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb
         with:
-          subject-path: ${{ steps.linux-artifacts.outputs.checksum_path }}
-
-      - name: Attest Linux SBOM artifact
-        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb # v4
+          subject-checksums: candidates/checksums-linux.txt
+      - uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb
         with:
-          subject-path: ${{ steps.linux-artifacts.outputs.sbom_path }}
+          subject-checksums: candidates/checksums-darwin.txt
+      - name: Attest checksum manifests and SBOMs
+        uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb
+        with:
+          subject-path: |
+            candidates/checksums*.txt
+            candidates/*.sbom.json
+      - name: Publish only after every asset and attestation succeeded
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false

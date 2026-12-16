@@ -111,6 +111,8 @@ jobs:
           persist-credentials: false
       - name: Test the Linux installer
         run: python3 scripts/test-linux-installer.py -v
+      - name: Verify fail-closed release and native candidate acceptance controls
+        run: python3 -m unittest discover -s scripts/release -p 'test_*.py' -v
       - name: Test Windows package publishing
         run: bash scripts/test-publish-windows-package.sh
       - uses: actions/setup-go@v5

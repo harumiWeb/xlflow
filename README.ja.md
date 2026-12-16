@@ -234,6 +234,10 @@ POSIX インストーラは OS/CPU を判定し、`checksums-darwin.txt` を検�
 更新も同じスクリプトで行います。配布バイナリに Excel/.NET/Go/Homebrew は不要です。
 
 [Mac の導入・署名・ファイル操作](vitepress/ja/macos.md)を参照してください。
+
+PR では Intel macOS で実行検証し、arm64 は実行せずクロスビルドします。
+公開前には両アーキテクチャのネイティブ候補受入が必須です。
+[macOS CI 契約](docs/specs/macos-ci-acceptance.md)を参照してください。
 署名は ad-hoc のみで Developer ID 公証はありません。Gatekeeper の案内に従い、
 由来と digest を確認してください。書き込み前に Excel を閉じてください。
 Mac Excel の open-state 検出と別ホストの共有 volume 排他は保証しません。

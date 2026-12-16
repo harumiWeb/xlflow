@@ -4,24 +4,19 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  native:
-    name: Native Darwin (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
+  pr-intel:
+    name: Darwin native (amd64)
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15-intel
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: amd64
     env:
       CGO_ENABLED: "1"
       CC: clang
@@ -33,32 +28,104 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Verify native host
+      - name: Native build and complete acceptance
         run: |
-          uname -a
-          test "$(go env GOOS)" = darwin
-          test "$(go env GOARCH)" = '${{ matrix.arch }}'
-      - name: Build native release candidate and verify system dependencies
-        run: sh scripts/release/build-darwin.sh dev
-      - name: Portable Go tests
-        run: |
-          set -o pipefail
-          mkdir -p dist
-          go test -json ./... -timeout 20m 2>&1 | tee dist/tests.jsonl
-      - name: Vet
-        if: ${{ !cancelled() }}
-        run: go vet ./...
-      - name: Execute archived CLI file workflows
-        if: ${{ !cancelled() }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/xlflow-native"
-          tar -xzf dist/xlflow_darwin_*.tar.gz -C "$RUNNER_TEMP/xlflow-native"
-          python3 scripts/test-portable-workflows.py "$RUNNER_TEMP/xlflow-native/xlflow" --evidence dist/workflows.json
-      - name: Test POSIX installer
-        if: ${{ !cancelled() }}
-        run: python3 scripts/test-linux-installer.py -v
+          test "$(go env GOOS)/$(go env GOARCH)" = darwin/amd64
+          sh scripts/release/build-darwin.sh dev
+          python3 scripts/release/darwin-evidence.py test dist x86_64
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: darwin-${{ matrix.arch }}-${{ github.sha }}
+          name: darwin-native-amd64-${{ github.sha }}-${{ github.run_attempt }}
           path: dist/
+
+  pr-arm-build:
+    name: Darwin cross-build (arm64, not executed)
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Compile and inspect arm64 with Apple SDK; no target execution
+        run: sh scripts/release/crossbuild-darwin.sh dev
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: darwin-cross-build-arm64-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist-cross/
+
+  pr-gate:
+    name: macOS PR gate
+    if: always() && github.event_name == 'pull_request'
+    needs: [pr-intel, pr-arm-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Require both PR jobs to succeed
+        env:
+          GATE_NEEDS: ${{ toJSON(needs) }}
+        run: python3 scripts/release/check-gate.py pr-intel pr-arm-build
+
+  native:
+    name: Native Darwin (${{ matrix.arch }})
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    env:
+      CGO_ENABLED: "1"
+      CC: clang
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Native build and complete acceptance
+        run: |
+          sh scripts/release/build-darwin.sh dev
+          python3 scripts/release/darwin-evidence.py test dist '${{ matrix.arch }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: darwin-native-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist/
+
+  native-gate:
+    name: macOS native acceptance
+    if: always() && github.event_name != 'pull_request'
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Require both native jobs
+        env:
+          GATE_NEEDS: ${{ toJSON(needs) }}
+        run: python3 scripts/release/check-gate.py native
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: darwin-native-*-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist
+          merge-multiple: true
+      - name: Verify both native candidate provenances
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: python3 scripts/release/darwin-evidence.py verify dist "$SOURCE_SHA" dev "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
