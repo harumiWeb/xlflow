@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve zero-byte Darwin evidence logs in a deterministic evidence archive during release upload. Add an explicit, original-artifact-bound recovery path for the v0.40.0 draft publication failure, with missing-only uploads and separately identified recovery attestations before publication.
+
 ## v0.40.0
 
 - Add a binary Homebrew tap pipeline for accepted macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+ archives. Validate native candidate installs before release and propose a tap formula only after official stable publication and public/accepted SHA256 equality; the initial empty tap remains without a formula until the first v0.40.0-or-newer release. Move detailed Unix/WSL setup from both READMEs to the documentation site.

@@ -220,14 +220,19 @@ def propose(tag, desired):
 
 def publish(directory, tag, source):
     validate_context(tag, source, os.environ)
+    publish_verified_context(directory, tag, source, os.environ["GITHUB_RUN_ID"],
+                             os.environ.get("ACCEPTED_ATTEMPT", ""))
+
+
+def publish_verified_context(directory, tag, source, run_id, attempt):
+    """Internal continuation after the tag or explicit recovery context gate."""
     require(tag_commit(tag) == source, "remote tag/source mismatch")
     release = gh("api", f"repos/{REPO}/releases/tags/{tag}")
     validate_release(release, tag)
     # Reuse the native acceptance verifier. It checks raw source objects and
     # run/attempt binding and never rebuilds accepted candidates.
-    attempt = os.environ.get("ACCEPTED_ATTEMPT", "")
     require(re.fullmatch(r"[1-9]\d*", attempt), "successful publication attempt output required")
-    darwin.verify(directory, source, tag, os.environ["GITHUB_RUN_ID"], attempt)
+    darwin.verify(directory, source, tag, run_id, attempt)
     hashes = verify_archives(directory)
     names = [f"xlflow_{target}.tar.gz" for target in PLATFORMS] + ["checksums-darwin.txt", "checksums-linux.txt"]
     assets = release["assets"]
