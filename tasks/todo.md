@@ -1,11 +1,20 @@
 # macOS CI capacity strategy
 
 - [x] Confirm owner-approved PR Intel native + arm64 crossbuild design against current main, Issue #1011, ADR-0081 and release publication order.
-- [ ] Separate crossbuild from native archive acceptance; retain architecture/source/host/hash evidence and fail closed on incomplete candidates.
-- [ ] Emit a stable PR aggregate gate; run both native architectures on main, daily and manual acceptance.
-- [ ] Stage Windows/Linux/Darwin candidates before any formal release or package publication; publish tested bytes only.
-- [ ] Cover failed/cancelled/skipped jobs and malformed/missing/tampered provenance with automated tests; update ADR/spec/CI guide and English/Japanese guidance.
+- [x] Separate crossbuild from native archive acceptance; retain architecture/source/host/hash evidence and fail closed on incomplete candidates.
+- [x] Emit a stable PR aggregate gate; run both native architectures on main, daily and manual acceptance.
+- [x] Stage Windows/Linux/Darwin candidates before any formal release or package publication; publish tested bytes only.
+- [x] Cover failed/cancelled/skipped jobs and malformed/missing/tampered provenance with automated tests; update ADR/spec/CI guide and English/Japanese guidance.
 - [ ] Verify locally and on actual Mac runners using a validation PR; retain exact-head remote outcomes and remaining limitations without tagging, merging or releasing.
+
+# Issue #1012: subsequent native edit acknowledgement synchronization
+
+- [x] PR #1019 review follow-up: preserve failure capture when the diagnostic checkpoint read rejects; real invalid/unreadable checkpoint cases prove missing-before/retained-after state artifacts and original error identity. Keep the success-path predicate strict; compile, all 16 Node assertions, lint/format and Windows 1.150 full native synchronization pass.
+- [x] Preserve the original investigation and natural Linux second-edit failure traces; keep the original generic Save timeout unresolved.
+- [x] Wait for accepted edits and native dirty acknowledgement together; before Auto Save close, require the corresponding dirty transition, clean tab and latest checkpoint. Reuse bounded waits, retain assertions and collect condition-specific failure evidence.
+- [x] Verify failing-before / passing-after at the observed notification boundary; final traced Linux 1.150 full and uninstrumented Windows/Linux 1.150 full, Windows 1.151 Save and Linux 1.151 single-CPU full passed.
+- [x] Record the scoped correction, mixed before/after results and limitations in a fresh Japanese report; validate/read back Issue #1012 and close as unable to reproduce (`NOT_PLANNED`), with the original timeout cause still unknown.
+- [x] Recheck all 16 Node assertion commands, TypeScript/bundle, extension lint and Windows 1.150 full native suite before publication; retain native-owned checkpoint and clean-tab explicit publication assertions.
 
 # PR #1016: native checkpoint Save review follow-up
 
