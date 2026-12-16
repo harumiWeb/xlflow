@@ -7,6 +7,23 @@ file バックエンドを使います。macOS 対応は未リリースです。
 
 ## インストールと更新
 
+[公式 tap](https://github.com/harumiWeb/homebrew-xlflow) は準備済みですが、現在 formula は
+ありません。最初の受け入れ済み stable v0.40.0 以降の公開と tap formula PR の CI 成功・
+マージ後に次を使います。
+
+```sh
+brew tap harumiweb/xlflow
+brew trust --formula harumiweb/xlflow/xlflow
+brew install harumiweb/xlflow/xlflow
+brew update && brew upgrade harumiweb/xlflow/xlflow
+```
+
+それまでは Homebrew では導入できません。v0.40 の資産が存在すると仮定せず、v0.39 を
+Mac 向けの代替として使わないでください。CPU の選択、Linux の対応制限、削除は
+[Homebrew の導入手順](./installation#homebrew-macos-と-linux)を参照してください。
+
+### 単体インストーラー
+
 ```sh
 curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh
 # スクリプトを確認し、TAG を Mac 資産のある公開タグに置き換えます。

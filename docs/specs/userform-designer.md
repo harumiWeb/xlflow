@@ -137,6 +137,9 @@ with a clean tab and stale recovery data. The native Save regression suite
 (`pnpm --dir editors/vscode test:designer-save`) schedules this boundary through
 the registered Custom Editor and also verifies explicit publication from a
 clean native tab.
+Capture the native-owned snapshot at the target provider save callback's actual
+completion. A workbench Save command can return before that callback completes;
+its dispatch result and a later automatic checkpoint are not completion evidence.
 Neither the extension nor the Designer changes the user's global
 `files.autoSave` setting. Regular source-text editing and its configured
 AutoSave behavior continue normally; edits in that document appear in the

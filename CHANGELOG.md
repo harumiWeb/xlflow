@@ -6,6 +6,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## v0.40.0
 
+- Add a binary Homebrew tap pipeline for accepted macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+ archives. Validate native candidate installs before release and propose a tap formula only after official stable publication and public/accepted SHA256 equality; the initial empty tap remains without a formula until the first v0.40.0-or-newer release. Move detailed Unix/WSL setup from both READMEs to the documentation site.
+
+- Update the VS Code extension's bundled semver to 7.8.6 and packaging tooling to vsce 4.1.1, removing vulnerable css-what and semver 5 dependency chains. Update the Designer test dependency ws to 8.23.2; it is not bundled. Building VSIX packages now requires Node.js 22 or later.
+
 - Separate macOS PR validation (full Intel native acceptance plus Apple SDK arm64 cross-build without target execution) from main/daily/manual native acceptance on both architectures. Stage all platform release candidates before publication, verify native Darwin source/host/tested hashes, and publish the same accepted archive bytes with architecture-specific evidence.
 
 - Keep Designer native checkpoint Save consistent with edits accepted during storage I/O, without publishing source until an explicit Designer Save.

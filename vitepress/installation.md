@@ -4,6 +4,71 @@ For native macOS 15+ arm64/Intel installation, signing limits and updates, see t
 
 For the native Linux x64 workflow in v0.38.0 and later, follow the [saved-workbook quickstart](./guides/linux-saved-workbook) to install the CLI and edit VBA in an existing `.xlsm`.
 
+## Homebrew on macOS and Linux
+
+The [official tap](https://github.com/harumiWeb/homebrew-xlflow) is bootstrapped
+without a formula. **Homebrew installation is not available yet.** After the
+first accepted stable v0.40.0-or-newer GitHub Release is public and its generated
+tap formula PR passes CI and is merged, use:
+
+Review the tap's `Formula/xlflow.rb` before granting formula-scoped trust. This allows Homebrew to load that executable Ruby formula; it does not trust every formula or command in the tap. See [Homebrew Tap Trust](https://docs.brew.sh/Tap-Trust).
+
+```sh
+brew tap harumiweb/xlflow
+brew trust --formula harumiweb/xlflow/xlflow
+brew install harumiweb/xlflow/xlflow
+xlflow version
+```
+
+Supported targets are macOS 15+ arm64/Intel and Linux x86_64 with **system glibc
+2.39 or newer**, on Homebrew-supported systems. Linux CGO archives are tested on
+Ubuntu 24.04; they are not portable static/musl executables. Linux arm64, Alpine,
+old-glibc and Windows Homebrew are unsupported. Native Apple Silicon Homebrew
+selects arm64; a Rosetta Homebrew installation selects Intel.
+
+The formula installs the prebuilt CLI, README and MIT license from official
+Release archive URLs with pinned SHA256. It does not build Go or install a Windows
+bridge. Mac binaries have ad-hoc signatures without Developer ID or notarization;
+see [signing and Gatekeeper](./guides/macos).
+
+Update with `brew update && brew upgrade harumiweb/xlflow/xlflow`. Remove it with
+`brew uninstall xlflow`, then optionally `brew untap harumiweb/xlflow`.
+`xlflow update check --json` checks availability only; use Homebrew to update a
+Homebrew-managed installation. The tap may lag GitHub Release during PR review.
+Until the first formula exists, use the Linux installer below; for Mac select an
+actual published tag with Darwin assets. v0.39 has no Mac fallback.
+
+## Standalone Linux installer
+
+```sh
+curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh
+# Review the script before running it.
+sh install-xlflow.sh
+export PATH="$HOME/.local/bin:$PATH"
+xlflow version
+```
+
+The installer verifies the archive checksum from the same public release and
+installs in `~/.local/bin` by default. Override with `XLFLOW_INSTALL_DIR` or
+`--install-dir`; `--no-modify-path` leaves shell startup files alone. Rerun it to
+update, or use `sh install-xlflow.sh --uninstall` to remove it. Pin an actual
+release with `sh install-xlflow.sh --version v0.39.1`.
+
+If a download fails, use the tag and direct URLs in the error to retry with
+`--version`, or download `xlflow_linux_x86_64.tar.gz` and `checksums-linux.txt`
+from that same [GitHub Release](https://github.com/harumiWeb/xlflow/releases).
+Check the exact filename/digest with `sha256sum --ignore-missing -c checksums-linux.txt`
+before extracting and putting `xlflow` on PATH. Standard public URLs need no API.
+The installer uses the API only for legacy filenames when a standard asset is
+missing. If that lookup is rate limited, configure `GH_TOKEN` or `GITHUB_TOKEN`
+and add `--github-auth` to the pinned retry. Never mix tags. If available,
+`gh attestation verify xlflow_linux_x86_64.tar.gz --repo harumiWeb/xlflow` checks
+provenance separately from the checksum.
+
+Linux/macOS default to closed-file workflows. See [create or edit a saved
+workbook](./guides/linux-saved-workbook); VBE compilation and macro execution
+require native Windows desktop Excel.
+
 ## Recommended for Windows users
 
 Install both the CLI and the Windows `.NET` Excel bridge for Excel
