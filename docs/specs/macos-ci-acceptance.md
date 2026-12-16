@@ -95,6 +95,38 @@ after acceptance to replace a public archive. Windows real Excel/VBIDE/pack
 release preflight remains a separate local requirement; hosted smoke tests do
 not establish it. File E2E never establishes VBE compilation or macro behavior.
 
+GitHub release upload rejected a zero-byte `vet-darwin-arm64.log` for v0.40.0
+with HTTP 400 `Bad Content-Length`. Empty successful vet output remains valid
+evidence: do not insert text, change acceptance hashes or omit it silently.
+The publisher now includes deterministic `darwin-evidence.tar.gz` containing
+every original Darwin evidence file, including empty logs. Nonempty evidence
+files also remain individually available; zero-byte logs are transported only
+in the archive. The archive is a transport wrapper, not a rebuilt candidate or
+an added attestation subject. Archive/checksum/SBOM attestation scope is unchanged.
+
+The explicit `recover-v040-publication.yml` manual workflow is limited to the
+original v0.40.0 tag/source/run/attempt/artifact/draft IDs. It rechecks original
+successful build/acceptance jobs, validates the sealed artifact ZIP digest and
+every downloaded file, verifies native source and checksums, and accepts existing
+draft assets only when names, sizes and SHA256 match. It never deletes, clobbers,
+rebuilds or moves a tag. It uploads only missing assets, then obtains genuine
+Actions attestations with a recovery-specific SLSA predicate naming the original
+tag/source/run/attempt/artifact digest. The signing certificate identifies the
+reviewed main recovery workflow, not the failed tag workflow; consumers must
+verify that recovery identity explicitly rather than claim original-workflow
+provenance. Every original archive/checksum/SBOM subject is cryptographically
+verified against that identity and exact recovery predicate before public state
+changes. A public release or conflicting asset stops the publication branch.
+
+Homebrew and Windows package recovery jobs depend on successful recovered
+publication and consume the original accepted artifacts/manifests. Homebrew's
+normal tag-push context remains mandatory on its normal entrypoint; the explicit
+recovery entrypoint validates its original run and actual manual recovery context
+without pretending the recovery event is a tag push. Retry a failed downstream
+job separately after inspection; never rerun the original tag build/publisher to
+manufacture an attempt-2 candidate set. Do not execute recovery until its code,
+signer identity and workflow have passed review and merged to main.
+
 Artifacts and evidence are scoped to run attempt. A failed-jobs-only rerun that
 retains an earlier attempt's successful architecture cannot satisfy a later
 attempt's aggregate evidence check; this fails closed instead of mixing files.

@@ -164,6 +164,41 @@ func TestReleasePublicationContract(t *testing.T) {
 	}
 }
 
+func TestV040RecoveryOnlyPublishesAfterValidationAndPreservesDownstreamGates(t *testing.T) {
+	w := readWorkflow(t, "recover-v040-publication")
+	if len(w.On) != 1 {
+		t.Fatal("recovery must only run explicitly")
+	}
+	if _, ok := w.On["workflow_dispatch"]; !ok {
+		t.Fatal("manual recovery event missing")
+	}
+	for name, want := range map[string]string{"publish": "validate", "homebrew": "publish", "windows-packages": "publish"} {
+		if !reflect.DeepEqual(w.Jobs[name].needs(), []string{want}) {
+			t.Fatalf("unsafe recovery dependency: %s", name)
+		}
+	}
+	for _, j := range w.Jobs {
+		commands := j.commands()
+		for _, forbidden := range []string{"go build", "goreleaser", "build-darwin.sh", "--clobber", "gh release delete", "git push"} {
+			if strings.Contains(commands, forbidden) {
+				t.Fatalf("recovery must not rebuild or replace: %s", forbidden)
+			}
+		}
+	}
+	attestations := 0
+	for _, s := range w.Jobs["publish"].Steps {
+		if strings.HasPrefix(s.Uses, "actions/attest@") {
+			attestations++
+			if s.With["predicate-path"] != "candidates/recovery-provenance.json" {
+				t.Fatal("recovery must name its original accepted inputs explicitly")
+			}
+		}
+	}
+	if attestations != 4 {
+		t.Fatal("original archive/checksum/SBOM attestation scope must remain intact")
+	}
+}
+
 func TestMacOSRoutesAndAlwaysEmittedPRGate(t *testing.T) {
 	w := readWorkflow(t, "macos")
 	for _, event := range []string{"pull_request", "push", "schedule", "workflow_dispatch"} {

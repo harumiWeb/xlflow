@@ -437,7 +437,9 @@ jobs:
           prerelease=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then prerelease=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md "${prerelease[@]}"
-          gh release upload "$GITHUB_REF_NAME" xlflow_windows_x86_64.zip xlflow_linux_x86_64.tar.gz xlflow_darwin_*.tar.gz checksums.txt checksums-linux.txt checksums-darwin.txt checksums-darwin-*.txt *.sbom.json evidence-darwin-*.json acceptance-darwin-*.json workflows-darwin-*.json workflows-darwin-*.log tests-darwin-*.jsonl vet-darwin-*.log installer-darwin-*.log dependencies-darwin-*.txt
+          python3 ../scripts/release/publication-assets.py . > publication-assets.txt
+          mapfile -t assets < publication-assets.txt
+          gh release upload "$GITHUB_REF_NAME" "${assets[@]}"
       - name: Attest accepted archives
         uses: actions/attest@281a49d4cbb0a72c9575a50d18f6deb515a11deb
         with:
