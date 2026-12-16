@@ -19,12 +19,13 @@ type step struct {
 }
 
 type job struct {
-	Name     string    `yaml:"name"`
-	If       string    `yaml:"if"`
-	Needs    yaml.Node `yaml:"needs"`
-	RunsOn   string    `yaml:"runs-on"`
-	Steps    []step    `yaml:"steps"`
-	Strategy struct {
+	Name        string            `yaml:"name"`
+	If          string            `yaml:"if"`
+	Needs       yaml.Node         `yaml:"needs"`
+	RunsOn      string            `yaml:"runs-on"`
+	Permissions map[string]string `yaml:"permissions"`
+	Steps       []step            `yaml:"steps"`
+	Strategy    struct {
 		FailFast bool `yaml:"fail-fast"`
 		Matrix   struct {
 			Include []struct {
@@ -55,8 +56,9 @@ func (j job) commands() string {
 }
 
 type workflow struct {
-	On   map[string]yaml.Node `yaml:"on"`
-	Jobs map[string]job       `yaml:"jobs"`
+	On          map[string]yaml.Node `yaml:"on"`
+	Jobs        map[string]job       `yaml:"jobs"`
+	Permissions map[string]string    `yaml:"permissions"`
 }
 
 func readWorkflow(t *testing.T, name string) workflow {
@@ -196,6 +198,56 @@ func TestV040RecoveryOnlyPublishesAfterValidationAndPreservesDownstreamGates(t *
 	}
 	if attestations != 4 {
 		t.Fatal("original archive/checksum/SBOM attestation scope must remain intact")
+	}
+}
+
+func recoveryDraftReadPermissions(w workflow) error {
+	readOnly := map[string]string{"contents": "read", "actions": "read"}
+	if !reflect.DeepEqual(w.Permissions, readOnly) {
+		return fmt.Errorf("recovery defaults must remain read-only")
+	}
+	// Draft releases require push access even for GET. Scope that token grant
+	// to the inspector job and retain actions:read for the sealed input.
+	if !reflect.DeepEqual(w.Jobs["validate"].Permissions, map[string]string{"contents": "write", "actions": "read"}) {
+		return fmt.Errorf("draft inspector needs job-scoped contents:write and actions:read only")
+	}
+	if w.Jobs["publish"].Permissions["contents"] != "write" {
+		return fmt.Errorf("draft publisher needs contents:write")
+	}
+	for _, name := range []string{"homebrew", "windows-packages"} {
+		if len(w.Jobs[name].Permissions) != 0 {
+			return fmt.Errorf("public-only downstream must inherit read-only permissions: %s", name)
+		}
+	}
+	return nil
+}
+
+func TestV040RecoveryDraftReadPermissions(t *testing.T) {
+	w := readWorkflow(t, "recover-v040-publication")
+	if err := recoveryDraftReadPermissions(w); err != nil {
+		t.Fatal(err)
+	}
+	for _, mutation := range []string{"missing", "read only", "missing actions", "broad defaults", "extra signing"} {
+		t.Run(mutation, func(t *testing.T) {
+			changed := readWorkflow(t, "recover-v040-publication")
+			j := changed.Jobs["validate"]
+			switch mutation {
+			case "missing":
+				j.Permissions = nil
+			case "read only":
+				j.Permissions["contents"] = "read"
+			case "missing actions":
+				delete(j.Permissions, "actions")
+			case "broad defaults":
+				changed.Permissions["contents"] = "write"
+			case "extra signing":
+				j.Permissions["id-token"] = "write"
+			}
+			changed.Jobs["validate"] = j
+			if recoveryDraftReadPermissions(changed) == nil {
+				t.Fatal("unsafe or insufficient permission mutation accepted")
+			}
+		})
 	}
 }
 

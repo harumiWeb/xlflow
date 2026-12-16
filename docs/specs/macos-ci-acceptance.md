@@ -118,6 +118,17 @@ provenance. Every original archive/checksum/SBOM subject is cryptographically
 verified against that identity and exact recovery predicate before public state
 changes. A public release or conflicting asset stops the publication branch.
 
+The recovery inspector performs read-only operations, but reading an unpublished
+draft requires a push-capable repository principal. Its job alone therefore grants
+`contents: write` plus `actions: read`; workflow defaults and public-only downstream
+jobs remain read-only, and the inspector has no signing permissions. Recovery run
+49834409501 demonstrated that a `contents: read` GITHUB_TOKEN could validate the
+sealed/native inputs but received HTTP 403 at the draft release GET. The earlier
+39 synthetic tests and owner-authenticated local inspection did not exercise that
+live integration-token permission boundary. Workflow permission regression checks
+protect the grant and its scope; actual GitHub authorization still requires the
+next reviewed Actions execution, not a claim based on local tests alone.
+
 Homebrew and Windows package recovery jobs depend on successful recovered
 publication and consume the original accepted artifacts/manifests. Homebrew's
 normal tag-push context remains mandatory on its normal entrypoint; the explicit
