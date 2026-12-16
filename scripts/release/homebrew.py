@@ -115,7 +115,7 @@ def formula(tag, hashes, *, directory=None):
             lines += [f'      url "{url}"', f'      sha256 "{hashes[target]}"', '    end']
         lines += ['  end', '']
     lines += ['  def install', '    if OS.linux?',
-              '      glibc = Utils.popen_read("getconf", "GNU_LIBC_VERSION").split.last',
+              '      glibc = Utils.safe_popen_read("/usr/bin/getconf", "GNU_LIBC_VERSION").split.last',
               '      if glibc.nil? || Version.new(glibc) < Version.new("2.39")',
               '        odie "xlflow requires Linux x86-64 with glibc 2.39 or newer"',
               '      end',

@@ -57,8 +57,12 @@ generator/install/test logic for each native platform before release.
 
 ## Authentication setup (required before first release)
 
-Live metadata inspection found eitango uses `HOMEBREW_TAP_GITHUB_TOKEN`; xlflow
-does not currently have that secret. Do not read or copy eitango's credential.
+Use the same secret name as eitango, `HOMEBREW_TAP_GITHUB_TOKEN`, with a separate
+tap-scoped credential. The owner registered this secret in xlflow; only its name
+and registration metadata were checked. Presence does not prove repository scope
+or permissions. Those remain unverified until the official post-release tap job.
+Do not read, print or copy eitango's credential, or extract xlflow's secret for a
+local/PR permission test.
 
 Create a **fine-grained PAT** owned by the release maintainer, resource owner
 `harumiWeb`, repository access **only `homebrew-xlflow`**, with repository

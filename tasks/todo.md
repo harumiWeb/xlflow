@@ -1,3 +1,9 @@
+# Homebrew PR #1026 validation follow-up
+
+- [x] Confirm HOMEBREW_TAP_GITHUB_TOKEN registration by name metadata only; keep real permissions unverified until official post-release publication.
+- [x] Inspect failed Linux candidate job 153436519863 and replace the rejected popen API with safe_popen_read against system /usr/bin/getconf; retain a generator assertion.
+- [ ] Validate downloaded candidate archive hashes/architecture, rerun local safety controls, push correction and review exact-head native Homebrew CI plus independent findings; hold merge/tag/release.
+
 # macOS CI capacity strategy
 
 ## CodeRabbit attestation documentation follow-up

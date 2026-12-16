@@ -68,6 +68,7 @@ class HomebrewTests(unittest.TestCase):
         self.assertNotIn("linux_arm64", public)
         self.assertIn("depends_on macos: :sequoia", public)
         self.assertIn("glibc 2.39", public)
+        self.assertIn('Utils.safe_popen_read("/usr/bin/getconf", "GNU_LIBC_VERSION")', public)
 
     def test_missing_duplicate_malformed_or_tampered_checksums(self):
         self.fixture()
