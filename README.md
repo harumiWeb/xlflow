@@ -190,72 +190,31 @@ Choose [native macOS (arm64/x86_64)](#native-macos-arm64x86_64), [native Linux (
 
 ### Native Linux (x86-64)
 
-Install the CLI from the latest published GitHub release. The installer downloads the standard assets through public release URLs, verifies the archive checksum, and installs to `~/.local/bin` by default.
-
 ```sh
-curl -fsSLo install-xlflow.sh https://harumiweb.github.io/xlflow/install.sh && sh install-xlflow.sh
-export PATH="$HOME/.local/bin:$PATH"
-xlflow version
+curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
 ```
 
-To install a specific release, run `sh install-xlflow.sh --version v0.38.0`. If a download fails, use the tag and direct asset URLs in the installer output to retry with `--version` or verify the archive manually against the checksum file from the same release.
-
-The installer uses the GitHub API only to look up legacy filenames when the standard archive is missing. If that lookup is rate limited, set `GH_TOKEN` (or `GITHUB_TOKEN`) and add `--github-auth` to the pinned retry.
-
-#### Create a VBA project from scratch
-
-In an empty directory, run:
-
-```sh
-xlflow new Example --json
-xlflow module new Greeting --type standard --json
-# Edit src/modules/Greeting.bas.
-xlflow lint --json
-xlflow push --backend file --json
-xlflow pack --blank --out Deliverable.xlsm --json
-```
-
-`new` creates `xlflow.toml`, UTF-8 VBA source, and `build/Example.xlsm` with the scaffold VBA embedded. Omit the name for `build/Book.xlsm`. The VBA project uses code page 1252 by default. Use `xlflow new Example --code-page 932 --json` for Japanese VBA text.
-
-`push` updates the work copy. `pack --blank` writes a separate workbook with one sheet. When preparing source manually for blank pack, use `src/workbook/ThisWorkbook.bas` and `src/workbook/Sheet1.bas`. The filenames identify the document modules. To verify the packaged source, run `xlflow init /path/to/Deliverable.xlsm --json` in another empty directory.
-
-#### Edit VBA in a saved workbook
-
-In a fresh directory containing a closed, supported `.xlsm`, substitute its filename for `Existing.xlsm`:
-
-```sh
-xlflow init Existing.xlsm --json
-```
-
-`init` leaves the original in place, creates the work copy at `build/Existing.xlsm`, and extracts VBA into `src/`. Edit the files under `src/`, then validate the source:
-
-```sh
-xlflow lint --json
-```
-
-- Run `xlflow push --json` to update the work copy with the default `file` backend.
-- Run `xlflow pack --out Deliverable.xlsm --json` to produce a separate workbook and keep the work copy unchanged.
-
-Open the result in Windows desktop Excel to compile it in the VBE and run its macros. For supported inputs and verification steps, see the [Linux saved-workbook quickstart](vitepress/guides/linux-saved-workbook.md) or run `xlflow docs show linux-saved-workbook`.
+The checksum-verified installer puts the CLI in `~/.local/bin`. Linux and WSL use
+local file workflows by default; VBE compilation and macro execution require
+native Windows Excel. See [installation and updates](https://harumiweb.github.io/xlflow/installation)
+and the [saved-workbook quickstart](https://harumiweb.github.io/xlflow/guides/linux-saved-workbook).
 
 ### Native macOS (arm64/x86_64)
 
-macOS 15+ uses the same local file backend as Linux. Native Mac support is
-unreleased: select a published tag containing `xlflow_darwin_arm64.tar.gz` or
-`xlflow_darwin_x86_64.tar.gz`. The POSIX installer detects OS/architecture and
-verifies `checksums-darwin.txt`; rerun it to update. No Excel, .NET, Go or
-Homebrew runtime is required for prebuilt binaries.
+Requires macOS 15+. Homebrew installation starts after the first accepted stable
+v0.40.0-or-newer release and its tap formula PR are published and merged:
 
-See [Mac installation, signing and file workflows](vitepress/guides/macos.md).
+```sh
+brew tap harumiweb/xlflow
+brew trust --formula harumiweb/xlflow/xlflow
+brew install harumiweb/xlflow/xlflow
+```
 
-PR validation executes Intel macOS and cross-builds arm64 without running it.
-Both architectures must pass native candidate acceptance before release;
-see the [macOS CI contract](docs/specs/macos-ci-acceptance.md).
-Mac binaries have an ad-hoc signature, without Developer ID notarization;
-respect Gatekeeper and verify the source/digest. Close Excel before file
-writes: Mac Excel open-state and cross-host shared-volume exclusion are not
-guaranteed. VBA execution and live UserForm builds require Windows Excel;
-Mac `--backend excel` and WSL opt-in fail explicitly.
+**The tap currently has no formula; this command is not available yet.** Older
+v0.39 releases are not a Mac fallback. macOS uses local file workflows; live Excel
+automation requires native Windows Excel. See [Mac installation, updates and
+signing limits](https://harumiweb.github.io/xlflow/guides/macos) for the standalone
+installer and ad-hoc signature/Gatekeeper details.
 
 ### Quick install on Windows
 
@@ -366,56 +325,12 @@ task run -- --help
 
 ## WSL Development
 
-Upgrade both CLIs and the Windows bridge together for common cross-host leases.
-Shared drive operations require access to `<drive>:\.xlflow-coordination-v1`.
-Crash tokens require offline recovery after affected writers on both hosts stop;
-old binaries, UNC/custom shared mappings and non-ASCII case aliases are unsupported.
-See [shared-file coordination](vitepress/guides/shared-file-coordination.md).
+WSL uses local file workflows by default. To automate Windows Excel, install both
+CLIs and the Windows bridge, enable WSL interop, and use a project under
+`/mnt/<drive>/...` with explicit `--wsl` opt-in.
 
-Linux, including WSL and WSL-derived containers, uses local file workflows by default.
-`new`, `init`, `pull`, `push`, and `pack` work with supported saved `.xlsm` files without
-Windows xlflow, Excel, or interop. Projects can live under `/home` or any normal Linux path.
-File operations validate structure; VBE compilation and macro execution still require Windows Excel.
-
-To use Windows Excel from WSL, install xlflow on Windows and Linux, enable WSL interop,
-and keep the shared project under `/mnt/<drive>/...`.
-
-```bash
-curl -fsSL https://harumiweb.github.io/xlflow/install.sh | sh
-cd /mnt/c/dev/my-vba-project
-xlflow doctor --wsl --json
-xlflow push --wsl
-xlflow run Main.Run --wsl
-```
-
-For an entire Excel session, opt in through the environment:
-
-```bash
-export XLFLOW_WSL=1
-xlflow session start --json
-xlflow push --fast --session --no-save --json
-xlflow run Main.Run --session --json
-xlflow save --session --json
-xlflow session stop --json
-xlflow push --wsl=false --json  # local file backend for this invocation
-unset XLFLOW_WSL
-```
-
-`--wsl` is global and may appear before or after the command. Explicit CLI values override
-the environment, including `--wsl=false`. `XLFLOW_WSL` accepts `1`, `0`, or unset;
-other values fail unless a CLI override is supplied. Native Windows defaults are unchanged;
-requesting `--wsl` on native Windows or ordinary Linux is an error. Source-only commands
-remain local. No automatic delegation warning or interop probe is emitted for local file use.
-
-Execution target and backend are independent: `push --wsl` uses the Windows Excel default,
-`push --wsl --backend file` uses the Windows file backend, and `--backend excel` alone
-never delegates. Explicit delegation failures do not fall back locally. If the executable
-is not discoverable, set `XLFLOW_WINDOWS_EXE` to the Windows `.exe` path.
-Only delegated paths require `/mnt/<drive>`; `/home` paths remain supported locally.
-
-Local `doctor --json` and `capabilities --json` report local execution and unprobed Windows
-interop. Use `doctor --wsl --json` for Windows Excel diagnostics, or add `--workbook`
-to check Windows workbook access. Follow the recovery guidance if Excel state is uncertain.
+See [WSL setup and session workflow](https://harumiweb.github.io/xlflow/tutorials/wsl)
+and [shared-file coordination and recovery](https://harumiweb.github.io/xlflow/guides/shared-file-coordination).
 
 ---
 

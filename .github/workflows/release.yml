@@ -225,6 +225,15 @@ jobs:
           CC: clang
           MACOSX_DEPLOYMENT_TARGET: "15.0"
         run: python3 scripts/release/darwin-evidence.py test dist '${{ matrix.arch }}'
+      - uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2
+      - name: Homebrew installs and tests these exact native candidate bytes
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_FROM_API: "1"
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            python3 scripts/release/homebrew.py smoke dist darwin_${{ matrix.arch }} "$GITHUB_REF_NAME"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -339,6 +348,16 @@ jobs:
             dist/*.sbom.json
           if-no-files-found: error
 
+      - uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2
+      - name: Homebrew installs and tests these exact Linux candidate bytes
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_FROM_API: "1"
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            python3 scripts/release/homebrew.py smoke dist linux_x86_64 "$GITHUB_REF_NAME"
+          fi
+
   acceptance:
     name: Release acceptance
     if: always()
@@ -383,6 +402,8 @@ jobs:
     name: Publish accepted release
     needs: acceptance
     runs-on: ubuntu-latest
+    outputs:
+      accepted_attempt: ${{ steps.accepted.outputs.attempt }}
     permissions:
       contents: write
       id-token: write
@@ -397,6 +418,7 @@ jobs:
           name: release-verified-${{ github.sha }}-${{ github.run_attempt }}
           path: candidates
       - name: Revalidate downloaded candidate bytes
+        id: accepted
         env:
           SOURCE_SHA: ${{ github.sha }}
         run: |
@@ -405,6 +427,7 @@ jobs:
           sha256sum --check checksums.txt
           sha256sum --check checksums-linux.txt
           sha256sum --check checksums-darwin.txt
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Stage release as draft with all accepted assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -436,3 +459,28 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: gh release edit "$GITHUB_REF_NAME" --draft=false
+
+  publish-homebrew:
+    name: Propose Homebrew update from published accepted bytes
+    needs: publish
+    if: github.repository == 'harumiWeb/xlflow' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: homebrew-tap-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-verified-${{ github.sha }}-${{ needs.publish.outputs.accepted_attempt }}
+          path: candidates
+      - name: Verify public release identity and bytes, then propose tap PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          ACCEPTED_ATTEMPT: ${{ needs.publish.outputs.accepted_attempt }}
+        run: python3 scripts/release/homebrew.py publish candidates "$GITHUB_REF_NAME" "$GITHUB_SHA"
