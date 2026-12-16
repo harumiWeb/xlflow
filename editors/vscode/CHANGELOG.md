@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Update bundled semver to 7.8.6 and packaging tooling to vsce 4.1.1, removing the vulnerable css-what and semver 5 dependency chains. Building VSIX packages now requires Node.js 22 or later.
+
+- Update the Designer test dependency ws to 8.23.2 within jsdom's supported range to fix WebSocket denial-of-service vulnerabilities; ws is not included in the extension bundle.
+
 - Include Designer edits queued during native checkpoint Save before clearing the tab dirty marker. Generic Save still checkpoints only; explicit Designer Save publishes source even when the native tab is clean.
 
 - Keep automatic session refresh quiet and inactive during local Mac/Linux/WSL file workflows, including startup, configuration changes and file-operation completion. Preserve explicit live-operation warnings and Windows/opt-in session queries.

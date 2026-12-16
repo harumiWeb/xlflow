@@ -1494,6 +1494,12 @@ CI or publication is claimed.
 
 # Issue #1011: native macOS and portable execution
 
+## PR #1025 native Save CI follow-up
+
+- [x] Save failing job 153439425303 logs and artifact 17003910556; compare native provider/test sources against main and inspect checkpoint, command, callback, and tab state.
+- [x] Observe the actual target save callback completion without changing its returned promise; retain native-owned checkpoint and source/disk assertions.
+- [x] Verify deterministic early-command-return and single-checkpoint negative controls, corrected focused/full native suites, and repository lint; preserve controls and failure artifacts. Push and exact-head limited re-review/CI evidence are recorded in the PR and retained report.
+
 ## Independent review corrections (448a1929)
 
 - [x] Verify F1 automatic session refresh and F2 doctor descriptor loss against the real classes and retained Darwin CLI envelope.

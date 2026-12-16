@@ -1556,12 +1556,16 @@ async function assertNativeSaveIncludesQueuedEdit(
   };
   const write = internal.checkpoints.write.bind(internal.checkpoints);
   const run = internal.edits.run.bind(internal.edits);
+  const save = provider.saveCustomDocument.bind(provider);
   const automaticToken = internal.checkpointCancellation.token;
   const nativeWrites: Awaited<ReturnType<DraftCheckpointStore["write"]>>[] = [];
   const automaticWrites: Awaited<ReturnType<DraftCheckpointStore["write"]>>[] = [];
   let armed = false;
   let checkpointStarted = false;
   let editQueued = false;
+  let nativeSaveCompletion: Promise<void> | undefined;
+  let nativeAtCompletion: (typeof nativeWrites)[number] | undefined;
+  let revisionAtCompletion: number | undefined;
   let release!: () => void;
   const barrier = new Promise<void>((resolve) => (release = resolve));
   internal.checkpoints.write = async (...args) => {
@@ -1577,6 +1581,18 @@ async function assertNativeSaveIncludesQueuedEdit(
   internal.edits.run = (...args) => {
     if (checkpointStarted) editQueued = true;
     return run(...args);
+  };
+  provider.saveCustomDocument = (...args) => {
+    const savingDocument = save(...args);
+    if (armed && args[0] === document && !nativeSaveCompletion) {
+      // The workbench command can resolve before this callback. Observe the
+      // callback itself, returning its original promise unchanged to VS Code.
+      nativeSaveCompletion = savingDocument.then(() => {
+        nativeAtCompletion = nativeWrites.at(-1);
+        revisionAtCompletion = document.state.revision;
+      });
+    }
+    return savingDocument;
   };
   const sourceBefore = source.getText();
   const diskBefore = await readFile(source.uri.fsPath, "utf8");
@@ -1605,9 +1621,11 @@ async function assertNativeSaveIncludesQueuedEdit(
     assert.strictEqual(document.state.text.includes("Before queued checkpoint edit"), true);
     release();
     await saving;
-    // Read the native-owned snapshot immediately, before any further awaits.
-    // A subsequent automatic checkpoint must not satisfy this assertion.
-    const savedByNative = nativeWrites.at(-1);
+    assert.ok(nativeSaveCompletion, "the target native Save callback was invoked");
+    await nativeSaveCompletion;
+    // Captured at the actual callback boundary, rather than after a later
+    // automatic checkpoint or a workbench command's dispatch result.
+    const savedByNative = nativeAtCompletion;
     assert.strictEqual(
       savedByNative?.state.text,
       expected,
@@ -1615,6 +1633,7 @@ async function assertNativeSaveIncludesQueuedEdit(
     );
     assert.strictEqual(document.state.text, expected, "Save drains the queued Webview edit");
     assert.strictEqual(savedByNative?.state.revision, document.state.revision);
+    assert.strictEqual(savedByNative?.state.revision, revisionAtCompletion);
     console.log(
       "Native checkpoint ownership:",
       JSON.stringify({
@@ -1648,6 +1667,9 @@ async function assertNativeSaveIncludesQueuedEdit(
       error: String(error),
       nativeWrites,
       automaticWrites,
+      nativeCallbackObserved: nativeSaveCompletion !== undefined,
+      nativeAtCompletion,
+      revisionAtCompletion,
       ...(await nativeSaveObservation(document, source, checkpointRoot)),
     });
     throw error;
@@ -1658,8 +1680,14 @@ async function assertNativeSaveIncludesQueuedEdit(
         () => undefined,
         () => undefined,
       );
+    if (nativeSaveCompletion)
+      await nativeSaveCompletion.then(
+        () => undefined,
+        () => undefined,
+      );
     internal.checkpoints.write = write;
     internal.edits.run = run;
+    provider.saveCustomDocument = save;
   }
 }
 

@@ -54,7 +54,7 @@
     "@types/node": "^22.0.0",
     "@types/vscode": "1.91.0",
     "@vscode/test-electron": "^3.0.0",
-    "@vscode/vsce": "^3.9.2",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.1",
     "jsdom": "^26.1.0",
     "oxlint": "^1.71.0",
