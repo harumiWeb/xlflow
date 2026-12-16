@@ -1,5 +1,11 @@
 # macOS CI capacity strategy
 
+## CodeRabbit attestation documentation follow-up
+
+- [x] Verify discussion_r4939283501 against the release workflow's archive/checksum/SBOM attestation subjects; Darwin JSON/log evidence is uploaded separately.
+- [x] Audit related ADR/spec/English/Japanese guidance and correct only the overstated publication paragraph; do not extend workflow/runtime guarantees.
+- [ ] Validate documentation and the scoped diff, push normally, resolve the thread, and distinguish the new documentation SHA from the accepted 621d66f9 native checkpoint while observing fresh PR checks and incremental review.
+
 ## Independent review provenance correction
 
 - [x] Reproduce parent loss in a depth-one checkout and retrieve the exact commit object's raw tree/ordered parents.

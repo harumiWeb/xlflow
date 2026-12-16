@@ -85,8 +85,10 @@ notes and package manifests are retained; package publication waits until the
 accepted release is public.
 
 Publication creates a draft for the existing tag (`--verify-tag`), uploads all
-accepted archives/checksums/SBOMs and Darwin JSON/log evidence, attests them, and
-only then makes the release public. A partial upload or attestation failure
+accepted archives/checksums/SBOMs and Darwin JSON/log evidence, and attests only
+the accepted archives, checksum manifests and SBOMs selected by the release
+workflow. Darwin JSON/log evidence is uploaded but is not an attestation subject.
+Only then does it make the release public. A partial upload or attestation failure
 leaves a draft. Existing releases are not overwritten by an automatic rerun;
 inspect and recover the original verified bytes deliberately. Never rebuild
 after acceptance to replace a public archive. Windows real Excel/VBIDE/pack
