@@ -45,6 +45,16 @@ host uname/architecture, Apple SDK/clang/Go, image, run ID and attempt. Source
 commit identity distinguishes PR head, synthetic merge, squash commit and tag
 commit; these are not interchangeable even when their trees match.
 
+Read tree and ordered parent headers from the exact raw commit object with
+replacement refs disabled, and verify that object's Git hash against the full
+expected commit ID. Revision traversal such as `git show --format=%P` can erase
+parents at a shallow boundary and must not supply provenance. Native verification
+resolves this expected object independently of the candidates and compares each
+architecture's commit/tree/ordered parents to it. Agreement between candidate
+files alone is insufficient. The exact commit object must exist locally;
+missing or invalid objects fail closed. Parent history need not be fetched, and
+empty parents are valid only for a root commit whose raw header has none.
+
 The native test command creates an incomplete acceptance record before running
 Go JSON tests, vet, the installer suite and `test-portable-workflows.py` against
 the binary extracted from that archive. Commands must exit successfully; a
@@ -106,6 +116,9 @@ Mach-O fixtures exercise parsers only; they are not native execution evidence.
 `scripts/cicontract` checks event routes and publication dependencies and uses
 unsafe DAG mutations as negative controls. Actual Intel cross-build/native and
 both native acceptance modes still require fresh real macOS runner evidence.
+Real Git depth-one merge/root controls also protect raw-object parent retention,
+parent order, replacement-ref isolation and rejection of equally wrong metadata
+in both architecture candidates.
 
 Official references checked 2026-12-16:
 

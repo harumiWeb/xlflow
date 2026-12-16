@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import struct
 import subprocess
 import sys
@@ -31,6 +32,25 @@ def file_hash(path):
 
 def output(*args):
     return subprocess.check_output(args, text=True).strip()
+
+
+def source_metadata(source, *, repository=None):
+    # Revision traversal treats a shallow boundary as a root. Read the object
+    # itself instead; its hash binds the original ordered parents and tree even
+    # when parent objects are not available locally. Do not honor replace refs.
+    require(isinstance(source, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", source),
+            "expected source must be a full commit object ID")
+    raw = subprocess.check_output(["git", "--no-replace-objects", "cat-file", "commit", source],
+                                  cwd=repository)
+    algorithm = "sha1" if len(source) == 40 else "sha256"
+    actual = hashlib.new(algorithm, b"commit " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+    require(actual == source, "raw commit object does not match expected source")
+    header = raw.split(b"\n\n", 1)[0].splitlines()
+    trees = [line[5:].decode("ascii") for line in header if line.startswith(b"tree ")]
+    parents = [line[7:].decode("ascii") for line in header if line.startswith(b"parent ")]
+    require(len(trees) == 1 and all(re.fullmatch(r"[0-9a-f]{" + str(len(source)) + r"}", value)
+                                  for value in trees + parents), "invalid commit tree/parent metadata")
+    return {"source_commit": source, "source_tree": trees[0], "source_parents": parents}
 
 
 def inspect_macho(data, arch):
@@ -98,9 +118,7 @@ def record(directory, binary, arch, mode, version):
     require(archive_binary(archive) == binary.read_bytes(), "archive binary changed")
     evidence = {
         "format_version": 1, "mode": mode, "version": version,
-        "source_commit": output("git", "rev-parse", "HEAD"),
-        "source_tree": output("git", "rev-parse", "HEAD^{tree}"),
-        "source_parents": output("git", "show", "-s", "--format=%P", "HEAD").split(),
+        **source_metadata(output("git", "rev-parse", "HEAD")),
         "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
         "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "local"),
         "host": {"system": platform.system(), "machine": platform.machine(),
@@ -161,19 +179,20 @@ def required_files(arch):
 
 
 def verify(directory, source, version, run_id, attempt):
-    sources = []
+    expected_source = source_metadata(source)
     for arch in ARCHES:
         evidence = json.loads((directory / f"evidence-darwin-{arch}.json").read_text(encoding="utf-8"))
         acceptance = json.loads((directory / f"acceptance-darwin-{arch}.json").read_text(encoding="utf-8"))
         require(evidence["format_version"] == 1 and evidence["mode"] == "native", "native evidence required")
-        require(evidence["source_commit"] == source and evidence["version"] == version, "source/version mismatch")
+        require(evidence["version"] == version, "source/version mismatch")
+        require(all(evidence[key] == value for key, value in expected_source.items()),
+                "source commit/tree/parents differ from expected commit object")
         require(evidence["run_id"] == run_id and evidence["run_attempt"] == attempt, "run/attempt mismatch")
         require(evidence["host"]["system"] == "Darwin" and
                 evidence["host"]["machine"] == MACHINES[arch], "native host mismatch")
         require(evidence["toolchain"]["cgo_enabled"] == "1" and
                 evidence["toolchain"]["sdk"] and evidence["toolchain"]["clang"], "Apple CGO toolchain required")
         require("Signature=adhoc" in evidence["signature"], "ad-hoc signature required")
-        sources.append((evidence["source_tree"], evidence["source_parents"]))
         archive = directory / f"xlflow_darwin_{arch}.tar.gz"
         data = archive_binary(archive)
         require(file_hash(archive) == evidence["archive_sha256"] and
@@ -200,7 +219,6 @@ def verify(directory, source, version, run_id, attempt):
                 packages[event["Package"]] = event.get("Action")
         require(packages and all(value in ("pass", "skip") for value in packages.values()) and
                 "pass" in packages.values(), "Go package results incomplete")
-    require(sources[0] == sources[1] and sources[0][0], "architecture source tree/parents mismatch")
     combined = "".join((directory / f"checksums-darwin-{arch}.txt").read_text(encoding="utf-8")
                        for arch in ARCHES)
     (directory / "checksums-darwin.txt").write_text(combined, encoding="utf-8")

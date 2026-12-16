@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import struct
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -89,6 +90,10 @@ class EvidenceTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name)
         fixture(self.directory)
+        expected = {"source_commit": "a" * 40, "source_tree": "b" * 40, "source_parents": ["c" * 40]}
+        patch = mock.patch.object(evidence, "source_metadata", return_value=expected)
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def verify(self):
         evidence.verify(self.directory, "a" * 40, "v0.0.1", "123", "1")
@@ -102,6 +107,22 @@ class EvidenceTests(unittest.TestCase):
     def test_complete_pair_and_combined_checksums(self):
         self.verify()
         self.assertEqual(len((self.directory / "checksums-darwin.txt").read_text().splitlines()), 2)
+
+    def test_consistent_but_wrong_tree_or_parents_cannot_satisfy_expected_source(self):
+        for changes in ({"source_tree": "d" * 40}, {"source_parents": []},
+                        {"source_parents": ["e" * 40]}, {"source_commit": "f" * 40}):
+            with self.subTest(changes=changes):
+                fixture(self.directory)
+                for arch in evidence.ARCHES:
+                    self.change_json(f"evidence-darwin-{arch}.json", lambda value: value.update(changes))
+                    seal(self.directory, arch)
+                with self.assertRaisesRegex(ValueError, "expected commit object"):
+                    self.verify()
+
+    def test_unavailable_expected_commit_fails_closed(self):
+        with mock.patch.object(evidence, "source_metadata", side_effect=subprocess.CalledProcessError(128, "git")):
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.verify()
 
     def test_reject_source_arch_mode_run_signature_or_toolchain_mismatch(self):
         path = "evidence-darwin-arm64.json"
@@ -194,6 +215,98 @@ class MachOTests(unittest.TestCase):
                      macho("arm64")[:-8]):
             with self.subTest(data=data[:20]), self.assertRaises(ValueError):
                 evidence.inspect_macho(data, "arm64")
+
+
+class GitMetadataTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.repository = Path(self.temp.name) / "origin"
+        self.git("init", "--quiet", "--initial-branch=main", str(self.repository), cwd=Path(self.temp.name))
+        self.tree = self.git("mktree", data=b"")
+        self.root = self.commit("root", [])
+        self.parent = self.commit("second", [self.root])
+        self.merge = self.commit("merge", [self.root, self.parent])
+        self.git("update-ref", "refs/heads/main", self.merge)
+
+    def git(self, *args, data=None, cwd=None):
+        return subprocess.check_output(["git", *args], input=data,
+                                       cwd=cwd or self.repository, stderr=subprocess.PIPE).decode().strip()
+
+    def commit(self, message, parents):
+        raw = (f"tree {self.tree}\n" + "".join(f"parent {parent}\n" for parent in parents) +
+               "author Fixture <fixture@example.invalid> 1700000000 +0000\n"
+               "committer Fixture <fixture@example.invalid> 1700000000 +0000\n\n" + message + "\n").encode()
+        return self.git("hash-object", "-w", "-t", "commit", "--stdin", data=raw)
+
+    def test_depth_one_merge_keeps_real_ordered_parents(self):
+        shallow = Path(self.temp.name) / "shallow"
+        self.git("clone", "--quiet", "--depth=1", self.repository.as_uri(), str(shallow))
+        self.assertEqual(self.git("rev-parse", "--is-shallow-repository", cwd=shallow), "true")
+        self.assertEqual(self.git("show", "-s", "--format=%P", "HEAD", cwd=shallow), "")
+        expected = {"source_commit": self.merge, "source_tree": self.tree,
+                    "source_parents": [self.root, self.parent]}
+        self.assertEqual(evidence.source_metadata(self.merge, repository=shallow), expected)
+        self.assertEqual(evidence.source_metadata(self.merge, repository=self.repository), expected)
+
+    def test_shallow_commit_object_binds_both_candidates(self):
+        shallow = Path(self.temp.name) / "shallow"
+        self.git("clone", "--quiet", "--depth=1", self.repository.as_uri(), str(shallow))
+        candidates = Path(self.temp.name) / "candidates"
+        candidates.mkdir()
+        fixture(candidates)
+        metadata = evidence.source_metadata
+        expected = metadata(self.merge, repository=shallow)
+        with mock.patch.object(evidence, "source_metadata",
+                               side_effect=lambda source: metadata(source, repository=shallow)):
+            for changes in ({}, {"source_tree": "d" * 40}, {"source_parents": []},
+                            {"source_parents": list(reversed(expected["source_parents"]))}):
+                for arch in evidence.ARCHES:
+                    path = candidates / f"evidence-darwin-{arch}.json"
+                    value = json.loads(path.read_text(encoding="utf-8"))
+                    value.update(expected | changes)
+                    evidence.write_json(path, value)
+                    seal(candidates, arch)
+                with self.subTest(changes=changes):
+                    if changes:
+                        with self.assertRaisesRegex(ValueError, "expected commit object"):
+                            evidence.verify(candidates, self.merge, "v0.0.1", "123", "1")
+                    else:
+                        evidence.verify(candidates, self.merge, "v0.0.1", "123", "1")
+
+    def test_root_empty_parents_are_accepted_only_when_expected(self):
+        candidates = Path(self.temp.name) / "candidates"
+        candidates.mkdir()
+        fixture(candidates)
+        metadata = evidence.source_metadata
+        expected = metadata(self.root, repository=self.repository)
+        for arch in evidence.ARCHES:
+            path = candidates / f"evidence-darwin-{arch}.json"
+            value = json.loads(path.read_text(encoding="utf-8"))
+            value.update(expected)
+            evidence.write_json(path, value)
+            seal(candidates, arch)
+        with mock.patch.object(evidence, "source_metadata",
+                               side_effect=lambda source: metadata(source, repository=self.repository)):
+            evidence.verify(candidates, self.root, "v0.0.1", "123", "1")
+
+    def test_real_root_has_no_parents_and_unavailable_object_is_rejected(self):
+        self.assertEqual(evidence.source_metadata(self.root, repository=self.repository)["source_parents"], [])
+        with self.assertRaises(subprocess.CalledProcessError):
+            evidence.source_metadata("0" * 40, repository=self.repository)
+        for source in ("HEAD", self.merge[:12], "HEAD^{tree}"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                evidence.source_metadata(source, repository=self.repository)
+
+    def test_replacement_cannot_change_source_identity(self):
+        self.git("replace", self.merge, self.root)
+        self.assertEqual(evidence.source_metadata(self.merge, repository=self.repository)["source_parents"],
+                         [self.root, self.parent])
+
+    def test_raw_object_hash_mismatch_is_rejected(self):
+        with mock.patch.object(evidence.subprocess, "check_output", return_value=b"tree " + b"a" * 40 + b"\n\nwrong\n"):
+            with self.assertRaisesRegex(ValueError, "raw commit object"):
+                evidence.source_metadata(self.merge)
 
 
 if __name__ == "__main__":

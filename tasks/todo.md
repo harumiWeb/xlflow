@@ -1,5 +1,11 @@
 # macOS CI capacity strategy
 
+## Independent review provenance correction
+
+- [x] Reproduce parent loss in a depth-one checkout and retrieve the exact commit object's raw tree/ordered parents.
+- [x] Bind each architecture's provenance to the expected source object; reject matching-but-wrong or unavailable metadata.
+- [x] Add real Git shallow/merge/root/ordered-parent/replace-ref controls and consistent-tamper acceptance controls; Python 19 tests, workflow contracts and actionlint pass. Push the bounded correction and inspect new-head remote outcomes separately.
+
 - [x] Confirm owner-approved PR Intel native + arm64 crossbuild design against current main, Issue #1011, ADR-0081 and release publication order.
 - [x] Separate crossbuild from native archive acceptance; retain architecture/source/host/hash evidence and fail closed on incomplete candidates.
 - [x] Emit a stable PR aggregate gate; run both native architectures on main, daily and manual acceptance.
