@@ -19,6 +19,10 @@ ATTEMPT = '1'
 ARTIFACT = 17013472714
 RELEASE = 484976632
 WORKFLOW = '.github/workflows/recover-v040-publication.yml'
+ORIGIN_EVIDENCE = 'recovery-origin.json'
+SUBJECTS_FILE = 'recovery-subjects.txt'
+SLSA_TYPE = 'https://slsa.dev/provenance/v1'
+GITHUB_BUILD_TYPE = 'https://actions.github.io/buildtypes/workflow/v1'
 
 
 def module(name, filename):
@@ -120,7 +124,7 @@ def bind_archive(directory, artifact):
             path = directory / name
             require(path.is_file() and not path.is_symlink() and path.read_bytes() == archive.read(name),
                     f'local candidate differs from sealed accepted artifact: {name}')
-        derived = {transport.BUNDLE, 'publication-plan.json', 'recovery-provenance.json', 'publication-assets.txt'}
+        derived = {transport.BUNDLE, 'publication-plan.json', ORIGIN_EVIDENCE, SUBJECTS_FILE, 'publication-assets.txt'}
         require({p.name for p in directory.iterdir()} <= set(names) | derived,
                 'unexpected local candidate member')
 
@@ -139,29 +143,97 @@ def validate(directory, *, published=False):
             require(transport.digest((directory / name).read_bytes()) == expected, 'checksum mismatch')
         require(seen, 'empty checksum manifest')
     assets = transport.prepare(directory)
+    evidence = write_origin_evidence(directory, artifact, assets)
     release = gh('api', f'repos/{REPO}/releases/{RELEASE}')
     missing = validate_assets(release, assets, published=published)
-    predicate = {
-        'buildDefinition': {
-            'buildType': f'https://github.com/{REPO}/release-recovery/v1',
-            'externalParameters': {'tag': TAG, 'originalRun': RUN, 'originalAttempt': ATTEMPT,
-                                   'releaseID': RELEASE, 'operation': 'publish-accepted-bytes-without-rebuild'},
-            'resolvedDependencies': [
-                {'uri': f'git+https://github.com/{REPO}@refs/tags/{TAG}', 'digest': {'gitCommit': SOURCE}},
-                {'uri': f'https://api.github.com/repos/{REPO}/actions/artifacts/{ARTIFACT}',
-                 'digest': {'sha256': artifact['digest'].split(':')[1]}},
-            ],
-        },
-        'runDetails': {'builder': {'id': f'https://github.com/{REPO}/{WORKFLOW}@refs/heads/main'},
-                       'metadata': {'invocationId': f'https://github.com/{REPO}/actions/runs/'
-                                    f'{os.environ.get("GITHUB_RUN_ID", "not-executed")}/attempts/'
-                                    f'{os.environ.get("GITHUB_RUN_ATTEMPT", "0")}'}}
-    }
-    (directory / 'recovery-provenance.json').write_text(json.dumps(predicate, indent=2), encoding='utf-8')
     plan = {'source': SOURCE, 'run': RUN, 'attempt': ATTEMPT, 'artifact': artifact,
             'release_id': RELEASE, 'assets': assets, 'missing': missing}
     (directory / 'publication-plan.json').write_text(json.dumps(plan, indent=2), encoding='utf-8')
-    return plan, predicate
+    return plan, evidence
+
+
+def canonical_json(value):
+    return (json.dumps(value, sort_keys=True, indent=2) + '\n').encode('utf-8')
+
+
+def origin_evidence(artifact, assets):
+    # Stable across recovery invocations: an already-staged record must never
+    # need replacement when a later run signs the same original bytes.
+    return {
+        'format_version': 1, 'repository': f'https://github.com/{REPO}',
+        'operation': 'verify-original-accepted-bytes-and-publish-without-rebuild',
+        'tag': TAG, 'tag_object': '50f35d1df761c8ef7a17a4ec492f6c27c6622d86',
+        'source': darwin.source_metadata(SOURCE), 'release_id': RELEASE,
+        'accepted': {'run_id': int(RUN), 'attempt': int(ATTEMPT), 'artifact_id': ARTIFACT,
+                     'artifact_sha256': artifact['digest'].split(':')[1]},
+        'accepted_assets': assets,
+    }
+
+
+def write_origin_evidence(directory, artifact, assets):
+    evidence = origin_evidence(artifact, assets.copy())
+    data = canonical_json(evidence)
+    (directory / ORIGIN_EVIDENCE).write_bytes(data)
+    assets[ORIGIN_EVIDENCE] = {'size': len(data), 'sha256': transport.digest(data)}
+    subjects = expected_subjects(assets)
+    (directory / SUBJECTS_FILE).write_bytes(''.join(
+        f'{item["digest"]["sha256"]}  {item["name"]}\n' for item in subjects).encode('utf-8'))
+    return evidence
+
+
+def expected_subjects(assets):
+    return [{'name': name, 'digest': {'sha256': assets[name]['sha256']}}
+            for name in sorted(transport.CORE + [ORIGIN_EVIDENCE])]
+
+
+def standard_predicate(environ):
+    # This is verifier policy matching pinned @actions/attest 3.2.0's OIDC
+    # template. The action itself generates the predicate; we never submit a
+    # hand-written SLSA document or relabel the original tag as the signer.
+    context(environ)
+    for key in ('GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'):
+        require(re.fullmatch(r'[1-9]\d*', environ.get(key, '')), f'missing recovery identity: {key}')
+    return {
+        'buildDefinition': {
+            'buildType': GITHUB_BUILD_TYPE,
+            'externalParameters': {'workflow': {'ref': 'refs/heads/main',
+                'repository': f'https://github.com/{REPO}', 'path': WORKFLOW}},
+            'internalParameters': {'github': {'event_name': 'workflow_dispatch',
+                'repository_id': '1225553373', 'repository_owner_id': '164025931',
+                'runner_environment': 'github-hosted'}},
+            'resolvedDependencies': [{'uri': f'git+https://github.com/{REPO}@refs/heads/main',
+                'digest': {'gitCommit': environ['GITHUB_SHA']}}],
+        },
+        'runDetails': {'builder': {'id': f'https://github.com/{REPO}/{WORKFLOW}@refs/heads/main'},
+            'metadata': {'invocationId': f'https://github.com/{REPO}/actions/runs/'
+                f'{environ["GITHUB_RUN_ID"]}/attempts/{environ["GITHUB_RUN_ATTEMPT"]}'}},
+    }
+
+
+def matches_statement(statement, subjects, predicate):
+    try:
+        return (set(statement) == {'_type', 'predicateType', 'subject', 'predicate'} and
+                statement['_type'] == 'https://in-toto.io/Statement/v1' and
+                statement['predicateType'] == SLSA_TYPE and statement['predicate'] == predicate and
+                sorted(statement['subject'], key=lambda item: item['name']) == subjects)
+    except (KeyError, TypeError):
+        return False
+
+
+def verify_attestations(directory, assets, environ):
+    predicate = standard_predicate(environ)
+    subjects = expected_subjects(assets)
+    # Every CORE file and the fixed origin record must verify to a single
+    # complete 12-subject statement, not disconnected signed claims.
+    for item in subjects:
+        name = item['name']
+        results = gh('attestation', 'verify', str(directory / name), '--repo', REPO,
+                     '--signer-workflow', f'{REPO}/{WORKFLOW}',
+                     '--signer-digest', environ['GITHUB_SHA'], '--source-ref', 'refs/heads/main',
+                     '--source-digest', environ['GITHUB_SHA'], '--deny-self-hosted-runners',
+                     '--predicate-type', SLSA_TYPE, '--format=json')
+        require(any(matches_statement(r['verificationResult']['statement'], subjects, predicate) for r in results),
+                f'complete recovery provenance/original-origin binding missing: {name}')
 
 
 def verify_native_copy(directory):
@@ -181,7 +253,7 @@ def main():
     args = parser.parse_args()
     if args.command != 'inspect':
         context(os.environ)
-    plan, predicate = validate(args.directory, published=args.command == 'homebrew')
+    plan, _ = validate(args.directory, published=args.command == 'homebrew')
     if args.command == 'stage':
         if plan['missing']:
             subprocess.run(['gh', 'release', 'upload', TAG, '--repo', REPO,
@@ -190,14 +262,7 @@ def main():
                 'draft still incomplete after missing-only uploads')
     elif args.command == 'publish':
         require(not plan['missing'], 'draft incomplete')
-        # Verify every original archive/checksum/SBOM subject before public mutation.
-        # The certificate identifies this recovery publisher, not the old tag workflow.
-        for name in transport.CORE:
-            results = gh('attestation', 'verify', str(args.directory / name), '--repo', REPO,
-                         '--signer-workflow', f'{REPO}/{WORKFLOW}', '--source-ref', 'refs/heads/main',
-                         '--source-digest', os.environ['GITHUB_SHA'], '--deny-self-hosted-runners', '--format=json')
-            require(any(r['verificationResult']['statement']['predicate'] == predicate for r in results),
-                    f'original accepted-input recovery predicate missing: {name}')
+        verify_attestations(args.directory, plan['assets'], os.environ)
         require(not validate_assets(gh('api', f'repos/{REPO}/releases/{RELEASE}'), plan['assets']),
                 'draft assets changed after attestation verification')
         origin()

@@ -110,13 +110,33 @@ successful build/acceptance jobs, validates the sealed artifact ZIP digest and
 every downloaded file, verifies native source and checksums, and accepts existing
 draft assets only when names, sizes and SHA256 match. It never deletes, clobbers,
 rebuilds or moves a tag. It uploads only missing assets, then obtains genuine
-Actions attestations with a recovery-specific SLSA predicate naming the original
-tag/source/run/attempt/artifact digest. The signing certificate identifies the
-reviewed main recovery workflow, not the failed tag workflow; consumers must
-verify that recovery identity explicitly rather than claim original-workflow
-provenance. Every original archive/checksum/SBOM subject is cryptographically
-verified against that identity and exact recovery predicate before public state
-changes. A public release or conflicting asset stops the publication branch.
+Actions attestations using the pinned action's automatic GitHub workflow SLSA
+provenance. Run 49839450181 fixed the draft GET authorization but GitHub rejected
+the earlier custom SLSA build type at attestation storage; publication did not
+run. General custom-predicate support does not imply arbitrary SLSA build types
+are accepted. Never relabel a hand-written original-tag predicate as standard
+GitHub provenance to bypass this restriction.
+
+The standard predicate and signing certificate identify the actual reviewed
+main recovery workflow, its current commit and manual invocation, not the
+failed tag workflow. Recovery verifies and publishes original accepted bytes;
+it does not claim to have built them. A canonical `recovery-origin.json` records
+the original annotated tag, raw source commit/tree/ordered parents, sealed
+run/attempt/artifact ID and ZIP digest, release ID, and all 26 accepted asset
+sizes/hashes. This stable record excludes the current recovery invocation so
+later reviewed recovery runs need not overwrite it. It is the only additional
+release asset (27 total); existing asset bytes are unchanged.
+
+One attestation signs all 11 original archive/checksum/SBOM subjects plus that
+origin record together. Before publication, all 12 local files must individually
+pass `gh attestation verify` against the recovery signer workflow, current
+signer/source commit, main ref, hosted runner and SLSA type. Each verified
+statement must have exactly the complete expected subject name/hash set and
+the full pinned action's automatic predicate, including repository, workflow,
+event, repository/owner IDs, source commit, builder and invocation. Independent
+original-input validation derives the origin-record hash; a substituted record
+cannot satisfy the atomic signed subject set. A public release, conflicting
+asset, different signer, predicate or origin hash stops publication.
 
 The recovery inspector performs read-only operations, but reading an unpublished
 draft requires a push-capable repository principal. Its job alone therefore grants
@@ -126,8 +146,10 @@ jobs remain read-only, and the inspector has no signing permissions. Recovery ru
 sealed/native inputs but received HTTP 403 at the draft release GET. The earlier
 39 synthetic tests and owner-authenticated local inspection did not exercise that
 live integration-token permission boundary. Workflow permission regression checks
-protect the grant and its scope; actual GitHub authorization still requires the
-next reviewed Actions execution, not a claim based on local tests alone.
+protect the grant and its scope. Run 49839450181 subsequently demonstrated the
+draft-read permission live; that success does not establish attestation storage
+or public-release authorization. The earlier 39 synthetic tests did not cover
+either live provider boundary.
 
 Homebrew and Windows package recovery jobs depend on successful recovered
 publication and consume the original accepted artifacts/manifests. Homebrew's

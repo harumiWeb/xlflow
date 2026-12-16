@@ -191,13 +191,13 @@ func TestV040RecoveryOnlyPublishesAfterValidationAndPreservesDownstreamGates(t *
 	for _, s := range w.Jobs["publish"].Steps {
 		if strings.HasPrefix(s.Uses, "actions/attest@") {
 			attestations++
-			if s.With["predicate-path"] != "candidates/recovery-provenance.json" {
-				t.Fatal("recovery must name its original accepted inputs explicitly")
+			if !reflect.DeepEqual(s.With, map[string]string{"subject-checksums": "candidates/recovery-subjects.txt"}) {
+				t.Fatal("recovery must use generated standard provenance for one complete origin-bound subject set")
 			}
 		}
 	}
-	if attestations != 4 {
-		t.Fatal("original archive/checksum/SBOM attestation scope must remain intact")
+	if attestations != 1 {
+		t.Fatal("all CORE subjects and origin record must share one atomic provenance statement")
 	}
 }
 

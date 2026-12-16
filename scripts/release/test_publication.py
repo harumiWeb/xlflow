@@ -149,6 +149,117 @@ class PublicationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     recovery.origin()
 
+    def signing_environment(self):
+        return {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': recovery.REPO,
+                'GITHUB_EVENT_NAME': 'workflow_dispatch', 'GITHUB_REF': 'refs/heads/main',
+                'GITHUB_WORKFLOW_REF': f'{recovery.REPO}/{recovery.WORKFLOW}@refs/heads/main',
+                'GITHUB_SHA': 'a' * 40, 'GITHUB_RUN_ID': '999', 'GITHUB_RUN_ATTEMPT': '2'}
+
+    def signed_statement(self, assets):
+        return {'_type': 'https://in-toto.io/Statement/v1', 'predicateType': recovery.SLSA_TYPE,
+                'subject': recovery.expected_subjects(assets),
+                'predicate': recovery.standard_predicate(self.signing_environment())}
+
+    def signing_assets(self):
+        return {n: {'size': 1, 'sha256': hashlib.sha256(n.encode()).hexdigest()}
+                for n in assets.CORE + [recovery.ORIGIN_EVIDENCE]}
+
+    def test_fixed_origin_record_binds_original_inputs_and_all_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            self.fixture(directory)
+            original = assets.prepare(directory)
+            artifact = {'digest': 'sha256:' + 'b' * 64}
+            source = {'source_commit': recovery.SOURCE, 'source_tree': 'c' * 40, 'source_parents': ['d' * 40]}
+            with patch.object(recovery.darwin, 'source_metadata', return_value=source):
+                selected = copy.deepcopy(original)
+                evidence = recovery.write_origin_evidence(directory, artifact, selected)
+                first = (directory / recovery.ORIGIN_EVIDENCE).read_bytes()
+                with patch.dict('os.environ', {'GITHUB_SHA': 'e' * 40, 'GITHUB_RUN_ID': '1234'}):
+                    recovery.write_origin_evidence(directory, artifact, copy.deepcopy(original))
+                self.assertEqual(first, (directory / recovery.ORIGIN_EVIDENCE).read_bytes())
+            self.assertEqual(evidence['source'], source)
+            self.assertEqual(evidence['tag'], recovery.TAG)
+            self.assertEqual(evidence['release_id'], recovery.RELEASE)
+            self.assertEqual(evidence['accepted'], {'run_id': int(recovery.RUN), 'attempt': 1,
+                             'artifact_id': recovery.ARTIFACT, 'artifact_sha256': 'b' * 64})
+            self.assertEqual(evidence['accepted_assets'], original)
+            self.assertEqual(len(selected), 27)
+            self.assertEqual(len(recovery.expected_subjects(selected)), 12)
+            lines = (directory / recovery.SUBJECTS_FILE).read_bytes().splitlines()
+            self.assertEqual(len(lines), 12)
+            self.assertTrue(first.endswith(b'\n') and b'\r' not in first)
+            for line in lines:
+                digest, name = line.decode().split()
+                self.assertEqual(digest, selected[name]['sha256'])
+
+    def test_standard_statement_rejects_identity_predicate_and_subject_mutations(self):
+        selected = self.signing_assets()
+        expected = self.signed_statement(selected)
+        predicate = expected['predicate']
+        subjects = expected['subject']
+        self.assertTrue(recovery.matches_statement(expected, subjects, predicate))
+        mutations = [
+            ('predicateType',), ('buildType',), ('repository',), ('workflow',), ('ref',),
+            ('event_name',), ('repository_id',), ('repository_owner_id',), ('runner_environment',),
+            ('publisher source',), ('builder',), ('invocation',), ('extra predicate',),
+            ('missing core',), ('missing origin',), ('extra subject',), ('duplicate subject',), ('hash',),
+        ]
+        for (change,) in mutations:
+            with self.subTest(change=change):
+                bad = copy.deepcopy(expected)
+                build = bad['predicate']['buildDefinition']
+                if change == 'predicateType': bad['predicateType'] = 'wrong'
+                if change == 'buildType': build['buildType'] = 'https://github.com/harumiWeb/xlflow/release-recovery/v1'
+                if change == 'repository': build['externalParameters']['workflow']['repository'] = 'https://github.com/foreign/repo'
+                if change == 'workflow': build['externalParameters']['workflow']['path'] = '.github/workflows/release.yml'
+                if change == 'ref': build['externalParameters']['workflow']['ref'] = f'refs/tags/{recovery.TAG}'
+                if change in ('event_name', 'repository_id', 'repository_owner_id', 'runner_environment'):
+                    build['internalParameters']['github'][change] = 'wrong'
+                if change == 'publisher source': build['resolvedDependencies'][0]['digest']['gitCommit'] = recovery.SOURCE
+                if change == 'builder': bad['predicate']['runDetails']['builder']['id'] = 'wrong'
+                if change == 'invocation': bad['predicate']['runDetails']['metadata']['invocationId'] = 'wrong'
+                if change == 'extra predicate': bad['predicate']['unverified'] = True
+                if change == 'missing core': bad['subject'] = bad['subject'][1:]
+                if change == 'missing origin': bad['subject'] = [s for s in bad['subject'] if s['name'] != recovery.ORIGIN_EVIDENCE]
+                if change == 'extra subject': bad['subject'].append({'name': 'extra', 'digest': {'sha256': 'f' * 64}})
+                if change == 'duplicate subject': bad['subject'].append(bad['subject'][0])
+                if change == 'hash': bad['subject'][0]['digest']['sha256'] = 'f' * 64
+                self.assertFalse(recovery.matches_statement(bad, subjects, predicate))
+
+    def test_wrong_signed_original_metadata_cannot_be_substituted(self):
+        selected = self.signing_assets()
+        expected = self.signed_statement(selected)
+        for field in ('tag', 'source', 'run', 'attempt', 'artifact', 'artifact_sha256', 'release', 'asset_hash'):
+            with self.subTest(field=field):
+                changed_metadata_hash = hashlib.sha256(('wrong original ' + field).encode()).hexdigest()
+                bad = copy.deepcopy(expected)
+                next(s for s in bad['subject'] if s['name'] == recovery.ORIGIN_EVIDENCE)['digest']['sha256'] = changed_metadata_hash
+                self.assertFalse(recovery.matches_statement(bad, expected['subject'], expected['predicate']))
+
+    def test_every_core_and_origin_requires_one_complete_cryptographically_verified_statement(self):
+        selected = self.signing_assets()
+        statement = self.signed_statement(selected)
+        verified = [{'verificationResult': {'statement': statement}}]
+        with patch.object(recovery, 'gh', return_value=verified) as verifier:
+            recovery.verify_attestations(Path('candidates'), selected, self.signing_environment())
+        self.assertEqual(verifier.call_count, 12)
+        for call in verifier.call_args_list:
+            argv = call.args
+            self.assertEqual(argv[:2], ('attestation', 'verify'))
+            for flag in ('--signer-workflow', '--signer-digest', '--source-digest', '--source-ref', '--deny-self-hosted-runners', '--predicate-type'):
+                self.assertIn(flag, argv)
+        incomplete = copy.deepcopy(statement)
+        incomplete['subject'] = incomplete['subject'][:1]
+        with patch.object(recovery, 'gh', return_value=[{'verificationResult': {'statement': incomplete}}]):
+            with self.assertRaises(ValueError):
+                recovery.verify_attestations(Path('.'), selected, self.signing_environment())
+
+    def test_incomplete_recovery_invocation_identity_is_rejected(self):
+        for key in ('GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                recovery.standard_predicate({**self.signing_environment(), key: ''})
+
 
 if __name__ == '__main__':
     unittest.main()

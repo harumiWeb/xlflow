@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Use automatic GitHub workflow provenance for v0.40.0 recovery, binding its actual recovery signer to all original release subjects and a fixed original-source record in one attestation before publication.
+
 - Scope the v0.40.0 recovery inspector's draft-read permission to its own job, retaining read-only defaults and downstream jobs.
 
 - Preserve zero-byte Darwin evidence logs in a deterministic evidence archive during release upload. Add an explicit, original-artifact-bound recovery path for the v0.40.0 draft publication failure, with missing-only uploads and separately identified recovery attestations before publication.
