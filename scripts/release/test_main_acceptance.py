@@ -90,13 +90,14 @@ class MainAcceptance(unittest.TestCase):
             for job in jobs:
                 job.update(run_id=run['id'], head_sha=SOURCE, head_branch='main')
             responses += [[{'total_count': 1, 'workflow_runs': [run]}], [{'total_count': len(jobs), 'jobs': jobs}]]
-        return responses
+        return responses + copy.deepcopy([responses[1], responses[3], responses[0]])
 
     def verify(self, answers):
         client = Mock(side_effect=answers)
         result = acceptance.verify(SOURCE, client)
-        for call in client.call_args_list[1:]:
-            self.assertEqual(call.args[-2:], ('--paginate', '--slurp'))
+        for call in client.call_args_list:
+            if '/actions/' in call.args[1]:
+                self.assertEqual(call.args[-2:], ('--paginate', '--slurp'))
         return result
 
     def test_exact_executed_main_gates_and_attempts(self):
@@ -190,6 +191,37 @@ class MainAcceptance(unittest.TestCase):
                 recovery.validate(Path('never-read'))
             guard.verify.assert_called_once_with(SOURCE, recovery.gh)
             original.assert_not_called()
+
+    def test_changes_during_main_gate_snapshot_are_rejected(self):
+        for mutation in ('main', 'new run', 'new attempt', 'gate failure'):
+            answers = self.answers()
+            if mutation == 'main': answers[7]['object']['sha'] = 'b' * 40
+            if mutation == 'new run': answers[5][0]['workflow_runs'][0]['id'] += 100
+            if mutation == 'new attempt': answers[6][0]['workflow_runs'][0]['run_attempt'] += 1
+            if mutation == 'gate failure': answers[6][0]['workflow_runs'][0]['conclusion'] = 'failure'
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                self.verify(answers)
+
+    def test_recorded_acceptance_requires_exact_historical_source_run_and_attempt(self):
+        original = self.answers()
+        record = {workflow: {'run': 100 + index, 'attempt': 2, 'source': SOURCE}
+                  for index, (workflow, _, _) in enumerate(acceptance.POLICIES)}
+        replies = [original[1][0]['workflow_runs'][0], original[2],
+                   original[3][0]['workflow_runs'][0], original[4]]
+        client = Mock(side_effect=copy.deepcopy(replies))
+        acceptance.verify_recorded(SOURCE, record, client)
+        self.assertTrue(all('/git/ref/' not in call.args[1] and '/workflows/' not in call.args[1]
+                            for call in client.call_args_list))
+        self.assertTrue(all('/attempts/2' in call.args[1] for call in client.call_args_list))
+        for change in ('source', 'attempt', 'run', 'failure', 'missing gate'):
+            changed, responses = copy.deepcopy(record), copy.deepcopy(replies)
+            if change == 'source': changed['homebrew.yml']['source'] = 'b' * 40
+            if change == 'attempt': changed['homebrew.yml']['attempt'] = 3
+            if change == 'run': changed['homebrew.yml']['run'] = 999
+            if change == 'failure': responses[0]['conclusion'] = 'failure'
+            if change == 'missing gate': del changed['macos.yml']
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                acceptance.verify_recorded(SOURCE, changed, Mock(side_effect=responses))
 
 
 if __name__ == '__main__':

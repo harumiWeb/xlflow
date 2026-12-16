@@ -336,9 +336,10 @@ func homebrewContract(w workflow) error {
 			Branches []string `yaml:"branches"`
 		}
 		node, ok := w.On[event]
-		if !ok || node.Decode(&trigger) != nil || !reflect.DeepEqual(trigger.Paths, []string{
-			"scripts/release/**", ".github/workflows/release.yml", ".github/workflows/homebrew.yml",
-		}) || (event == "push" && !reflect.DeepEqual(trigger.Branches, []string{"main"})) {
+		if !ok || node.Decode(&trigger) != nil ||
+			(event == "pull_request" && !reflect.DeepEqual(trigger.Paths, []string{
+				"scripts/release/**", ".github/workflows/release.yml", ".github/workflows/homebrew.yml",
+			})) || (event == "push" && (len(trigger.Paths) != 0 || !reflect.DeepEqual(trigger.Branches, []string{"main"}))) {
 			return fmt.Errorf("Homebrew planner/build inputs must still trigger PR/main: %s", event)
 		}
 	}
@@ -387,7 +388,7 @@ func TestHomebrewPlannedRoutesAndFailClosedAggregate(t *testing.T) {
 	if err := homebrewContract(readWorkflow(t, "homebrew")); err != nil {
 		t.Fatal(err)
 	}
-	for _, mutation := range []string{"no planner", "empty output", "different matrix", "skip candidate", "skip gate", "partial gate", "missing smoke", "conditional smoke", "missing outcomes"} {
+	for _, mutation := range []string{"no planner", "empty output", "different matrix", "skip candidate", "skip gate", "partial gate", "missing smoke", "conditional smoke", "missing outcomes", "filtered main"} {
 		t.Run(mutation, func(t *testing.T) {
 			w := readWorkflow(t, "homebrew")
 			plan, candidate, gate := w.Jobs["plan"], w.Jobs["candidate"], w.Jobs["gate"]
@@ -416,10 +417,89 @@ func TestHomebrewPlannedRoutesAndFailClosedAggregate(t *testing.T) {
 				}
 			case "missing outcomes":
 				gate.Steps[len(gate.Steps)-1].Env = nil
+			case "filtered main":
+				var trigger yaml.Node
+				if err := trigger.Encode(map[string]any{"branches": []string{"main"}, "paths": []string{"scripts/release/**"}}); err != nil {
+					t.Fatal(err)
+				}
+				w.On["push"] = trigger
 			}
 			w.Jobs["plan"], w.Jobs["candidate"], w.Jobs["gate"] = plan, candidate, gate
 			if homebrewContract(w) == nil {
 				t.Fatal("unsafe Homebrew route accepted")
+			}
+		})
+	}
+}
+
+func recoveryEffectContract(w workflow) error {
+	publish := w.Jobs["publish"]
+	if !reflect.DeepEqual(publish.Outputs, map[string]string{"publication": "${{ steps.publication.outputs.publication }}"}) {
+		return fmt.Errorf("successful publisher must pass its recorded identity/acceptance to downstream")
+	}
+	stage, check, sign, effect := -1, -1, -1, -1
+	for i, s := range publish.Steps {
+		if strings.HasSuffix(s.Run, " stage candidates") {
+			stage = i
+		}
+		if strings.HasSuffix(s.Run, " sign-check candidates") && s.If == "" {
+			check = i
+		}
+		if strings.HasPrefix(s.Uses, "actions/attest@") {
+			sign = i
+		}
+		if strings.HasSuffix(s.Run, " publish candidates") && s.ID == "publication" {
+			effect = i
+		}
+	}
+	if stage < 0 || check != stage+1 || sign != check+1 || effect != sign+1 {
+		return fmt.Errorf("staging must be followed by the immediate pre-sign guard, signing and verified publication")
+	}
+	found := false
+	for _, s := range w.Jobs["homebrew"].Steps {
+		if strings.HasSuffix(s.Run, " homebrew candidates") {
+			found = s.Env["RECOVERY_PUBLICATION"] == "${{ needs.publish.outputs.publication }}"
+		}
+	}
+	if !found {
+		return fmt.Errorf("downstream may only consume the successful original publisher output")
+	}
+	return nil
+}
+
+func TestRecoveryEffectGuardsAndRecordedDownstream(t *testing.T) {
+	if err := recoveryEffectContract(readWorkflow(t, "recover-v040-publication")); err != nil {
+		t.Fatal(err)
+	}
+	for _, mutation := range []string{"no signing guard", "late signing guard", "conditional guard", "no output", "manual record", "wrong publisher step"} {
+		t.Run(mutation, func(t *testing.T) {
+			w := readWorkflow(t, "recover-v040-publication")
+			publish, homebrew := w.Jobs["publish"], w.Jobs["homebrew"]
+			switch mutation {
+			case "no output":
+				publish.Outputs = nil
+			case "manual record":
+				homebrew.Steps[len(homebrew.Steps)-1].Env["RECOVERY_PUBLICATION"] = "${{ inputs.record }}"
+			default:
+				for i, s := range append([]step(nil), publish.Steps...) {
+					if strings.HasSuffix(s.Run, " sign-check candidates") {
+						switch mutation {
+						case "no signing guard":
+							publish.Steps[i].Run = "echo removed"
+						case "late signing guard":
+							publish.Steps[i], publish.Steps[i+1] = publish.Steps[i+1], publish.Steps[i]
+						case "conditional guard":
+							publish.Steps[i].If = "false"
+						}
+					}
+					if mutation == "wrong publisher step" && s.ID == "publication" {
+						publish.Steps[i].ID = "other"
+					}
+				}
+			}
+			w.Jobs["publish"], w.Jobs["homebrew"] = publish, homebrew
+			if recoveryEffectContract(w) == nil {
+				t.Fatal("unsafe effect/retry boundary accepted")
 			}
 		})
 	}

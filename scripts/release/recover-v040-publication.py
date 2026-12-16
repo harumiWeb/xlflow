@@ -130,10 +130,13 @@ def bind_archive(directory, artifact):
 
 
 def validate(directory, *, published=False):
+    publication = None
     if os.environ.get('GITHUB_ACTIONS') == 'true':
         context(os.environ)
-        gates = module('recovery_main_acceptance', 'main-acceptance.py')
-        print(json.dumps({'recovery_main_gates': gates.verify(os.environ['GITHUB_SHA'], gh)}))
+        if published:
+            publication = published_context(os.environ)
+        else:
+            recovery_main_gates()
     artifact = origin()
     bind_archive(directory, artifact)
     verify_native_copy(directory)
@@ -151,9 +154,65 @@ def validate(directory, *, published=False):
     release = gh('api', f'repos/{REPO}/releases/{RELEASE}')
     missing = validate_assets(release, assets, published=published)
     plan = {'source': SOURCE, 'run': RUN, 'attempt': ATTEMPT, 'artifact': artifact,
-            'release_id': RELEASE, 'assets': assets, 'missing': missing}
+            'release_id': RELEASE, 'assets': assets, 'missing': missing, 'publication': publication}
     (directory / 'publication-plan.json').write_text(json.dumps(plan, indent=2), encoding='utf-8')
     return plan, evidence
+
+
+def recovery_main_gates():
+    context(os.environ)
+    gates = module('recovery_main_acceptance', 'main-acceptance.py')
+    accepted = gates.verify(os.environ['GITHUB_SHA'], gh)
+    print(json.dumps({'recovery_main_gates': accepted}))
+    return accepted
+
+
+def publication_record(accepted, environ):
+    standard_predicate(environ)  # Require a complete genuine workflow context.
+    return {'source': environ['GITHUB_SHA'], 'run': int(environ['GITHUB_RUN_ID']),
+            'attempt': int(environ['GITHUB_RUN_ATTEMPT']), 'gates': accepted,
+            'release': RELEASE, 'tag': TAG, 'binary_source': SOURCE}
+
+
+def publication_environment(record, environ):
+    standard_predicate(environ)
+    require(set(record) == {'source', 'run', 'attempt', 'gates', 'release', 'tag', 'binary_source'} and
+            record['source'] == environ['GITHUB_SHA'] and
+            type(record['run']) is int and record['run'] == int(environ['GITHUB_RUN_ID']) and
+            type(record['attempt']) is int and 0 < record['attempt'] <= int(environ['GITHUB_RUN_ATTEMPT']) and
+            record['release'] == RELEASE and record['tag'] == TAG and record['binary_source'] == SOURCE,
+            'only the original successful publisher run/source may resume downstream')
+    return {**environ, 'GITHUB_RUN_ATTEMPT': str(record['attempt'])}
+
+
+def published_context(environ):
+    # GitHub supplies this successful publish-job output even on a failed-job
+    # rerun. It is not a manual input or a new publication authorization.
+    record = json.loads(environ.get('RECOVERY_PUBLICATION', 'null'))
+    require(isinstance(record, dict), 'successful original publication output required')
+    publication_environment(record, environ)
+    gates = module('recorded_main_acceptance', 'main-acceptance.py')
+    run = gh('api', f'repos/{REPO}/actions/runs/{record["run"]}/attempts/{record["attempt"]}')
+    require(run['id'] == record['run'] and run['run_attempt'] == record['attempt'] and
+            run['repository']['full_name'] == REPO and run['head_sha'] == record['source'] and
+            run['head_branch'] == 'main' and run['event'] == 'workflow_dispatch' and run['path'] == WORKFLOW,
+            'original recovery publisher identity differs')
+    pages = gh('api', f'repos/{REPO}/actions/runs/{record["run"]}/attempts/{record["attempt"]}/jobs?per_page=100',
+               '--paginate', '--slurp')
+    jobs = gates.inventory(pages, 'jobs')
+    require(len({job['id'] for job in jobs}) == len(jobs), 'duplicate recovery job inventory')
+    publishers = [job for job in jobs if job['name'] == 'publish']
+    require(len(publishers) == 1, 'successful original publisher job missing')
+    publisher = publishers[0]
+    steps = [step for step in publisher['steps'] if step['name'] ==
+             'Verify every subject\'s recovery identity and signed original origin, then publish']
+    require(publisher['run_id'] == record['run'] and publisher['head_sha'] == record['source'] and
+            publisher['status'] == 'completed' and publisher['conclusion'] == 'success' and
+            publisher.get('runner_id', 0) > 0 and len(steps) == 1 and
+            steps[0]['status'] == 'completed' and steps[0]['conclusion'] == 'success',
+            'original publication did not complete successfully; inspect public state individually')
+    gates.verify_recorded(record['source'], record['gates'], gh)
+    return record
 
 
 def canonical_json(value):
@@ -250,35 +309,49 @@ def verify_native_copy(directory):
         darwin.verify(copied, SOURCE, TAG, RUN, ATTEMPT)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('inspect', 'stage', 'publish', 'homebrew'))
-    parser.add_argument('directory', type=Path)
-    args = parser.parse_args()
-    if args.command != 'inspect':
+def execute(command, directory):
+    if command != 'inspect':
         context(os.environ)
-    plan, _ = validate(args.directory, published=args.command == 'homebrew')
-    if args.command == 'stage':
+    plan, _ = validate(directory, published=command == 'homebrew')
+    if command == 'stage':
         if plan['missing']:
+            recovery_main_gates()
             subprocess.run(['gh', 'release', 'upload', TAG, '--repo', REPO,
-                            *[str(args.directory / name) for name in plan['missing']]], check=True)
+                            *[str(directory / name) for name in plan['missing']]], check=True)
         require(not validate_assets(gh('api', f'repos/{REPO}/releases/{RELEASE}'), plan['assets']),
                 'draft still incomplete after missing-only uploads')
-    elif args.command == 'publish':
+    elif command == 'sign-check':
+        require(not plan['missing'], 'draft incomplete before signing')
+        recovery_main_gates()
+    elif command == 'publish':
         require(not plan['missing'], 'draft incomplete')
-        verify_attestations(args.directory, plan['assets'], os.environ)
+        verify_attestations(directory, plan['assets'], os.environ)
         require(not validate_assets(gh('api', f'repos/{REPO}/releases/{RELEASE}'), plan['assets']),
                 'draft assets changed after attestation verification')
         origin()
+        accepted = recovery_main_gates()
         subprocess.run(['gh', 'release', 'edit', TAG, '--repo', REPO, '--draft=false'], check=True)
         require(not validate_assets(gh('api', f'repos/{REPO}/releases/{RELEASE}'), plan['assets'], published=True),
                 'published asset read-back differs')
-    elif args.command == 'homebrew':
+        record = publication_record(accepted, os.environ)
+        with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8', newline='\n') as output:
+            output.write('publication=' + json.dumps(record, separators=(',', ':')) + '\n')
+    elif command == 'homebrew':
         require(not plan['missing'], 'public release incomplete')
+        signer = publication_environment(plan['publication'], os.environ)
+        verify_attestations(directory, plan['assets'], signer)
         homebrew = module('recovery_homebrew', 'homebrew.py')
-        homebrew.publish_verified_context(args.directory, TAG, SOURCE, RUN, ATTEMPT)
-    print(json.dumps({'command': args.command, 'release': RELEASE, 'missing': plan['missing'],
+        homebrew.publish_verified_context(directory, TAG, SOURCE, RUN, ATTEMPT)
+    print(json.dumps({'command': command, 'release': RELEASE, 'missing': plan['missing'],
                       'assets': len(plan['assets'])}, indent=2))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=('inspect', 'stage', 'sign-check', 'publish', 'homebrew'))
+    parser.add_argument('directory', type=Path)
+    args = parser.parse_args()
+    execute(args.command, args.directory)
 
 
 if __name__ == '__main__':

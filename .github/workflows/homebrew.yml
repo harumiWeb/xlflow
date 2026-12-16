@@ -8,10 +8,6 @@ on:
       - ".github/workflows/homebrew.yml"
   push:
     branches: [main]
-    paths:
-      - "scripts/release/**"
-      - ".github/workflows/release.yml"
-      - ".github/workflows/homebrew.yml"
 
 permissions:
   contents: read

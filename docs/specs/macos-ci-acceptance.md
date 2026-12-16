@@ -83,6 +83,11 @@ do not prove arm64 installation. The exact recovery signer merge commit must
 pass both native macOS and all three Homebrew hosts on main before recovery;
 `recovery.validate` checks those official run identities and executed results
 through the Actions API. Main capacity failure continues to stop publication.
+Homebrew runs on every main push to provide this exact-SHA prerequisite. The
+checker rereads main and current gate attempts; staging, signing and publication
+each recheck at their effect boundary. GitHub supplies no atomic transaction
+between those API reads and the effect, so a residual race remains explicitly
+outside the guarantee.
 See [Homebrew routing and trust boundary](./homebrew-release.md#candidate-ci-routing).
 
 Candidate build jobs have read-only repository permissions. `Release
@@ -165,7 +170,14 @@ Homebrew and Windows package recovery jobs depend on successful recovered
 publication and consume the original accepted artifacts/manifests. Homebrew's
 normal tag-push context remains mandatory on its normal entrypoint; the explicit
 recovery entrypoint validates its original run and actual manual recovery context
-without pretending the recovery event is a tag push. Retry a failed downstream
+without pretending the recovery event is a tag push. After public readback succeeds,
+the publisher emits its signer invocation and exact main acceptance IDs through
+a job output. A Homebrew-only rerun in that original recovery run checks the
+successful original publisher, recorded historical gates, public accepted bytes
+and all 12 original-invocation signatures, without requiring its source to remain
+current main. It cannot republish, and a new dispatch cannot adopt that receipt.
+Missing outputs or an unsuccessful publisher require individual inspection,
+especially if public edit may already have committed. Retry a failed downstream
 job separately after inspection; never rerun the original tag build/publisher to
 manufacture an attempt-2 candidate set. Do not execute recovery until its code,
 signer identity and workflow have passed review and merged to main.

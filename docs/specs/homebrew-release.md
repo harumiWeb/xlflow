@@ -37,7 +37,8 @@ closed PRs need explicit maintainer recovery. Publication is serialized per tap.
 
 ## Candidate CI routing
 
-The release-script path filter remains shared between PR and main pushes.
+PRs retain the release-script path filter; every main push runs candidate CI so
+each current main commit has a producer for the recovery acceptance prerequisite.
 `homebrew-ci.py` explicitly plans Intel macOS and Linux candidates for a PR merge
 ref, and native arm64 macOS, Intel macOS and Linux for a main push. Unknown
 events/refs fail rather than yielding an empty successful matrix. All planned
@@ -61,9 +62,34 @@ positive runner IDs, expected hosted labels and executed successful native,
 Homebrew smoke and aggregate steps. PR-only macOS jobs must remain unexecuted
 routing skips; required main jobs cannot skip. Missing, duplicated, foreign,
 incomplete or different-SHA inventories fail closed, including pagination gaps.
-An older success cannot hide a newer failure. This guard runs before inspecting
-or changing the original draft, and repeats on staging/publication/downstream
-validation. It grants no additional token permissions.
+An older success cannot hide a newer failure. The checker rereads the latest
+run identities/attempts and main after the job inventories, rejecting observed
+changes. This guard runs before inspecting the draft and again immediately
+before missing-only uploads, the attestation action and public-release edit.
+Separate API reads and the subsequent effect are not a GitHub transaction:
+main or acceptance can still change after the last response, including during
+the transition into the attestation action. These checks narrow that interval;
+they do not prove atomic authorization. No token permissions are added.
+
+After publication, a Homebrew retry consumes the successful original publisher's
+GitHub job output: signer source/run/attempt, release identity and accepted main
+run/attempt IDs. It verifies that original publisher job and step succeeded,
+revalidates those exact historical main-push gates, checks the public accepted
+assets and cryptographically verifies all 12 subjects against the original
+signer invocation. It does not require main to remain at that old signer commit.
+The output is delivered through the fixed `needs.publish.outputs.publication`
+dependency, not manual inputs or a new attestation claim. The existing signed
+origin record and the exact subject set are unchanged.
+
+Resume only the failed Homebrew job in the original recovery run after inspection;
+the successful dependency output and source are retained on that rerun. A new
+dispatch, different signer/run, missing output or unsuccessful publisher fails
+closed. This downstream-only path cannot upload, sign, edit or republish a release.
+The initial dispatch continues to require a draft and current-main acceptance.
+If public edit succeeded but readback or output delivery failed, inspect fresh
+release state and arrange individual recovery; no automatic republish or inferred
+successful receipt is allowed. Successful unit fixtures are not live proof of
+job-output delivery or downstream token authority.
 
 Main candidates are regression evidence for the recovery implementation; their
 embedded commit/date and archive hashes can differ from the original tag.

@@ -38,6 +38,8 @@ jobs:
   publish:
     needs: validate
     runs-on: ubuntu-latest
+    outputs:
+      publication: ${{ steps.publication.outputs.publication }}
     permissions:
       contents: write
       actions: read
@@ -60,6 +62,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release/recover-v040-publication.py stage candidates
+      - name: Recheck exact current main acceptance immediately before signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release/recover-v040-publication.py sign-check candidates
       # Let the pinned action generate its supported GitHub/OIDC provenance.
       # One statement jointly signs all 11 CORE files and the fixed origin
       # record. Its source/signer is this recovery workflow, not the binary tag.
@@ -67,6 +73,7 @@ jobs:
         with:
           subject-checksums: candidates/recovery-subjects.txt
       - name: Verify every subject's recovery identity and signed original origin, then publish
+        id: publication
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release/recover-v040-publication.py publish candidates
@@ -92,6 +99,7 @@ jobs:
       - name: Validate public accepted bytes and explicitly recovered original context before tap PR
         env:
           GH_TOKEN: ${{ github.token }}
+          RECOVERY_PUBLICATION: ${{ needs.publish.outputs.publication }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
         run: python3 scripts/release/recover-v040-publication.py homebrew candidates
 
