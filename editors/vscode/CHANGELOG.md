@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.15.0
+
+Use xlflow CLI v0.40.0 for the execution capabilities and platform behavior below.
+
+- CLI v0.40.0 adds binary Homebrew distribution for macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+. The initial tap formula is proposed only after stable release publication and checksum verification. CLI installation remains explicit and separate from the extension.
+
 - Update bundled semver to 7.8.6 and packaging tooling to vsce 4.1.1, removing the vulnerable css-what and semver 5 dependency chains. Building VSIX packages now requires Node.js 22 or later.
 
 - Update the Designer test dependency ws to 8.23.2 within jsdom's supported range to fix WebSocket denial-of-service vulnerabilities; ws is not included in the extension bundle.
