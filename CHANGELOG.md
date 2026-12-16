@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+## v0.40.0
+
 - Separate macOS PR validation (full Intel native acceptance plus Apple SDK arm64 cross-build without target execution) from main/daily/manual native acceptance on both architectures. Stage all platform release candidates before publication, verify native Darwin source/host/tested hashes, and publish the same accepted archive bytes with architecture-specific evidence.
 
 - Keep Designer native checkpoint Save consistent with edits accepted during storage I/O, without publishing source until an explicit Designer Save.

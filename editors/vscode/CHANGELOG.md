@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.15.0
+
+Use xlflow CLI v0.40.0 for the execution capabilities and platform behavior below.
+
 - Include Designer edits queued during native checkpoint Save before clearing the tab dirty marker. Generic Save still checkpoints only; explicit Designer Save publishes source even when the native tab is clean.
 
 - Keep automatic session refresh quiet and inactive during local Mac/Linux/WSL file workflows, including startup, configuration changes and file-operation completion. Preserve explicit live-operation warnings and Windows/opt-in session queries.
