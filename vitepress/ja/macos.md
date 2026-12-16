@@ -12,6 +12,8 @@ file バックエンドを使います。macOS 対応は未リリースです。
 マージ後に次を使います。
 
 ```sh
+brew tap harumiweb/xlflow
+brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 brew update && brew upgrade harumiweb/xlflow/xlflow
 ```

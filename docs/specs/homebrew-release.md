@@ -55,6 +55,13 @@ throwaway tap; it cannot claim a v0.40 public asset exists. The full formula req
 all three verified archives. The host-only candidate smoke validates the same
 generator/install/test logic for each native platform before release.
 
+Current Homebrew requires explicit trust before loading third-party formulae.
+Candidate smoke and tap CI use `brew trust --formula` for their single locally
+generated/copied formula, after Ruby syntax/style and before audit/install.
+They do not trust an entire tap or change trust for unrelated formulae. Trust
+failure stops the sequence. Users review the official formula before granting
+formula-scoped trust; see [Homebrew Tap Trust](https://docs.brew.sh/Tap-Trust).
+
 ## Authentication setup (required before first release)
 
 Use the same secret name as eitango, `HOMEBREW_TAP_GITHUB_TOKEN`, with a separate

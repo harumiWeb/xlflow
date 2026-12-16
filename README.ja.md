@@ -192,6 +192,8 @@ macOS 15 以降が必要です。最初の受け入れ済み stable v0.40.0 以�
 tap formula PR のマージ後、Homebrew で導入できます。
 
 ```sh
+brew tap harumiweb/xlflow
+brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 ```
 

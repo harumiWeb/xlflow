@@ -12,6 +12,8 @@ but the tap currently has no formula. After the first accepted stable v0.40.0-or
 release is public and its tap formula PR passes CI and is merged:
 
 ```sh
+brew tap harumiweb/xlflow
+brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 brew update && brew upgrade harumiweb/xlflow/xlflow
 ```

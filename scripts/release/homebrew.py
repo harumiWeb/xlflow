@@ -259,6 +259,7 @@ def smoke(directory, target, tag):
         path.write_text(formula(tag, hashes, directory=directory), encoding="utf-8")
         try:
             for command in (["ruby", "-c", str(path)], ["brew", "style", str(path)],
+                            ["brew", "trust", "--formula", f"{tap}/xlflow"],
                             ["brew", "audit", "--strict", f"{tap}/xlflow"],
                             ["brew", "install", "--build-from-source", f"{tap}/xlflow"],
                             ["brew", "test", f"{tap}/xlflow"]):

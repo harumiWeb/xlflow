@@ -205,6 +205,8 @@ Requires macOS 15+. Homebrew installation starts after the first accepted stable
 v0.40.0-or-newer release and its tap formula PR are published and merged:
 
 ```sh
+brew tap harumiweb/xlflow
+brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 ```
 

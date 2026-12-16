@@ -11,7 +11,11 @@ without a formula. **Homebrew installation is not available yet.** After the
 first accepted stable v0.40.0-or-newer GitHub Release is public and its generated
 tap formula PR passes CI and is merged, use:
 
+Review the tap's `Formula/xlflow.rb` before granting formula-scoped trust. This allows Homebrew to load that executable Ruby formula; it does not trust every formula or command in the tap. See [Homebrew Tap Trust](https://docs.brew.sh/Tap-Trust).
+
 ```sh
+brew tap harumiweb/xlflow
+brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 xlflow version
 ```

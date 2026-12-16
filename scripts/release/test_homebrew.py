@@ -205,6 +205,35 @@ class HomebrewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 brew.tag_commit("v0.40.0")
 
+    def test_candidate_trust_is_formula_only_and_failure_stops_install(self):
+        self.fixture()
+        tap_path = self.directory / "tap"
+        (tap_path / "Formula").mkdir(parents=True)
+        installed = self.directory / "prefix/bin/xlflow"
+        installed.parent.mkdir(parents=True)
+        installed.write_bytes(brew.inspect_archive(self.directory / "xlflow_linux_x86_64.tar.gz", "linux_x86_64"))
+        for fail_trust in (False, True):
+            with mock.patch.object(brew.subprocess, "check_output", side_effect=[str(tap_path), str(installed.parent.parent)]), \
+                    mock.patch.object(brew.subprocess, "run") as run:
+                def execute(command, **kwargs):
+                    if fail_trust and command[:2] == ["brew", "trust"]:
+                        raise brew.subprocess.CalledProcessError(1, command)
+                run.side_effect = execute
+                if fail_trust:
+                    with self.assertRaises(brew.subprocess.CalledProcessError):
+                        brew.smoke(self.directory, "linux_x86_64", "v0.40.0")
+                else:
+                    brew.smoke(self.directory, "linux_x86_64", "v0.40.0")
+                commands = [call.args[0] for call in run.call_args_list]
+                trust = ["brew", "trust", "--formula", "harumiweb/xlflow-candidate/xlflow"]
+                self.assertIn(trust, commands)
+                self.assertEqual([command for command in commands if command[:2] == ["brew", "trust"]], [trust])
+                installs = [command for command in commands if command[:2] == ["brew", "install"]]
+                if fail_trust:
+                    self.assertFalse(installs)
+                else:
+                    self.assertLess(commands.index(trust), commands.index(installs[0]))
+
 
 if __name__ == "__main__":
     unittest.main()
