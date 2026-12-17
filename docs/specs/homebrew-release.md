@@ -35,6 +35,70 @@ no-op only when the entire formula matches; same-version mutations and downgrade
 fail. Existing version branches must contain exactly the expected formula, and
 closed PRs need explicit maintainer recovery. Publication is serialized per tap.
 
+## Candidate CI routing
+
+PRs retain the release-script path filter; every main push runs candidate CI so
+each current main commit has a producer for the recovery acceptance prerequisite.
+`homebrew-ci.py` explicitly plans Intel macOS and Linux candidates for a PR merge
+ref, and native arm64 macOS, Intel macOS and Linux for a main push. Unknown
+events/refs fail rather than yielding an empty successful matrix. All planned
+candidates retain the same build, Ruby/style/trust/audit/install/test, exact-byte
+and saved-file checks. An always-evaluated `Homebrew candidate gate` requires the
+exact plan plus successful planner and matrix results; failed, cancelled,
+skipped, unknown or empty plans cannot pass.
+
+The ordinary macOS PR gate still executes Intel and cross-builds arm64 without
+executing it. Thus an arm64 Homebrew installation regression can reach main;
+main must execute all three Homebrew hosts and both native macOS suites before
+release recovery can continue. Capacity failure on main remains a publication
+blocker, not successful acceptance. PR arm64 capacity cancellations from the
+previous routing remain failures in history; they are never rewritten as passed.
+
+For the explicit v0.40.0 recovery, `recovery.validate` uses `actions: read` to
+require current main equals the actual recovery signer SHA and inspect the
+newest official main-push runs of `homebrew.yml` and `macos.yml` at that exact
+SHA. It requires completed successful workflows, exact required job sets,
+positive runner IDs, expected hosted labels and executed successful native,
+Homebrew smoke and aggregate steps. PR-only macOS jobs must remain unexecuted
+routing skips; required main jobs cannot skip. Missing, duplicated, foreign,
+incomplete or different-SHA inventories fail closed, including pagination gaps.
+An older success cannot hide a newer failure. The checker rereads the latest
+run identities/attempts and main after the job inventories, rejecting observed
+changes. This guard runs before inspecting the draft and again immediately
+before missing-only uploads, the attestation action and public-release edit.
+Separate API reads and the subsequent effect are not a GitHub transaction:
+main or acceptance can still change after the last response, including during
+the transition into the attestation action. These checks narrow that interval;
+they do not prove atomic authorization. No token permissions are added.
+
+After publication, a Homebrew retry consumes the successful original publisher's
+GitHub job output: signer source/run/attempt, release identity and accepted main
+run/attempt IDs. It verifies that original publisher job and step succeeded,
+revalidates those exact historical main-push gates, checks the public accepted
+assets and cryptographically verifies all 12 subjects against the original
+signer invocation. It does not require main to remain at that old signer commit.
+The output is delivered through the fixed `needs.publish.outputs.publication`
+dependency, not manual inputs or a new attestation claim. The existing signed
+origin record and the exact subject set are unchanged.
+
+Resume only the failed Homebrew job in the original recovery run after inspection;
+the successful dependency output and source are retained on that rerun. A new
+dispatch, different signer/run, missing output or unsuccessful publisher fails
+closed. This downstream-only path cannot upload, sign, edit or republish a release.
+The initial dispatch continues to require a draft and current-main acceptance.
+If public edit succeeded but readback or output delivery failed, inspect fresh
+release state and arrange individual recovery; no automatic republish or inferred
+successful receipt is allowed. Successful unit fixtures are not live proof of
+job-output delivery or downstream token authority.
+
+Main candidates are regression evidence for the recovery implementation; their
+embedded commit/date and archive hashes can differ from the original tag.
+They never replace the sealed, already accepted original release candidates.
+The release workflow itself retains both native Homebrew installations on the
+exact bytes subsequently accepted and published. Local read-only `inspect`
+outside Actions remains diagnostic and does not establish main acceptance or
+authorize staging/publication.
+
 ## Supported runtime
 
 - macOS 15+ arm64 and x86_64 using the accepted native CGO archives. The binaries

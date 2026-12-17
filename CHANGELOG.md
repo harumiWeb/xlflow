@@ -4,6 +4,12 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Allow an original recovery run's Homebrew-only retry after main advances by verifying its successful publisher, recorded acceptance and original signed public bytes. Recheck acceptance immediately before staging, signing and publication, and produce Homebrew candidates on every main push; separate API reads still cannot provide atomic authorization.
+
+- Align Homebrew candidate CI with the macOS PR/main boundary: PRs test Intel macOS and Linux; main retains both native Mac architectures and Linux. Require successful exact-main native and Homebrew runs through the Actions API before v0.40.0 recovery can stage, sign or publish original accepted bytes.
+
+- Use automatic GitHub workflow provenance for v0.40.0 recovery, binding its actual recovery signer to all original release subjects and a fixed original-source record in one attestation before publication.
+
 - Scope the v0.40.0 recovery inspector's draft-read permission to its own job, retaining read-only defaults and downstream jobs.
 
 - Preserve zero-byte Darwin evidence logs in a deterministic evidence archive during release upload. Add an explicit, original-artifact-bound recovery path for the v0.40.0 draft publication failure, with missing-only uploads and separately identified recovery attestations before publication.

@@ -75,6 +75,21 @@ them as executed tests.
 
 ## Publication and recovery
 
+Homebrew candidate CI follows the same pre-merge/post-merge native boundary:
+PRs install/test Intel macOS and Linux candidates, while main pushes require
+native arm64 macOS, Intel macOS and Linux. The separate macOS PR Intel/cross-build
+and main/release both-native contracts above remain unchanged. PR cross-builds
+do not prove arm64 installation. The exact recovery signer merge commit must
+pass both native macOS and all three Homebrew hosts on main before recovery;
+`recovery.validate` checks those official run identities and executed results
+through the Actions API. Main capacity failure continues to stop publication.
+Homebrew runs on every main push to provide this exact-SHA prerequisite. The
+checker rereads main and current gate attempts; staging, signing and publication
+each recheck at their effect boundary. GitHub supplies no atomic transaction
+between those API reads and the effect, so a residual race remains explicitly
+outside the guarantee.
+See [Homebrew routing and trust boundary](./homebrew-release.md#candidate-ci-routing).
+
 Candidate build jobs have read-only repository permissions. `Release
 acceptance` always evaluates all three platform job results, resolves the tag
 to the expected checkout commit and verifies both Darwin candidate manifests
@@ -110,13 +125,33 @@ successful build/acceptance jobs, validates the sealed artifact ZIP digest and
 every downloaded file, verifies native source and checksums, and accepts existing
 draft assets only when names, sizes and SHA256 match. It never deletes, clobbers,
 rebuilds or moves a tag. It uploads only missing assets, then obtains genuine
-Actions attestations with a recovery-specific SLSA predicate naming the original
-tag/source/run/attempt/artifact digest. The signing certificate identifies the
-reviewed main recovery workflow, not the failed tag workflow; consumers must
-verify that recovery identity explicitly rather than claim original-workflow
-provenance. Every original archive/checksum/SBOM subject is cryptographically
-verified against that identity and exact recovery predicate before public state
-changes. A public release or conflicting asset stops the publication branch.
+Actions attestations using the pinned action's automatic GitHub workflow SLSA
+provenance. Run 49839450181 fixed the draft GET authorization but GitHub rejected
+the earlier custom SLSA build type at attestation storage; publication did not
+run. General custom-predicate support does not imply arbitrary SLSA build types
+are accepted. Never relabel a hand-written original-tag predicate as standard
+GitHub provenance to bypass this restriction.
+
+The standard predicate and signing certificate identify the actual reviewed
+main recovery workflow, its current commit and manual invocation, not the
+failed tag workflow. Recovery verifies and publishes original accepted bytes;
+it does not claim to have built them. A canonical `recovery-origin.json` records
+the original annotated tag, raw source commit/tree/ordered parents, sealed
+run/attempt/artifact ID and ZIP digest, release ID, and all 26 accepted asset
+sizes/hashes. This stable record excludes the current recovery invocation so
+later reviewed recovery runs need not overwrite it. It is the only additional
+release asset (27 total); existing asset bytes are unchanged.
+
+One attestation signs all 11 original archive/checksum/SBOM subjects plus that
+origin record together. Before publication, all 12 local files must individually
+pass `gh attestation verify` against the recovery signer workflow, current
+signer/source commit, main ref, hosted runner and SLSA type. Each verified
+statement must have exactly the complete expected subject name/hash set and
+the full pinned action's automatic predicate, including repository, workflow,
+event, repository/owner IDs, source commit, builder and invocation. Independent
+original-input validation derives the origin-record hash; a substituted record
+cannot satisfy the atomic signed subject set. A public release, conflicting
+asset, different signer, predicate or origin hash stops publication.
 
 The recovery inspector performs read-only operations, but reading an unpublished
 draft requires a push-capable repository principal. Its job alone therefore grants
@@ -126,14 +161,23 @@ jobs remain read-only, and the inspector has no signing permissions. Recovery ru
 sealed/native inputs but received HTTP 403 at the draft release GET. The earlier
 39 synthetic tests and owner-authenticated local inspection did not exercise that
 live integration-token permission boundary. Workflow permission regression checks
-protect the grant and its scope; actual GitHub authorization still requires the
-next reviewed Actions execution, not a claim based on local tests alone.
+protect the grant and its scope. Run 49839450181 subsequently demonstrated the
+draft-read permission live; that success does not establish attestation storage
+or public-release authorization. The earlier 39 synthetic tests did not cover
+either live provider boundary.
 
 Homebrew and Windows package recovery jobs depend on successful recovered
 publication and consume the original accepted artifacts/manifests. Homebrew's
 normal tag-push context remains mandatory on its normal entrypoint; the explicit
 recovery entrypoint validates its original run and actual manual recovery context
-without pretending the recovery event is a tag push. Retry a failed downstream
+without pretending the recovery event is a tag push. After public readback succeeds,
+the publisher emits its signer invocation and exact main acceptance IDs through
+a job output. A Homebrew-only rerun in that original recovery run checks the
+successful original publisher, recorded historical gates, public accepted bytes
+and all 12 original-invocation signatures, without requiring its source to remain
+current main. It cannot republish, and a new dispatch cannot adopt that receipt.
+Missing outputs or an unsuccessful publisher require individual inspection,
+especially if public edit may already have committed. Retry a failed downstream
 job separately after inspection; never rerun the original tag build/publisher to
 manufacture an attempt-2 candidate set. Do not execute recovery until its code,
 signer identity and workflow have passed review and merged to main.

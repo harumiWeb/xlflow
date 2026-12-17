@@ -8,29 +8,31 @@ on:
       - ".github/workflows/homebrew.yml"
   push:
     branches: [main]
-    paths:
-      - "scripts/release/**"
-      - ".github/workflows/release.yml"
-      - ".github/workflows/homebrew.yml"
 
 permissions:
   contents: read
 
 jobs:
+  plan:
+    name: Homebrew plan
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.route.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Select exact PR or main targets
+        id: route
+        run: python3 scripts/release/homebrew-ci.py plan
   candidate:
+    needs: plan
     name: Homebrew candidate (${{ matrix.target }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            target: darwin_arm64
-          - runner: macos-15-intel
-            target: darwin_x86_64
-          - runner: ubuntu-24.04
-            target: linux_x86_64
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_FROM_API: "1"
@@ -64,3 +66,17 @@ jobs:
         with:
           name: homebrew-candidate-${{ matrix.target }}-${{ github.sha }}-${{ github.run_attempt }}
           path: dist/
+  gate:
+    name: Homebrew candidate gate
+    if: always()
+    needs: [plan, candidate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Require the exact planned candidate route
+        env:
+          HOMEBREW_MATRIX: ${{ needs.plan.outputs.matrix }}
+          GATE_NEEDS: ${{ toJSON(needs) }}
+        run: python3 scripts/release/homebrew-ci.py gate
