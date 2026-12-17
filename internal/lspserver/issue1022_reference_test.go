@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -26,7 +27,7 @@ Public Sub Example()
     Dim x As Variant
     x = fmShowDropButtonAlways
     x = UndefinedConstXYZ
-    Debug.Print AlsoUndefined
+    Debug.Print "日本語", AlsoUndefined
     y = 1
 End Sub
 `
@@ -77,6 +78,12 @@ End Sub
 						count++
 						if d.Severity == nil || *d.Severity != protocol.DiagnosticSeverityError {
 							t.Fatalf("non-error VB029=%+v", d)
+						}
+						if strings.Contains(d.Message, "Variable AlsoUndefined ") {
+							wantStart := len([]rune("    Debug.Print \"日本語\", "))
+							if d.Range.Start.Line != 6 || d.Range.Start.Character != uint32(wantStart) || d.Range.End.Character != uint32(wantStart+len("AlsoUndefined")) {
+								t.Fatalf("Unicode range drift: %+v", d)
+							}
 						}
 					}
 				}

@@ -29,3 +29,8 @@ update added only the analyze counterpart of the existing lint VB029 at
 base/head comparisons completed all eight analyzer modes (one sample each)
 and six LSP cases (three samples each). Timing/allocations are evidence for the
 recorded measurement SHAs, not a no-regression verdict for later corrections.
+
+Final range audit reproduced a VB029 analyze UTF-16/CLI byte-column mismatch
+after Japanese text. VB029 now keeps byte columns in lint/analyze and uses the
+existing UTF-16 conversion in editor adapters. CLI multiline/Unicode token
+checks and production LSP range checks protect both projections.

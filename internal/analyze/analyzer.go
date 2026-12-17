@@ -1766,6 +1766,16 @@ func (a Analyzer) compileEquivalentFindingsContext(ctx context.Context, file par
 		finding.EndLine = diagnostic.Range.End.Line + 1
 		finding.EndColumn = diagnostic.Range.End.Character + 1
 		if hasRuleSurface(metadata, staticrules.SurfaceAnalyze) {
+			if diagnostic.Code == "VB029" {
+				// CLI VB029 uses one-based UTF-8 byte columns. The shared
+				// compile-equivalent projection supplied UTF-16 positions.
+				if line >= 1 && line <= len(file.Lines) {
+					finding.Column = intel.ByteColumnForUTF16Character(file.Lines[line-1], diagnostic.Range.Start.Character)
+				}
+				if finding.EndLine >= 1 && finding.EndLine <= len(file.Lines) {
+					finding.EndColumn = intel.ByteColumnForUTF16Character(file.Lines[finding.EndLine-1], diagnostic.Range.End.Character)
+				}
+			}
 			out = append(out, finding)
 		}
 		if metadata.Family == staticrules.FamilyLint && metadata.CompileEquivalent && metadata.PreflightBlocking {

@@ -54,6 +54,9 @@ project completeness. A symbol-only snapshot callback cannot attest that
 completeness; new negative reads wait for the canonical complete resolver used
 by project-aware Full diagnostics. A plain external resolver miss remains
 incomplete; only its explicit `undeclared` result can produce VB029.
+VB029 CLI lint/analyze columns are one-based UTF-8 byte columns. Editor
+diagnostics use UTF-16 offsets; the analyze-to-editor adapter converts VB029
+byte ranges exactly once, including Unicode prefixes and multiline reads.
 
 Tests use clearly synthetic exhaustive namespaces to exercise confirmed
 negative results. They do not establish that the real Office exporter or

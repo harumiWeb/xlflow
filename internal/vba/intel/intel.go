@@ -510,8 +510,8 @@ func (a Analyzer) diagnosticsFullContext(ctx context.Context, doc Document) []Di
 			for _, finding := range findings {
 				diagnosticRange := issueRange(doc.Source, finding.Line, finding.Column)
 				if finding.EndLine > 0 {
-					if finding.Code == "VBA283" {
-						// VBA283 ranges come from AST byte columns; map them to LSP's
+					if finding.Code == "VBA283" || finding.Code == "VB029" {
+						// These ranges use AST byte columns; map them to LSP's
 						// UTF-16 positions using the document source.
 						diagnosticRange = issueRangeWithEnd(doc.Source, finding.Line, finding.Column, finding.EndLine, finding.EndColumn)
 					} else {
@@ -7128,6 +7128,12 @@ func rawLineBounds(source string, lineStart int) (lineEnd, nextLineStart int) {
 		}
 	}
 	return len(source), len(source)
+}
+
+// ByteColumnForUTF16Character maps a zero-based editor character offset to a
+// one-based UTF-8 byte column using the same conversion as source edits.
+func ByteColumnForUTF16Character(line string, character int) int {
+	return byteIndexForUTF16(line, character) + 1
 }
 
 func byteIndexForUTF16(s string, character int) int {

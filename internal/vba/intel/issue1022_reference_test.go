@@ -6,8 +6,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	"github.com/harumiWeb/xlflow/internal/testsupport/refmetadata"
+	"github.com/harumiWeb/xlflow/internal/vba/ast"
+	vbacfg "github.com/harumiWeb/xlflow/internal/vba/cfg"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 )
 
@@ -45,6 +48,22 @@ End Sub
 				t.Fatalf("severity=%+v", d)
 			}
 		}
+	}
+}
+
+func TestIssue1022AnalyzerByteRangeProjectsToUTF16(t *testing.T) {
+	a := newTestAnalyzer(t)
+	a.SourceOnly = true
+	line := "    Debug.Print \"日本語\", 未宣言"
+	start := strings.Index(line, "未宣言")
+	a.RealtimeFindingsFunc = func(context.Context, string, config.Config, *ast.ParsedDocument, procedureir.DocumentIR, vbacfg.Document) ([]RealtimeFinding, error) {
+		return []RealtimeFinding{{Code: "VB029", Severity: "error", Line: 3, Column: start + 1, EndLine: 3, EndColumn: start + len("未宣言") + 1, Message: "range control"}}, nil
+	}
+	doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: "Option Explicit\nPublic Sub Example()\n" + line + "\nEnd Sub\n"}
+	got := diagnosticsByCode(a.Diagnostics(doc), "VB029")
+	want := Range{Start: Position{Line: 2, Character: utf16Len(line[:start])}, End: Position{Line: 2, Character: utf16Len(line[:start+len("未宣言")])}}
+	if len(got) != 1 || got[0].Range != want {
+		t.Fatalf("range=%+v want=%+v", got, want)
 	}
 }
 
