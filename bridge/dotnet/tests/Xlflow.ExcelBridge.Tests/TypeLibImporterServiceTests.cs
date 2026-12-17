@@ -5,6 +5,23 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class TypeLibImporterServiceTests
 {
     [Fact]
+    public void IncompatibleCallerCannotDeleteExistingPublication()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-revision-control-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var output = Path.Combine(directory, "existing.generated.json");
+        try
+        {
+            File.WriteAllText(output, "old-publication");
+            var response = new TypeLibImporterService().Execute(new Xlflow.ExcelBridge.Contract.BridgeRequest { Command = "type-db-import" },
+                new TypeDbImportArguments(directory, "old", 4, "excel"), CancellationToken.None);
+            Assert.Equal("type_db_import_failed", response.Error?.Code);
+            Assert.Equal("old-publication", File.ReadAllText(output));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
     public void ResolveLibrariesIncludesOutlookTypeLib()
     {
         var resolved = TypeLibImporterService.ResolveLibraries("outlook");
@@ -48,7 +65,7 @@ public sealed class TypeLibImporterServiceTests
         var byOutput = resolved.Targets.ToDictionary(target => target.Output, StringComparer.OrdinalIgnoreCase);
 
         Assert.True(resolved.BestEffort);
-        Assert.Equal(16, resolved.Targets.Count);
+        Assert.Equal(18, resolved.Targets.Count);
         Assert.Equal(
             ["{4AC9E1DA-5BAD-4AC7-86E3-24F4CDCECA28}", "{00025E01-0000-0000-C000-000000000046}"],
             byOutput["dao.generated.json"].LibIDs);

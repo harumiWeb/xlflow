@@ -25,7 +25,8 @@ public sealed class TypeDbImportCommand : ICommandHandler
             OutputDir: BridgePayload.GetString(request.Payload, "OutputDir") ?? "",
             GeneratorVersion: BridgePayload.GetString(request.Payload, "GeneratorVersion") ?? "dev",
             CatalogRevision: BridgePayload.GetInt(request.Payload, "CatalogRevision"),
-            Libraries: BridgePayload.GetString(request.Payload, "Libraries") ?? "excel");
+            Libraries: BridgePayload.GetString(request.Payload, "Libraries") ?? "excel",
+            ReferenceWorkbook: BridgePayload.GetString(request.Payload, "ReferenceWorkbook") ?? "");
         return _service.Execute(request, args, cancellationToken);
     }
 }

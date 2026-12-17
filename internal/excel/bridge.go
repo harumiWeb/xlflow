@@ -500,11 +500,12 @@ type DoctorOptions struct {
 }
 
 type TypeDBImportOptions struct {
-	OutputDir        string
-	GeneratorVersion string
-	CatalogRevision  int
-	Libraries        []string
-	Keepalive        CommandOptions
+	ReferenceWorkbook string
+	OutputDir         string
+	GeneratorVersion  string
+	CatalogRevision   int
+	Libraries         []string
+	Keepalive         CommandOptions
 }
 
 func (r Runner) Doctor(cfg config.Config, opts ...CommandOptions) (output.Envelope, int, error) {
@@ -531,12 +532,16 @@ func (r Runner) TypeDBImport(opts TypeDBImportOptions) (output.Envelope, int, er
 	if len(libraries) == 0 {
 		libraries = []string{"excel"}
 	}
-	return r.run("type-db-import", map[string]string{
+	args := map[string]string{
 		"OutputDir":        opts.OutputDir,
 		"GeneratorVersion": opts.GeneratorVersion,
 		"CatalogRevision":  strconv.Itoa(opts.CatalogRevision),
 		"Libraries":        strings.Join(libraries, ","),
-	}, opts.Keepalive)
+	}
+	if opts.ReferenceWorkbook != "" {
+		args["ReferenceWorkbook"] = workbookPath(r.RootDir, opts.ReferenceWorkbook)
+	}
+	return r.run("type-db-import", args, opts.Keepalive)
 }
 
 func (r Runner) New(workbook string, opts ...CommandOptions) (output.Envelope, int, error) {

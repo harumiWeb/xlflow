@@ -1536,6 +1536,13 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## Private Windows generation and Linux carry-in
+
+- [x] Audit real reference/TypeLib completeness gaps, coordinate COM exclusivity and share a versioned guard-only superset contract with the consumer.
+- [x] Implement bounded reference-workbook inventory capture, exact local import and value-name closure guards; keep unsupported/broken/incomplete cases fail-open and curated catalogs partial.
+- [ ] Verify synthetic format/coverage compatibility, actual private Windows output and identical-byte Linux consumption, sequential oracle controls and focused cases; retain private metadata outside Git and publication artifacts.
+- [ ] Push reviewable source changes, validate PR body/read-back and reviews/checks, and report exact hashes, acceptance evidence and remaining limits separately.
+
 ## PR #1037 owner-approved additional correction 1
 
 - [x] Verify review 6393116461 and reproduce missing-then-published manifest selection/completeness disagreement with a deterministic observation control.

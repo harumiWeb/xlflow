@@ -35,9 +35,11 @@ type ReferenceInventory struct {
 // NamespaceCoverage is a producer assertion about one exact library/version
 // output. Evidence names the audited extraction contract; SHA256 binds it to the
 // output bytes. Legacy importers emit neither and cannot prove namespace absence.
-// Values includes ALL accessible global constants, functions and properties,
-// including inherited/app-object globals; enum constants alone are insufficient.
+// Without a contract, Values asserts ALL accessible global names. The explicit
+// superset contract instead protects every possible value name with guards;
+// misses outside that set can prove absence, but guard hits stay incomplete.
 type NamespaceCoverage struct {
+	Contract string `json:"contract,omitempty"`
 	Types    bool   `json:"types"`
 	Values   bool   `json:"values"`
 	Evidence string `json:"evidence"`
@@ -74,6 +76,7 @@ type Resolution struct {
 // no I/O, no catalog scans and no COM/network calls. It resolves external symbols
 // only; the caller owns shadowing and project binding before consulting it.
 type SymbolResolver struct {
+	valueGuards       map[string]bool
 	types             map[string]Resolution
 	values            map[string]Resolution
 	namespaces        map[string]Resolution
@@ -120,6 +123,9 @@ func (r *SymbolResolver) Resolve(name string, kind SymbolKind) Resolution {
 		if result, ok := r.types[key]; ok {
 			return cloneResolution(result)
 		}
+	}
+	if kind != SymbolType && r.valueGuards[key] {
+		return Resolution{State: Incomplete, Reason: "name is protected by the TypeLib value-name superset; no positive declaration was exported"}
 	}
 	complete := r.inventoryComplete
 	coverage := NamespaceCoverage{Types: r.typesComplete, Values: r.valuesComplete}
@@ -174,7 +180,8 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 	}
 	result := LoadResult{DB: vbadb.New(), GeneratedDir: resolved}
 	r := &SymbolResolver{
-		types: map[string]Resolution{}, values: map[string]Resolution{}, namespaces: map[string]Resolution{},
+		valueGuards: map[string]bool{},
+		types:       map[string]Resolution{}, values: map[string]Resolution{}, namespaces: map[string]Resolution{},
 		qualifiedCoverage: map[string]NamespaceCoverage{}, inventoryComplete: inventory.Complete,
 		typesComplete: inventory.Complete && len(inventory.References) > 0, valuesComplete: inventory.Complete && len(inventory.References) > 0,
 	}
@@ -232,16 +239,20 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 					result.Warnings = append(result.Warnings, "generated type database could not be loaded: "+err.Error())
 					break
 				}
+				generated = generated.LibraryOutput(ref.Name)
 				// Replace matching entries while retaining portable positives omitted
 				// by older exporters. A complete namespace assertion cannot be mixed
 				// with portable additions, so explicit covered outputs stand alone.
-				if c := entry.NamespaceCoverage; c != nil && strings.TrimSpace(c.Evidence) != "" && strings.EqualFold(c.SHA256, hex.EncodeToString(digest[:])) {
+				if c := entry.NamespaceCoverage; c != nil && (c.Contract == "" || (c.Contract == "typelib-value-name-superset-v1" && generated.GeneratedSchema == 2 && len(generated.ValueNameGuards) > 0)) && strings.TrimSpace(c.Evidence) != "" && strings.EqualFold(c.SHA256, hex.EncodeToString(digest[:])) {
 					coverage = *c
-					if c.Types || c.Values {
+					if c.Contract == "typelib-value-name-superset-v1" {
+						coverage.Types = false // This extraction contract never proves type coverage.
+					}
+					if (c.Types || c.Values) && c.Contract != "typelib-value-name-superset-v1" {
 						library = vbadb.New()
 					}
 				}
-				library.Merge(generated.LibraryOutput(ref.Name))
+				library.Merge(generated)
 				identity.Write(body)
 				meta, _ := json.Marshal(entry)
 				identity.Write(meta)
@@ -255,7 +266,7 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 			result.Warnings = append(result.Warnings, fmt.Sprintf("reference %s %d.%d has no applicable metadata; resolution is incomplete", ref.Name, ref.Major, ref.Minor))
 		}
 		if !coverage.Types || !coverage.Values {
-			result.Warnings = append(result.Warnings, fmt.Sprintf("reference %s namespace coverage is partial; lookup misses are not proof of undeclared identifiers", ref.Name))
+			result.Warnings = append(result.Warnings, fmt.Sprintf("reference %s namespace coverage is partial (types=%t, values=%t); only covered namespace misses outside name guards can prove absence", ref.Name, coverage.Types, coverage.Values))
 		}
 		r.typesComplete = r.typesComplete && coverage.Types
 		r.valuesComplete = r.valuesComplete && coverage.Values
@@ -338,6 +349,11 @@ func isGenerationOutput(path string) bool {
 }
 
 func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
+	for _, guard := range db.ValueNameGuards {
+		key := strings.ToLower(strings.TrimSpace(guard.Name))
+		r.valueGuards[key] = true
+		r.valueGuards[strings.ToLower(library)+"."+key] = true
+	}
 	put := func(index map[string]Resolution, name string, resolution Resolution) {
 		key := strings.ToLower(strings.TrimSpace(name))
 		if key == "" {

@@ -287,6 +287,11 @@ func TestRootCommandIncludesTypeDBCommands(t *testing.T) {
 		if cmd == nil || cmd.Name() != args[len(args)-1] {
 			t.Fatalf("Find(%v) = %#v", args, cmd)
 		}
+		if cmd.Name() == "init" || cmd.Name() == "refresh" {
+			if flag := cmd.Flags().Lookup("reference-workbook"); flag == nil || flag.DefValue != "" {
+				t.Fatalf("%s must expose an opt-in reference workbook", cmd.Name())
+			}
+		}
 	}
 }
 

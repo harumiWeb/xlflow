@@ -117,11 +117,65 @@ accessible type names; `values` means every accessible global constant,
 function and property, including global modules, inherited/app-object globals,
 aliases and relevant visibility. The digest binds the assertion to bytes;
 neither the digest nor nonempty evidence independently certifies the assertion.
-Legacy importers do not emit this assertion. Missing evidence leaves coverage
+Pre-revision-5 importers do not emit this assertion. Missing evidence leaves coverage
 partial. An explicitly supplied digest that does not match the output rejects
 that generated output entirely, including positive declarations. When an assertion covers either namespace, the local
 output stands alone rather than silently mixing portable additions into its
-asserted name set.
+asserted name set. The revision-5 superset contract below is different: it
+protects possible names independently of positive declarations, so compatible
+curated positives can remain without weakening its negative proof.
+
+### Local value-name superset contract (catalog revision 5)
+
+`typelib-value-name-superset-v1` covers **value misses outside a conservative
+name superset**, not exhaustive positive declarations. Outputs use a version-2
+envelope: `{"schema_version":2,"symbols":{"types":[],"constants":[],
+"global_values":{},"value_name_guards":[{"name":"PossibleName","library":"Library"}]},
+"audit":{...}}`. `namespace_coverage.contract` must be recognized, the envelope
+must be version 2 with guards, and evidence/digest must match before coverage is
+accepted. Unknown envelopes/contracts fail open. The flat schema remains valid
+for curated and legacy positive metadata. Manifest schema stays 1; catalog
+revision becomes 5. Old readers reject the revision; without a manifest they
+ignore generation files, and even a raw envelope does not expose guarded
+declarations to old flat-schema readers. Never rewrite the revision to bypass
+compatibility checks.
+
+Every declared type name, FUNCDESC name and VARDESC name is collected, including
+hidden/restricted entries. Raw names and the exporter's leading-underscore
+canonical spelling are protected. The audit recursively walks all roots of
+each containing TypeLib reached through impl/default/dual interfaces, alias,
+return, parameter and variable descriptors (including pointer and array
+elements). It also visits referenced type information not separately listed as
+a root. Identity/type deduplication terminates cycles; failed edges retain
+failure evidence and prevent coverage. This intentionally includes instance
+members and unavailable globals: a guard hit is `Incomplete`, never `Resolved`
+or `Absent`. Existing positive declarations win before guards are consulted.
+This may suppress valid diagnostics; it cannot establish compile success.
+
+The bounded audited identities are VBA 4.2 LCID 9, Excel 1.9 LCID 0, Office 2.8
+LCID 0, MSForms 2.0 LCID 0, stdole 2.0 LCID 0, plus VBIDE 5.3 LCID 0 as reachable
+closure. VBA/Office identities are listed above; stdole is
+`00020430-0000-0000-C000-000000000046` and VBIDE is
+`0002E157-0000-0000-C000-000000000046`. The closure does not enable additional
+project references or export its members as globals. Every reference must be
+listed in actual project priority order. Other versions/locales/libraries,
+broken or unavailable sources, unsupported descriptors and any failed traversal
+disable that reference's coverage, and therefore unqualified absence proofs.
+Type coverage stays false. The bounded support table does not certify every
+Office build: successful traversal of the actual source and all its closure
+is still required, and file versions/source hashes are recorded when available.
+
+Hidden is browser visibility, whereas restricted is macro accessibility; see
+[TYPEFLAGS](https://learn.microsoft.com/en-us/windows/win32/api/oaidl/ne-oaidl-typeflags)
+and [hidden](https://learn.microsoft.com/en-us/windows/win32/midl/hidden).
+App-object publication includes a global instance and interface members; see
+[appobject](https://learn.microsoft.com/en-us/windows/win32/midl/appobject).
+The guard audit deliberately avoids relying on a precise visibility filter.
+Positive export includes module VAR_CONSTs, module variables/functions and
+properties, and app-object/predeclared instance names; restricted members are
+excluded from positive exports. Unexported inherited/app-object declarations
+remain guarded rather than being guessed as positives. Imported type visibility
+and alias semantics do not receive exhaustive type coverage.
 
 The reader compares the manifest bytes before and after reading all selected
 outputs. If the manifest changes or becomes unreadable, it discards every
@@ -209,29 +263,47 @@ Local generation remains `xlflow type db init` / `xlflow type db refresh`
 through the existing Windows bridge (`--library all` selects all supported
 available targets; `--dir` selects the output directory). It is an explicit
 developer operation, not an analysis dependency. Schedule any live Excel/VBE
-collection sequentially with other oracle work. A future complete producer must
-record library identity/version/LCID, source build, extraction algorithm revision,
-namespace visibility rules and byte digest, audit omissions, and independently
-verify redistribution evidence before distributing extracted data. Existing
-`TypeLibImporterService.ImportLibrary` loops `GetTypeInfoCount`, but only exports
-enum VARDESC constants, stores module functions as members and does not preserve
-global-publication flags. It also excludes hidden/restricted members. Converting
-those outputs to a full values namespace without extending/auditing extraction
-would be unsound.
-The current importer target list also lacks VBA and stdole, so `--library all`
-is not an exhaustive description of the default Excel project's references.
+collection sequentially with other oracle work.
+
+`xlflow type db refresh --reference-workbook C:\private\Project.xlsm --dir C:\private\typedb`
+opens a dedicated Excel instance with automation macros disabled, reads the
+saved project's exact ordered References, closes without saving and requires
+confirmed owned-process cleanup. It neither changes VBIDE trust nor changes
+the workbook. `--reference-workbook` replaces `--library` target selection;
+without it the existing registered-library selection remains the default and
+does not produce a project inventory. `init` still retains an existing fresh
+cache; use `refresh` when the workbook's references change.
+
+The snapshot records name/GUID/major/minor/broken and obtains LCID from the
+loaded source TLIBATTR. DLL resource registrations and Office virtual paths
+are only locators: actual GUID/version/LCID must still match. A different
+registered version is never substituted. `reference-inventory.json` contains
+`complete` (the enumeration only) and ordered `references`; the manifest is
+still not a project inventory. Consumers must explicitly apply this snapshot
+to its matching project. Broken/failed imports cannot create coverage; a
+manifest can contain only the successfully imported libraries while the
+inventory retains the full reference list.
+
+Preserve the manifest and every named output byte-for-byte for Linux use;
+verify their SHA256 values before analysis. No Excel/COM/network is required
+for the reader. Local generation does require Windows Office and trusted VBIDE
+for workbook reference capture; it does not solve Office-free initial catalog
+generation. Office-derived complete catalogs are private validation data, not
+redistributable artifacts under the documentation source license. Do not put
+them in Git, PR attachments, CI artifacts or release assets. Redistribution
+needs separate evidence. The embedded distributable baseline remains partial.
 
 ## Remaining full-namespace research
 
 The original unqualified Linux typo acceptance remains open for these concrete
 reasons and candidate sources:
 
-| Candidate                                                                                                                                                     | Evidence and achievable guarantee                                                | Remaining gap                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MicrosoftDocs/VBA-Docs                                                                                                                                        | Pinned CC BY 4.0 source provides selected public API tables and signatures.      | Documentation does not assert exhaustive library/version globals, aliases, hidden or app-object names.                                                                                                                              |
-| [MS-VBAL section 6](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/4cd3da98-9d7c-465f-b412-fef052aff35f) | Normative VBA standard-library entities are required in conforming environments. | Does not specify Excel, Office, MSForms or third-party host namespaces; a full producer still needs implementation and source/license review.                                                                                       |
-| [NetOfficeFw/NetOffice](https://github.com/NetOfficeFw/NetOffice)                                                                                             | MIT source has Excel/Office enums, interfaces, modules and version annotations.  | The inspected untruncated main tree has no VBA or MSForms source (MSForms signing keys are not a symbol catalog); exhaustive VBA visibility and exact TypeLib-version mapping remain unaudited. No NetOffice data is imported here. |
-| Existing local TypeLib exporter                                                                                                                               | Identifies registered libraries and captures many types/members/constants.       | Current global-value omissions above; product-derived full metadata redistribution basis is not established by a documentation license.                                                                                             |
+| Candidate                                                                                                                                                     | Evidence and achievable guarantee                                                                                        | Remaining gap                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MicrosoftDocs/VBA-Docs                                                                                                                                        | Pinned CC BY 4.0 source provides selected public API tables and signatures.                                              | Documentation does not assert exhaustive library/version globals, aliases, hidden or app-object names.                                                                                                                              |
+| [MS-VBAL section 6](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/4cd3da98-9d7c-465f-b412-fef052aff35f) | Normative VBA standard-library entities are required in conforming environments.                                         | Does not specify Excel, Office, MSForms or third-party host namespaces; a full producer still needs implementation and source/license review.                                                                                       |
+| [NetOfficeFw/NetOffice](https://github.com/NetOfficeFw/NetOffice)                                                                                             | MIT source has Excel/Office enums, interfaces, modules and version annotations.                                          | The inspected untruncated main tree has no VBA or MSForms source (MSForms signing keys are not a symbol catalog); exhaustive VBA visibility and exact TypeLib-version mapping remain unaudited. No NetOffice data is imported here. |
+| Local TypeLib exporter                                                                                                                                        | Revision 5 can audit a bounded source-derived value-name superset and exact project references for private portable use. | Positive/type catalogs remain partial; product-derived full metadata redistribution basis is not established by a documentation license.                                                                                            |
 
 Possible next steps are an audited complete producer with explicit local
 coverage, or a separately justified distributable complete namespace source for

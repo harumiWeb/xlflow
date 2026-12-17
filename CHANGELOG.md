@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add opt-in `type db refresh --reference-workbook` for exact ordered workbook references and private portable value-name superset metadata. Revision 5 keeps guard-only names incomplete, preserves partial type coverage, and rejects unsupported sources instead of assuming collection success proves completeness.
+
 - Serialize generated TypeLib publication per output directory and publish generation-specific filenames, preventing competing refreshes from mixing library versions while keeping unpublished generations out of legacy fallback.
 
 - Add reference-scoped portable VBA/Excel/Office/MSForms metadata resolution with exact library/version selection, applicable local TypeLib precedence and explicit namespace coverage. Curated metadata resolves known symbols without Excel; partial lookup misses remain inconclusive rather than proving undeclared names.
