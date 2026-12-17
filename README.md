@@ -201,8 +201,7 @@ and the [saved-workbook quickstart](https://harumiweb.github.io/xlflow/guides/li
 
 ### Native macOS (arm64/x86_64)
 
-Requires macOS 15+. Homebrew installation starts after the first accepted stable
-v0.40.1-or-newer release and its tap formula PR are published and merged:
+Requires macOS 15+. The official Homebrew tap provides v0.40.1:
 
 ```sh
 brew tap harumiweb/xlflow
@@ -210,8 +209,7 @@ brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 ```
 
-**The tap currently has no formula; this command is not available yet.** Older
-v0.39 releases are not a Mac fallback. macOS uses local file workflows; live Excel
+Older v0.39 releases are not a Mac fallback. macOS uses local file workflows; live Excel
 automation requires native Windows Excel. See [Mac installation, updates and
 signing limits](https://harumiweb.github.io/xlflow/guides/macos) for the standalone
 installer and ad-hoc signature/Gatekeeper details.

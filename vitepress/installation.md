@@ -3,16 +3,14 @@
 For native macOS 15+ arm64/Intel installation, signing limits and updates, see the [Mac guide](./guides/macos). Select a formally published GitHub Release containing Darwin assets for your architecture. If no such release is available, wait until one is published.
 
 > [!WARNING]
-> The v0.40.0 GitHub Release and staged assets are not formally published, but its public Git tag remains available to Go version resolution and lacks the Windows delete-pending reader fix. Before v0.40.1 is tagged, `go install ...@latest` may select v0.40.0. Actual resolution depends on your module proxy and its available versions; the draft status does not exclude a Git tag from Go installs.
+> The v0.40.0 GitHub Release and staged assets are not formally published, but its public Git tag remains available to Go version resolution and lacks the Windows delete-pending reader fix. Use the formally published v0.40.1 or a later accepted release. Actual Go version resolution depends on your module proxy and its available versions; an unpublished GitHub Release does not exclude its public Git tag from Go installs.
 
 For the native Linux x64 workflow in v0.38.0 and later, follow the [saved-workbook quickstart](./guides/linux-saved-workbook) to install the CLI and edit VBA in an existing `.xlsm`.
 
 ## Homebrew on macOS and Linux
 
-The [official tap](https://github.com/harumiWeb/homebrew-xlflow) is bootstrapped
-without a formula. **Homebrew installation is not available yet.** After the
-first accepted stable v0.40.1-or-newer GitHub Release is public and its generated
-tap formula PR passes CI and is merged, use:
+The [official tap](https://github.com/harumiWeb/homebrew-xlflow) provides the
+formally published [v0.40.1 release](https://github.com/harumiWeb/xlflow/releases/tag/v0.40.1):
 
 Review the tap's `Formula/xlflow.rb` before granting formula-scoped trust. This allows Homebrew to load that executable Ruby formula; it does not trust every formula or command in the tap. See [Homebrew Tap Trust](https://docs.brew.sh/Tap-Trust).
 
@@ -38,8 +36,8 @@ Update with `brew update && brew upgrade harumiweb/xlflow/xlflow`. Remove it wit
 `brew uninstall xlflow`, then optionally `brew untap harumiweb/xlflow`.
 `xlflow update check --json` checks availability only; use Homebrew to update a
 Homebrew-managed installation. The tap may lag GitHub Release during PR review.
-Until the first formula exists, use the Linux installer below; for Mac select an
-actual published tag with Darwin assets. v0.39 has no Mac fallback.
+For a standalone installation, use the Linux installer below or select an actual
+published tag with Darwin assets in the Mac guide. v0.39 has no Mac fallback.
 
 ## Standalone Linux installer
 

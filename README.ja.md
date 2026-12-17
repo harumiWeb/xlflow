@@ -188,8 +188,7 @@ Excel が必要です。[導入・更新](https://harumiweb.github.io/xlflow/ja/
 
 ### ネイティブ macOS (arm64/x86_64)
 
-macOS 15 以降が必要です。最初の受け入れ済み stable v0.40.1 以降のリリース公開と
-tap formula PR のマージ後、Homebrew で導入できます。
+macOS 15 以降が必要です。公式 Homebrew tap から v0.40.1 を導入できます。
 
 ```sh
 brew tap harumiweb/xlflow
@@ -197,8 +196,7 @@ brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 ```
 
-**現在 tap に formula はなく、このコマンドはまだ利用できません。** v0.39 の旧版は
-Mac 向けの代替にはなりません。macOS はローカルの file ワークフローを使い、Excel の
+v0.39 の旧版は Mac 向けの代替にはなりません。macOS はローカルの file ワークフローを使い、Excel の
 ライブ操作には native Windows Excel が必要です。単体インストーラー、更新、ad-hoc
 署名・Gatekeeper の制限は [Mac の導入ガイド](https://harumiweb.github.io/xlflow/ja/macos)を参照してください。
 
