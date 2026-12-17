@@ -34,6 +34,7 @@ type TypeInfo struct {
 	Name              string       `json:"name"`
 	Library           string       `json:"library,omitempty"`
 	Kind              string       `json:"kind,omitempty"`
+	GlobalNamespace   bool         `json:"global_namespace,omitempty"`
 	Summary           string       `json:"summary,omitempty"`
 	ElementType       string       `json:"element_type,omitempty"`
 	DefaultMember     string       `json:"default_member,omitempty"`
@@ -351,6 +352,9 @@ func mergeType(base, overlay TypeInfo) TypeInfo {
 	}
 	if overlay.Collection {
 		out.Collection = true
+	}
+	if overlay.GlobalNamespace {
+		out.GlobalNamespace = true
 	}
 	if overlay.Confidence != "" && !preserveGenerated {
 		out.Confidence = overlay.Confidence

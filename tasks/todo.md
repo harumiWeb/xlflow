@@ -1533,3 +1533,11 @@ CI or publication is claimed.
 - [x] Preserve PR2 db94647b three-host audit failures: explicit public version is redundant with official release URL; install/test never ran.
 - [x] Omit public version override, retain local candidate override, and validate existing versions from exact complete consistent official URLs including legacy agreement; retain idempotence/downgrade/unknown-URL controls.
 - [ ] Verify v0.40.1 public/accepted samebytes and fixed formula generation, push xlflow correction PR and bounded PR2 update, then require independent review and fresh native public audit/install/test before merge.
+
+# Issue #1023 portable metadata lane
+
+- [x] Inspect current catalogs, TypeLib loader, reference inventory boundaries and authoritative catalog provenance on baseline e01d6733.
+- [x] Coordinate additive tri-state project resolver API with #1022; keep positive resolution separate from namespace coverage and incomplete project binding.
+- [x] Add reference-scoped portable fallback and applicable local metadata precedence, explicit coverage, deterministic cache identity and compatibility tests.
+- [x] Document catalog identities, source/license evidence, version limits and update workflow without distributing proprietary payloads or declaring curated catalogs exhaustive.
+- [ ] Run bounded pure-Go tests and formatting, commit/push metadata lane, create and read back validated English PR; report exact SHA and remaining limits.

@@ -39,6 +39,8 @@ type ManifestLibrary struct {
 	LCID   int    `json:"lcid"`
 	Source string `json:"source"`
 	Output string `json:"output"`
+	// NamespaceCoverage is opt-in evidence, never inferred from a successful import.
+	NamespaceCoverage *NamespaceCoverage `json:"namespace_coverage,omitempty"`
 }
 
 type LibraryStatus struct {
@@ -78,6 +80,8 @@ type LoadResult struct {
 	Generated      bool
 	Complete       bool
 	Warnings       []string
+	// Symbols is populated by LoadForProject. Legacy loading has no reference inventory.
+	Symbols *SymbolResolver
 }
 
 func DefaultDir() (string, error) {

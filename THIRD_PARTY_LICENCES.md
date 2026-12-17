@@ -107,6 +107,22 @@ CC BY 3.0. Preserve the upstream attribution when packaging the extension.
 
 ## Licence notes
 
+### Embedded portable reference metadata
+
+Selected identifiers, numeric enum values and FileDialog signatures in the
+portable Office/MSForms catalog are transcribed from Microsoft Corporation and
+contributors' [VBA-Docs](https://github.com/MicrosoftDocs/VBA-Docs) at revision
+`cfee1b35b419270636defdbee0ac96e5ded071bb`, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as recorded in the
+[upstream LICENSE](https://github.com/MicrosoftDocs/VBA-Docs/blob/cfee1b35b419270636defdbee0ac96e5ded071bb/LICENSE).
+The transcription selects facts/signatures into JSON and omits prose and code
+samples; it does not include proprietary TypeLib binaries. Source paths,
+attribution, modification notice and warranty/license links are preserved in
+the embedded `internal/vbadb/builtin/catalog-provenance.json` resource. No
+endorsement is implied. See `docs/specs/portable-metadata.md` for coverage and
+redistribution limits; the documentation license is not asserted to cover
+arbitrary metadata extracted from installed Office products.
+
 ### MIT
 
 The MIT Licence is a permissive licence. It generally allows use, copying, modification, distribution, and sublicensing, provided that the copyright notice and permission notice are included in copies or substantial portions of the software.

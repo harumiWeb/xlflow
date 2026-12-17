@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add reference-scoped portable VBA/Excel/Office/MSForms metadata resolution with exact library/version selection, applicable local TypeLib precedence and explicit namespace coverage. Curated metadata resolves known symbols without Excel; partial lookup misses remain inconclusive rather than proving undeclared names.
+
 ## v0.40.1
 
 The first formally published GitHub Release in the 0.40 series supersedes the v0.40.0 GitHub Release draft. It includes all previously staged features below and the Windows reader fix. The v0.40.0 draft assets remain unchanged, but its public Git tag is available to Go version resolution.
