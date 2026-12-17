@@ -1536,8 +1536,14 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## PR #1037 independent review correction
+
+- [x] Reproduce reference-name normalization and global-declaration ownership failures with complete-coverage controls before modifying production code.
+- [x] Normalize reference names consistently and use per-library manifest output ownership for global values, independently of return types; retain reference isolation.
+- [ ] Verify regression fail-before/pass-after plus Windows/WSL Linux race tests, inspect external review/checks, and push a bounded correction with API/spec evidence for integration.
+
 - [x] Inspect current catalogs, TypeLib loader, reference inventory boundaries and authoritative catalog provenance on baseline e01d6733.
 - [x] Coordinate additive tri-state project resolver API with #1022; keep positive resolution separate from namespace coverage and incomplete project binding.
 - [x] Add reference-scoped portable fallback and applicable local metadata precedence, explicit coverage, deterministic cache identity and compatibility tests.
 - [x] Document catalog identities, source/license evidence, version limits and update workflow without distributing proprietary payloads or declaring curated catalogs exhaustive.
-- [ ] Run bounded pure-Go tests and formatting, commit/push metadata lane, create and read back validated English PR; report exact SHA and remaining limits.
+- [x] Run bounded pure-Go tests and formatting, commit/push metadata lane, create and read back validated English PR; report exact SHA and remaining limits.

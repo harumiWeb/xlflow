@@ -310,3 +310,65 @@ func TestCompleteEmptyInventoryCannotProveAbsence(t *testing.T) {
 		t.Fatal("empty inventory claimed a complete VBA environment")
 	}
 }
+
+func TestProjectNormalizedReferenceNameRetainsCoveredMetadata(t *testing.T) {
+	for _, name := range []string{"Excel", " Excel ", "\texcel\n"} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			ref := PortableReferences()[1]
+			writeProjectMetadata(t, dir, ref, `{"types":[{"name":"Excel.Range","library":"Excel","source":"typelib","confidence":"generated"}],"constants":[{"name":"LocalValue","library":"Excel","value":"7"}]}`, &NamespaceCoverage{Types: true, Values: true, Evidence: "fixture:complete-output"})
+			ref.Name = name
+			result, err := LoadForProject(dir, ReferenceInventory{References: []Reference{ref}, Complete: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !result.Complete {
+				t.Fatal("control requires complete metadata")
+			}
+			if got := result.Symbols.Resolve("Excel.Range", SymbolType); got.State != Resolved || got.Type == nil || got.Type.Source != "typelib" {
+				t.Fatalf("covered generated type lost: %+v", got)
+			}
+			if got := result.Symbols.Resolve("Excel.LocalValue", SymbolValue); got.State != Resolved {
+				t.Fatalf("covered generated constant lost: %+v", got)
+			}
+			if got := result.Symbols.Resolve("Excel.Nonexistent", SymbolAny); got.State != Absent {
+				t.Fatalf("coverage negative control: %+v", got)
+			}
+		})
+	}
+}
+
+func TestProjectGlobalOwnershipIsIndependentOfReturnType(t *testing.T) {
+	dir := t.TempDir()
+	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	body := `{"types":[{"name":"Other.Widget","library":"Other"}],"global_values":{"Factory":"Other.Widget","Count":"Long","UnknownFactory":"Uncatalogued.Widget"}}`
+	writeProjectMetadata(t, dir, ref, body, &NamespaceCoverage{Types: true, Values: true, Evidence: "fixture:complete-output"})
+	result, err := LoadForProject(dir, ReferenceInventory{References: []Reference{ref}, Complete: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.Complete {
+		t.Fatal("control requires complete metadata")
+	}
+	for name, returnType := range map[string]string{"Factory": "Other.Widget", "Count": "Long", "UnknownFactory": "Uncatalogued.Widget"} {
+		for _, qualified := range []string{name, "TestLib." + name} {
+			got := result.Symbols.Resolve(qualified, SymbolValue)
+			if got.State != Resolved || got.Global == nil || got.Global.ReturnType != returnType || got.Library != "TestLib" {
+				t.Errorf("global %s lost or misattributed: %+v", qualified, got)
+			}
+		}
+	}
+	if got := result.Symbols.Resolve("MissingFactory", SymbolValue); got.State != Absent {
+		t.Fatalf("coverage negative control: %+v", got)
+	}
+	if got := result.Symbols.Resolve("Other.Widget", SymbolType); got.State != Incomplete {
+		t.Fatalf("return type must not enable unreferenced library: %+v", got)
+	}
+	other, err := LoadForProject(dir, ReferenceInventory{References: []Reference{{Name: "Other", LibID: "{other}", Major: 1}}, Complete: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := other.Symbols.Resolve("Factory", SymbolValue); got.State != Incomplete {
+		t.Fatalf("unreferenced output global leaked: %+v", got)
+	}
+}

@@ -47,6 +47,15 @@ and values, constants, global functions and properties. Examples include
 modules' members are not assumed globally accessible. Existing unscoped APIs
 remain available for compatibility.
 
+Reference names are trimmed consistently before metadata selection, extraction
+and indexing. Each selected manifest output owns its `global_values`
+declarations: their return types may be primitive, external, or unavailable and
+do not determine the declaring library. `vbadb.LibraryOutput` preserves those
+declarations while filtering types/constants by their declared library; it must
+only be used for a manifest output whose globals belong to that library, not a
+mixed-library aggregate without declaration ownership. Merely returning another
+library's type does not enable that library as a project reference.
+
 An exact applicable generated output takes priority over portable entries for
 that library. Missing/malformed/stale manifests and missing outputs retain
 applicable portable positives and produce truthful incomplete-resolution
