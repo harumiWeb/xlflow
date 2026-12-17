@@ -2,13 +2,27 @@ package vbadb
 
 import "strings"
 
-// Library returns an independent library-scoped DB. Unattributed data is not
-// assumed to belong to a project reference. Legacy DB lookup remains unchanged.
+// Library scopes a mixed curated DB to a library. Its legacy unattributed
+// globals are associated through known return types; this projection must not
+// establish global namespace coverage for arbitrary generated outputs.
 func (db *DB) Library(name string) *DB {
+	return db.library(name, false)
+}
+
+// LibraryOutput scopes an output whose global declarations belong to the named
+// library, as established by its applicable per-library manifest entry. Global
+// ownership is independent of return type, which can be primitive or external.
+// Do not use this method on a mixed-library output without declaration ownership.
+func (db *DB) LibraryOutput(name string) *DB {
+	return db.library(name, true)
+}
+
+func (db *DB) library(name string, declaredGlobals bool) *DB {
 	out := New()
 	if db == nil {
 		return out
 	}
+	name = strings.TrimSpace(name)
 	data := fileData{GlobalValues: map[string]string{}, ProgIDs: map[string]string{}}
 	for _, key := range db.TypeNames() {
 		typ, _ := db.ResolveType(key)
@@ -22,7 +36,7 @@ func (db *DB) Library(name string) *DB {
 		}
 	}
 	for key, typName := range db.GlobalValues {
-		if typ, ok := db.ResolveType(typName); ok && strings.EqualFold(typ.Library, name) {
+		if typ, ok := db.ResolveType(typName); declaredGlobals || (ok && strings.EqualFold(typ.Library, name)) {
 			data.GlobalValues[db.GlobalNames[key]] = typName
 		}
 	}

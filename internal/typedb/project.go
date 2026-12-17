@@ -177,6 +177,8 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 	encoded, _ := json.Marshal(inventory)
 	identity.Write(encoded)
 	for _, ref := range inventory.References {
+		// Apply the same name normalization to selection, extraction and indexing.
+		ref.Name = strings.TrimSpace(ref.Name)
 		library := vbadb.New()
 		coverage := NamespaceCoverage{}
 		portable := false
@@ -218,7 +220,7 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 						library = vbadb.New()
 					}
 				}
-				library.Merge(generated.Library(ref.Name))
+				library.Merge(generated.LibraryOutput(ref.Name))
 				identity.Write(body)
 				meta, _ := json.Marshal(entry)
 				identity.Write(meta)

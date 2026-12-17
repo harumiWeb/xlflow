@@ -188,3 +188,4 @@
 # Staged picture replacement
 
 - Keep the last valid staged selection until a replacement picker succeeds. Test select/reopen/Cancel/OK across the host and Webview, and invalidate pending picks before asynchronous work so closing the modal cannot reactivate a late selection.
+- Normalize reference identities consistently across matching, catalog extraction and indexing before accepting namespace coverage. Preserve global declaration ownership from its manifest output rather than inferring it from a primitive/external return type; retain positive controls with full coverage so dropped valid names cannot silently become confirmed absent.
