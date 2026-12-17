@@ -1536,6 +1536,12 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## PR #1037 CodeRabbit review 6391808226
+
+- [x] Verify all four findings at fd247a7b with focused controls: config documentation, cross-kind priority, output/manifest snapshot identity, returned-metadata ownership.
+- [x] Apply bounded reader/index/copy corrections without bridge publication redesign; coordinate consumer contract and preserve previous P2 controls.
+- [ ] Run Windows/WSL Linux regressions and race checks, push normal correction, validate/read back PR body, reply with evidence and report exact-head unresolved review/check state.
+
 ## PR #1037 independent review correction
 
 - [x] Reproduce reference-name normalization and global-declaration ownership failures with complete-coverage controls before modifying production code.

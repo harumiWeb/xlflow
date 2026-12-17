@@ -1,6 +1,7 @@
 package typedb
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -60,12 +61,13 @@ const (
 )
 
 type Resolution struct {
-	State    ResolutionState
-	Type     *vbadb.TypeInfo
-	Constant *vbadb.ConstantInfo
-	Global   *vbadb.MemberInfo
-	Library  string
-	Reason   string
+	State         ResolutionState
+	Type          *vbadb.TypeInfo
+	Constant      *vbadb.ConstantInfo
+	Global        *vbadb.MemberInfo
+	Library       string
+	Reason        string
+	referenceRank int
 }
 
 // SymbolResolver is an immutable index, safe for concurrent reads. Resolve does
@@ -97,19 +99,25 @@ func (r *SymbolResolver) Resolve(name string, kind SymbolKind) Resolution {
 	if kind != SymbolAny && kind != SymbolType && kind != SymbolValue {
 		return Resolution{State: Incomplete, Reason: "unsupported symbol kind"}
 	}
-	if kind != SymbolType {
-		if result, ok := r.values[key]; ok {
-			return result
+	if kind == SymbolAny {
+		winner, found := r.values[key]
+		for _, index := range []map[string]Resolution{r.types, r.namespaces} {
+			if candidate, ok := index[key]; ok && (!found || candidate.referenceRank < winner.referenceRank) {
+				winner, found = candidate, true
+			}
+		}
+		if found {
+			return cloneResolution(winner)
 		}
 	}
-	if kind != SymbolValue {
-		if result, ok := r.types[key]; ok {
-			return result
+	if kind == SymbolValue {
+		if result, ok := r.values[key]; ok {
+			return cloneResolution(result)
 		}
-		if kind == SymbolAny {
-			if result, ok := r.namespaces[key]; ok {
-				return result
-			}
+	}
+	if kind == SymbolType {
+		if result, ok := r.types[key]; ok {
+			return cloneResolution(result)
 		}
 	}
 	complete := r.inventoryComplete
@@ -151,6 +159,10 @@ func PortableReferences() []Reference {
 // generated outputs. The legacy LoadForRuntime API retains its historical overlay
 // behavior; its Complete field describes artifact health, NOT namespace coverage.
 func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error) {
+	return loadForProject(dir, inventory, os.ReadFile)
+}
+
+func loadForProject(dir string, inventory ReferenceInventory, readFile func(string) ([]byte, error)) (LoadResult, error) {
 	resolved, err := ResolveDir(dir)
 	if err != nil {
 		return LoadResult{}, err
@@ -165,7 +177,11 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 		qualifiedCoverage: map[string]NamespaceCoverage{}, inventoryComplete: inventory.Complete,
 		typesComplete: inventory.Complete && len(inventory.References) > 0, valuesComplete: inventory.Complete && len(inventory.References) > 0,
 	}
-	manifest, manifestErr := ReadManifest(resolved)
+	manifestBody, manifestErr := readFile(ManifestPath(resolved))
+	var manifest Manifest
+	if manifestErr == nil {
+		manifestErr = json.Unmarshal(manifestBody, &manifest)
+	}
 	compatible := manifestErr == nil && len(manifestCompatibilityWarnings(manifest)) == 0
 	if manifestErr != nil && !os.IsNotExist(manifestErr) {
 		result.Warnings = append(result.Warnings, "generated TypeLib manifest could not be loaded: "+manifestErr.Error())
@@ -176,7 +192,7 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 	identity := sha256.New()
 	encoded, _ := json.Marshal(inventory)
 	identity.Write(encoded)
-	for _, ref := range inventory.References {
+	for rank, ref := range inventory.References {
 		// Apply the same name normalization to selection, extraction and indexing.
 		ref.Name = strings.TrimSpace(ref.Name)
 		library := vbadb.New()
@@ -200,9 +216,14 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 					result.Warnings = append(result.Warnings, "generated TypeLib output is outside its manifest directory: "+entry.Output)
 					break
 				}
-				body, readErr := os.ReadFile(path)
+				body, readErr := readFile(path)
 				if readErr != nil {
 					result.Warnings = append(result.Warnings, "generated TypeLib output is unavailable: "+entry.Output)
+					break
+				}
+				digest := sha256.Sum256(body)
+				if c := entry.NamespaceCoverage; c != nil && strings.TrimSpace(c.SHA256) != "" && !strings.EqualFold(c.SHA256, hex.EncodeToString(digest[:])) {
+					result.Warnings = append(result.Warnings, "generated TypeLib output digest does not match its manifest: "+entry.Output)
 					break
 				}
 				generated := vbadb.New()
@@ -213,7 +234,6 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 				// Replace matching entries while retaining portable positives omitted
 				// by older exporters. A complete namespace assertion cannot be mixed
 				// with portable additions, so explicit covered outputs stand alone.
-				digest := sha256.Sum256(body)
 				if c := entry.NamespaceCoverage; c != nil && strings.TrimSpace(c.Evidence) != "" && strings.EqualFold(c.SHA256, hex.EncodeToString(digest[:])) {
 					coverage = *c
 					if c.Types || c.Values {
@@ -246,10 +266,12 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 			}
 			r.qualifiedCoverage[key] = coverage
 			if portable || local {
-				r.namespaces[key] = Resolution{State: Resolved, Library: ref.Name}
+				if _, exists := r.namespaces[key]; !exists {
+					r.namespaces[key] = Resolution{State: Resolved, Library: ref.Name, referenceRank: rank}
+				}
 			}
 		}
-		r.index(library, ref.Name)
+		r.index(library, ref.Name, rank)
 		// Keep first-reference precedence in the compatibility DB as well.
 		combined := vbadb.New()
 		combined.Merge(library)
@@ -260,6 +282,21 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 	}
 	if !inventory.Complete {
 		result.Warnings = append(result.Warnings, "project reference inventory is incomplete; external lookup misses cannot prove undeclared identifiers")
+	}
+	if compatible && result.Generated {
+		current, err := readFile(ManifestPath(resolved))
+		if err != nil || !bytes.Equal(manifestBody, current) {
+			// The publisher removes the old manifest before writing new outputs.
+			// Discard the entire mixed snapshot, retaining only portable positives.
+			fallback, fallbackErr := loadForProject(dir, inventory, func(path string) ([]byte, error) {
+				if path == ManifestPath(resolved) {
+					return nil, os.ErrNotExist
+				}
+				return readFile(path)
+			})
+			fallback.Warnings = append(fallback.Warnings, "generated TypeLib manifest changed during loading; generated metadata was discarded")
+			return fallback, fallbackErr
+		}
 	}
 	result.Complete = r.typesComplete && r.valuesComplete
 	r.cacheKey = hex.EncodeToString(identity.Sum(nil))
@@ -284,14 +321,15 @@ func projectOutputPath(dir, output string) (string, bool) {
 	return filepath.Join(dir, clean), true
 }
 
-func (r *SymbolResolver) index(db *vbadb.DB, library string) {
+func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
 	put := func(index map[string]Resolution, name string, resolution Resolution) {
 		key := strings.ToLower(strings.TrimSpace(name))
 		if key == "" {
 			return
 		}
 		if _, exists := index[key]; !exists {
-			index[key] = resolution
+			resolution.referenceRank = rank
+			index[key] = cloneResolution(resolution)
 		}
 	}
 	for _, name := range db.TypeNames() {
@@ -329,4 +367,36 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string) {
 		put(r.values, global.Name, resolution)
 		put(r.values, library+"."+global.Name, resolution)
 	}
+}
+
+// cloneResolution separates both caller-owned DB data and returned declarations
+// from the immutable resolver, including every nested mutable metadata slice.
+func cloneResolution(result Resolution) Resolution {
+	if result.Type != nil {
+		typ := *result.Type
+		typ.Aliases = append([]string(nil), typ.Aliases...)
+		typ.AssignableTo = append([]string(nil), typ.AssignableTo...)
+		typ.Properties = cloneMembers(typ.Properties)
+		typ.Methods = cloneMembers(typ.Methods)
+		typ.Events = cloneMembers(typ.Events)
+		result.Type = &typ
+	}
+	if result.Constant != nil {
+		c := *result.Constant
+		result.Constant = &c
+	}
+	if result.Global != nil {
+		g := *result.Global
+		g.Parameters = append([]vbadb.ParamInfo(nil), g.Parameters...)
+		result.Global = &g
+	}
+	return result
+}
+
+func cloneMembers(members []vbadb.MemberInfo) []vbadb.MemberInfo {
+	out := append([]vbadb.MemberInfo(nil), members...)
+	for i := range out {
+		out[i].Parameters = append([]vbadb.ParamInfo(nil), out[i].Parameters...)
+	}
+	return out
 }
