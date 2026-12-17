@@ -157,6 +157,15 @@ func ValueReferenceDiagnosticsContext(ctx context.Context, view ResolvedDocument
 			if access.Mode != AccessRead || access.Scope != ScopeUnresolved {
 				continue
 			}
+			if statement := statementByID(&proc, access.StatementID); statement != nil && statement.Control != nil {
+				closer := false
+				for _, target := range statement.Control.NextVariableRanges {
+					closer = closer || target == access.Range
+				}
+				if closer {
+					continue
+				}
+			}
 			resolution, ok := view.resolvedAccessAt(pi, ai)
 			if !ok || resolution.Resolution.Status != ResolutionUndeclared {
 				continue

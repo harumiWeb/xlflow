@@ -26,7 +26,11 @@ func Load(dir string, cfg config.SemanticConfig) (typedb.LoadResult, error) {
 		}
 		return result, err
 	}
-	return typedb.LoadForProject(dir, Inventory(cfg))
+	result, err := typedb.LoadForProject(dir, Inventory(cfg))
+	if err == nil && !result.Complete && len(result.Warnings) == 0 {
+		result.Warnings = append(result.Warnings, "applicable reference namespaces are incomplete; expression-reference VB029 coverage is incomplete")
+	}
+	return result, err
 }
 
 func Resolver(project procedureir.Resolver, symbols *typedb.SymbolResolver) procedureir.ValueResolver {

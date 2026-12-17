@@ -585,6 +585,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `external_session_detached`
 - `external_sub_declaration`
 - `external_value_concatenation`
+- `external_value_references`
 - `fail_fast_with_max_failures`
 - `failed_entries`
 - `field_count`
@@ -716,6 +717,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `implements_statement`
 - `implicit_intersection`
 - `implicit_member_expression`
+- `implicit_value_references`
 - `in_call_cycle`
 - `included_components`
 - `incompressible_short_over_limit_errors`

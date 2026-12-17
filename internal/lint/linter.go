@@ -256,7 +256,7 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 	}
 	for _, entry := range l.batchIRCache {
 		if entry.ir.OptionExplicit && !strings.EqualFold(entry.ir.ModuleKind, "standard") {
-			warnings = append(warnings, map[string]any{"code": "type_db_load_warning", "message": "expression-reference VB029 coverage is incomplete for implicit class, document and UserForm members"})
+			warnings = append(warnings, map[string]any{"code": "analysis_capability_unavailable", "capability": "implicit_value_references", "rules": []string{"VB029"}, "message": "expression-reference VB029 coverage is incomplete for implicit class, document and UserForm members"})
 			break
 		}
 	}
@@ -1295,16 +1295,18 @@ func (l Linter) undeclaredVariableIssuesContext(ctx context.Context, path string
 
 func (l Linter) undeclaredVariableIssuesFromScopeContext(ctx context.Context, path string, lines []string, scope declarationScope) ([]Issue, error) {
 	var issues []Issue
+	visible := make(map[string]bool, len(l.VisibleDeclarations))
+	for name := range l.VisibleDeclarations {
+		visible[canonicalDeclarationKey(name)] = true
+	}
 	for procIndex, proc := range scope.procedures {
 		if procIndex&0x1f == 0 {
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
 		}
-		declared := scope.declaredForProcedure(proc.Name)
-		for name := range l.VisibleDeclarations {
-			declared[canonicalDeclarationKey(name)] = true
-		}
+		procKey := canonicalDeclarationKey(proc.Name)
+		local := scope.local[procKey]
 		for i := proc.StartLine - 1; i < proc.EndLine && i < len(lines); i++ {
 			if i&0xff == 0 {
 				if err := ctx.Err(); err != nil {
@@ -1322,10 +1324,11 @@ func (l Linter) undeclaredVariableIssuesFromScopeContext(ctx context.Context, pa
 				if isBuiltinAssignmentTarget(key) {
 					continue
 				}
-				if hadParens && !declared[key] {
+				declared := scope.module[key] || local[key] || visible[key] || key == procKey
+				if hadParens && !declared {
 					continue
 				}
-				if declared[key] {
+				if declared {
 					continue
 				}
 				if l.ValueResolver != nil {
@@ -1395,19 +1398,6 @@ func declarationScopeFromSymbols(syms []symbols.Symbol) declarationScope {
 		return scope.procedures[i].StartLine < scope.procedures[j].StartLine
 	})
 	return scope
-}
-
-func (s declarationScope) declaredForProcedure(procName string) map[string]bool {
-	declared := make(map[string]bool, len(s.module)+len(s.local[strings.ToLower(procName)])+1)
-	for name := range s.module {
-		declared[name] = true
-	}
-	procKey := canonicalDeclarationKey(procName)
-	declared[procKey] = true
-	for name := range s.local[procKey] {
-		declared[name] = true
-	}
-	return declared
 }
 
 func (s declarationScope) addTextDeclarations(lines []string, procedures []sourceProcedure) {

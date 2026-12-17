@@ -22,7 +22,7 @@ func TestIssue1022EditorReferenceCoverage(t *testing.T) {
 		a.SourceOnly = true
 		a.DB = loaded.DB
 		a.ValueSymbols = loaded.Symbols
-		doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), Source: `Option Explicit
+		doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: `Option Explicit
 Public Sub Example()
     Dim x As Variant
     x = fmShowDropButtonAlways
@@ -71,7 +71,7 @@ func TestIssue1022SemanticContextsAndExactRanges(t *testing.T) {
 			a.DB = loaded.DB
 			a.ValueSymbols = loaded.Symbols
 			a.SourceOnly = true
-			doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), Source: "Option Explicit\n" + tc.source + "\n"}
+			doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: "Option Explicit\n" + tc.source + "\n"}
 			got := diagnosticsByCode(a.Diagnostics(doc), "VB029")
 			if len(got) != len(tc.want) {
 				t.Fatalf("diagnostics=%+v want=%v", got, tc.want)
@@ -106,7 +106,7 @@ func TestIssue1022ReferenceCoverageInvalidatesFastDiagnosticCache(t *testing.T) 
 	a.SourceOnly = true
 	a.DB = complete.DB
 	a.ValueSymbols = complete.Symbols
-	doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), Source: "Option Explicit\nPublic Sub Example()\nDebug.Print MissingRead\nEnd Sub\n"}
+	doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: "Option Explicit\nPublic Sub Example()\nDebug.Print MissingRead\nEnd Sub\n"}
 	first := a.DiagnosticsRequestContext(context.Background(), DiagnosticRequest{Document: doc, Mode: DiagnosticModeFull})
 	if got := diagnosticsByCode(first.Diagnostics, "VB029"); len(got) != 1 {
 		t.Fatalf("complete=%+v", got)
@@ -120,5 +120,28 @@ func TestIssue1022ReferenceCoverageInvalidatesFastDiagnosticCache(t *testing.T) 
 	second := a.DiagnosticsRequestContext(context.Background(), DiagnosticRequest{Document: doc, Mode: DiagnosticModeFast, PreviousCache: first.Cache})
 	if got := diagnosticsByCode(second.Diagnostics, "VB029"); len(got) != 0 {
 		t.Fatalf("stale namespace result reused=%+v", got)
+	}
+}
+
+func TestIssue1022ConditionalReadsAndOptionExplicit(t *testing.T) {
+	dir := t.TempDir()
+	cfg := refmetadata.Write(t, dir, true)
+	loaded, err := semanticrefs.Load(dir, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newTestAnalyzer(t)
+	a.SourceOnly = true
+	a.ConditionalProjection = true
+	a.DB = loaded.DB
+	a.ValueSymbols = loaded.Symbols
+	source := "Option Explicit\n#Const Feature = False\nPublic Sub Example()\n#If Feature Then\nDebug.Print HiddenMissing\n#Else\nDebug.Print ActiveMissing\n#End If\nEnd Sub\n"
+	doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: source}
+	if got := diagnosticsByCode(a.Diagnostics(doc), "VB029"); len(got) != 1 || !strings.Contains(got[0].Message, "ActiveMissing") {
+		t.Fatalf("active branch=%+v", got)
+	}
+	doc.Source = strings.TrimPrefix(source, "Option Explicit\n")
+	if got := diagnosticsByCode(a.Diagnostics(doc), "VB029"); len(got) != 0 {
+		t.Fatalf("Option Explicit absent=%+v", got)
 	}
 }

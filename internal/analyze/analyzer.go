@@ -1181,12 +1181,12 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 			warned = warned || strings.Contains(message, "expression-reference VB029")
 		}
 		if hasExplicit && !warned {
-			warnings = append(warnings, map[string]any{"code": "type_db_load_warning", "message": "external value-reference metadata is unavailable; expression-reference VB029 coverage is incomplete"})
+			warnings = append(warnings, map[string]any{"code": "analysis_capability_unavailable", "capability": "external_value_references", "rules": []string{"VB029"}, "message": "external value-reference metadata is unavailable; expression-reference VB029 coverage is incomplete"})
 		}
 	}
 	for _, file := range parsedFiles {
 		if file.IR.OptionExplicit && !strings.EqualFold(file.IR.ModuleKind, "standard") {
-			warnings = append(warnings, map[string]any{"code": "type_db_load_warning", "message": "expression-reference VB029 coverage is incomplete for implicit class, document and UserForm members"})
+			warnings = append(warnings, map[string]any{"code": "analysis_capability_unavailable", "capability": "implicit_value_references", "rules": []string{"VB029"}, "message": "expression-reference VB029 coverage is incomplete for implicit class, document and UserForm members"})
 			break
 		}
 	}

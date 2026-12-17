@@ -10,6 +10,8 @@ Procedure IR collects value reads in expressions, arguments, conditions, loop
 bounds, return expressions and array indices. Member suffixes, declaration
 tokens, named-argument names and control-flow labels are excluded. Syntactic
 procedure invocations retain their existing call-validation contracts.
+GoSub label operands and optional Next control-variable repetitions are
+control-flow metadata; the latter must not duplicate the loop-header finding.
 
 The value resolver first applies lexical/project binding, including parameters,
 locals, return slots, module constants/enums, implicit Function/Property Get
@@ -24,6 +26,8 @@ an expression VB029. The new diagnostic requires `Option Explicit` and a
 complete, unrecovered standard-module context. Unknown implicit member binding
 in class, document and UserForm modules remains unsupported for new read
 errors, while the existing assignment and loop checks continue to operate.
+Source-only editor callers must supply a trusted module kind; missing module
+context cannot prove a new value-reference failure.
 Arbitrary late-bound member suffixes are not diagnosed as undeclared variables.
 
 VB029 remains an always-enabled, nonconfigurable, non-inline-suppressible,

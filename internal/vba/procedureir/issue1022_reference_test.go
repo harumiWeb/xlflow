@@ -44,6 +44,7 @@ func TestIssue1022ContextsBaseline(t *testing.T) {
 Public Function Example(ByVal arg As Long) As Long
     Dim values(2) As Long, i As Long
     On Error GoTo Failed
+    GoSub Failed
     If MissingCondition Then Debug.Print MissingArgument
     For i = MissingStart To MissingEnd Step MissingStep
         values(MissingIndex) = MissingValue
@@ -80,6 +81,20 @@ End Function
 		if got[name] {
 			t.Errorf("non-value identifier %s collected", name)
 		}
+	}
+}
+
+func TestIssue1022LoopCloserDoesNotDuplicateUndeclaredControl(t *testing.T) {
+	doc, err := BuildSource(BuildOptions{Path: "Main.bas"}, []byte("Option Explicit\nPublic Sub Example()\nFor missingLoop = 1 To 2\nNext missingLoop\nEnd Sub\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolver := ValueResolver{Project: BuildProjectResolver([]DocumentIR{doc}, nil, true), External: func(SymbolReference) SymbolResolution {
+		return SymbolResolution{Status: ResolutionUnresolved, Scope: ScopeUnresolved}
+	}}
+	got, err := ValueReferenceDiagnosticsContext(context.Background(), ResolveView(doc, resolver))
+	if err != nil || len(got) != 0 {
+		t.Fatalf("Next is loop-control metadata, not a second value read: %+v %v", got, err)
 	}
 }
 
