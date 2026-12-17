@@ -101,10 +101,11 @@ func (r *SymbolResolver) Resolve(name string, kind SymbolKind) Resolution {
 	}
 	if kind == SymbolAny {
 		winner, found := r.values[key]
-		for _, index := range []map[string]Resolution{r.types, r.namespaces} {
-			if candidate, ok := index[key]; ok && (!found || candidate.referenceRank < winner.referenceRank) {
-				winner, found = candidate, true
-			}
+		if candidate, ok := r.types[key]; ok && (!found || candidate.referenceRank < winner.referenceRank) {
+			winner, found = candidate, true
+		}
+		if !found {
+			winner, found = r.namespaces[key]
 		}
 		if found {
 			return cloneResolution(winner)
@@ -321,6 +322,21 @@ func projectOutputPath(dir, output string) (string, bool) {
 	return filepath.Join(dir, clean), true
 }
 
+func isGenerationOutput(path string) bool {
+	name := strings.ToLower(filepath.Base(path))
+	const suffix = ".generated.json"
+	if !strings.HasSuffix(name, suffix) {
+		return false
+	}
+	stem := strings.TrimSuffix(name, suffix)
+	separator := strings.LastIndex(stem, ".")
+	if separator < 1 || len(stem[separator+1:]) != 32 {
+		return false
+	}
+	_, err := hex.DecodeString(stem[separator+1:])
+	return err == nil
+}
+
 func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
 	put := func(index map[string]Resolution, name string, resolution Resolution) {
 		key := strings.ToLower(strings.TrimSpace(name))
@@ -336,6 +352,9 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
 		typ, _ := db.ResolveType(name)
 		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
 		put(r.types, typ.Name, resolution)
+		if !strings.Contains(typ.Name, ".") {
+			put(r.types, library+"."+typ.Name, resolution)
+		}
 		_, short, _ := strings.Cut(typ.Name, ".")
 		put(r.types, short, resolution)
 		for _, alias := range typ.Aliases {

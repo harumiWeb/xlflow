@@ -10,8 +10,11 @@ Excel, COM, network, registration, paid service or account dependency.
 and an immutable `Symbols` index. Reference order is project reference priority;
 the first applicable reference providing a name wins across types and values
 for `SymbolAny`; kind-specific lookup keeps its own namespace. Within a single
-reference, `SymbolAny` retains value-first selection. The caller must resolve
-project declarations and local shadowing first. This API handles external names,
+reference, `SymbolAny` retains value-first selection.
+Namespace qualifiers are considered only when no type/value declaration matches;
+they cannot hide a declaration from a later reference. Bare type names carry a
+library-qualified index entry as well as their unqualified spelling.
+The caller must resolve project declarations and local shadowing first. This API handles external names,
 not project declaration visibility, conditional compilation, UserForm controls,
 document-module members, `Me`, or arbitrary late-bound member expressions.
 
@@ -123,12 +126,33 @@ asserted name set.
 The reader compares the manifest bytes before and after reading all selected
 outputs. If the manifest changes or becomes unreadable, it discards every
 generated declaration from that attempt and returns portable fallback with an
-incomplete-resolution warning. This matches the existing publisher's removal of
-the old manifest before writing replacements and its fresh generation timestamp.
-Stable legacy outputs without digests remain usable for positives. This bounded
-reader check does not redesign bridge publication or guarantee snapshots for
-third-party publishers that mutate outputs while retaining identical manifest
-bytes and supply no digest; such publishers need a generation/digest agreement.
+incomplete-resolution warning. Stable legacy outputs without digests remain
+usable for positives. This check alone cannot detect an already mixed snapshot
+left by competing writers, so the Windows producer also serializes publication.
+
+The TypeLib importer holds a cross-process named mutex for the entire synchronous
+cleanup/import/output/manifest operation. Its key uses the full output path with
+trailing separators removed and Windows case folded. Acquisition and release
+must stay on the same thread; cancellation while waiting does not touch files,
+and an abandoned owner is recovered before ordinary stale-generated cleanup.
+Different canonical directories are independent. This is lexical path identity;
+physical junction/symlink alias unification is not claimed.
+
+Every published output has a fresh `.<32-hex-generation>.generated.json` suffix,
+and `manifest.Output` names that exact generation. Existing cleanup remains
+limited to `*.generated.json` and `manifest.json`; unrelated files are preserved.
+An old reader can receive missing metadata if its old generation is cleaned,
+but cannot read a newer version through the same filename. Both scoped and
+legacy manifest-driven reads retain missing-to-incomplete behavior. Without a
+manifest, legacy loading skips generation-shaped outputs as unpublished while
+preserving historical manually supplied stable-file positives. No manifest-free
+fallback may silently select an unverified generation.
+
+These guarantees apply to the cooperating producer protocol. A third-party or
+older producer that bypasses it, overwrites stable names, and supplies no digest
+still needs a publication/generation agreement; successful loading is not proof
+of compatibility or namespace completeness. No filesystem transaction or
+retention of every old generation is promised.
 
 An unqualified miss becomes `Absent` only when inventory completeness and all
 applicable namespaces for that symbol kind are explicitly covered. A one-level
