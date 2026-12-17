@@ -34,3 +34,10 @@ Final range audit reproduced a VB029 analyze UTF-16/CLI byte-column mismatch
 after Japanese text. VB029 now keeps byte columns in lint/analyze and uses the
 existing UTF-16 conversion in editor adapters. CLI multiline/Unicode token
 checks and production LSP range checks protect both projections.
+
+## Final-head performance follow-up
+
+- [ ] Audit final-head CI and actual review feedback.
+- [ ] Attribute the small cold-hover allocation increase with paired profiles and ready-state controls.
+- [ ] Measure final-head edit diagnostics and explicit partial/exhaustive reference paths with verified diagnostic counts.
+- [ ] Record selected comparison scope, disk-reference restart limitation and remaining acceptance; validate PR read-back.

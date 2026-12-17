@@ -29,6 +29,12 @@ Libraries omitted from an explicit inventory are not implicitly enabled.
 The portable baseline contains selected positive symbols; it does not establish
 exhaustive global namespaces or guarantee successful VBE compilation.
 
+The language server reads the reference inventory and catalogs at startup.
+Restart it after changing these files. Reference snapshot cache keys prevent
+reuse across loaded identities; they do not provide disk-config/catalog hot
+reload. Unsaved VBA declaration edits use the workspace snapshot and refresh
+impacted open callers independently of that restart requirement.
+
 ## Formatter settings
 
 The `[fmt]` table controls the source formatter. These options are read by `fmt` and the VS Code formatting action:

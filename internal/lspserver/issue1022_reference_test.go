@@ -19,6 +19,7 @@ func TestIssue1022PublishedReferencesAndUnsavedSibling(t *testing.T) {
 	metadata := t.TempDir()
 	cfg := config.Default()
 	cfg.Semantic = refmetadata.Write(t, metadata, true)
+	cfg.Analyze.DetectErrorSuppressionPropagation = false
 	mainPath := filepath.Join(root, cfg.Src.Modules, "Main.bas")
 	helperPath := filepath.Join(root, cfg.Src.Modules, "Helper.bas")
 	mainSource := `Attribute VB_Name = "Main"
@@ -111,12 +112,19 @@ End Sub
 	open(mainURI, mainSource)
 	wait(4)
 	change(helperURI, helperSource+"Public Const AlsoUndefined As Long = 1\n", 2)
-	change(mainURI, mainSource+"\n", 2)
 	wait(3)
 	change(helperURI, helperSource+"Private Const AlsoUndefined As Long = 1\n", 3)
-	change(mainURI, mainSource+"\n\n", 3)
+	wait(4)
+	change(helperURI, helperSource+"Public Const AlsoUndefined As Long = 1\n", 4)
+	wait(3)
+	if err := s.didClose(ctx, &protocol.DidCloseTextDocumentParams{TextDocument: protocol.TextDocumentIdentifier{URI: helperURI}}); err != nil {
+		t.Fatal(err)
+	}
 	wait(4)
 	if body, err := os.ReadFile(helperPath); err != nil || string(body) != helperSource {
 		t.Fatalf("sibling was saved unexpectedly: %q %v", body, err)
+	}
+	if caller, err := s.docs.getOrRead(string(mainURI)); err != nil || caller.Version != 1 || caller.Source != mainSource {
+		t.Fatalf("caller must remain unedited: version=%d err=%v", caller.Version, err)
 	}
 }

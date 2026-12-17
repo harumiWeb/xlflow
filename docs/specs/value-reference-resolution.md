@@ -49,6 +49,9 @@ include inventory order, version/locale, coverage and content; diagnostic
 caches include that identity. Source overlays use the current workspace
 snapshot, so unsaved sibling declaration changes invalidate their dependent
 diagnostics. Reference resolution performs no I/O or project scan per token.
+With explicit reference resolution, an unsaved sibling declaration change
+also republishes impacted open documents without editing those callers. This
+always-enabled VB029 refresh is independent of the VBA208 opt-in setting.
 Source-only open documents propagate their cached parse-recovery state into
 project completeness. A symbol-only snapshot callback cannot attest that
 completeness; new negative reads wait for the canonical complete resolver used
