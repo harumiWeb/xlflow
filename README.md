@@ -295,7 +295,7 @@ go install github.com/harumiWeb/xlflow/cmd/xlflow@latest
 ```
 
 > [!WARNING]
-> The v0.40.0 GitHub Release and staged assets are not formally published, but its public Git tag remains available to Go version resolution and lacks the Windows delete-pending reader fix. Before v0.40.1 is tagged, `@latest` may select v0.40.0. Actual resolution depends on your module proxy and its available versions; the draft status does not exclude a Git tag from Go installs.
+> The v0.40.0 GitHub Release and staged assets are not formally published, but its public Git tag remains available to Go version resolution and lacks the Windows delete-pending reader fix. Use the formally published v0.40.1 or a later accepted release. Actual Go version resolution depends on your module proxy and its available versions; an unpublished GitHub Release does not exclude its public Git tag from Go installs.
 
 `go install` may contact the Go module mirror and checksum database configured in your Go environment. For direct source checkout development and CI, treat the Go version declared in `go.mod` as the supported toolchain source of truth; the repository CI and release workflows resolve Go from that file.
 
