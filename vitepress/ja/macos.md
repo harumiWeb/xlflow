@@ -8,7 +8,7 @@ file バックエンドを使います。macOS 対応は未リリースです。
 ## インストールと更新
 
 [公式 tap](https://github.com/harumiWeb/homebrew-xlflow) は準備済みですが、現在 formula は
-ありません。最初の受け入れ済み stable v0.40.0 以降の公開と tap formula PR の CI 成功・
+ありません。最初の受け入れ済み stable v0.40.1 以降の公開と tap formula PR の CI 成功・
 マージ後に次を使います。
 
 ```sh

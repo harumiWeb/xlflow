@@ -8,7 +8,7 @@ For the native Linux x64 workflow in v0.38.0 and later, follow the [saved-workbo
 
 The [official tap](https://github.com/harumiWeb/homebrew-xlflow) is bootstrapped
 without a formula. **Homebrew installation is not available yet.** After the
-first accepted stable v0.40.0-or-newer GitHub Release is public and its generated
+first accepted stable v0.40.1-or-newer GitHub Release is public and its generated
 tap formula PR passes CI and is merged, use:
 
 Review the tap's `Formula/xlflow.rb` before granting formula-scoped trust. This allows Homebrew to load that executable Ruby formula; it does not trust every formula or command in the tap. See [Homebrew Tap Trust](https://docs.brew.sh/Tap-Trust).

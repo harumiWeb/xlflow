@@ -4,21 +4,17 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+## v0.40.1
+
+The first public release in the 0.40 series supersedes the unpublished v0.40.0 candidate. It includes all previously staged features below and the Windows reader fix; v0.40.0 remains an unpublished draft with its original tag and assets preserved.
+
 - Update the documentation development server dependency Vite to 6.4.6 for GHSA-p4f5-76q4-ffq7 (CVE-2026-140097), affecting network-exposed development servers. This is a developer-tool dependency update, not an offline CLI runtime fix.
 
 - Preserve Windows delete-pending status when a common-lease reader probes a releasing writer, reporting contention instead of a spurious permission error. Keep genuine ACL failures and foreign-owner cleanup protections intact. This fix is not included in the existing sealed v0.40.0 binaries.
 
-- Allow an original recovery run's Homebrew-only retry after main advances by verifying its successful publisher, recorded acceptance and original signed public bytes. Recheck acceptance immediately before staging, signing and publication, and produce Homebrew candidates on every main push; separate API reads still cannot provide atomic authorization.
+- Preserve zero-byte Darwin evidence logs in a deterministic evidence archive during release upload. Fresh candidates for this release must pass the normal all-platform acceptance and publish the same accepted bytes with GitHub workflow provenance. The historical v0.40.0 recovery workflow must not be dispatched.
 
-- Align Homebrew candidate CI with the macOS PR/main boundary: PRs test Intel macOS and Linux; main retains both native Mac architectures and Linux. Require successful exact-main native and Homebrew runs through the Actions API before v0.40.0 recovery can stage, sign or publish original accepted bytes.
-
-- Use automatic GitHub workflow provenance for v0.40.0 recovery, binding its actual recovery signer to all original release subjects and a fixed original-source record in one attestation before publication.
-
-- Scope the v0.40.0 recovery inspector's draft-read permission to its own job, retaining read-only defaults and downstream jobs.
-
-- Preserve zero-byte Darwin evidence logs in a deterministic evidence archive during release upload. Add an explicit, original-artifact-bound recovery path for the v0.40.0 draft publication failure, with missing-only uploads and separately identified recovery attestations before publication.
-
-## v0.40.0
+- Align Homebrew candidate CI with the macOS PR/main boundary: PRs test Intel macOS and Linux; main retains both native Mac architectures and Linux.
 
 - Add a binary Homebrew tap pipeline for accepted macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+ archives. Validate native candidate installs before release and propose a tap formula only after official stable publication and public/accepted SHA256 equality; the initial empty tap remains without a formula until the first v0.40.0-or-newer release. Move detailed Unix/WSL setup from both READMEs to the documentation site.
 
@@ -50,6 +46,10 @@ All notable changes to xlflow will be documented in this file.
 - Upgraded Windows/WSL CLIs and the .NET bridge now coordinate shared workbook/source writes through volume-root common owner markers, in addition to native leases. Upgrade both CLIs and the bridge together; older concurrent writers are unsupported. Namespace permission errors, unsupported shared mappings and non-ASCII case aliases fail safely. Crash/uncertain tokens require deliberate offline recovery; host PIDs or timeouts never reclaim another owner's token. See the shared-file coordination guide and ADR-0080.
 
 - Linux, WSL, and WSL-derived containers now default to local file workflows. Windows Excel delegation requires global `--wsl` or `XLFLOW_WSL=1`; use `--wsl=false` to override the environment. Migrate Excel workflows with `xlflow push --wsl`, `xlflow run Main.Run --wsl`, or `export XLFLOW_WSL=1`. `--backend excel` alone never delegates; `--wsl --backend file` runs the Windows file backend. Local file commands and doctor no longer require Windows interop. Native Windows defaults are unchanged. See #1009 and the WSL guide.
+
+## v0.40.0 (unpublished)
+
+This candidate was staged but never published. Its tag, draft release and original assets are retained unchanged; they do not contain the Windows reader fix. The previously staged features and breaking changes are included in v0.40.1 above. Do not resume v0.40.0 publication.
 
 ## v0.39.1
 

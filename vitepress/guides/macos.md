@@ -8,7 +8,7 @@ releases do not acquire Mac support merely by updating the installer script.
 ## Install and update
 
 Homebrew is prepared in the [official tap](https://github.com/harumiWeb/homebrew-xlflow),
-but the tap currently has no formula. After the first accepted stable v0.40.0-or-newer
+but the tap currently has no formula. After the first accepted stable v0.40.1-or-newer
 release is public and its tap formula PR passes CI and is merged:
 
 ```sh
