@@ -457,55 +457,43 @@ End Function
         Assert-SnapshotsEqual $beforeCanonicalPush (Get-SourceByteSnapshot $userFormWorkspace)
         Assert-PackedSentinel $userFormWorkbook -IncludeCanonicalForm | Out-Null
 
-        # Marked compatibility state must still fail when it supplies code.
-        # Push/template pack preserve existing code when a sidecar is absent;
-        # blank pack falls back to .frm. Check those actual authorities.
+        # Marked compatibility state must fail when frm code is explicitly
+        # selected. Canonical sidecar authority deliberately ignores it.
         $configPath = Join-Path $userFormWorkspace 'xlflow.toml'
         $originalConfig = [IO.File]::ReadAllText($configPath)
-        $originalCode = [IO.File]::ReadAllBytes($formCodePath)
         $compatibilityPath = Join-Path $userFormWorkspace 'src\forms\FilePullForm.frm'
         if (Test-Path -LiteralPath $compatibilityPath) { throw 'negative control requires a fresh compatibility path' }
         try {
             Write-Utf8NoBom $compatibilityPath "Attribute VB_Name = `"FilePullForm`"`nOption Explicit`n"
-            foreach ($authority in @('frm', 'sidecar-fallback')) {
-                if ($authority -eq 'frm') {
-                    $frmConfig = $originalConfig.Replace('code_source = "sidecar"', 'code_source = "frm"')
-                    if ($frmConfig -eq $originalConfig) { throw 'fixture did not select frm code authority' }
-                    Write-Utf8NoBom $configPath $frmConfig
-                } else {
-                    Write-Utf8NoBom $configPath $originalConfig
-                    Remove-Item -LiteralPath $formCodePath
+            $frmConfig = $originalConfig.Replace('code_source = "sidecar"', 'code_source = "frm"')
+            if ($frmConfig -eq $originalConfig) { throw 'fixture did not select frm code authority' }
+            Write-Utf8NoBom $configPath $frmConfig
+            $operations = @(
+                @{ label = 'blank-pack'; arguments = @('pack', '--blank', '--out', 'dist/RejectedCompatibility.xlsm', '--json'); errorCode = 'pack_ambiguous_layout' },
+                @{ label = 'excel'; arguments = @('push', '--backend', 'excel', '--json'); errorCode = 'push_source_inventory_failed' },
+                @{ label = 'file'; arguments = @('push', '--backend', 'file', '--json'); errorCode = 'push_ambiguous_layout' }
+                )
+            foreach ($operation in $operations) {
+                $beforeRejectedWorkbook = Get-WorkbookHash $userFormWorkbook
+                $pushExcelPidsBefore = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
+                $rejectedPush = Invoke-XlflowJson $operation.arguments -AllowFailure
+                $pushExcelPidsAfter = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
+                if ($rejectedPush.ExitCode -ne 1 -or $rejectedPush.Json.error.code -ne $operation.errorCode -or
+                    $rejectedPush.Raw -notmatch 'FRM201' -or $rejectedPush.Raw -notmatch 'compatibility_artifact_unsynchronized') {
+                    throw "UserForm frm/$($operation.label) did not reject marked code authority: $($rejectedPush.Raw)$($rejectedPush.Stderr)"
                 }
-                $operations = @(@{ label = 'blank-pack'; arguments = @('pack', '--blank', '--out', 'dist/RejectedCompatibility.xlsm', '--json'); errorCode = 'pack_ambiguous_layout' })
-                if ($authority -eq 'frm') {
-                    $operations += @(
-                        @{ label = 'excel'; arguments = @('push', '--backend', 'excel', '--json'); errorCode = 'push_source_inventory_failed' },
-                        @{ label = 'file'; arguments = @('push', '--backend', 'file', '--json'); errorCode = 'push_ambiguous_layout' }
-                    )
+                $newPushExcelPids = @($pushExcelPidsAfter | Where-Object { $pushExcelPidsBefore -notcontains $_ })
+                if ($newPushExcelPids.Count -gt 0) {
+                    throw "Rejected UserForm $($operation.label) started Excel processes: new=$($newPushExcelPids -join ',')"
                 }
-                foreach ($operation in $operations) {
-                    $beforeRejectedWorkbook = Get-WorkbookHash $userFormWorkbook
-                    $pushExcelPidsBefore = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
-                    $rejectedPush = Invoke-XlflowJson $operation.arguments -AllowFailure
-                    $pushExcelPidsAfter = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
-                    if ($rejectedPush.ExitCode -ne 1 -or $rejectedPush.Json.error.code -ne $operation.errorCode -or
-                        $rejectedPush.Raw -notmatch 'FRM201' -or $rejectedPush.Raw -notmatch 'compatibility_artifact_unsynchronized') {
-                        throw "UserForm $authority/$($operation.label) did not reject marked code authority: $($rejectedPush.Raw)$($rejectedPush.Stderr)"
-                    }
-                    $newPushExcelPids = @($pushExcelPidsAfter | Where-Object { $pushExcelPidsBefore -notcontains $_ })
-                    if ($newPushExcelPids.Count -gt 0) {
-                        throw "Rejected UserForm $($operation.label) started Excel processes: new=$($newPushExcelPids -join ',')"
-                    }
-                    if ((Get-WorkbookHash $userFormWorkbook) -ne $beforeRejectedWorkbook) {
-                        throw 'Rejected UserForm push changed the workbook'
-                    }
-                    if (Test-Path -LiteralPath 'dist/RejectedCompatibility.xlsm') { throw 'Rejected pack published an artifact' }
-                    Write-Output "UserForm $authority/$($operation.label) FRM201 control passed without publication or Excel startup"
+                if ((Get-WorkbookHash $userFormWorkbook) -ne $beforeRejectedWorkbook) {
+                    throw 'Rejected UserForm push changed the workbook'
                 }
+                if (Test-Path -LiteralPath 'dist/RejectedCompatibility.xlsm') { throw 'Rejected pack published an artifact' }
+                Write-Output "UserForm frm/$($operation.label) FRM201 control passed without publication or Excel startup"
             }
         } finally {
             Write-Utf8NoBom $configPath $originalConfig
-            [IO.File]::WriteAllBytes($formCodePath, $originalCode)
             Remove-Item -LiteralPath $compatibilityPath -ErrorAction SilentlyContinue
         }
         $filePushPidsBefore = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)

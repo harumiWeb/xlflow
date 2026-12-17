@@ -201,10 +201,9 @@ after the source assets are unavailable. The pull fixture also confirms that
 canonical FormSpec plus sidecar push succeeds through both backends, preserving
 the UserForm and its code in real Excel. Explicit `frm` code authority still
 fails with `FRM201` before either push backend changes the workbook or starts
-Excel. Blank pack also rejects explicit `frm` authority and sidecar fallback to a
-marked `.frm`, without publishing output. Push and template pack preserve existing code
-when the sidecar is absent. Canonical file push also preserves an unmanaged
-canary artifact.
+Excel. Blank pack also rejects marked explicit `frm` code authority without
+publishing output. Canonical file push also preserves an unmanaged canary
+artifact.
 
 ## Stable failures
 
