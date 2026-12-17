@@ -350,7 +350,14 @@ func runtimeGeneratedFiles(dir string) ([]string, []string, error) {
 	manifest, err := ReadManifest(dir)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return generatedFiles(dir), nil, nil
+			var legacy []string
+			for _, path := range generatedFiles(dir) {
+				// Generation outputs are unpublished until a manifest names them.
+				if !isGenerationOutput(path) {
+					legacy = append(legacy, path)
+				}
+			}
+			return legacy, nil, nil
 		}
 		return nil, nil, err
 	}

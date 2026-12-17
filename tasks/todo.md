@@ -1536,6 +1536,12 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## PR #1037 final automatic correction attempt 2
+
+- [x] Verify review 6392506233 and all threads, reproduce namespace/bare-type failures and the existing two-publisher mixed-version schedule.
+- [x] Keep namespace lookup a declaration fallback and qualify bare types; bound producer publication to canonical-directory serialization plus unique output generations, with cancellation/abandonment/cleanup and reader compatibility controls.
+- [ ] Run Windows/Linux race and targeted .NET controls, validate/read back PR responses/body, normally push exact correction SHA and hand off remaining gates without broadening acceptance.
+
 ## PR #1037 CodeRabbit review 6391808226
 
 - [x] Verify all four findings at fd247a7b with focused controls: config documentation, cross-kind priority, output/manifest snapshot identity, returned-metadata ownership.

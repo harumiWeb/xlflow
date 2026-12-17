@@ -61,12 +61,15 @@ public sealed class TypeLibImporterService
         try
         {
             var outputDir = Path.GetFullPath(args.OutputDir);
+            // Execute is synchronous: acquisition and disposal stay on this thread.
+            using var publication = TypeLibPublicationLease.Acquire(outputDir, cancellationToken);
             Directory.CreateDirectory(outputDir);
             var libraries = ResolveLibraries(args.Libraries);
             RemoveStaleGeneratedFiles(outputDir);
             var manifestLibraries = new List<Dictionary<string, object?>>();
             var generatedFiles = new List<string>();
             var logs = new List<string>();
+            var generation = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
 
             foreach (var target in libraries.Targets)
             {
@@ -85,7 +88,8 @@ public sealed class TypeLibImporterService
                     logs.Add($"skipped {target.Name}: {ex.Message}");
                     continue;
                 }
-                var outputPath = Path.Combine(outputDir, target.Output);
+                var outputName = GenerationOutputName(target.Output, generation);
+                var outputPath = Path.Combine(outputDir, outputName);
                 File.WriteAllText(outputPath, JsonSerializer.Serialize(db, JsonOptions) + Environment.NewLine);
                 generatedFiles.Add(outputPath);
                 manifestLibraries.Add(new Dictionary<string, object?>
@@ -96,7 +100,7 @@ public sealed class TypeLibImporterService
                     ["minor"] = registration.Minor,
                     ["lcid"] = registration.LCID,
                     ["source"] = "registry",
-                    ["output"] = target.Output,
+                    ["output"] = outputName,
                 });
             }
 
@@ -147,7 +151,7 @@ public sealed class TypeLibImporterService
         }
     }
 
-    private static void RemoveStaleGeneratedFiles(string outputDir)
+    internal static void RemoveStaleGeneratedFiles(string outputDir)
     {
         foreach (var path in Directory.EnumerateFiles(outputDir, "*.generated.json"))
         {
@@ -158,6 +162,14 @@ public sealed class TypeLibImporterService
         {
             File.Delete(manifestPath);
         }
+    }
+
+    internal static string GenerationOutputName(string output, string generation)
+    {
+        const string suffix = ".generated.json";
+        return output.EndsWith(suffix, StringComparison.Ordinal)
+            ? output[..^suffix.Length] + "." + generation + suffix
+            : throw new ArgumentException("TypeLib output must have a generated JSON suffix.", nameof(output));
     }
 
     internal static ResolvedLibraries ResolveLibraries(string libraries)
