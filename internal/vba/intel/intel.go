@@ -1014,7 +1014,15 @@ func (a Analyzer) workspaceSymbolsContextWithCompleteness(ctx context.Context, o
 		if err := ctx.Err(); err != nil {
 			return nil, false, err
 		}
-		docSyms, err := a.DocumentSymbolsContext(ctx, doc)
+		var docSyms []Symbol
+		var err error
+		if a.ValueSymbols != nil {
+			var docComplete bool
+			docSyms, docComplete, err = a.valueDocumentSymbolsContext(ctx, doc)
+			complete = complete && docComplete
+		} else {
+			docSyms, err = a.DocumentSymbolsContext(ctx, doc)
+		}
 		if err != nil {
 			complete = false
 			continue

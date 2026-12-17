@@ -7,6 +7,7 @@ import (
 
 	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	"github.com/harumiWeb/xlflow/internal/vba/analysisstats"
+	"github.com/harumiWeb/xlflow/internal/vba/ast"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 )
 
@@ -102,9 +103,12 @@ func (a Analyzer) withRequestWorkspaceResolution(ctx context.Context, open []Doc
 	}
 	var symbols []Symbol
 	var err error
-	complete := true
+	var complete bool
 	if a.WorkspaceSymbolsSnapshotFunc != nil {
 		symbols, err = a.WorkspaceSymbolsSnapshotFunc(open)
+		// A symbol-only callback has no project completeness attestation. Full
+		// production requests inject a canonical resolver with that information.
+		complete = false
 	} else if a.ValueSymbols != nil {
 		symbols, complete, err = a.workspaceSymbolsContextWithCompleteness(ctx, open, "")
 	} else {
@@ -134,6 +138,27 @@ func (a Analyzer) withRequestWorkspaceResolution(ctx context.Context, open []Doc
 	}
 	a.WorkspaceSymbolsFunc = nil
 	return a
+}
+
+// valueDocumentSymbolsContext borrows the existing parse once, keeping open
+// document recovery visible to value-reference completeness without an IR
+// rebuild or a separate parse.
+func (a Analyzer) valueDocumentSymbolsContext(ctx context.Context, doc Document) ([]Symbol, bool, error) {
+	doc = a.configureConditionalDocument(doc)
+	parsed, closeParsed, err := parsedDocumentForDocumentContext(ctx, doc)
+	if err != nil {
+		return nil, false, err
+	}
+	defer closeParsed()
+	complete := false
+	if err := parsed.ReadContext(ctx, func(view ast.ParsedView) error {
+		complete = !view.HasError && !view.HasMissing
+		return nil
+	}); err != nil {
+		return nil, false, err
+	}
+	symbols, err := a.documentSymbolsParsedContext(ctx, doc, parsed)
+	return symbols, complete && err == nil, err
 }
 
 func (a Analyzer) valueReferenceResolver() procedureir.Resolver {

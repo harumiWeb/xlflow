@@ -44,9 +44,9 @@ func accessIsReceiver(procedure ProcedureIR, access VariableAccess) bool {
 }
 
 // ValueResolver composes project bindings and an external value namespace.
-// The external resolver must return ResolutionUnresolved only for a confirmed
-// absence from all applicable references. Missing/partial metadata must return
-// ResolutionIncomplete. Project completeness never proves external absence.
+// Only ResolutionUndeclared confirms absence from all applicable references.
+// Plain misses and missing/partial metadata remain ResolutionIncomplete.
+// Project completeness never proves external absence.
 type ValueResolver struct {
 	Project  Resolver
 	External func(SymbolReference) SymbolResolution
@@ -87,7 +87,7 @@ func (r ValueResolver) ResolveSymbol(ref SymbolReference) SymbolResolution {
 	}
 	external := r.External(ref)
 	if external.Status == ResolutionUnresolved {
-		external.Status = ResolutionUndeclared
+		external.Status = ResolutionIncomplete
 	}
 	return external
 }

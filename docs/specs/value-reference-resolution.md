@@ -49,6 +49,11 @@ include inventory order, version/locale, coverage and content; diagnostic
 caches include that identity. Source overlays use the current workspace
 snapshot, so unsaved sibling declaration changes invalidate their dependent
 diagnostics. Reference resolution performs no I/O or project scan per token.
+Source-only open documents propagate their cached parse-recovery state into
+project completeness. A symbol-only snapshot callback cannot attest that
+completeness; new negative reads wait for the canonical complete resolver used
+by project-aware Full diagnostics. A plain external resolver miss remains
+incomplete; only its explicit `undeclared` result can produce VB029.
 
 Tests use clearly synthetic exhaustive namespaces to exercise confirmed
 negative results. They do not establish that the real Office exporter or

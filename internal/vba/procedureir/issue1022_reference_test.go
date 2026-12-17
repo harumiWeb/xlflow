@@ -90,7 +90,7 @@ func TestIssue1022LoopCloserDoesNotDuplicateUndeclaredControl(t *testing.T) {
 		t.Fatal(err)
 	}
 	resolver := ValueResolver{Project: BuildProjectResolver([]DocumentIR{doc}, nil, true), External: func(SymbolReference) SymbolResolution {
-		return SymbolResolution{Status: ResolutionUnresolved, Scope: ScopeUnresolved}
+		return SymbolResolution{Status: ResolutionUndeclared, Scope: ScopeUnresolved}
 	}}
 	got, err := ValueReferenceDiagnosticsContext(context.Background(), ResolveView(doc, resolver))
 	if err != nil || len(got) != 0 {
@@ -109,9 +109,10 @@ func TestIssue1022ReferenceResolutionCompleteness(t *testing.T) {
 		external        ResolutionStatus
 		want            int
 	}{
-		{"complete", true, ResolutionUnresolved, 3},
+		{"complete", true, ResolutionUndeclared, 3},
+		{"plain external miss", true, ResolutionUnresolved, 0},
 		{"partial references", true, ResolutionIncomplete, 0},
-		{"partial project", false, ResolutionUnresolved, 0},
+		{"partial project", false, ResolutionUndeclared, 0},
 		{"resolved", true, ResolutionMatched, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -164,7 +165,7 @@ End Sub
 		t.Fatal(err)
 	}
 	resolver := ValueResolver{Project: BuildProjectResolver([]DocumentIR{doc}, nil, true), External: func(ref SymbolReference) SymbolResolution {
-		status := ResolutionUnresolved
+		status := ResolutionUndeclared
 		if strings.EqualFold(ref.Name, "Debug") {
 			status = ResolutionMatched
 		}

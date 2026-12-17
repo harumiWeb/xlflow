@@ -8,6 +8,7 @@ import (
 
 	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	"github.com/harumiWeb/xlflow/internal/testsupport/refmetadata"
+	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 )
 
 func TestIssue1022EditorReferenceCoverage(t *testing.T) {
@@ -44,6 +45,41 @@ End Sub
 				t.Fatalf("severity=%+v", d)
 			}
 		}
+	}
+}
+
+func TestIssue1022OpenProjectRecoveryAndSnapshotCompleteness(t *testing.T) {
+	dir := t.TempDir()
+	loaded, err := semanticrefs.Load(dir, refmetadata.Write(t, dir, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newTestAnalyzer(t)
+	a.SourceOnly, a.DB, a.ValueSymbols = true, loaded.DB, loaded.Symbols
+	doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: "Option Explicit\nPublic Sub Example()\nDebug.Print MissingRead\nEnd Sub\n"}
+	bad := Document{Path: filepath.Join(a.RootDir, "Broken.bas"), ModuleKind: "standard", Source: "Option Explicit\nPublic Sub Broken(\n"}
+	ref := procedureir.SymbolReference{Name: "MissingRead", Module: "Main", Caller: procedureir.ProcedureRef{QualifiedName: "Main.Example"}}
+	for _, tc := range []struct {
+		name string
+		open []Document
+		want procedureir.ResolutionStatus
+	}{
+		{"healthy", []Document{doc}, procedureir.ResolutionUndeclared},
+		{"recovered sibling", []Document{doc, bad}, procedureir.ResolutionIncomplete},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			scoped := a.withRequestWorkspaceResolution(context.Background(), tc.open)
+			if got := scoped.valueReferenceResolver().ResolveSymbol(ref).Status; got != tc.want {
+				t.Fatalf("resolution=%s want=%s", got, tc.want)
+			}
+		})
+	}
+	a.WorkspaceSymbolsSnapshotFunc = func(open []Document) ([]Symbol, error) {
+		return a.DocumentSymbolsContext(context.Background(), open[0])
+	}
+	scoped := a.withRequestWorkspaceResolution(context.Background(), []Document{doc})
+	if got := scoped.valueReferenceResolver().ResolveSymbol(ref).Status; got != procedureir.ResolutionIncomplete {
+		t.Fatalf("symbol-only callback cannot attest project completeness: %s", got)
 	}
 }
 
