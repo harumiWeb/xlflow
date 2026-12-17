@@ -37,7 +37,15 @@ checks and production LSP range checks protect both projections.
 
 ## Final-head performance follow-up
 
-- [ ] Audit final-head CI and actual review feedback.
-- [ ] Attribute the small cold-hover allocation increase with paired profiles and ready-state controls.
-- [ ] Measure final-head edit diagnostics and explicit partial/exhaustive reference paths with verified diagnostic counts.
-- [ ] Record selected comparison scope, disk-reference restart limitation and remaining acceptance; validate PR read-back.
+- [x] Audit CI and actual review feedback; distinguish Draft review skips from actual review.
+- [x] Attribute cold-hover allocation variability with paired profiles, allocation-window counters and ready-state controls.
+- [x] Measure edit diagnostics and explicit partial/exhaustive reference paths with verified diagnostic counts; include reference loading/index construction.
+- [x] Record selected comparison scope and disk-reference restart limitation; retain final report/PR read-back and pending CI/correction review as separate gates.
+
+Independent review found the sibling-only publication gap. The regression now
+keeps Main unedited across Helper Public/Private changes and unsaved close.
+Reference-aware refresh no longer depends on the VBA237 setting, and relative
+dependency paths are resolved against the project root for open callers.
+Existing incomplete/recovery, stale-generation and cancellation regressions
+remain part of the focused race check. Disk reference/config/catalog changes
+still require server restart; this work does not implement hot reload.

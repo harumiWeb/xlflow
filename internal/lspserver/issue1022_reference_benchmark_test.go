@@ -12,7 +12,9 @@ import (
 	"time"
 
 	"github.com/harumiWeb/xlflow/internal/config"
+	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	"github.com/harumiWeb/xlflow/internal/testsupport/refmetadata"
+	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/intel"
 	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
@@ -165,5 +167,35 @@ func BenchmarkIssue1022ReferenceEdits(b *testing.B) {
 				b.ReportMetric(float64(f.want), "VB029/op")
 			})
 		}
+	}
+}
+
+// BenchmarkIssue1022ReferenceLoad includes manifest/catalog I/O, decoding and
+// symbol-index construction. Unlike the edit benchmark, setup is not cached.
+func BenchmarkIssue1022ReferenceLoad(b *testing.B) {
+	for _, portable := range []bool{false, true} {
+		b.Run(fmt.Sprintf("portable-%t", portable), func(b *testing.B) {
+			dir := b.TempDir()
+			cfg := config.SemanticConfig{ReferencesComplete: true}
+			positive, missing := "KnownExternal", typedb.Absent
+			if portable {
+				positive, missing = "fmShowDropButtonWhenAlways", typedb.Incomplete
+				for _, ref := range typedb.PortableReferences() {
+					cfg.References = append(cfg.References, config.SemanticReference{Name: ref.Name, LibID: ref.LibID, Major: ref.Major, Minor: ref.Minor, LCID: ref.LCID})
+				}
+			} else {
+				cfg = refmetadata.Write(b, dir, true)
+			}
+			b.ReportAllocs()
+			for b.Loop() {
+				result, err := semanticrefs.Load(dir, cfg)
+				if err != nil {
+					b.Fatal(err)
+				}
+				if result.Symbols.Resolve(positive, typedb.SymbolValue).State != typedb.Resolved || result.Symbols.Resolve("UndefinedConstXYZ", typedb.SymbolValue).State != missing {
+					b.Fatal("reference load benchmark did not establish its positive/absence control")
+				}
+			}
+		})
 	}
 }

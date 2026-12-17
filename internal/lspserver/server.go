@@ -1216,7 +1216,7 @@ func (s *Server) scheduleProjectDependentDiagnostics(ctx *glsp.Context, changedU
 		s.semanticInvalidationMu.Unlock()
 	}
 	// Reference-aware VB029 is always enabled when an explicit reference
-	// resolver exists. Its dependent publication must not be gated by VBA208.
+	// resolver exists. Its dependent publication must not be gated by VBA237.
 	if len(paths) == 0 || (!s.opts.Config.Analyze.DetectErrorSuppressionPropagation && s.analyzer.ValueSymbols == nil) {
 		return
 	}
