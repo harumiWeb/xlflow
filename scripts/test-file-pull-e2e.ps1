@@ -61,6 +61,17 @@ function Release-ComObject {
     }
 }
 
+function Get-WorkbookHash {
+    param([Parameter(Mandatory)][string]$Path)
+
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    try {
+        return [Convert]::ToBase64String($sha256.ComputeHash([IO.File]::ReadAllBytes($Path)))
+    } finally {
+        $sha256.Dispose()
+    }
+}
+
 function Get-SourceSnapshot {
     param([Parameter(Mandatory)][string]$Root)
 
@@ -176,7 +187,7 @@ function Add-UserForm {
 }
 
 function Assert-PackedSentinel {
-    param([Parameter(Mandatory)][string]$WorkbookPath)
+    param([Parameter(Mandatory)][string]$WorkbookPath, [switch]$IncludeCanonicalForm)
 
     $excel = New-Object -ComObject Excel.Application
     $excel.Visible = $true
@@ -184,6 +195,9 @@ function Assert-PackedSentinel {
     $excel.AutomationSecurity = 1
     $workbook = $null
     $sheet = $null
+    $project = $null
+    $component = $null
+    $codeModule = $null
     try {
         $workbook = $excel.Workbooks.Open($WorkbookPath)
         [void]$excel.Run("'$($workbook.Name)'!Main.Run")
@@ -191,6 +205,14 @@ function Assert-PackedSentinel {
         $actual = [string]$sheet.Range('A1').Value2
         if ($actual -cne $sentinel) {
             throw "packed sentinel was '$actual', want '$sentinel'"
+        }
+        if ($IncludeCanonicalForm) {
+            $project = $workbook.VBProject
+            $component = $project.VBComponents.Item('FilePullForm')
+            $codeModule = $component.CodeModule
+            if ($component.Type -ne 3 -or -not $codeModule.Lines(1, $codeModule.CountOfLines).Contains('FILE_PULL_USERFORM')) {
+                throw 'canonical push lost the UserForm component or sidecar code'
+            }
         }
         return [pscustomobject]@{
             Sentinel = $actual
@@ -200,6 +222,9 @@ function Assert-PackedSentinel {
     } finally {
         if ($null -ne $workbook) { $workbook.Close($false) }
         $excel.Quit()
+        Release-ComObject $codeModule
+        Release-ComObject $component
+        Release-ComObject $project
         Release-ComObject $sheet
         Release-ComObject $workbook
         Release-ComObject $excel
@@ -424,23 +449,71 @@ End Function
         if (-not ([IO.File]::ReadAllText($formSpecPath).Contains('compatibility_artifact_unsynchronized'))) {
             throw 'UserForm Designer YAML did not mark compatibility artifacts as unsynchronized'
         }
-        foreach ($backend in @('excel')) {
-            $pushExcelPidsBefore = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
-            $rejectedPush = Invoke-XlflowJson @('push', '--backend', $backend, '--json') -AllowFailure
-            $pushExcelPidsAfter = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
-            if ($rejectedPush.ExitCode -eq 0 -or $rejectedPush.Json.error.code -ne 'source_preflight_failed') {
-                throw "UserForm push --backend $backend did not reject the unsynchronized compatibility artifact: $($rejectedPush.Raw)$($rejectedPush.Stderr)"
+        $beforeCanonicalPush = Get-SourceByteSnapshot $userFormWorkspace
+        $canonicalExcelPush = Invoke-XlflowJson @('push', '--backend', 'excel', '--json')
+        if ($canonicalExcelPush.Json.push.backend -ne 'excel' -or $canonicalExcelPush.Json.push.vbe_validation -ne 'performed') {
+            throw 'Canonical Excel push did not compile through VBIDE.'
+        }
+        Assert-SnapshotsEqual $beforeCanonicalPush (Get-SourceByteSnapshot $userFormWorkspace)
+        Assert-PackedSentinel $userFormWorkbook -IncludeCanonicalForm | Out-Null
+
+        # Marked compatibility state must still fail when it supplies code.
+        # Push/template pack preserve existing code when a sidecar is absent;
+        # blank pack falls back to .frm. Check those actual authorities.
+        $configPath = Join-Path $userFormWorkspace 'xlflow.toml'
+        $originalConfig = [IO.File]::ReadAllText($configPath)
+        $originalCode = [IO.File]::ReadAllBytes($formCodePath)
+        $compatibilityPath = Join-Path $userFormWorkspace 'src\forms\FilePullForm.frm'
+        if (Test-Path -LiteralPath $compatibilityPath) { throw 'negative control requires a fresh compatibility path' }
+        try {
+            Write-Utf8NoBom $compatibilityPath "Attribute VB_Name = `"FilePullForm`"`nOption Explicit`n"
+            foreach ($authority in @('frm', 'sidecar-fallback')) {
+                if ($authority -eq 'frm') {
+                    $frmConfig = $originalConfig.Replace('code_source = "sidecar"', 'code_source = "frm"')
+                    if ($frmConfig -eq $originalConfig) { throw 'fixture did not select frm code authority' }
+                    Write-Utf8NoBom $configPath $frmConfig
+                } else {
+                    Write-Utf8NoBom $configPath $originalConfig
+                    Remove-Item -LiteralPath $formCodePath
+                }
+                $operations = @(@{ label = 'blank-pack'; arguments = @('pack', '--blank', '--out', 'dist/RejectedCompatibility.xlsm', '--json'); errorCode = 'pack_ambiguous_layout' })
+                if ($authority -eq 'frm') {
+                    $operations += @(
+                        @{ label = 'excel'; arguments = @('push', '--backend', 'excel', '--json'); errorCode = 'push_source_inventory_failed' },
+                        @{ label = 'file'; arguments = @('push', '--backend', 'file', '--json'); errorCode = 'push_ambiguous_layout' }
+                    )
+                }
+                foreach ($operation in $operations) {
+                    $beforeRejectedWorkbook = Get-WorkbookHash $userFormWorkbook
+                    $pushExcelPidsBefore = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
+                    $rejectedPush = Invoke-XlflowJson $operation.arguments -AllowFailure
+                    $pushExcelPidsAfter = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
+                    if ($rejectedPush.ExitCode -ne 1 -or $rejectedPush.Json.error.code -ne $operation.errorCode -or
+                        $rejectedPush.Raw -notmatch 'FRM201' -or $rejectedPush.Raw -notmatch 'compatibility_artifact_unsynchronized') {
+                        throw "UserForm $authority/$($operation.label) did not reject marked code authority: $($rejectedPush.Raw)$($rejectedPush.Stderr)"
+                    }
+                    $newPushExcelPids = @($pushExcelPidsAfter | Where-Object { $pushExcelPidsBefore -notcontains $_ })
+                    if ($newPushExcelPids.Count -gt 0) {
+                        throw "Rejected UserForm $($operation.label) started Excel processes: new=$($newPushExcelPids -join ',')"
+                    }
+                    if ((Get-WorkbookHash $userFormWorkbook) -ne $beforeRejectedWorkbook) {
+                        throw 'Rejected UserForm push changed the workbook'
+                    }
+                    if (Test-Path -LiteralPath 'dist/RejectedCompatibility.xlsm') { throw 'Rejected pack published an artifact' }
+                    Write-Output "UserForm $authority/$($operation.label) FRM201 control passed without publication or Excel startup"
+                }
             }
-            $newPushExcelPids = @($pushExcelPidsAfter | Where-Object { $pushExcelPidsBefore -notcontains $_ })
-            if ($newPushExcelPids.Count -gt 0) {
-                throw "Rejected UserForm push --backend $backend started Excel processes: new=$($newPushExcelPids -join ',')"
-            }
+        } finally {
+            Write-Utf8NoBom $configPath $originalConfig
+            [IO.File]::WriteAllBytes($formCodePath, $originalCode)
+            Remove-Item -LiteralPath $compatibilityPath -ErrorAction SilentlyContinue
         }
         $filePushPidsBefore = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
         $canonicalPush = Invoke-XlflowJson @('push', '--backend', 'file', '--json')
         if ($canonicalPush.Json.push.backend -ne 'file') { throw 'Canonical-only UserForm push did not use file authority.' }
         $filePushPidsAfter = @((Get-Process -Name EXCEL -ErrorAction SilentlyContinue).Id | Sort-Object)
         if (@($filePushPidsAfter | Where-Object { $filePushPidsBefore -notcontains $_ }).Count) { throw 'Canonical file push started Excel.' }
+        Assert-PackedSentinel $userFormWorkbook -IncludeCanonicalForm | Out-Null
         [IO.File]::WriteAllBytes($formsCanary, [byte[]](0, 13, 10, 255, 128, 1))
         $beforeRepeat = Get-SourceByteSnapshot $userFormWorkspace
         $explicitFormPull = Invoke-XlflowJson @('pull', '--backend', 'file', '--json')

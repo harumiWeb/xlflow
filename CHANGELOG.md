@@ -16,7 +16,9 @@ The first public release in the 0.40 series supersedes the unpublished v0.40.0 c
 
 - Align Homebrew candidate CI with the macOS PR/main boundary: PRs test Intel macOS and Linux; main retains both native Mac architectures and Linux.
 
-- Add a binary Homebrew tap pipeline for accepted macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+ archives. Validate native candidate installs before release and propose a tap formula only after official stable publication and public/accepted SHA256 equality; the initial empty tap remains without a formula until the first v0.40.0-or-newer release. Move detailed Unix/WSL setup from both READMEs to the documentation site.
+- Align the file-pull release gate with canonical FormSpec plus sidecar authority on both push backends, retaining marked `.frm` rejection controls and real-Excel form/code checks.
+
+- Add a binary Homebrew tap pipeline for accepted macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+ archives. Validate native candidate installs before release and propose a tap formula only after official stable publication and public/accepted SHA256 equality; the initial empty tap remains without a formula until the first v0.40.1-or-newer release. Move detailed Unix/WSL setup from both READMEs to the documentation site.
 
 - Update the VS Code extension's bundled semver to 7.8.6 and packaging tooling to vsce 4.1.1, removing vulnerable css-what and semver 5 dependency chains. Update the Designer test dependency ws to 8.23.2; it is not bundled. Building VSIX packages now requires Node.js 22 or later.
 

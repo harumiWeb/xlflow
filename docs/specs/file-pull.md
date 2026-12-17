@@ -198,8 +198,13 @@ identity needed for release evidence.
 push → pull cycle, spec-only and asset-only changes, malformed-asset rejection
 without publication, blank and template pack, and a real-Excel open/compile/run
 after the source assets are unavailable. The pull fixture also confirms that
-Excel push rejects the unsynchronized compatibility marker while canonical
-sidecar file push succeeds and preserves an unmanaged canary artifact.
+canonical FormSpec plus sidecar push succeeds through both backends, preserving
+the UserForm and its code in real Excel. Explicit `frm` code authority still
+fails with `FRM201` before either push backend changes the workbook or starts
+Excel. Blank pack also rejects explicit `frm` authority and sidecar fallback to a
+marked `.frm`, without publishing output. Push and template pack preserve existing code
+when the sidecar is absent. Canonical file push also preserves an unmanaged
+canary artifact.
 
 ## Stable failures
 
