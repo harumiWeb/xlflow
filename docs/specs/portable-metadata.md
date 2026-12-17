@@ -148,6 +148,12 @@ manifest, legacy loading skips generation-shaped outputs as unpublished while
 preserving historical manually supplied stable-file positives. No manifest-free
 fallback may silently select an unverified generation.
 
+Legacy runtime loading uses one manifest observation for both output selection
+and artifact completeness. If the observation is missing, that load retains
+manual-file positives but stays incomplete with the missing-manifest warning,
+even if a publisher creates the manifest before loading finishes. A subsequent
+load can consume the newly published generation.
+
 These guarantees apply to the cooperating producer protocol. A third-party or
 older producer that bypasses it, overwrites stable names, and supplies no digest
 still needs a publication/generation agreement; successful loading is not proof

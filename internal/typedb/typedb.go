@@ -264,14 +264,20 @@ func LoadForRuntime(dir string) (LoadResult, error) {
 }
 
 func loadForRuntime(dir string) (LoadResult, error) {
+	return loadForRuntimeWithManifestReader(dir, ReadManifest)
+}
+
+func loadForRuntimeWithManifestReader(dir string, readManifest func(string) (Manifest, error)) (LoadResult, error) {
 	resolved, err := ResolveDir(dir)
 	if err != nil {
 		return LoadResult{}, err
 	}
 	result := LoadResult{GeneratedDir: resolved, Complete: true}
-	files, missing, manifestErr := runtimeGeneratedFiles(resolved)
+	// File selection and completeness must describe the same observation, even
+	// if publication finishes while a missing-manifest fallback is being loaded.
+	manifest, readManifestErr := readManifest(resolved)
+	files, missing, manifestErr := runtimeGeneratedFiles(resolved, manifest, readManifestErr)
 	result.GeneratedFiles = files
-	manifest, readManifestErr := ReadManifest(resolved)
 	if errors.Is(readManifestErr, os.ErrNotExist) {
 		result.Complete = false
 		result.Warnings = append(result.Warnings, "generated TypeLib manifest is missing; unresolved type-name diagnostics are disabled")
@@ -346,8 +352,7 @@ func generatedFiles(dir string) []string {
 	return files
 }
 
-func runtimeGeneratedFiles(dir string) ([]string, []string, error) {
-	manifest, err := ReadManifest(dir)
+func runtimeGeneratedFiles(dir string, manifest Manifest, err error) ([]string, []string, error) {
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			var legacy []string
