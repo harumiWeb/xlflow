@@ -136,7 +136,11 @@ func TestProjectExplicitCoverageAndInventoryAreIndependent(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := result.Symbols.Resolve("Known", SymbolValue); got.State != Resolved {
+			wantPositive := Resolved
+			if tt.name == "hash mismatch" {
+				wantPositive = Incomplete
+			}
+			if got := result.Symbols.Resolve("Known", SymbolValue); got.State != wantPositive {
 				t.Fatalf("positive lost: %+v", got)
 			}
 			if got := result.Symbols.Resolve("Missing", SymbolValue); got.State != tt.want {

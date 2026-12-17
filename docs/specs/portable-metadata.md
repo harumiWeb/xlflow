@@ -8,7 +8,9 @@ Excel, COM, network, registration, paid service or account dependency.
 
 `typedb.LoadForProject(dir, ReferenceInventory)` returns a library-scoped `DB`
 and an immutable `Symbols` index. Reference order is project reference priority;
-the first applicable reference providing a name wins. The caller must resolve
+the first applicable reference providing a name wins across types and values
+for `SymbolAny`; kind-specific lookup keeps its own namespace. Within a single
+reference, `SymbolAny` retains value-first selection. The caller must resolve
 project declarations and local shadowing first. This API handles external names,
 not project declaration visibility, conditional compilation, UserForm controls,
 document-module members, `Me`, or arbitrary late-bound member expressions.
@@ -22,9 +24,12 @@ imply library membership. The manifest describes collected metadata, **not** a
 project's references. Consumers must obtain references from an authoritative
 project/workbook inventory; absent that, pass `Complete: false`. Do not invent
 references from source spelling, installed libraries, or the portable baseline.
-The consumer integration uses explicit `[semantic] references_complete` and
-ordered `[[semantic.references]]` configuration entries with these identity
-fields. Without this configuration the inventory stays incomplete. Setting
+In this metadata-only change, callers supply `ReferenceInventory` directly to
+`LoadForProject`; production consumers still use the legacy loader. The separate
+Issue #1022 consumer integration plans explicit `[semantic] references_complete`
+and ordered `[[semantic.references]]` entries with these identity fields. Those
+keys have no effect in this metadata-only branch until that integration is
+included. Without an authoritative inventory, pass `Complete: false`. Setting
 `references_complete = true` certifies the list only and never turns a partial
 catalog into exhaustive namespace metadata.
 The VBA standard library is implicit in VBA, but its version still needs an
@@ -71,7 +76,10 @@ all listed references and a complete inventory.
 `Absent` or `Incomplete`, with the known type, constant or global signature.
 Qualified library names and qualified enum constants are supported, but a
 namespace qualifier is not itself a type declaration. The resolver builds indexes
-once; lookups do not scan catalogs. `CacheKey()` hashes the reference inventory,
+once; lookups do not scan catalogs. Returned declarations are caller-owned deep
+copies, including nested member/parameter slices. Mutating them or the returned
+compatibility `DB` cannot change the resolver's metadata. Copy cost is
+proportional to the returned declaration. `CacheKey()` hashes the reference inventory,
 selected metadata and coverage content. It includes reference priority and
 completeness, independent of cache directory paths or modification times.
 
@@ -106,10 +114,21 @@ accessible type names; `values` means every accessible global constant,
 function and property, including global modules, inherited/app-object globals,
 aliases and relevant visibility. The digest binds the assertion to bytes;
 neither the digest nor nonempty evidence independently certifies the assertion.
-Legacy importers do not emit this assertion. Missing evidence or a digest mismatch
-leaves coverage partial. When an assertion covers either namespace, the local
+Legacy importers do not emit this assertion. Missing evidence leaves coverage
+partial. An explicitly supplied digest that does not match the output rejects
+that generated output entirely, including positive declarations. When an assertion covers either namespace, the local
 output stands alone rather than silently mixing portable additions into its
 asserted name set.
+
+The reader compares the manifest bytes before and after reading all selected
+outputs. If the manifest changes or becomes unreadable, it discards every
+generated declaration from that attempt and returns portable fallback with an
+incomplete-resolution warning. This matches the existing publisher's removal of
+the old manifest before writing replacements and its fresh generation timestamp.
+Stable legacy outputs without digests remain usable for positives. This bounded
+reader check does not redesign bridge publication or guarantee snapshots for
+third-party publishers that mutate outputs while retaining identical manifest
+bytes and supply no digest; such publishers need a generation/digest agreement.
 
 An unqualified miss becomes `Absent` only when inventory completeness and all
 applicable namespaces for that symbol kind are explicitly covered. A one-level
