@@ -1,4 +1,5 @@
 import * as assert from "assert";
+import { AsyncLocalStorage } from "async_hooks";
 import { NativeDesignerMouse, captureNativeSaveFailure } from "./designerNativeMouse";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "fs/promises";
 import * as path from "path";
@@ -1557,9 +1558,33 @@ async function assertNativeSaveIncludesQueuedEdit(
   const write = internal.checkpoints.write.bind(internal.checkpoints);
   const run = internal.edits.run.bind(internal.edits);
   const save = provider.saveCustomDocument.bind(provider);
+  const backup = provider.backupCustomDocument.bind(provider);
+  const backupCancellation = new vscode.CancellationTokenSource();
+  const operation = new AsyncLocalStorage<"native-save" | "backup">();
   const automaticToken = internal.checkpointCancellation.token;
   const nativeWrites: Awaited<ReturnType<DraftCheckpointStore["write"]>>[] = [];
   const automaticWrites: Awaited<ReturnType<DraftCheckpointStore["write"]>>[] = [];
+  const backupWrites: Awaited<ReturnType<DraftCheckpointStore["write"]>>[] = [];
+  const otherWrites: Awaited<ReturnType<DraftCheckpointStore["write"]>>[] = [];
+  const stages: unknown[] = [];
+  const routingState = () => {
+    const activeInput = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+    return {
+      panelActive: panel.active,
+      panelVisible: panel.visible,
+      activeColumn: vscode.window.tabGroups.activeTabGroup.viewColumn,
+      activeUri:
+        activeInput instanceof vscode.TabInputCustom || activeInput instanceof vscode.TabInputText
+          ? activeInput.uri.toString()
+          : undefined,
+      activeViewType:
+        activeInput instanceof vscode.TabInputCustom ? activeInput.viewType : undefined,
+      targetUri: document.uri.toString(),
+      targetSelected:
+        !!tab()?.isActive && vscode.window.tabGroups.activeTabGroup.activeTab === tab(),
+    };
+  };
+  const selected = () => panel.active && panel.visible && routingState().targetSelected;
   let armed = false;
   let checkpointStarted = false;
   let editQueued = false;
@@ -1569,13 +1594,28 @@ async function assertNativeSaveIncludesQueuedEdit(
   let release!: () => void;
   const barrier = new Promise<void>((resolve) => (release = resolve));
   internal.checkpoints.write = async (...args) => {
-    const native = args[2] !== automaticToken;
+    const owner = operation.getStore();
+    const native = owner === "native-save" && args[0].toString() === source.uri.toString();
     if (armed && native && !checkpointStarted) {
       checkpointStarted = true;
       await barrier;
     }
     const checkpoint = await write(...args);
-    if (armed) (native ? nativeWrites : automaticWrites).push(checkpoint);
+    if (armed) {
+      const writes = native
+        ? nativeWrites
+        : owner === "backup"
+          ? backupWrites
+          : args[2] === automaticToken
+            ? automaticWrites
+            : otherWrites;
+      writes.push(checkpoint);
+      stages.push({
+        stage: "checkpoint-completed",
+        owner: owner ?? "automatic-or-other",
+        revision: checkpoint.state.revision,
+      });
+    }
     return checkpoint;
   };
   internal.edits.run = (...args) => {
@@ -1583,27 +1623,51 @@ async function assertNativeSaveIncludesQueuedEdit(
     return run(...args);
   };
   provider.saveCustomDocument = (...args) => {
-    const savingDocument = save(...args);
+    stages.push({
+      stage: "save-callback-started",
+      target: args[0] === document,
+      ...routingState(),
+    });
+    const savingDocument = operation.run("native-save", () => save(...args));
     if (armed && args[0] === document && !nativeSaveCompletion) {
       // The workbench command can resolve before this callback. Observe the
       // callback itself, returning its original promise unchanged to VS Code.
       nativeSaveCompletion = savingDocument.then(() => {
         nativeAtCompletion = nativeWrites.at(-1);
         revisionAtCompletion = document.state.revision;
+        stages.push({ stage: "save-callback-completed", revision: revisionAtCompletion });
       });
     }
     return savingDocument;
   };
+  provider.backupCustomDocument = (...args) => operation.run("backup", () => backup(...args));
   const sourceBefore = source.getText();
   const diskBefore = await readFile(source.uri.fsPath, "utf8");
   const expected = document.state.text;
   let saving: Thenable<unknown> | undefined;
+  let backingUp: ReturnType<UserFormEditorProvider["backupCustomDocument"]> | undefined;
+  const decoyUri = vscode.Uri.joinPath(checkpointRoot, "save-routing-decoy.txt");
   try {
+    // Reproduce the inactive target group from the retained CI failures.
+    // The actual native Save must restore this exact editor, not save a decoy.
+    await vscode.workspace.fs.writeFile(decoyUri, Buffer.from("Native Save routing control\n"));
+    const decoy = await vscode.workspace.openTextDocument(decoyUri);
+    await vscode.window.showTextDocument(decoy, { viewColumn: vscode.ViewColumn.Beside });
+    await waitFor(
+      () => !selected() && vscode.window.activeTextEditor?.document === decoy,
+      "an unrelated editor active before native Save target selection",
+    );
+    stages.push({ stage: "decoy-selected", ...routingState() });
     await postTestEdit(panel, document, 70000, "Before queued checkpoint edit");
     await waitFor(
       () => document.state.text.includes("Before queued checkpoint edit") && tab()?.isDirty,
       "the initial queued-checkpoint edit to dirty the native tab",
     );
+    stages.push({
+      stage: "initial-edit-acknowledged",
+      revision: document.state.revision,
+      ...routingState(),
+    });
     // onDidChange also queues an automatic checkpoint. Finish it before
     // arming the gate, so only the native Save command can enter the barrier.
     await internal.edits.exclusive(source.uri, async () => {});
@@ -1614,10 +1678,35 @@ async function assertNativeSaveIncludesQueuedEdit(
       "the initial automatic checkpoint has drained before native Save",
     );
     armed = true;
+    // Backup also writes this checkpoint store with a non-automatic token.
+    // It must finish without impersonating native Save or opening its barrier.
+    backingUp = provider.backupCustomDocument(
+      document,
+      { destination: vscode.Uri.joinPath(checkpointRoot, "routing-control.backup") },
+      backupCancellation.token,
+    );
+    await waitFor(
+      () => backupWrites.length === 1 || checkpointStarted,
+      "backup checkpoint completion without entering native Save",
+    );
+    assert.strictEqual(checkpointStarted, false, "backup cannot enter the native Save barrier");
+    const backedUp = await backingUp;
+    assert.strictEqual(backupWrites.length, 1, "the real backup checkpoint is observed separately");
+    assert.strictEqual(nativeSaveCompletion, undefined, "backup is not a native Save callback");
+    backedUp.delete();
+    panel.reveal(panel.viewColumn);
+    await waitFor(selected, "the target custom tab, group and Webview active before native Save");
+    assert.ok(tab()?.isDirty, "the selected target has an acknowledged native edit");
+    stages.push({ stage: "native-save-dispatched", ...routingState() });
     saving = vscode.commands.executeCommand("workbench.action.files.save");
+    await waitFor(
+      () => nativeSaveCompletion !== undefined,
+      "the selected target native Save callback to start",
+    );
     await waitFor(() => checkpointStarted, "native Save checkpoint I/O inside the URI queue");
     await postTestEdit(panel, document, 70001, "Native Save");
     await waitFor(() => editQueued, "the Webview edit to queue behind checkpoint I/O");
+    stages.push({ stage: "edit-queued-during-native-io", revision: document.state.revision });
     assert.strictEqual(document.state.text.includes("Before queued checkpoint edit"), true);
     release();
     await saving;
@@ -1640,6 +1729,8 @@ async function assertNativeSaveIncludesQueuedEdit(
         nativeRevisions: nativeWrites.map((checkpoint) => checkpoint.state.revision),
         automaticRevisions: automaticWrites.map((checkpoint) => checkpoint.state.revision),
         completedRevision: document.state.revision,
+        backupRevisions: backupWrites.map((checkpoint) => checkpoint.state.revision),
+        stages,
       }),
     );
     assert.strictEqual(
@@ -1668,6 +1759,9 @@ async function assertNativeSaveIncludesQueuedEdit(
       nativeWrites,
       automaticWrites,
       nativeCallbackObserved: nativeSaveCompletion !== undefined,
+      backupWrites,
+      otherWrites,
+      stages,
       nativeAtCompletion,
       revisionAtCompletion,
       ...(await nativeSaveObservation(document, source, checkpointRoot)),
@@ -1685,9 +1779,26 @@ async function assertNativeSaveIncludesQueuedEdit(
         () => undefined,
         () => undefined,
       );
+    if (backingUp)
+      await backingUp.then(
+        () => undefined,
+        () => undefined,
+      );
     internal.checkpoints.write = write;
     internal.edits.run = run;
     provider.saveCustomDocument = save;
+    provider.backupCustomDocument = backup;
+    backupCancellation.dispose();
+    operation.disable();
+    const decoyTab = vscode.window.tabGroups.all
+      .flatMap((group) => group.tabs)
+      .find(
+        (item) =>
+          item.input instanceof vscode.TabInputText &&
+          item.input.uri.toString() === decoyUri.toString(),
+      );
+    if (decoyTab) await vscode.window.tabGroups.close(decoyTab, true);
+    await vscode.workspace.fs.delete(decoyUri);
   }
 }
 

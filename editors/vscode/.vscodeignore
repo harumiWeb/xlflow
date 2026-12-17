@@ -5,6 +5,7 @@ src/**
 webview/**
 tsconfig.webview.json
 test/**
+test-artifacts/**
 out/**
 dist-types/**
 dist/test/**

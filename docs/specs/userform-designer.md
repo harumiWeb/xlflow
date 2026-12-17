@@ -145,6 +145,24 @@ Neither the extension nor the Designer changes the user's global
 AutoSave behavior continue normally; edits in that document appear in the
 Designer immediately.
 
+The registered native Save regression deliberately starts with an unrelated
+editor active in another group. Before dispatching the real workbench Save,
+select the target Custom Editor and observe its active tab, group, visible
+Webview and native dirty acknowledgement. Record that selection at dispatch
+and the target provider callback's entry and completion; the command's return
+alone is not evidence that its intended editor was saved.
+Checkpoint writes must be attributed to their actual asynchronous operation,
+not inferred from a token differing from the automatic-checkpoint token:
+native backup also writes this store using its own cancellation token. A real
+backup control must complete without entering the native Save I/O barrier.
+Keep regression controls that fail for the old token-only probe, missing target
+selection and a single-checkpoint Save implementation. The latter must still
+fail on the native-owned snapshot even if a later automatic checkpoint succeeds.
+Failure workspace/log/focus/screenshot evidence remains under the extension's
+`test-artifacts` directory for diagnosis. VSIX packaging must exclude that
+directory even when evidence is retained locally; do not delete evidence just
+to make a release package pass its entry inventory check.
+
 The Designer Save button, its Designer-scoped Ctrl+S/Cmd+S command, and the
 explicitly confirmed **Save and Build** action
 publish the current validated draft. Reconcile against the newest open
