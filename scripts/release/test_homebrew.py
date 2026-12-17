@@ -64,6 +64,8 @@ class HomebrewTests(unittest.TestCase):
         public = brew.formula("v0.40.0", hashes)
         self.assertIn("file:///", candidate)
         self.assertNotIn("file:///", public)
+        self.assertIn('  version "0.40.0"', candidate)
+        self.assertNotIn('  version "', public)
         self.assertEqual(public.count("sha256 "), 3)
         self.assertNotIn("linux_arm64", public)
         self.assertIn("depends_on macos: :sequoia", public)
@@ -100,14 +102,51 @@ class HomebrewTests(unittest.TestCase):
         for tag in ("v0.39.1", "v0.40.0-rc1", "0.40.0", "v00.40.0", "v0.40.0\n"):
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 brew.version(tag)
-        old = '  version "0.40.0"\n'
+        old = brew.formula("v0.40.0", dict.fromkeys(brew.PLATFORMS, "a" * 64))
         self.assertFalse(brew.compare_version(old, "v0.40.0", old))
         self.assertTrue(brew.compare_version(old, "v0.41.0", "new"))
         for tag, desired in (("v0.40.0", "changed"), ("v0.40.0", old + "tampered")):
             with self.assertRaises(ValueError):
                 brew.compare_version(old, tag, desired)
         with self.assertRaises(ValueError):
-            brew.compare_version('  version "0.41.0"\n', "v0.40.0", old)
+            brew.compare_version(brew.formula("v0.41.0", dict.fromkeys(brew.PLATFORMS, "a" * 64)), "v0.40.0", old)
+
+    def test_public_formula_version_roundtrip_legacy_and_same_version_safety(self):
+        hashes = dict.fromkeys(brew.PLATFORMS, "a" * 64)
+        old = brew.formula("v0.40.1", hashes)
+        self.assertEqual(brew.published_formula_version(old), (0, 40, 1))
+        self.assertFalse(brew.compare_version(old, "v0.40.1", brew.formula("v0.40.1", hashes)))
+        legacy = old.replace('  license "MIT"', '  version "0.40.1"\n  license "MIT"')
+        self.assertEqual(brew.published_formula_version(legacy), (0, 40, 1))
+        self.assertFalse(brew.compare_version(legacy, "v0.40.1", legacy))
+        for modified in (old.replace("a" * 64, "b" * 64), legacy):
+            with self.subTest(modified=modified[:100]), self.assertRaises(ValueError):
+                brew.compare_version(old, "v0.40.1", modified)
+        self.assertTrue(brew.compare_version(old, "v0.40.2", brew.formula("v0.40.2", hashes)))
+        newer = brew.formula("v0.40.10", hashes)
+        with self.assertRaisesRegex(ValueError, "downgrade"):
+            brew.compare_version(newer, "v0.40.9", old)
+
+    def test_existing_formula_version_rejects_unknown_incomplete_or_conflicting_urls(self):
+        public = brew.formula("v0.40.1", dict.fromkeys(brew.PLATFORMS, "a" * 64))
+        invalid = [
+            '  version "0.40.1"\n',
+            brew.formula("v0.40.1", dict.fromkeys(brew.PLATFORMS, "a" * 64), directory=self.directory),
+            brew.formula("v0.40.1", {"darwin_arm64": "a" * 64}),
+            public.replace("harumiWeb/xlflow/releases", "other/xlflow/releases"),
+            public.replace("https://github.com/", "https://github.com.evil/"),
+            public.replace("/v0.40.1/", "/v0.40.2/", 1),
+            public.replace("xlflow_darwin_arm64.tar.gz", "xlflow_darwin_x86_64.tar.gz"),
+            public.replace('/v0.40.1/', '/v0.40.1-rc1/'),
+            public.replace('/v0.40.1/', '/v00.40.1/'),
+            public.replace('/v0.40.1/', '/latest/'),
+            public.replace('.tar.gz"', '.tar.gz?download=1"'),
+            public.replace('  license "MIT"', '  version "0.40.2"\n  license "MIT"'),
+            public.replace('  license "MIT"', '  version "0.40.1"\n  version "0.40.1"\n  license "MIT"'),
+        ]
+        for text in invalid:
+            with self.subTest(text=text[:100]), self.assertRaises(ValueError):
+                brew.compare_version(text, "v0.40.2", public)
 
     def test_context_and_release_controls(self):
         brew.validate_context("v0.40.0", self.source, self.context)
@@ -184,7 +223,7 @@ class HomebrewTests(unittest.TestCase):
             propose.assert_not_called()
 
     def test_existing_version_and_update_branch_are_idempotent(self):
-        desired = '  version "0.40.0"\n'
+        desired = brew.formula("v0.40.0", dict.fromkeys(brew.PLATFORMS, "a" * 64))
         content = {"content": base64.b64encode(desired.encode()).decode(), "sha": "blob"}
         for already_main in (True, False):
             with mock.patch.dict(os.environ, {"HOMEBREW_TAP_GITHUB_TOKEN": "fixture-only"}), \
