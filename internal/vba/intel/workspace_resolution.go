@@ -5,7 +5,9 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	"github.com/harumiWeb/xlflow/internal/vba/analysisstats"
+	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 )
 
 // WorkspaceResolutionView indexes an immutable request-scoped symbol snapshot.
@@ -95,16 +97,32 @@ func (v *WorkspaceResolutionView) Query(query WorkspaceSymbolQuery) []Symbol {
 }
 
 func (a Analyzer) withRequestWorkspaceResolution(ctx context.Context, open []Document) Analyzer {
-	if a.WorkspaceSymbolsSnapshotFunc == nil || ctx.Err() != nil {
+	if ctx.Err() != nil {
 		return a
 	}
-	symbols, err := a.WorkspaceSymbolsSnapshotFunc(open)
+	var symbols []Symbol
+	var err error
+	complete := true
+	if a.WorkspaceSymbolsSnapshotFunc != nil {
+		symbols, err = a.WorkspaceSymbolsSnapshotFunc(open)
+	} else if a.ValueSymbols != nil {
+		symbols, complete, err = a.workspaceSymbolsContextWithCompleteness(ctx, open, "")
+	} else {
+		return a
+	}
 	if err != nil || ctx.Err() != nil {
 		return a
 	}
 	a.visibleDeclarations = visibleAssignmentDeclarations(symbols)
 	a.typeDeclarations = workspaceTypeDeclarations(symbols)
 	a.objectTypeDeclarations = workspaceObjectTypeDeclarations(symbols)
+	if a.ValueSymbols != nil && a.ValueResolver == nil {
+		entries := make([]procedureir.ResolverSymbol, 0, len(symbols))
+		for _, sym := range symbols {
+			entries = append(entries, procedureir.ResolverSymbol{Name: sym.Name, Type: sym.ReturnType, Module: sym.Module, ModuleKind: sym.ModuleKind, Kind: sym.Kind, Visibility: sym.Visibility, File: sym.File, Line: sym.Range.Start.Line + 1, Parent: sym.Parent, ConditionalBranches: sym.ConditionalBranches, IsArray: sym.IsArray, DefaultInstance: strings.EqualFold(sym.Kind, "module") && (sym.PredeclaredID || strings.EqualFold(sym.ModuleKind, "document") || strings.EqualFold(sym.ModuleKind, "form"))})
+		}
+		a.valueProjectResolver = procedureir.NewResolverWithCompleteness(entries, complete)
+	}
 	a.WorkspaceUserDefinedTypes = NewWorkspaceUserDefinedTypeIndexForProject(symbols, a.Config.Project.Name)
 	a.WorkspaceUserDefinedTypesComplete = true
 	view := NewWorkspaceResolutionView(symbols)
@@ -116,6 +134,16 @@ func (a Analyzer) withRequestWorkspaceResolution(ctx context.Context, open []Doc
 	}
 	a.WorkspaceSymbolsFunc = nil
 	return a
+}
+
+func (a Analyzer) valueReferenceResolver() procedureir.Resolver {
+	if a.ValueResolver != nil {
+		return a.ValueResolver
+	}
+	if a.ValueSymbols == nil || a.valueProjectResolver == nil {
+		return nil
+	}
+	return semanticrefs.Resolver(a.valueProjectResolver, a.ValueSymbols)
 }
 
 func workspaceTypeDeclarations(symbols []Symbol) map[string]int {

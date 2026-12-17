@@ -30,8 +30,8 @@ import (
 	"github.com/harumiWeb/xlflow/internal/analyze/semanticquery"
 	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/lint"
+	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	staticrules "github.com/harumiWeb/xlflow/internal/staticanalysis/rules"
-	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/analysisstats"
 	vbaast "github.com/harumiWeb/xlflow/internal/vba/ast"
 	"github.com/harumiWeb/xlflow/internal/vba/calls"
@@ -197,7 +197,7 @@ type diagnosticState struct {
 }
 
 func Check(opts Options) error {
-	result, err := typedb.LoadForRuntime(opts.TypeDBDir)
+	result, err := semanticrefs.Load(opts.TypeDBDir, opts.Config.Semantic)
 	if err != nil {
 		return err
 	}
@@ -228,7 +228,7 @@ func RunStdio(opts Options) error {
 }
 
 func New(opts Options) (*Server, func(), error) {
-	typeDB, err := typedb.LoadForRuntime(opts.TypeDBDir)
+	typeDB, err := semanticrefs.Load(opts.TypeDBDir, opts.Config.Semantic)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -251,6 +251,7 @@ func New(opts Options) (*Server, func(), error) {
 			RootDir:                    opts.RootDir,
 			Config:                     opts.Config,
 			DB:                         typeDB.DB,
+			ValueSymbols:               typeDB.Symbols,
 			ConditionalProjection:      true,
 			TypeDBResolutionIncomplete: !typeDB.Complete,
 			RealtimeFindingsDocumentFunc: func(ctx context.Context, rootDir string, cfg config.Config, doc *vbaast.ParsedDocument, ir procedureir.DocumentIR, controlFlow vbacfg.Document, sourceDocument intel.Document) ([]intel.RealtimeFinding, error) {
@@ -364,6 +365,11 @@ func New(opts Options) (*Server, func(), error) {
 			projectConstants = s.projectConstantsContext(ctx, project, resolutionComplete, typeDB.DB)
 		}
 		analyzer := s.analyzer
+		if typeDB.Symbols != nil {
+			if canonical, ok := resolutionResolver.(procedureir.SymbolResolver); ok {
+				analyzer.ValueResolver = semanticrefs.Resolver(canonical.WithCompleteness(project.Complete), typeDB.Symbols)
+			}
+		}
 		workspaceDocuments := projectWorkspaceDocuments(resolvedProjectDocuments, request.Document, s.opts.Config.VBA.ConditionalConstants)
 		workspaceSymbolsSnapshot := analyzer.WorkspaceSymbolsSnapshotFunc
 		analyzer.VisibleConstants = projectConstants.visible
@@ -2862,6 +2868,9 @@ func (s *Server) projectResolution(ctx context.Context, project intel.ProjectAna
 		ctx = context.Background()
 	}
 	resolverKey := projectResolutionFingerprint(project, complete, s.resolutionTypeLibSymbols)
+	if key := s.analyzer.ValueSymbols.CacheKey(); key != "" {
+		resolverKey += ":" + key
+	}
 	resolver, err, resolverHit := s.resolutionResolverCache.getOrBuildContext(ctx, resolverKey, func() (procedureir.Resolver, error) {
 		finishCapability := analysisstats.MeasureCapabilityBuild(ctx, analysisstats.CapabilityResolutionBuildsCounter)
 		resolverMeasurement := s.performance.start("project/preparation", performanceStageProjectResolver, "interactive", "")
@@ -2926,33 +2935,17 @@ func (s *Server) projectResolution(ctx context.Context, project intel.ProjectAna
 }
 
 func workspaceResolutionResolverWithTypeLib(project intel.ProjectAnalysisSnapshot, complete bool, typeLibSymbols []procedureir.ResolverSymbol) procedureir.Resolver {
-	resolverSymbols := make([]procedureir.ResolverSymbol, 0)
+	documents := make([]procedureir.DocumentIR, 0, len(project.Documents))
 	for _, document := range project.Documents {
 		module := strings.TrimSpace(document.IR.ModuleName)
 		if module == "" {
 			module = strings.TrimSuffix(filepath.Base(document.IR.Path), filepath.Ext(document.IR.Path))
 		}
-		for _, declaration := range document.IR.Declarations {
-			resolverSymbols = append(resolverSymbols, procedureir.ResolverSymbol{
-				Name: declaration.Name, Type: declaration.Type, Module: module, ModuleKind: document.IR.ModuleKind,
-				Kind: declaration.Kind, Visibility: declaration.Visibility, File: document.IR.Path,
-				Line: declaration.Range.StartLine, Parent: declaration.Parent, IsArray: declaration.IsArray,
-				IsConst: declaration.IsConst, ValueShape: declaration.ValueShape,
-				Recovered: declaration.Recovered, ConditionalBranches: append([]procedureir.ConditionalBranch(nil), declaration.ConditionalBranches...),
-			})
-		}
-		for _, procedure := range document.IR.Procedures {
-			resolverSymbols = append(resolverSymbols, procedureir.ResolverSymbol{
-				Name: procedure.Symbol.Name, Type: procedure.Symbol.ReturnType, Module: module, ModuleKind: document.IR.ModuleKind,
-				Kind: string(procedure.Symbol.Kind), Visibility: procedure.Symbol.Visibility, File: document.IR.Path,
-				Line: procedure.Symbol.DeclarationRange.StartLine, Recovered: procedure.Symbol.Recovered,
-				IsArray: procedure.Symbol.IsArray, ValueShape: procedure.Symbol.ValueShape,
-				ConditionalBranches: append([]procedureir.ConditionalBranch(nil), procedure.Symbol.ConditionalBranches...),
-			})
-		}
+		ir := document.IR
+		ir.ModuleName = module
+		documents = append(documents, ir)
 	}
-	resolverSymbols = append(resolverSymbols, typeLibSymbols...)
-	return procedureir.NewResolverWithCompleteness(resolverSymbols, complete)
+	return procedureir.BuildProjectResolver(documents, typeLibSymbols, complete)
 }
 
 func workspaceTypeLibResolverSymbols(typeDB *vbadb.DB) []procedureir.ResolverSymbol {

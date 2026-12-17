@@ -144,6 +144,12 @@ func (a Analyzer) DiagnosticsRequestContext(ctx context.Context, request Diagnos
 		return DiagnosticResult{}
 	}
 	catalog := procedureCatalogForDocument(doc)
+	if a.ValueSymbols != nil {
+		// The immutable reference snapshot's identity includes inventory order,
+		// version, coverage and content. A new snapshot invalidates cached ranges
+		// and results even when procedure source text is unchanged.
+		catalog.ModuleContextHash = sha256.Sum256(append(catalog.ModuleContextHash[:], a.ValueSymbols.CacheKey()...))
+	}
 	if request.Mode != DiagnosticModeFast {
 		diagnostics := a.diagnosticsFullContext(ctx, doc)
 		if ctx.Err() != nil {
@@ -269,6 +275,7 @@ func (a Analyzer) fastLintProcedureContext(ctx context.Context, doc Document, mo
 		ConstantValues:         a.ConstantValues,
 		TypeDeclarations:       a.typeDeclarations,
 		ObjectTypeDeclarations: a.objectTypeDeclarations,
+		ValueResolver:          a.valueReferenceResolver(),
 	}).LintParsedContext(ctx, parsed)
 	if err != nil || ctx.Err() != nil {
 		return nil

@@ -409,6 +409,9 @@ const (
 	ResolutionMemberCall   ResolutionStatus = "member_call"
 	ResolutionDynamic      ResolutionStatus = "dynamic"
 	ResolutionIncomplete   ResolutionStatus = "incomplete"
+	// ResolutionUndeclared requires both complete project binding and an
+	// explicit negative result from all applicable external value namespaces.
+	ResolutionUndeclared ResolutionStatus = "undeclared"
 )
 
 type Candidate struct {
@@ -491,14 +494,15 @@ type Resolver interface {
 }
 
 type ResolverSymbol struct {
-	Name       string
-	Type       string
-	Module     string
-	ModuleKind string
-	Kind       string
-	Visibility string
-	File       string
-	Line       int
+	DefaultInstance bool
+	Name            string
+	Type            string
+	Module          string
+	ModuleKind      string
+	Kind            string
+	Visibility      string
+	File            string
+	Line            int
 	// Parent identifies the containing Enum for enum members. It is kept
 	// generic because the symbols package also uses Parent for procedure/local
 	// ownership.

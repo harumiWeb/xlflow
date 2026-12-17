@@ -84,6 +84,9 @@ type Linter struct {
 	TypeDeclarations       map[string]int
 	ObjectTypeDeclarations map[string]int
 	batchIRCache           map[string]batchIRCacheEntry
+	// ValueResolver is a caller-owned coherent project/reference snapshot.
+	ValueResolver     procedureir.Resolver
+	referenceMetadata *typedb.LoadResult
 }
 
 type procedureFrame struct {
@@ -158,6 +161,11 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	references, err := l.loadReferenceMetadata()
+	if err != nil {
+		return Result{}, err
+	}
+	l.referenceMetadata = &references
 	l.batchIRCache = nil
 	if l.PathFilter == nil {
 		l.batchIRCache = make(map[string]batchIRCacheEntry, len(files))
@@ -225,6 +233,11 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 		return Result{}, err
 	}
 	issues = append(issues, projectIssues...)
+	referenceIssues, referenceErr := l.projectValueReferenceIssues(ctx, files)
+	if referenceErr != nil {
+		return Result{}, referenceErr
+	}
+	issues = append(issues, referenceIssues...)
 	if err := ctx.Err(); err != nil {
 		return Result{}, err
 	}
@@ -238,6 +251,15 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 	}
 	issues, suppressionWarnings := applyInlineSuppressions(issues, directives)
 	warnings = append(warnings, suppressionWarnings...)
+	for _, warning := range references.Warnings {
+		warnings = append(warnings, map[string]any{"code": "type_db_load_warning", "message": warning})
+	}
+	for _, entry := range l.batchIRCache {
+		if entry.ir.OptionExplicit && !strings.EqualFold(entry.ir.ModuleKind, "standard") {
+			warnings = append(warnings, map[string]any{"code": "type_db_load_warning", "message": "expression-reference VB029 coverage is incomplete for implicit class, document and UserForm members"})
+			break
+		}
+	}
 	if err := ctx.Err(); err != nil {
 		return Result{}, err
 	}
@@ -408,7 +430,7 @@ func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocumen
 	// (VB055-VB058), so build it for every lint invocation. This keeps control
 	// flow legality on the same normalized structure as the existing flow
 	// rules, rather than introducing a second parser in the diagnostics layer.
-	ir, irErr := procedureir.BuildParsedContext(ctx, procedureir.BuildOptions{Path: path}, doc)
+	ir, irErr := procedureir.BuildParsedContext(ctx, procedureir.BuildOptions{Path: path, ModuleKind: l.moduleKindForPath(path)}, doc)
 	if irErr != nil {
 		return nil, irErr
 	}
@@ -548,6 +570,11 @@ func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocumen
 			}
 			issues = append(issues, unused...)
 		}
+		valueIssues, valueErr := l.valueReferenceIssues(ctx, path, ir, l.ValueResolver)
+		if valueErr != nil {
+			return valueErr
+		}
+		issues = append(issues, valueIssues...)
 		return nil
 	}); err != nil {
 		return nil, err
@@ -749,7 +776,7 @@ func (l Linter) projectDeclarationsContext(ctx context.Context, files []string) 
 			}
 		}
 	}
-	if result, err := typedb.LoadForRuntime(""); err == nil && result.DB != nil {
+	if result, err := l.loadReferenceMetadata(); err == nil && result.DB != nil {
 		constants := result.DB.AllConstantsList()
 		counts := make(map[string]int)
 		for _, constant := range constants {
@@ -1263,6 +1290,10 @@ func (l Linter) undeclaredVariableIssuesContext(ctx context.Context, path string
 	scope := declarationScopeFromSymbols(file.Symbols)
 	lines := normalizedSourceLines(source)
 	scope.addTextDeclarations(lines, sourceProceduresFromAST(root, []byte(source)))
+	return l.undeclaredVariableIssuesFromScopeContext(ctx, path, lines, scope)
+}
+
+func (l Linter) undeclaredVariableIssuesFromScopeContext(ctx context.Context, path string, lines []string, scope declarationScope) ([]Issue, error) {
 	var issues []Issue
 	for procIndex, proc := range scope.procedures {
 		if procIndex&0x1f == 0 {
@@ -1297,10 +1328,18 @@ func (l Linter) undeclaredVariableIssuesContext(ctx context.Context, path string
 				if declared[key] {
 					continue
 				}
+				if l.ValueResolver != nil {
+					resolved := l.ValueResolver.ResolveSymbol(procedureir.SymbolReference{Name: name, Module: proc.Module, Caller: procedureir.ProcedureRef{Name: proc.Name, QualifiedName: proc.Module + "." + proc.Name}})
+					if resolved.Status == procedureir.ResolutionMatched || resolved.Status == procedureir.ResolutionExternal || resolved.Status == procedureir.ResolutionBuiltinLike {
+						continue
+					}
+				}
 				issue := l.issue(path, lineNo, "VB029", "error", "Variable "+name+" is not declared. Add a Dim/Private/Public declaration or correct the identifier.")
 				issue.Symbol = name
 				issue.Kind = "undeclared_variable"
 				issue.Column = sourceColumnForName(lines[i], name)
+				issue.EndLine = lineNo
+				issue.EndColumn = issue.Column + len(name)
 				issues = append(issues, issue)
 			}
 		}
@@ -2462,7 +2501,7 @@ func (l Linter) resolutionIssuesContextWithResult(ctx context.Context, files []s
 	// Enum candidates uncertain when TypeLib coverage is incomplete so VB053 and
 	// Enum non-callable claims still fail open.
 	complete := result.Summary.ParseErrors == 0 && result.Summary.MissingNodes == 0
-	typeDBResult, typeDBErr := typedb.LoadForRuntime("")
+	typeDBResult, typeDBErr := l.loadReferenceMetadata()
 	typeDBComplete := typeDBErr == nil && typeDBResult.Complete
 	resolverSymbols := make([]procedureir.ResolverSymbol, 0)
 	for _, file := range result.Files {

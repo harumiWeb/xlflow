@@ -15,6 +15,22 @@ func HasOptionExplicit(source string) bool {
 	return false
 }
 
+// HasDefaultInstance identifies the source-declared default object binding.
+func HasDefaultInstance(doc DocumentIR) bool {
+	switch strings.ToLower(strings.TrimSpace(doc.ModuleKind)) {
+	case "document", "form":
+		return true
+	case "class":
+		for _, attribute := range doc.ModuleAttributes {
+			if strings.EqualFold(attribute.Name, "VB_PredeclaredId") {
+				value := strings.Trim(strings.TrimSpace(attribute.Value), "\"")
+				return strings.EqualFold(value, "true") || value == "1" || value == "-1"
+			}
+		}
+	}
+	return false
+}
+
 func accessIsReceiver(procedure ProcedureIR, access VariableAccess) bool {
 	if access.ExpressionID <= 0 || access.ExpressionID > len(procedure.Expressions) {
 		return false
@@ -69,7 +85,11 @@ func (r ValueResolver) ResolveSymbol(ref SymbolReference) SymbolResolution {
 	if r.External == nil {
 		return SymbolResolution{Status: ResolutionIncomplete, Scope: ScopeUnresolved}
 	}
-	return r.External(ref)
+	external := r.External(ref)
+	if external.Status == ResolutionUnresolved {
+		external.Status = ResolutionUndeclared
+	}
+	return external
 }
 
 // ResolveValue accepts procedure and namespace references in addition to
@@ -77,9 +97,18 @@ func (r ValueResolver) ResolveSymbol(ref SymbolReference) SymbolResolution {
 // for existing data-flow consumers. A bare Function/Property Get can be an
 // implicit invocation; lack of parentheses does not make it undeclared.
 func (r SymbolResolver) ResolveValue(ref SymbolReference) SymbolResolution {
+	r.valueReference = true
+	if r.defaultInstances[strings.ToLower(cleanIdentifier(ref.Name))] {
+		return SymbolResolution{Status: ResolutionMatched, Scope: ScopeProject}
+	}
 	result := r.ResolveSymbol(ref)
 	if result.Status != ResolutionUnresolved && result.Status != ResolutionIncomplete {
 		return result
+	}
+	if ref.Receiver {
+		if _, exists := r.modules[strings.ToLower(cleanIdentifier(ref.Name))]; exists {
+			return SymbolResolution{Status: ResolutionMatched, Scope: ScopeProject}
+		}
 	}
 	caller := callerModule(ref.Caller)
 	if caller == "" {
@@ -88,11 +117,15 @@ func (r SymbolResolver) ResolveValue(ref SymbolReference) SymbolResolution {
 	entries := r.visibleForCaller(r.entriesByName(strings.ToLower(cleanIdentifier(ref.Name))), caller, callerProcedureName(ref.Caller))
 	var candidates []Candidate
 	for _, entry := range entries {
-		if isProcedureSymbolKind(entry.Kind) || strings.EqualFold(entry.Kind, "module") {
+		if isProcedureSymbolKind(entry.Kind) || (ref.Receiver && strings.EqualFold(entry.Kind, "module") && strings.EqualFold(entry.moduleKind, "standard")) {
 			candidates = append(candidates, entry.Candidate)
 		}
 	}
 	if len(candidates) == 0 {
+		kind := strings.ToLower(r.moduleKinds[strings.ToLower(caller)])
+		if kind == "class" || kind == "form" || kind == "document" {
+			result.Status = ResolutionIncomplete
+		}
 		return result
 	}
 	status := ResolutionMatched
@@ -125,10 +158,10 @@ func ValueReferenceDiagnosticsContext(ctx context.Context, view ResolvedDocument
 				continue
 			}
 			resolution, ok := view.resolvedAccessAt(pi, ai)
-			if !ok || resolution.Resolution.Status != ResolutionUnresolved {
+			if !ok || resolution.Resolution.Status != ResolutionUndeclared {
 				continue
 			}
-			out = append(out, ResolutionDiagnostic{Code: "VB029", Message: "Variable " + access.Name + " is not declared. Add a Dim/Private/Public declaration or correct the identifier.", Range: access.Range})
+			out = append(out, ResolutionDiagnostic{Code: "VB029", Symbol: access.Name, Message: "Variable " + access.Name + " is not declared. Add a Dim/Private/Public declaration or correct the identifier.", Range: access.Range})
 		}
 	}
 	return out, ctx.Err()

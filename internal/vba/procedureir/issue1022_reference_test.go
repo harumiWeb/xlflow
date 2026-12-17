@@ -127,6 +127,9 @@ func TestIssue1022ReferenceResolutionCompleteness(t *testing.T) {
 	if _, err := ValueReferenceDiagnosticsContext(ctx, ResolveView(doc, nil)); err != context.Canceled {
 		t.Fatalf("cancel=%v", err)
 	}
+	if got, err := ValueReferenceDiagnosticsContext(context.Background(), ResolveView(doc, BuildProjectResolver([]DocumentIR{doc}, nil, true))); err != nil || len(got) != 0 {
+		t.Fatalf("project-only miss diagnosed: %+v %v", got, err)
+	}
 }
 
 func TestIssue1022ImplicitFunctionAndPropertyReads(t *testing.T) {
@@ -138,7 +141,7 @@ Public Property Get Item() As Long
     Item = GetValue
 End Property
 Public Sub Example()
-    Debug.Print Item, GetValue
+    Debug.Print Item, GetValue, Main.GetValue
 End Sub
 `)
 	doc, err := BuildSource(BuildOptions{Path: "Main.bas"}, source)

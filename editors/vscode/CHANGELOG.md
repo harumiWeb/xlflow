@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- With a compatible xlflow CLI, use the shared VB029 expression/reference diagnostics and reference coverage state; incomplete external metadata no longer produces the separate unresolved-receiver warning. Reload the language server after changing semantic references or metadata.
+
 ## v0.15.0
 
 Use xlflow CLI v0.40.1 for the execution capabilities and platform behavior below. The CLI v0.40.0 GitHub Release remains a draft, but its public Git tag is available to Go installs and lacks the Windows reader fix. Before v0.40.1 is tagged, `go install ...@latest` may select v0.40.0 depending on the configured module proxy and its available versions. This extension release remains v0.15.0.

@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Extend shared VB029 value-reference resolution for standard-module expressions when project and applicable external namespaces prove absence; partial metadata stays nonblocking and reports incomplete coverage. Add explicit `[semantic]` project references, align analyze with lint/LSP assignment and loop checks, and replace the separate LSP receiver warning with the shared error contract.
+
 - Add reference-scoped portable VBA/Excel/Office/MSForms metadata resolution with exact library/version selection, applicable local TypeLib precedence and explicit namespace coverage. Curated metadata resolves known symbols without Excel; partial lookup misses remain inconclusive rather than proving undeclared names.
 
 ## v0.40.1

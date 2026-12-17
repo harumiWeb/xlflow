@@ -20,7 +20,9 @@
   },
   "analysis": {
     "binding_status": "unbound",
-    "evidence_role": "compile-equivalent"
+    "evidence_role": "compile-equivalent",
+    "rule_codes": ["VB029"],
+    "binding_note": "Accepted neighboring expression evidence for issue1022-undefined-expression. The rejected expression fixture lacks exhaustive external metadata and remains unbound; keep this pair unbound rather than imply completed expression binding."
   },
   "provenance": {
     "status": "asserted",

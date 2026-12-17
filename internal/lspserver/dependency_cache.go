@@ -93,6 +93,7 @@ func projectResolutionFingerprint(project intel.ProjectAnalysisSnapshot, complet
 		writeFingerprintText(h, symbolFileKey(ir.Path), ir.ModuleName, ir.ModuleKind,
 			hex.EncodeToString(document.ProcedureCatalog.ModuleContextHash[:]),
 			hex.EncodeToString(document.ProcedureCatalog.ConditionalHash[:]))
+		writeFingerprintText(h, boolFingerprint(procedureir.HasDefaultInstance(ir)))
 		for _, declaration := range ir.Declarations {
 			writeFingerprintText(h, declaration.Name, declaration.Type, declaration.Kind,
 				declaration.Visibility, declaration.Parent, boolFingerprint(declaration.IsConst),

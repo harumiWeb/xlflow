@@ -20,7 +20,9 @@
   },
   "analysis": {
     "binding_status": "unbound",
-    "evidence_role": "compile-equivalent"
+    "evidence_role": "compile-equivalent",
+    "rule_codes": ["VB029"],
+    "binding_note": "VBE rejection is confirmed. The default fixture analysis lacks complete external value-namespace evidence, so the expression diagnostic remains unbound; Issues #1022/#1023 track that acceptance gap. issue1022-valid-expression is the accepted neighboring control."
   },
   "provenance": {
     "status": "asserted",

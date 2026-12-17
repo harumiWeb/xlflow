@@ -1,0 +1,55 @@
+# VB029 value-reference resolution
+
+Issue #1022 consumes the reference-scoped metadata capability from #1023.
+This is a bounded semantic foundation; the curated portable catalog does not
+yet establish the complete unqualified value namespaces needed to reject the
+original MSForms typo without additional evidence. Neither issue is closed by
+this slice.
+
+Procedure IR collects value reads in expressions, arguments, conditions, loop
+bounds, return expressions and array indices. Member suffixes, declaration
+tokens, named-argument names and control-flow labels are excluded. Syntactic
+procedure invocations retain their existing call-validation contracts.
+
+The value resolver first applies lexical/project binding, including parameters,
+locals, return slots, module constants/enums, implicit Function/Property Get
+references, project module qualifiers and predeclared instances. External
+lookup follows only after a complete project miss. Project completeness and
+the completeness of the reference inventory are independent inputs.
+
+The external resolver distinguishes resolved, absent and incomplete results.
+Only an explicit absent result from every applicable namespace becomes the IR
+`undeclared` state. A plain project resolver's `unresolved` result cannot create
+an expression VB029. The new diagnostic requires `Option Explicit` and a
+complete, unrecovered standard-module context. Unknown implicit member binding
+in class, document and UserForm modules remains unsupported for new read
+errors, while the existing assignment and loop checks continue to operate.
+Arbitrary late-bound member suffixes are not diagnosed as undeclared variables.
+
+VB029 remains an always-enabled, nonconfigurable, non-inline-suppressible,
+preflight-blocking error. The same legacy target checker and value-reference
+projection serve lint, analyze and LSP. LSP no longer emits its separate VB029
+receiver warning on a metadata miss.
+
+The optional `[semantic]` reference inventory is documented in
+`vitepress/reference/config-file.md`. Entries contain exact name, LIBID,
+major/minor version, LCID and broken-reference status. Array order is priority.
+`references_complete` attests the list only, never a library's namespace
+coverage. Without configuration, existing type/member resolution is preserved
+and a nonblocking warning states that new expression coverage is incomplete.
+With explicit references, only applicable libraries are loaded.
+
+Metadata is immutable within a language-server session. Reload the server
+after editing project references or metadata files. Resolver cache identities
+include inventory order, version/locale, coverage and content; diagnostic
+caches include that identity. Source overlays use the current workspace
+snapshot, so unsaved sibling declaration changes invalidate their dependent
+diagnostics. Reference resolution performs no I/O or project scan per token.
+
+Tests use clearly synthetic exhaustive namespaces to exercise confirmed
+negative results. They do not establish that the real Office exporter or
+curated baseline is exhaustive. Actual local VBE observations separately
+confirm the undefined expression/MSForms typo rejection and neighboring valid
+references. Rejected fixtures remain explicitly unbound until the fixture
+analysis has suitable complete metadata; this acceptance gap remains tracked
+by #1022/#1023.

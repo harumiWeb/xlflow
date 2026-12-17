@@ -6,7 +6,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/config"
 )
 
-func TestIssue1022Baseline(t *testing.T) {
+func TestIssue1022IncompleteSourcePreservesAssignmentDetection(t *testing.T) {
 	issues, err := (Linter{Config: config.Default()}).LintSource("Main.bas", []byte(`Option Explicit
 Public Sub Example()
     Dim x As Variant
@@ -19,5 +19,8 @@ End Sub
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("VB029: %+v", issuesByCode(issues, "VB029"))
+	got := issuesByCode(issues, "VB029")
+	if len(got) != 1 || got[0].Symbol != "y" {
+		t.Fatalf("incomplete source=%+v", got)
+	}
 }

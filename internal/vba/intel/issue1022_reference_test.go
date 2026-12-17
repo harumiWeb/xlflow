@@ -1,10 +1,28 @@
 package intel
 
-import "testing"
+import (
+	"context"
+	"path/filepath"
+	"strings"
+	"testing"
 
-func TestIssue1022EditorBaseline(t *testing.T) {
-	a := newTestAnalyzer(t)
-	doc := Document{Path: "Main.bas", Source: `Option Explicit
+	"github.com/harumiWeb/xlflow/internal/semanticrefs"
+	"github.com/harumiWeb/xlflow/internal/testsupport/refmetadata"
+)
+
+func TestIssue1022EditorReferenceCoverage(t *testing.T) {
+	for _, covered := range []bool{false, true} {
+		dir := t.TempDir()
+		cfg := refmetadata.Write(t, dir, covered)
+		loaded, err := semanticrefs.Load(dir, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a := newTestAnalyzer(t)
+		a.SourceOnly = true
+		a.DB = loaded.DB
+		a.ValueSymbols = loaded.Symbols
+		doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), Source: `Option Explicit
 Public Sub Example()
     Dim x As Variant
     x = fmShowDropButtonAlways
@@ -13,5 +31,94 @@ Public Sub Example()
     y = 1
 End Sub
 `}
-	t.Logf("VB029=%+v", diagnosticsByCode(a.Diagnostics(doc), "VB029"))
+		got := diagnosticsByCode(a.Diagnostics(doc), "VB029")
+		want := 1
+		if covered {
+			want = 4
+		}
+		if len(got) != want {
+			t.Fatalf("covered=%t got=%+v want=%d", covered, got, want)
+		}
+		for _, d := range got {
+			if d.Severity != "error" {
+				t.Fatalf("severity=%+v", d)
+			}
+		}
+	}
+}
+
+func TestIssue1022SemanticContextsAndExactRanges(t *testing.T) {
+	dir := t.TempDir()
+	semantic := refmetadata.Write(t, dir, true)
+	loaded, err := semanticrefs.Load(dir, semantic)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, source string
+		want         []string
+	}{
+		{"project module qualifier", "Public Const Known As Long = 1\nPublic Sub Example()\n Debug.Print Main.Known\nEnd Sub", nil},
+		{"function property constants", "Private Enum Choice\n FirstChoice = 1\nEnd Enum\nPrivate Function Value() As Long\n Value = FirstChoice\nEnd Function\nPrivate Property Get Item() As Long\n Item = Value\nEnd Property\nPublic Sub Example()\n Dim KnownExternal As Long\n KnownExternal = Item\n Debug.Print KnownExternal, vbCrLf, xlUp, fmShowDropButtonWhenAlways\nEnd Sub", nil},
+		{"labels and named arguments", "Public Sub Consume(ByVal named As Long)\nEnd Sub\nPublic Sub Example()\nOn Error GoTo Failed\nCall Consume(named:=KnownExternal)\nFailed:\nResume Finished\nFinished:\nEnd Sub", nil},
+		{"late bound suffix", "Public Sub Example()\nDim obj As Object\nDebug.Print obj.ArbitraryLateBoundMember\nEnd Sub", nil},
+		{"calls versus reads", "Public Sub Example()\nDim values(2) As Long\nCall MissingProcedure()\nDebug.Print values(MissingIndex), MissingRead\nEnd Sub", []string{"MissingIndex", "MissingRead"}},
+		{"conditions loops returns", "Public Function Example() As Long\nDim i As Long\nIf MissingCondition Then Debug.Print MissingArgument\nFor i = MissingStart To MissingEnd Step MissingStep\nNext i\nDo While MissingLoop\nLoop\nExample = MissingReturn\nEnd Function", []string{"MissingCondition", "MissingArgument", "MissingStart", "MissingEnd", "MissingStep", "MissingLoop", "MissingReturn"}},
+		{"multiline unicode", "Public Sub Example()\nDim 日本語 As String\n日本語 = _\n  \"文字\" & 未宣言\nEnd Sub", []string{"未宣言"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a := newTestAnalyzer(t)
+			a.DB = loaded.DB
+			a.ValueSymbols = loaded.Symbols
+			a.SourceOnly = true
+			doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), Source: "Option Explicit\n" + tc.source + "\n"}
+			got := diagnosticsByCode(a.Diagnostics(doc), "VB029")
+			if len(got) != len(tc.want) {
+				t.Fatalf("diagnostics=%+v want=%v", got, tc.want)
+			}
+			for i, d := range got {
+				line := strings.Split(doc.Source, "\n")[d.Range.Start.Line]
+				start := strings.Index(line, tc.want[i])
+				if start < 0 {
+					t.Fatalf("wrong line %q %+v", line, d)
+				}
+				if d.Range.Start.Character != utf16Len(line[:start]) || d.Range.End.Character != utf16Len(line[:start+len(tc.want[i])]) {
+					t.Fatalf("range=%+v token=%s line=%s", d.Range, tc.want[i], line)
+				}
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+			if got := a.DiagnosticsContext(ctx, doc); len(got) != 0 {
+				t.Fatalf("canceled diagnostics=%+v", got)
+			}
+		})
+	}
+}
+
+func TestIssue1022ReferenceCoverageInvalidatesFastDiagnosticCache(t *testing.T) {
+	dir := t.TempDir()
+	semantic := refmetadata.Write(t, dir, true)
+	complete, err := semanticrefs.Load(dir, semantic)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newTestAnalyzer(t)
+	a.SourceOnly = true
+	a.DB = complete.DB
+	a.ValueSymbols = complete.Symbols
+	doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), Source: "Option Explicit\nPublic Sub Example()\nDebug.Print MissingRead\nEnd Sub\n"}
+	first := a.DiagnosticsRequestContext(context.Background(), DiagnosticRequest{Document: doc, Mode: DiagnosticModeFull})
+	if got := diagnosticsByCode(first.Diagnostics, "VB029"); len(got) != 1 {
+		t.Fatalf("complete=%+v", got)
+	}
+	semantic = refmetadata.Write(t, dir, false)
+	partial, err := semanticrefs.Load(dir, semantic)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.ValueSymbols = partial.Symbols
+	second := a.DiagnosticsRequestContext(context.Background(), DiagnosticRequest{Document: doc, Mode: DiagnosticModeFast, PreviousCache: first.Cache})
+	if got := diagnosticsByCode(second.Diagnostics, "VB029"); len(got) != 0 {
+		t.Fatalf("stale namespace result reused=%+v", got)
+	}
 }

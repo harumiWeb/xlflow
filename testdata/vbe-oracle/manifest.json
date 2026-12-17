@@ -7,6 +7,14 @@
   },
   "cases": [
     {
+      "id": "issue1022-msforms-typo",
+      "path": "cases/issue1022-msforms-typo/case.json"
+    },
+    {
+      "id": "issue1022-msforms-valid",
+      "path": "cases/issue1022-msforms-valid/case.json"
+    },
+    {
       "id": "issue1022-undefined-expression",
       "path": "cases/issue1022-undefined-expression/case.json"
     },

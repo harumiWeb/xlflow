@@ -1547,3 +1547,10 @@ CI or publication is claimed.
 - [x] Add reference-scoped portable fallback and applicable local metadata precedence, explicit coverage, deterministic cache identity and compatibility tests.
 - [x] Document catalog identities, source/license evidence, version limits and update workflow without distributing proprietary payloads or declaring curated catalogs exhaustive.
 - [x] Run bounded pure-Go tests and formatting, commit/push metadata lane, create and read back validated English PR; report exact SHA and remaining limits.
+
+# Issue #1022 semantic value-reference integration
+
+- [x] Preserve e01d6733 baseline and actual VBE expression/MSForms controls; keep raw evidence separate from synthetic exhaustive tests.
+- [x] Integrate tested #1023 commits ae919439 and fd247a7b by ordinary cherry-pick; retain later correction dependencies explicitly.
+- [x] Add explicit reference inventory configuration and shared lint/analyze/LSP value resolution with incomplete states, exact read ranges and unsaved sibling/cache regressions.
+- [ ] Finish scoped corpus/performance verification and dependent reviewable PR; original portable unqualified-negative coverage remains open. Detailed lane plan: `tasks/issue1022-plan.md`.

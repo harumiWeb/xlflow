@@ -687,6 +687,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `generic_dataflow_cfg_walks`
 - `generic_dataflow_kernel_runs`
 - `get_statement`
+- `global_namespace`
 - `global_values`
 - `gosub_statement`
 - `goto_count`
@@ -1053,6 +1054,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `post_while`
 - `pre_until`
 - `pre_while`
+- `predeclared_instance`
 - `preflight_diagnostic_allowed`
 - `prepare_compiler`
 - `prepare_snapshot`
@@ -1178,7 +1180,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `read_write`
 - `reader_count`
 - `reason_not_runnable`
-- `receiver_diagnostics`
 - `recorded_at`
 - `recover_workbook`
 - `recovered_argument`

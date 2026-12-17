@@ -8,7 +8,10 @@ import (
 func validateSemanticReferences(cfg SemanticConfig) error {
 	seen := make(map[string]bool, len(cfg.References))
 	for i, ref := range cfg.References {
-		id := strings.Trim(strings.TrimSpace(ref.LibID), "{}")
+		id := strings.TrimSpace(ref.LibID)
+		if len(id) == 38 && id[0] == '{' && id[len(id)-1] == '}' {
+			id = id[1 : len(id)-1]
+		}
 		valid := len(id) == 36
 		for j, c := range id {
 			if j == 8 || j == 13 || j == 18 || j == 23 {

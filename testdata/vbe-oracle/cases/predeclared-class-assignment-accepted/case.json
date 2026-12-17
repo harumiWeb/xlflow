@@ -27,7 +27,7 @@
     "binding_status": "bound",
     "evidence_role": "compile-equivalent",
     "rule_codes": ["VB029"],
-    "forbidden_diagnostics": [{ "code": "VB029", "surfaces": ["lint", "lsp"] }]
+    "forbidden_diagnostics": [{ "code": "VB029", "surfaces": ["lint", "lsp", "analyze"] }]
   },
   "provenance": {
     "status": "asserted",
