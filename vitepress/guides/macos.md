@@ -1,9 +1,9 @@
 # Native macOS file workflows
 
 The native CLI supports macOS 15 or later on Apple Silicon (arm64) and Intel
-(x86_64). It uses the same file backend as Linux. Native macOS release archives
-have not yet been formally published; choose a published GitHub Release that
-contains the Darwin assets below. Public Git tags remain available separately
+(x86_64). It uses the same file backend as Linux. Choose a formally published
+GitHub Release containing the Darwin assets below for your architecture. If no
+such release is available, wait until one is published. Public Git tags remain available separately
 to Go installs; see the [installation warning](../installation). Existing older
 releases do not acquire Mac support merely by updating the installer script.
 
