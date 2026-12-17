@@ -245,6 +245,36 @@ func TestCommonCancellationDoesNotRemoveHolder(t *testing.T) {
 	}
 }
 
+func TestCommonWriterProbeDoesNotCreateWriteOrBypassExistingNames(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "writer.json")
+	if err := probeCommonWriter(marker); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(marker); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("probe created a marker: %v", err)
+	}
+	before := "existing quarantine"
+	if err := os.WriteFile(marker, []byte(before), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := probeCommonWriter(marker); !errors.Is(err, ErrWorkbookBusy) {
+		t.Fatalf("existing writer admitted: %v", err)
+	}
+	after, err := os.ReadFile(marker)
+	if err != nil || string(after) != before {
+		t.Fatalf("probe changed writer: %q %v", after, err)
+	}
+	if err := os.Remove(marker); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(marker, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := probeCommonWriter(marker); !errors.Is(err, ErrWorkbookBusy) {
+		t.Fatalf("directory quarantine bypassed: %v", err)
+	}
+}
+
 func TestCommonRetainedAndForeignTokensAreNeverReclaimed(t *testing.T) {
 	root := t.TempDir()
 	key, _ := CommonKey(ResourceWorkbook, "Book.xlsm")
