@@ -1527,3 +1527,9 @@ CI or publication is claimed.
 - [x] Assert foreground admission and completion while the background gate remains held; retain deterministic priority/cancellation coverage and record elapsed time separately. Windows focused 10 repeats and race 3 repeats passed; WSL baseline/current each 20 repeats passed on 3 CPUs with 6 load workers, including a detected scheduling negative control.
 - [x] Inspect native comparisons run49317916182: old/new each ten repeats per architecture passed; deliberate scheduling regression failed as expected. Inspect both native candidate provenances at 448a1929.
 - [x] Update Japanese report and validated English PR read-back; request actual review after native acceptance. External providers skipped; independent review completed with F1/F2 follow-up.
+
+# Homebrew first-public-formula audit follow-up
+
+- [x] Preserve PR2 db94647b three-host audit failures: explicit public version is redundant with official release URL; install/test never ran.
+- [x] Omit public version override, retain local candidate override, and validate existing versions from exact complete consistent official URLs including legacy agreement; retain idempotence/downgrade/unknown-URL controls.
+- [ ] Verify v0.40.1 public/accepted samebytes and fixed formula generation, push xlflow correction PR and bounded PR2 update, then require independent review and fresh native public audit/install/test before merge.

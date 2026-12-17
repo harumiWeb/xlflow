@@ -1,5 +1,15 @@
 # Binary Homebrew release contract
 
+Public formula versions are inferred from their official stable Release URLs;
+do not emit a redundant `version` stanza, which strict Homebrew online audit
+rejects. Local `file://` candidate archives retain an explicit version because
+their filenames do not encode it. Update/downgrade checks parse only the complete
+three-platform set of exact `harumiWeb/xlflow` stable archive URLs, require one
+consistent release and reject unknown/incomplete/mixed-version URLs. A legacy
+explicit version is accepted only when it agrees with those URLs. Same-version
+updates remain exact-content no-ops; format/checksum mutations fail rather than
+starting another regeneration loop.
+
 The official tap is `harumiWeb/homebrew-xlflow`. It starts with README, MIT license
 and formula CI only. **No formula is installable until the first accepted public
 stable release at or above v0.40.0 has produced a reviewed formula PR.** Never
