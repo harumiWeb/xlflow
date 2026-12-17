@@ -802,11 +802,27 @@ to acquire that lease releases all source leases before returning: contention
 returns `workbook_busy`, while other acquisition failures (including permission
 errors) return `coordination_acquire_failed`. Windows create-new admission
 uses NT status to distinguish delete-pending/sharing contention from genuine
-access denial; Win32 Access Denied alone is never treated as busy. The .NET
+access denial; Win32 Access Denied alone is never treated as busy. The Windows
+reader's post-create writer probe also preserves NT status: a writer name can
+remain delete-pending while its last shared handle closes, and `os.Lstat` can
+collapse that state into Win32 Access Denied. The probe opens the name itself
+with `FILE_OPEN` and shared read/write/delete access; it never creates, writes,
+deletes or follows a reparse target. Existing names, delete-pending and sharing
+violations block admission. Genuine ACL and other I/O errors remain operational
+failures, and a refused reader removes only its own newly created marker. Missing
+names alone allow admission. The .NET
 Unix create-new path treats only raw `EEXIST` (errno 17) as contention. It must
 not reinterpret Unix errno as a Win32 HRESULT or probe the name after failure:
 the prior owner may already have unlinked it. Permission and other I/O failures
 remain operational errors.
+
+Regression controls hold an actual Windows writer delete-pending across both
+reader and writer admission, require no overlapping grant or leftover reader
+marker, and allow reacquisition only after the last handle closes. Separate
+ACL-denied create and reader-probe cases must remain permission failures even
+when waiting is requested. The bridge runs the same native delete-pending reader
+control against its existing implementation; Unix reader-probe semantics remain
+unchanged.
 
 Global acquisition order is resource kind first (`workbook`, then
 `source_tree`) and LockID second. Release order is reversed. A future command
