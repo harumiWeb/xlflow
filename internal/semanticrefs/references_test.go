@@ -4,9 +4,33 @@ import (
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/config"
+	"github.com/harumiWeb/xlflow/internal/testsupport/refmetadata"
 	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 )
+
+func TestGuardedValueCoverageDoesNotRequireTypeCompleteness(t *testing.T) {
+	dir := t.TempDir()
+	cfg := refmetadata.WriteGuarded(t, dir)
+	loaded, err := Load(dir, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Complete || len(loaded.Warnings) == 0 {
+		t.Fatal("partial type/guard coverage must remain visible")
+	}
+	project := procedureir.NewResolverWithCompleteness([]procedureir.ResolverSymbol{{Name: "Main", Module: "Main", ModuleKind: "standard", Kind: "module"}}, true)
+	resolver := Resolver(project, loaded.Symbols)
+	for name, want := range map[string]procedureir.ResolutionStatus{
+		"KnownExternal":     procedureir.ResolutionExternal,
+		"GuardOnly":         procedureir.ResolutionIncomplete,
+		"UndefinedConstXYZ": procedureir.ResolutionUndeclared,
+	} {
+		if got := resolver.ResolveSymbol(procedureir.SymbolReference{Name: name, Module: "Main"}).Status; got != want {
+			t.Errorf("%s: %s want %s", name, got, want)
+		}
+	}
+}
 
 func TestEmptyCompleteInventoryStillWarnsAndCannotProveAbsence(t *testing.T) {
 	result, err := Load(t.TempDir(), config.SemanticConfig{ReferencesComplete: true})

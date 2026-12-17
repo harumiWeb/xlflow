@@ -49,3 +49,27 @@ dependency paths are resolved against the project root for open callers.
 Existing incomplete/recovery, stale-generation and cancellation regressions
 remain part of the focused race check. Disk reference/config/catalog changes
 still require server restart; this work does not implement hot reload.
+
+## Owner-approved local metadata portability acceptance
+
+- [x] Receive the producer's actual workbook reference inventory and audited namespace coverage tied to immutable output digests; keep generated metadata private.
+- [x] Verify identical metadata bytes on Windows and WSL Linux, with exact authored references and no consumer-side COM collection.
+- [x] Exercise the original reads, neighboring valid constants/qualified types, and no-inventory/unknown-version/partial/broken/digest-mismatch fail-open controls through real CLI and stdio LSP.
+- [x] Connect new oracle observations only when real generated coverage and accepted negative controls justify binding; retain unresolved acceptance gaps explicitly.
+- [ ] Recheck the required performance scope, publish the bounded consumer changes and validated English PR evidence, and audit exact-head checks/reviews separately.
+
+Producer source and COM/VBE ownership remain in the metadata lane. No actual
+generated output, reference paths, or private metadata payload may be committed
+or uploaded as an artifact. Cross-platform transfer must preserve bytes and
+record digest equality before execution. A synthetic namespace cannot substitute
+for the actual reference environment in this acceptance gate.
+
+Metadata dependency `89a942d8b46c0b46b8164e7f6958b32fd5751ae6` was normally
+merged. The actual five-reference profile and byte-identical Linux transfer
+passed 66 surface checks per OS, including all original four diagnostics and
+both sides of the four oracle sources. Guards stay incomplete independently
+of partial type coverage. Old 6e30 binaries and manifest-free old/new readers
+also failed open. These are private-profile acceptance results, not evidence
+that the embedded distributable baseline is exhaustive. Default Excel-free
+oracle fixtures stay unbound; conditional private-profile binding evidence is
+recorded separately. Consumer COM/VBE was not run.

@@ -13,12 +13,15 @@ import (
 )
 
 func TestIssue1022CLIReferenceCoverage(t *testing.T) {
-	for _, mode := range []string{"no inventory", "partial", "synthetic exhaustive"} {
+	for _, mode := range []string{"no inventory", "partial", "synthetic exhaustive", "synthetic guarded"} {
 		t.Run(mode, func(t *testing.T) {
 			dir := t.TempDir()
 			metadata := t.TempDir()
 			t.Setenv("XLFLOW_TYPE_DB_DIR", metadata)
 			semantic := refmetadata.Write(t, metadata, mode != "partial")
+			if mode == "synthetic guarded" {
+				semantic = refmetadata.WriteGuarded(t, metadata)
+			}
 			cfg := config.Default()
 			if mode != "no inventory" {
 				cfg.Semantic = semantic
@@ -30,7 +33,7 @@ func TestIssue1022CLIReferenceCoverage(t *testing.T) {
 			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(path, []byte(`Attribute VB_Name = "Main"
+			source := `Attribute VB_Name = "Main"
 Option Explicit
 Public Sub Example()
     Dim x As Variant
@@ -39,7 +42,11 @@ Public Sub Example()
     Debug.Print AlsoUndefined
     y = 1
 End Sub
-`), 0600); err != nil {
+`
+			if mode == "synthetic guarded" {
+				source = strings.Replace(source, "    y = 1", "    Debug.Print GuardOnly\n    y = 1", 1)
+			}
+			if err := os.WriteFile(path, []byte(source), 0600); err != nil {
 				t.Fatal(err)
 			}
 			for _, command := range []string{"lint", "analyze"} {
@@ -72,7 +79,7 @@ End Sub
 					}
 				}
 				want := 1
-				if mode == "synthetic exhaustive" {
+				if mode == "synthetic exhaustive" || mode == "synthetic guarded" {
 					want = 4
 				}
 				if count != want {

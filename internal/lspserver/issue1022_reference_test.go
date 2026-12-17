@@ -18,7 +18,7 @@ func TestIssue1022PublishedReferencesAndUnsavedSibling(t *testing.T) {
 	root := t.TempDir()
 	metadata := t.TempDir()
 	cfg := config.Default()
-	cfg.Semantic = refmetadata.Write(t, metadata, true)
+	cfg.Semantic = refmetadata.WriteGuarded(t, metadata)
 	cfg.Analyze.DetectErrorSuppressionPropagation = false
 	mainPath := filepath.Join(root, cfg.Src.Modules, "Main.bas")
 	helperPath := filepath.Join(root, cfg.Src.Modules, "Helper.bas")
@@ -29,6 +29,7 @@ Public Sub Example()
     x = fmShowDropButtonAlways
     x = UndefinedConstXYZ
     Debug.Print "日本語", AlsoUndefined
+    Debug.Print GuardOnly
     y = 1
 End Sub
 `

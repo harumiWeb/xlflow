@@ -5,6 +5,7 @@ package refmetadata
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -30,4 +31,41 @@ func Write(t testing.TB, dir string, covered bool) config.SemanticConfig {
 		t.Fatal(err)
 	}
 	return config.SemanticConfig{ReferencesComplete: true, References: []config.SemanticReference{{Name: name, LibID: id, Major: 1}}}
+}
+
+// WriteGuarded exercises the producer's conservative name-superset contract.
+// The names and coverage are synthetic; this is not Office namespace evidence.
+func WriteGuarded(t testing.TB, dir string) config.SemanticConfig {
+	t.Helper()
+	cfg := Write(t, dir, true)
+	path := filepath.Join(dir, "test.generated.json")
+	body, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var symbols map[string]any
+	if err := json.Unmarshal(body, &symbols); err != nil {
+		t.Fatal(err)
+	}
+	symbols["value_name_guards"] = []map[string]string{{"name": "GuardOnly", "library": "TestLib"}}
+	body, err = json.Marshal(map[string]any{"schema_version": 2, "symbols": symbols})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, body, 0600); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := typedb.ReadManifest(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(body)
+	manifest.Libraries[0].NamespaceCoverage = &typedb.NamespaceCoverage{
+		Types: false, Values: true, Contract: "typelib-value-name-superset-v1",
+		Evidence: "synthetic:test-only-value-name-superset", SHA256: hex.EncodeToString(sum[:]),
+	}
+	if err := typedb.WriteManifest(dir, manifest); err != nil {
+		t.Fatal(err)
+	}
+	return cfg
 }

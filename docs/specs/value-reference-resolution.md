@@ -6,6 +6,22 @@ yet establish the complete unqualified value namespaces needed to reject the
 original MSForms typo without additional evidence. Neither issue is closed by
 this slice.
 
+An audited private TypeLib value-name superset is an optional source of that
+evidence. Catalog revision 5 selects a versioned envelope with positive
+declarations separate from conservative name guards. A guard-only read stays
+incomplete; only an unguarded miss across all exact applicable references can
+be confirmed absent. Partial type coverage does not disable independently
+attested value absence. The consumer uses the same tri-state API for both
+curated and generated metadata, without interpreting guard data itself.
+
+Generate the metadata and ordered reference inventory on Windows using the
+explicit `type db refresh --reference-workbook` workflow documented in
+`portable-metadata.md`. Apply the captured identity, version, LCID, broken
+status and order to `[semantic]`; preserve all manifest/output/inventory bytes
+and verify hashes when transferring them to Linux. Reading that snapshot needs
+no Excel or COM. This does not make initial generation Office-free, establish
+redistribution rights, or make the embedded curated catalogs exhaustive.
+
 Procedure IR collects value reads in expressions, arguments, conditions, loop
 bounds, return expressions and array indices. Member suffixes, declaration
 tokens, named-argument names and control-flow labels are excluded. Syntactic
@@ -68,3 +84,11 @@ confirm the undefined expression/MSForms typo rejection and neighboring valid
 references. Rejected fixtures remain explicitly unbound until the fixture
 analysis has suitable complete metadata; this acceptance gap remains tracked
 by #1022/#1023.
+
+Private exact-reference verification may connect those same sources to the
+shared diagnostic on lint, analyze and production stdio LSP, with the accepted
+neighbors forbidding VB029. Such evidence is conditional on the captured
+reference/metadata profile. It does not change the committed Excel-free
+fixture's unbound status: that fixture deliberately has no external inventory
+or private catalog. Do not promote a default binding using a synthetic
+exhaustive namespace or publish generated Office data to satisfy the fixture.
