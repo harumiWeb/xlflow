@@ -7,6 +7,14 @@
   },
   "cases": [
     {
+      "id": "issue1022-undefined-expression",
+      "path": "cases/issue1022-undefined-expression/case.json"
+    },
+    {
+      "id": "issue1022-valid-expression",
+      "path": "cases/issue1022-valid-expression/case.json"
+    },
+    {
       "id": "pr969-conditional-contextual-name",
       "path": "cases/pr969-conditional-contextual-name/case.json"
     },

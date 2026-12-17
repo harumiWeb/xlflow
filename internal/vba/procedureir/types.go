@@ -18,6 +18,7 @@ type ParseSummary struct {
 }
 
 type DocumentIR struct {
+	OptionExplicit   bool              `json:"-"`
 	Path             string            `json:"path"`
 	ModuleName       string            `json:"moduleName"`
 	ModuleKind       string            `json:"moduleKind"`
@@ -433,6 +434,9 @@ type SymbolReference struct {
 	Module string
 	Caller ProcedureRef
 	Range  vbaast.Range
+	// Receiver marks the root of a qualified access. A namespace or type name
+	// can be valid here without being an unqualified value.
+	Receiver bool
 }
 
 // EnumMemberReference describes an enum constant lookup. Enum is empty for a

@@ -1299,6 +1299,9 @@ func (v *singleVisitor) childContext(parent, child *tree_sitter.Node, ctx visitC
 		childCtx.inBody = true
 	}
 	switch parent.Kind() {
+	case "label_statement", "goto_statement", "on_error_statement", "resume_statement":
+		// These identifiers name control-flow labels, not variable reads.
+		childCtx.metadata = true
 	case "qualified_member_expression", "implicit_member_expression", "member_expression":
 		if sameNode(child, childByFieldNameAny(parent, "member", "property")) {
 			childCtx.metadata = true

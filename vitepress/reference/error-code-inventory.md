@@ -1191,6 +1191,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `redim_declarator`
 - `redim_statement`
 - `referenced_document_declaration_ready_ms`
+- `references_complete`
 - `refers_to`
 - `relative_path`
 - `replaced_existing`

@@ -65,6 +65,7 @@ func BuildParsedContext(ctx context.Context, opts BuildOptions, doc *vbaast.Pars
 			nextDeclarationID: 1,
 		}
 		result = builder.build(view.Root)
+		result.OptionExplicit = HasOptionExplicit(string(view.Source))
 		return builder.err
 	})
 	if err != nil {

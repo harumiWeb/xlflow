@@ -266,7 +266,7 @@ func TestOracleBindingCoverage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if report.AssertedFixtures != 217 || report.BoundFixtures != 156 || report.PartialFixtures != 0 || report.UnboundFixtures != 60 || report.NotApplicable != 2 {
+	if report.AssertedFixtures != 219 || report.BoundFixtures != 156 || report.PartialFixtures != 0 || report.UnboundFixtures != 62 || report.NotApplicable != 2 {
 		t.Fatalf("unexpected current corpus coverage: %+v", report)
 	}
 	assertIDs := func(name string, got, want []string) {
@@ -440,6 +440,8 @@ func TestOracleBindingCoverage(t *testing.T) {
 		"foreach-scalar",
 		"function-bare-call",
 		"function-parenthesized-call",
+		"issue1022-undefined-expression",
+		"issue1022-valid-expression",
 		"issue966-active-prose-rejected",
 		"issue966-conditional-currency-exact-less-than",
 		"issue966-conditional-module-const-bitwise",

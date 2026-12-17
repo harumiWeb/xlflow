@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "issue1022-valid-expression",
+  "description": "Observe valid parameterless function, enum, local shadowing, return slot and intrinsic expression references.",
+  "modules": [
+    {
+      "name": "Main",
+      "kind": "standard",
+      "path": "Main.bas",
+      "entry": true
+    }
+  ],
+  "probe": {
+    "mode": "compile"
+  },
+  "vbe": {
+    "expected": "accepted",
+    "evidence_phase": "compile",
+    "diagnostic_meaning": "specification"
+  },
+  "analysis": {
+    "binding_status": "unbound",
+    "evidence_role": "compile-equivalent"
+  },
+  "provenance": {
+    "status": "asserted",
+    "verified_on": [
+      {
+        "excel_version": "16.0",
+        "excel_build": "17932",
+        "bitness": "x64",
+        "locale": "ja-JP",
+        "verified_at": "2026-12-17T12:34:47Z"
+      }
+    ]
+  }
+}
