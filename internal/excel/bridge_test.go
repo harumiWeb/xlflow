@@ -1597,12 +1597,20 @@ func TestRunnerTypeDBImportUsesDotNetAndMapsTypeDBPayload(t *testing.T) {
 	if len(requests) != 1 || requests[0].Command != "type-db-import" {
 		t.Fatalf("requests = %+v", requests)
 	}
-	if requests[0].Args["OutputDir"] != `C:\typedb` || requests[0].Args["GeneratorVersion"] != "1.2.3" || requests[0].Args["CatalogRevision"] != "4" || requests[0].Args["Libraries"] != "excel" {
+	if requests[0].Args["OutputDir"] != `C:\typedb` || requests[0].Args["GeneratorVersion"] != "1.2.3" || requests[0].Args["CatalogRevision"] != "5" || requests[0].Args["Libraries"] != "excel" {
 		t.Fatalf("unexpected request args: %+v", requests[0].Args)
 	}
 	typeDB, ok := env.TypeDB.(map[string]any)
 	if !ok || typeDB["dir"] != `C:\typedb` {
 		t.Fatalf("type_db not mapped: %+v", env.TypeDB)
+	}
+	requests = nil
+	root := t.TempDir()
+	_, code, err = (Runner{RootDir: root, BridgeMode: "auto"}).TypeDBImport(TypeDBImportOptions{
+		OutputDir: root, ReferenceWorkbook: "references.xlsm", CatalogRevision: typedb.TypeDBCatalogRevision,
+	})
+	if err != nil || code != output.ExitSuccess || len(requests) != 1 || requests[0].Args["ReferenceWorkbook"] != filepath.Join(root, "references.xlsm") {
+		t.Fatalf("reference workbook payload not resolved: requests=%+v code=%d err=%v", requests, code, err)
 	}
 }
 

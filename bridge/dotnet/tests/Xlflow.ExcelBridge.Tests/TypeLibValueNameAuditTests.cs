@@ -1,0 +1,109 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+using Xlflow.ExcelBridge.Services;
+
+namespace Xlflow.ExcelBridge.Tests;
+
+public sealed class TypeLibValueNameAuditTests
+{
+    [Theory]
+    [InlineData(TYPEKIND.TKIND_MODULE, "return")]
+    [InlineData(TYPEKIND.TKIND_MODULE, "parameter")]
+    [InlineData(TYPEKIND.TKIND_MODULE, "variable")]
+    [InlineData(TYPEKIND.TKIND_DISPATCH, "impl")]
+    [InlineData(TYPEKIND.TKIND_DISPATCH, "dual")]
+    [InlineData(TYPEKIND.TKIND_ALIAS, "alias")]
+    public void AuditTraversesHiddenRestrictedVariablesFunctionsAndImportedClosure(TYPEKIND kind, string edge)
+    {
+        var imported = Library("stdole", "00020430-0000-0000-C000-000000000046", 2, 0, 0, TYPEKIND.TKIND_MODULE, null);
+        var root = Library("VBA", "000204EF-0000-0000-C000-000000000046", 4, 2, 9, kind, imported, edge: edge);
+        var audit = new TypeLibValueNameAudit();
+        audit.Visit(root);
+        Assert.True(audit.Complete, string.Join(";", audit.Failures));
+        Assert.Contains("HiddenFunctionVBA", audit.Names);
+        Assert.Contains("RestrictedVariableVBA", audit.Names);
+        Assert.Contains("HiddenFunctionstdole", audit.Names);
+        Assert.Equal(2, audit.Libraries.Count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UnavailableEdgeOrUnknownImportedVersionDisablesProof(bool unknownVersion)
+    {
+        var imported = unknownVersion ? Library("stdole", "00020430-0000-0000-C000-000000000046", 99, 0, 0, TYPEKIND.TKIND_MODULE, null) : null;
+        var root = Library("VBA", "000204EF-0000-0000-C000-000000000046", 4, 2, 9, TYPEKIND.TKIND_ALIAS, imported, failEdge: !unknownVersion);
+        var audit = new TypeLibValueNameAudit();
+        audit.Visit(root);
+        Assert.False(audit.Complete);
+        Assert.NotEmpty(audit.Failures);
+    }
+
+    private static ITypeLib Library(string name, string id, short major, short minor, int lcid, TYPEKIND kind, ITypeLib? imported, bool failEdge = false, string edge = "alias")
+    {
+        var library = DispatchProxy.Create<ITypeLib, AuditProxy>();
+        var info = DispatchProxy.Create<ITypeInfo, AuditProxy>();
+        var reference = new TYPEDESC { vt = 29, lpValue = new IntPtr(1) };
+        var primitive = new TYPEDESC { vt = 3 };
+        var typeAttr = new TYPEATTR
+        {
+            typekind = kind,
+            cFuncs = 1,
+            cVars = 1,
+            cImplTypes = (short)(edge == "impl" ? 1 : 0),
+            wTypeFlags = edge == "dual" ? TYPEFLAGS.TYPEFLAG_FDUAL : 0,
+            tdescAlias = imported is not null || failEdge ? reference : primitive,
+        };
+        ((AuditProxy)(object)library).Handle = (method, args) =>
+        {
+            switch (method)
+            {
+                case "GetLibAttr": args[0] = Allocate(new TYPELIBATTR { guid = Guid.Parse(id), wMajorVerNum = major, wMinorVerNum = minor, lcid = lcid }); return null;
+                case "ReleaseTLibAttr": Marshal.FreeCoTaskMem((IntPtr)args[0]!); return null;
+                case "GetTypeInfoCount": return 1;
+                case "GetTypeInfo": args[1] = info; return null;
+                case "GetDocumentation": Documentation(args, name); return null;
+                default: throw new NotSupportedException(method);
+            }
+        };
+        ((AuditProxy)(object)info).Handle = (method, args) =>
+        {
+            switch (method)
+            {
+                case "GetTypeAttr": args[0] = Allocate(typeAttr); return null;
+                case "ReleaseFuncDesc":
+                    var released = Marshal.PtrToStructure<FUNCDESC>((IntPtr)args[0]!);
+                    if (released.lprgelemdescParam != IntPtr.Zero) { Marshal.FreeCoTaskMem(released.lprgelemdescParam); }
+                    Marshal.FreeCoTaskMem((IntPtr)args[0]!); return null;
+                case "ReleaseTypeAttr": case "ReleaseVarDesc": Marshal.FreeCoTaskMem((IntPtr)args[0]!); return null;
+                case "GetContainingTypeLib": args[0] = library; args[1] = 0; return null;
+                case "GetDocumentation": Documentation(args, (int)args[0]! switch { -1 => "_Type" + name, 1 => "HiddenFunction" + name, _ => "RestrictedVariable" + name }); return null;
+                case "GetFuncDesc": args[1] = Allocate(new FUNCDESC { memid = 1, wFuncFlags = 0x41, cParams = (short)(edge == "parameter" ? 1 : 0), lprgelemdescParam = edge == "parameter" ? Allocate(new ELEMDESC { tdesc = reference }) : IntPtr.Zero, elemdescFunc = new ELEMDESC { tdesc = edge == "return" ? reference : primitive } }); return null;
+                case "GetVarDesc": args[1] = Allocate(new VARDESC { memid = 2, wVarFlags = 0x41, elemdescVar = new ELEMDESC { tdesc = edge == "variable" ? reference : primitive } }); return null;
+                case "GetRefTypeOfImplType": args[1] = 1; return null;
+                case "GetRefTypeInfo":
+                    if (failEdge || imported is null) { throw new COMException("missing referenced type"); }
+                    imported.GetTypeInfo(0, out var target); args[1] = target; return null;
+                default: throw new NotSupportedException(method);
+            }
+        };
+        return library;
+    }
+
+    private static IntPtr Allocate<T>(T value) where T : struct
+    {
+        var ptr = Marshal.AllocCoTaskMem(Marshal.SizeOf<T>());
+        Marshal.StructureToPtr(value, ptr, false);
+        return ptr;
+    }
+
+    private static void Documentation(object?[] args, string name)
+    { args[1] = name; args[2] = ""; args[3] = 0; args[4] = ""; }
+
+    public class AuditProxy : DispatchProxy
+    {
+        internal Func<string, object?[], object?> Handle { get; set; } = (_, _) => throw new NotSupportedException();
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) => Handle(targetMethod!.Name, args!);
+    }
+}

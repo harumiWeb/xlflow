@@ -5583,6 +5583,7 @@ func (a *app) typeDBStatusCommand() *cobra.Command {
 }
 
 func (a *app) typeDBInitCommand() *cobra.Command {
+	var referenceWorkbook string
 	var dir string
 	var libraries []string
 	cmd := &cobra.Command{
@@ -5600,15 +5601,17 @@ func (a *app) typeDBInitCommand() *cobra.Command {
 				env.Logs = []string{"generated type database already exists"}
 				return a.write(env, output.ExitSuccess)
 			}
-			return a.generateTypeDB("type db init", dir, libraries)
+			return a.generateTypeDB("type db init", dir, libraries, referenceWorkbook)
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "override generated type database directory")
+	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture exact references from this workbook (opens Excel with macros disabled; does not save)")
 	cmd.Flags().StringSliceVar(&libraries, "library", []string{"excel"}, "TypeLib library to import (repeat or comma-separated; use all for every known library present; default: excel)")
 	return cmd
 }
 
 func (a *app) typeDBRefreshCommand() *cobra.Command {
+	var referenceWorkbook string
 	var dir string
 	var libraries []string
 	var force bool
@@ -5617,26 +5620,28 @@ func (a *app) typeDBRefreshCommand() *cobra.Command {
 		Short: "Refresh generated TypeLib type databases",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return a.generateTypeDB("type db refresh", dir, libraries)
+			return a.generateTypeDB("type db refresh", dir, libraries, referenceWorkbook)
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "override generated type database directory")
+	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture exact references from this workbook (opens Excel with macros disabled; does not save)")
 	cmd.Flags().StringSliceVar(&libraries, "library", []string{"excel"}, "TypeLib library to import (repeat or comma-separated; use all for every known library present; default: excel)")
 	cmd.Flags().BoolVar(&force, "force", false, "deprecated compatibility flag; refresh always regenerates")
 	return cmd
 }
 
-func (a *app) generateTypeDB(command string, dir string, libraries []string) error {
+func (a *app) generateTypeDB(command string, dir string, libraries []string, referenceWorkbook string) error {
 	resolvedDir, err := typedb.ResolveDir(dir)
 	if err != nil {
 		return a.writeFailure(command, output.ExitEnvironment, "type_db_dir_failed", err)
 	}
 	env, code, err := a.excelRunner().TypeDBImport(excel.TypeDBImportOptions{
-		OutputDir:        resolvedDir,
-		GeneratorVersion: a.buildInfo.withDefaults().Version,
-		CatalogRevision:  typedb.TypeDBCatalogRevision,
-		Libraries:        libraries,
-		Keepalive:        buildCommandOptions(a.stderrWriter()),
+		ReferenceWorkbook: referenceWorkbook,
+		OutputDir:         resolvedDir,
+		GeneratorVersion:  a.buildInfo.withDefaults().Version,
+		CatalogRevision:   typedb.TypeDBCatalogRevision,
+		Libraries:         libraries,
+		Keepalive:         buildCommandOptions(a.stderrWriter()),
 	})
 	if err != nil {
 		return err

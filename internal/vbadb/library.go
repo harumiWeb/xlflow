@@ -23,7 +23,13 @@ func (db *DB) library(name string, declaredGlobals bool) *DB {
 		return out
 	}
 	name = strings.TrimSpace(name)
+	out.GeneratedSchema = db.GeneratedSchema
 	data := fileData{GlobalValues: map[string]string{}, ProgIDs: map[string]string{}}
+	for _, guard := range db.ValueNameGuards {
+		if strings.EqualFold(strings.TrimSpace(guard.Library), name) {
+			data.ValueNameGuards = append(data.ValueNameGuards, guard)
+		}
+	}
 	for _, key := range db.TypeNames() {
 		typ, _ := db.ResolveType(key)
 		if strings.EqualFold(typ.Library, name) {
@@ -55,6 +61,7 @@ func (db *DB) Merge(other *DB) {
 		return
 	}
 	data := fileData{Constants: other.AllConstantsList(), GlobalValues: map[string]string{}, ProgIDs: map[string]string{}}
+	data.ValueNameGuards = other.ValueNameGuards
 	// MergeJSON preserves historical first-candidate ambiguity behavior. An
 	// explicit DB overlay replaces the same library/enum/name identity instead.
 	for _, c := range data.Constants {

@@ -17,9 +17,10 @@ const SchemaVersion = 1
 var builtinFS embed.FS
 
 type DB struct {
-	Types     map[string]TypeInfo
-	Aliases   map[string]string
-	Constants map[string]ConstantInfo
+	GeneratedSchema int `json:"-"`
+	Types           map[string]TypeInfo
+	Aliases         map[string]string
+	Constants       map[string]ConstantInfo
 	// ConstantCandidates preserves all TypeLib constants that share a folded
 	// name. Constants remains the compatibility single-winner map used by the
 	// existing completion/signature APIs.
@@ -28,6 +29,14 @@ type DB struct {
 	ProgIDNames        map[string]string
 	GlobalValues       map[string]string
 	GlobalNames        map[string]string
+	ValueNameGuards    []ValueNameGuard
+}
+
+// ValueNameGuard is a conservative possible name, not a declaration. It may
+// suppress a negative proof but must never produce a positive resolution.
+type ValueNameGuard struct {
+	Name    string `json:"name"`
+	Library string `json:"library"`
 }
 
 type TypeInfo struct {
@@ -77,10 +86,11 @@ type ConstantInfo struct {
 }
 
 type fileData struct {
-	Types        []TypeInfo        `json:"types,omitempty"`
-	Constants    []ConstantInfo    `json:"constants,omitempty"`
-	ProgIDs      map[string]string `json:"progids,omitempty"`
-	GlobalValues map[string]string `json:"global_values,omitempty"`
+	ValueNameGuards []ValueNameGuard  `json:"value_name_guards,omitempty"`
+	Types           []TypeInfo        `json:"types,omitempty"`
+	Constants       []ConstantInfo    `json:"constants,omitempty"`
+	ProgIDs         map[string]string `json:"progids,omitempty"`
+	GlobalValues    map[string]string `json:"global_values,omitempty"`
 }
 
 func LoadBuiltin() (*DB, error) {
@@ -169,6 +179,20 @@ func LoadDir(dir string) (*DB, error) {
 }
 
 func (db *DB) MergeJSON(body []byte) error {
+	var envelope struct {
+		SchemaVersion int             `json:"schema_version"`
+		Symbols       json.RawMessage `json:"symbols"`
+	}
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return err
+	}
+	if envelope.SchemaVersion != 0 {
+		if envelope.SchemaVersion != 2 || len(envelope.Symbols) == 0 {
+			return fmt.Errorf("unsupported generated metadata schema %d", envelope.SchemaVersion)
+		}
+		body = envelope.Symbols
+		db.GeneratedSchema = envelope.SchemaVersion
+	}
 	var data fileData
 	if err := json.Unmarshal(body, &data); err != nil {
 		return err
@@ -181,6 +205,21 @@ func (db *DB) MergeData(data fileData) {
 	if db == nil {
 		return
 	}
+	seenGuards := map[string]bool{}
+	for _, guard := range db.ValueNameGuards {
+		seenGuards[fold(guard.Library)+"\x00"+fold(guard.Name)] = true
+	}
+	for _, guard := range data.ValueNameGuards {
+		key := fold(guard.Library) + "\x00" + fold(guard.Name)
+		if fold(guard.Name) != "" && !seenGuards[key] {
+			db.ValueNameGuards = append(db.ValueNameGuards, guard)
+			seenGuards[key] = true
+		}
+	}
+	sort.Slice(db.ValueNameGuards, func(i, j int) bool {
+		a, b := db.ValueNameGuards[i], db.ValueNameGuards[j]
+		return fold(a.Library)+"\x00"+fold(a.Name) < fold(b.Library)+"\x00"+fold(b.Name)
+	})
 	for _, typ := range data.Types {
 		db.addType(typ)
 	}

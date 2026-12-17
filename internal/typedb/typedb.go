@@ -17,7 +17,7 @@ import (
 const (
 	GeneratorName         = "xlflow"
 	EnvDir                = "XLFLOW_TYPE_DB_DIR"
-	TypeDBCatalogRevision = 4
+	TypeDBCatalogRevision = 5
 )
 
 type Manifest struct {
