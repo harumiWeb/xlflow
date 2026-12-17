@@ -201,8 +201,7 @@ and the [saved-workbook quickstart](https://harumiweb.github.io/xlflow/guides/li
 
 ### Native macOS (arm64/x86_64)
 
-Requires macOS 15+. Homebrew installation starts after the first accepted stable
-v0.40.1-or-newer release and its tap formula PR are published and merged:
+Requires macOS 15+. The official Homebrew tap provides v0.40.1:
 
 ```sh
 brew tap harumiweb/xlflow
@@ -210,8 +209,7 @@ brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 ```
 
-**The tap currently has no formula; this command is not available yet.** Older
-v0.39 releases are not a Mac fallback. macOS uses local file workflows; live Excel
+Older v0.39 releases are not a Mac fallback. macOS uses local file workflows; live Excel
 automation requires native Windows Excel. See [Mac installation, updates and
 signing limits](https://harumiweb.github.io/xlflow/guides/macos) for the standalone
 installer and ad-hoc signature/Gatekeeper details.
@@ -297,7 +295,7 @@ go install github.com/harumiWeb/xlflow/cmd/xlflow@latest
 ```
 
 > [!WARNING]
-> The v0.40.0 GitHub Release and staged assets are not formally published, but its public Git tag remains available to Go version resolution and lacks the Windows delete-pending reader fix. Before v0.40.1 is tagged, `@latest` may select v0.40.0. Actual resolution depends on your module proxy and its available versions; the draft status does not exclude a Git tag from Go installs.
+> The v0.40.0 GitHub Release and staged assets are not formally published, but its public Git tag remains available to Go version resolution and lacks the Windows delete-pending reader fix. Use the formally published v0.40.1 or a later accepted release. Actual Go version resolution depends on your module proxy and its available versions; an unpublished GitHub Release does not exclude its public Git tag from Go installs.
 
 `go install` may contact the Go module mirror and checksum database configured in your Go environment. For direct source checkout development and CI, treat the Go version declared in `go.mod` as the supported toolchain source of truth; the repository CI and release workflows resolve Go from that file.
 

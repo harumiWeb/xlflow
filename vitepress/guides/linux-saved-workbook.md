@@ -1,7 +1,7 @@
 # Edit VBA in a saved workbook on Linux
 
 macOS 15+ arm64/Intel uses the same saved-file operations. See the
-[Mac installation and safety guide](./macos) for the unreleased Darwin assets,
+[Mac installation and safety guide](./macos) for the published Darwin assets,
 signing limits and local coordination boundaries.
 
 Use xlflow v0.38.0 or later on Linux (including WSL) x64 with a closed, supported `.xlsm`. Keep the original

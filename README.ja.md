@@ -188,8 +188,7 @@ Excel が必要です。[導入・更新](https://harumiweb.github.io/xlflow/ja/
 
 ### ネイティブ macOS (arm64/x86_64)
 
-macOS 15 以降が必要です。最初の受け入れ済み stable v0.40.1 以降のリリース公開と
-tap formula PR のマージ後、Homebrew で導入できます。
+macOS 15 以降が必要です。公式 Homebrew tap から v0.40.1 を導入できます。
 
 ```sh
 brew tap harumiweb/xlflow
@@ -197,8 +196,7 @@ brew trust --formula harumiweb/xlflow/xlflow
 brew install harumiweb/xlflow/xlflow
 ```
 
-**現在 tap に formula はなく、このコマンドはまだ利用できません。** v0.39 の旧版は
-Mac 向けの代替にはなりません。macOS はローカルの file ワークフローを使い、Excel の
+v0.39 の旧版は Mac 向けの代替にはなりません。macOS はローカルの file ワークフローを使い、Excel の
 ライブ操作には native Windows Excel が必要です。単体インストーラー、更新、ad-hoc
 署名・Gatekeeper の制限は [Mac の導入ガイド](https://harumiweb.github.io/xlflow/ja/macos)を参照してください。
 
@@ -280,7 +278,7 @@ go install github.com/harumiWeb/xlflow/cmd/xlflow@latest
 ```
 
 > [!WARNING]
-> v0.40.0 の GitHub Release と staged assets は未正式公開ですが、公開 Git tag は Go の version 解決対象であり、Windows の delete-pending reader 修正を含みません。v0.40.1 の tag 作成前は `@latest` が v0.40.0 を選ぶ可能性があります。実際の解決結果は設定された module proxy と取得可能な version に依存し、GitHub Release の draft 状態だけでは Go install の対象外になりません。
+> v0.40.0 の GitHub Release と staged assets は未正式公開ですが、公開 Git tag は Go の version 解決対象であり、Windows の delete-pending reader 修正を含みません。正式公開済みの v0.40.1 または後続の受け入れ済みリリースを使ってください。実際の Go version 解決結果は設定された module proxy と取得可能な version に依存し、GitHub Release が未公開でも公開 Git tag は Go install の対象外になりません。
 
 `go install` は Go 環境に設定された module mirror や checksum database へアクセスすることがあります。source checkout からの開発や CI では、`go.mod` に書かれた Go version を正式サポート toolchain の source of truth としてください。リポジトリの CI / release workflow もその値から Go を解決します。
 
