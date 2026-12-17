@@ -1536,6 +1536,12 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## PR #1037 owner-approved additional correction 1
+
+- [x] Verify review 6393116461 and reproduce missing-then-published manifest selection/completeness disagreement with a deterministic observation control.
+- [x] Share a single manifest observation between legacy generated-file selection and completeness; retain manual fallback, missing warning and incomplete state.
+- [ ] Run Windows/Linux fail-before/pass-after, race and vet checks, normally push the bounded correction, validate/read back PR evidence and share the exact SHA with the consumer and coordinator.
+
 ## PR #1037 final automatic correction attempt 2
 
 - [x] Verify review 6392506233 and all threads, reproduce namespace/bare-type failures and the existing two-publisher mixed-version schedule.
