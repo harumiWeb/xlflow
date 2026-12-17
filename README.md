@@ -202,7 +202,7 @@ and the [saved-workbook quickstart](https://harumiweb.github.io/xlflow/guides/li
 ### Native macOS (arm64/x86_64)
 
 Requires macOS 15+. Homebrew installation starts after the first accepted stable
-v0.40.0-or-newer release and its tap formula PR are published and merged:
+v0.40.1-or-newer release and its tap formula PR are published and merged:
 
 ```sh
 brew tap harumiweb/xlflow
@@ -295,6 +295,9 @@ gh attestation verify .\xlflow_windows_x86_64.zip --repo harumiWeb/xlflow
 ```bash
 go install github.com/harumiWeb/xlflow/cmd/xlflow@latest
 ```
+
+> [!WARNING]
+> The v0.40.0 GitHub Release and staged assets are not formally published, but its public Git tag remains available to Go version resolution and lacks the Windows delete-pending reader fix. Before v0.40.1 is tagged, `@latest` may select v0.40.0. Actual resolution depends on your module proxy and its available versions; the draft status does not exclude a Git tag from Go installs.
 
 `go install` may contact the Go module mirror and checksum database configured in your Go environment. For direct source checkout development and CI, treat the Go version declared in `go.mod` as the supported toolchain source of truth; the repository CI and release workflows resolve Go from that file.
 

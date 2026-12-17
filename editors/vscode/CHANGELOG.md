@@ -4,9 +4,9 @@
 
 ## v0.15.0
 
-Use xlflow CLI v0.40.0 for the execution capabilities and platform behavior below.
+Use xlflow CLI v0.40.1 for the execution capabilities and platform behavior below. The CLI v0.40.0 GitHub Release remains a draft, but its public Git tag is available to Go installs and lacks the Windows reader fix. Before v0.40.1 is tagged, `go install ...@latest` may select v0.40.0 depending on the configured module proxy and its available versions. This extension release remains v0.15.0.
 
-- CLI v0.40.0 adds binary Homebrew distribution for macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+. The initial tap formula is proposed only after stable release publication and checksum verification. CLI installation remains explicit and separate from the extension.
+- CLI v0.40.1 adds binary Homebrew distribution for macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+. The initial tap formula is proposed only after stable release publication and checksum verification. CLI installation remains explicit and separate from the extension.
 
 - Update bundled semver to 7.8.6 and packaging tooling to vsce 4.1.1, removing the vulnerable css-what and semver 5 dependency chains. Building VSIX packages now requires Node.js 22 or later.
 

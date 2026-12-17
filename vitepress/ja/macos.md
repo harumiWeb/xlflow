@@ -1,14 +1,16 @@
 # macOS ネイティブのファイルワークフロー
 
 macOS 15 以降の Apple Silicon（arm64）と Intel（x86_64）で Linux と共通の
-file バックエンドを使います。macOS 対応は未リリースです。Darwin 資産を含む
-公開タグを選んでください。古いリリースにインストーラだけを更新しても Mac
+file バックエンドを使います。お使いの CPU 向け Darwin 資産を含む正式公開済みの
+GitHub Release を選び、該当する release がない場合は正式公開を待ってください。公開 Git tag は
+Go install から別途参照できるため、[導入時の注意](./installation)も確認してください。
+古いリリースにインストーラだけを更新しても Mac
 バイナリは追加されません。
 
 ## インストールと更新
 
 [公式 tap](https://github.com/harumiWeb/homebrew-xlflow) は準備済みですが、現在 formula は
-ありません。最初の受け入れ済み stable v0.40.0 以降の公開と tap formula PR の CI 成功・
+ありません。最初の受け入れ済み stable v0.40.1 以降の公開と tap formula PR の CI 成功・
 マージ後に次を使います。
 
 ```sh

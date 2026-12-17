@@ -1,14 +1,16 @@
 # Native macOS file workflows
 
 The native CLI supports macOS 15 or later on Apple Silicon (arm64) and Intel
-(x86_64). It uses the same file backend as Linux. macOS support is unreleased;
-choose a release tag that contains the Darwin assets below. Existing older
+(x86_64). It uses the same file backend as Linux. Choose a formally published
+GitHub Release containing the Darwin assets below for your architecture. If no
+such release is available, wait until one is published. Public Git tags remain available separately
+to Go installs; see the [installation warning](../installation). Existing older
 releases do not acquire Mac support merely by updating the installer script.
 
 ## Install and update
 
 Homebrew is prepared in the [official tap](https://github.com/harumiWeb/homebrew-xlflow),
-but the tap currently has no formula. After the first accepted stable v0.40.0-or-newer
+but the tap currently has no formula. After the first accepted stable v0.40.1-or-newer
 release is public and its tap formula PR passes CI and is merged:
 
 ```sh

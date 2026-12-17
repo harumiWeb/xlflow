@@ -4,23 +4,21 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+## v0.40.1
+
+The first formally published GitHub Release in the 0.40 series supersedes the v0.40.0 GitHub Release draft. It includes all previously staged features below and the Windows reader fix. The v0.40.0 draft assets remain unchanged, but its public Git tag is available to Go version resolution.
+
 - Update the documentation development server dependency Vite to 6.4.6 for GHSA-p4f5-76q4-ffq7 (CVE-2026-140097), affecting network-exposed development servers. This is a developer-tool dependency update, not an offline CLI runtime fix.
 
 - Preserve Windows delete-pending status when a common-lease reader probes a releasing writer, reporting contention instead of a spurious permission error. Keep genuine ACL failures and foreign-owner cleanup protections intact. This fix is not included in the existing sealed v0.40.0 binaries.
 
-- Allow an original recovery run's Homebrew-only retry after main advances by verifying its successful publisher, recorded acceptance and original signed public bytes. Recheck acceptance immediately before staging, signing and publication, and produce Homebrew candidates on every main push; separate API reads still cannot provide atomic authorization.
+- Preserve zero-byte Darwin evidence logs in a deterministic evidence archive during release upload. Fresh candidates for this release must pass the normal all-platform acceptance and publish the same accepted bytes with GitHub workflow provenance. The historical v0.40.0 recovery workflow must not be dispatched.
 
-- Align Homebrew candidate CI with the macOS PR/main boundary: PRs test Intel macOS and Linux; main retains both native Mac architectures and Linux. Require successful exact-main native and Homebrew runs through the Actions API before v0.40.0 recovery can stage, sign or publish original accepted bytes.
+- Align Homebrew candidate CI with the macOS PR/main boundary: PRs test Intel macOS and Linux; main retains both native Mac architectures and Linux.
 
-- Use automatic GitHub workflow provenance for v0.40.0 recovery, binding its actual recovery signer to all original release subjects and a fixed original-source record in one attestation before publication.
+- Align the file-pull release gate with canonical FormSpec plus sidecar authority on both push backends, retaining marked `.frm` rejection controls and real-Excel form/code checks.
 
-- Scope the v0.40.0 recovery inspector's draft-read permission to its own job, retaining read-only defaults and downstream jobs.
-
-- Preserve zero-byte Darwin evidence logs in a deterministic evidence archive during release upload. Add an explicit, original-artifact-bound recovery path for the v0.40.0 draft publication failure, with missing-only uploads and separately identified recovery attestations before publication.
-
-## v0.40.0
-
-- Add a binary Homebrew tap pipeline for accepted macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+ archives. Validate native candidate installs before release and propose a tap formula only after official stable publication and public/accepted SHA256 equality; the initial empty tap remains without a formula until the first v0.40.0-or-newer release. Move detailed Unix/WSL setup from both READMEs to the documentation site.
+- Add a binary Homebrew tap pipeline for accepted macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+ archives. Validate native candidate installs before release and propose a tap formula only after official stable publication and public/accepted SHA256 equality; the initial empty tap remains without a formula until the first v0.40.1-or-newer release. Move detailed Unix/WSL setup from both READMEs to the documentation site.
 
 - Update the VS Code extension's bundled semver to 7.8.6 and packaging tooling to vsce 4.1.1, removing vulnerable css-what and semver 5 dependency chains. Update the Designer test dependency ws to 8.23.2; it is not bundled. Building VSIX packages now requires Node.js 22 or later.
 
@@ -50,6 +48,10 @@ All notable changes to xlflow will be documented in this file.
 - Upgraded Windows/WSL CLIs and the .NET bridge now coordinate shared workbook/source writes through volume-root common owner markers, in addition to native leases. Upgrade both CLIs and the bridge together; older concurrent writers are unsupported. Namespace permission errors, unsupported shared mappings and non-ASCII case aliases fail safely. Crash/uncertain tokens require deliberate offline recovery; host PIDs or timeouts never reclaim another owner's token. See the shared-file coordination guide and ADR-0080.
 
 - Linux, WSL, and WSL-derived containers now default to local file workflows. Windows Excel delegation requires global `--wsl` or `XLFLOW_WSL=1`; use `--wsl=false` to override the environment. Migrate Excel workflows with `xlflow push --wsl`, `xlflow run Main.Run --wsl`, or `export XLFLOW_WSL=1`. `--backend excel` alone never delegates; `--wsl --backend file` runs the Windows file backend. Local file commands and doctor no longer require Windows interop. Native Windows defaults are unchanged. See #1009 and the WSL guide.
+
+## v0.40.0 (GitHub Release draft)
+
+The GitHub Release and its staged assets were not formally published. Its public Git tag, draft release and original assets are retained unchanged; the tagged source and staged binaries lack the Windows reader fix. Go installs can resolve the public tag independently of the GitHub Release draft: before v0.40.1 is tagged, `go install ...@latest` may select v0.40.0 and obtain that defect. Actual resolution depends on the configured module proxy and its available versions; no proxy's current `@latest` result is asserted here. The previously staged features and breaking changes are included in v0.40.1 above. Do not resume v0.40.0 GitHub Release publication.
 
 ## v0.39.1
 

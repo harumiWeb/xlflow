@@ -1,6 +1,9 @@
 # インストール
 
-macOS 15 以降の arm64/Intel の導入・更新と署名の制限は [Mac ガイド](./macos)を参照してください。Mac 対応は未リリースのため Darwin 資産を含む公開タグを選んでください。
+macOS 15 以降の arm64/Intel の導入・更新と署名の制限は [Mac ガイド](./macos)を参照してください。お使いの CPU 向け Darwin 資産を含む正式公開済みの GitHub Release を選び、該当する release がない場合は正式公開を待ってください。
+
+> [!WARNING]
+> v0.40.0 の GitHub Release と staged assets は未正式公開ですが、公開 Git tag は Go の version 解決対象であり、Windows の delete-pending reader 修正を含みません。v0.40.1 の tag 作成前は `go install ...@latest` が v0.40.0 を選ぶ可能性があります。実際の解決結果は設定された module proxy と取得可能な version に依存し、GitHub Release の draft 状態だけでは Go install の対象外になりません。
 
 v0.38.0 以降の Linux x64 で保存済みの `.xlsm` を編集する場合は、[Linux クイックスタート](../guides/linux-saved-workbook)を参照してください。
 
@@ -8,7 +11,7 @@ v0.38.0 以降の Linux x64 で保存済みの `.xlsm` を編集する場合は�
 
 [公式 tap](https://github.com/harumiWeb/homebrew-xlflow) は README・LICENSE・CI のみで
 初期化しており、**現在 formula はなく Homebrew ではまだ導入できません。** 最初の
-受け入れ済み stable v0.40.0 以降の GitHub Release 公開と、生成した tap formula PR の
+受け入れ済み stable v0.40.1 以降の GitHub Release 公開と、生成した tap formula PR の
 CI 成功・マージ後に次を使います。
 
 `brew trust --formula` の前に tap の `Formula/xlflow.rb` を確認してください。実行可能な Ruby formula 一つの読み込みを許可し、tap 全体や他のコマンドを承認する操作ではありません。[Homebrew の信頼設定](https://docs.brew.sh/Tap-Trust)を参照してください。
