@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Update the documentation development server dependency Vite to 6.4.6 for GHSA-p4f5-76q4-ffq7 (CVE-2026-140097), affecting network-exposed development servers. This is a developer-tool dependency update, not an offline CLI runtime fix.
+
 - Allow an original recovery run's Homebrew-only retry after main advances by verifying its successful publisher, recorded acceptance and original signed public bytes. Recheck acceptance immediately before staging, signing and publication, and produce Homebrew candidates on every main push; separate API reads still cannot provide atomic authorization.
 
 - Align Homebrew candidate CI with the macOS PR/main boundary: PRs test Intel macOS and Linux; main retains both native Mac architectures and Linux. Require successful exact-main native and Homebrew runs through the Actions API before v0.40.0 recovery can stage, sign or publish original accepted bytes.
