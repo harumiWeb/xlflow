@@ -1571,4 +1571,4 @@ CI or publication is claimed.
 - [x] Preserve e01d6733 baseline and actual VBE expression/MSForms controls; keep raw evidence separate from synthetic exhaustive tests.
 - [x] Integrate tested #1023 commits ae919439 and fd247a7b by ordinary cherry-pick; retain later correction dependencies explicitly.
 - [x] Add explicit reference inventory configuration and shared lint/analyze/LSP value resolution with incomplete states, exact read ranges and unsaved sibling/cache regressions.
-- [ ] Finish scoped corpus/performance verification and dependent reviewable PR; original portable unqualified-negative coverage remains open. Detailed lane plan: `tasks/issue1022-plan.md`.
+- [x] Finish scoped corpus/performance verification and dependent Draft PR #1038 with validated English read-back; original portable unqualified-negative coverage remains open. Detailed lane plan: `tasks/issue1022-plan.md`.
