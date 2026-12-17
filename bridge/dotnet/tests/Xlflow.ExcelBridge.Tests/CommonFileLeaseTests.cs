@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using System.Text.Json;
+using Microsoft.Win32.SafeHandles;
 using Xlflow.ExcelBridge.Contract;
 using Xlflow.ExcelBridge.Services;
 
@@ -8,6 +10,40 @@ namespace Xlflow.ExcelBridge.Tests;
 
 public sealed class CommonFileLeaseTests
 {
+    [Fact]
+    public void DeletePendingWriterRemainsBusyForReadersUntilItsLastHandleCloses()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-delete-pending-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var key = CommonFileLease.ResourceKey("workbook", "Book.xlsm");
+            using var writer = CommonFileLease.AcquireAt(directory, key, false);
+            writer.Retain();
+            using (var held = new FileStream(writer.Marker, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 4096, FileOptions.DeleteOnClose))
+            {
+                byte delete = 1;
+                // Classic FileDispositionInformation retains the pending name;
+                // a POSIX-style unlink would not exercise the reader probe.
+                Assert.Equal(0, MarkDeletePending(held.SafeFileHandle, out _, ref delete, 1, 13));
+                Assert.Throws<CommonLeaseBusyException>(() => CommonFileLease.AcquireAt(directory, key, true));
+                Assert.Empty(Directory.EnumerateFileSystemEntries(Path.Combine(directory, key, "readers")));
+            }
+            using var reader = CommonFileLease.AcquireAt(directory, key, true);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeIOStatus { internal nint Status; internal nuint Information; }
+
+    [DllImport("ntdll.dll", EntryPoint = "NtSetInformationFile", ExactSpelling = true)]
+    private static extern int MarkDeletePending(SafeFileHandle handle, out NativeIOStatus status, ref byte flag, uint length, int informationClass);
+
     [Fact]
     public void UnixCreateCollisionSurvivesUnlinkWithoutMaskingPermissionErrors()
     {

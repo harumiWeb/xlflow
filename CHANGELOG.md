@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve Windows delete-pending status when a common-lease reader probes a releasing writer, reporting contention instead of a spurious permission error. Keep genuine ACL failures and foreign-owner cleanup protections intact. This fix is not included in the existing sealed v0.40.0 binaries.
+
 - Allow an original recovery run's Homebrew-only retry after main advances by verifying its successful publisher, recorded acceptance and original signed public bytes. Recheck acceptance immediately before staging, signing and publication, and produce Homebrew candidates on every main push; separate API reads still cannot provide atomic authorization.
 
 - Align Homebrew candidate CI with the macOS PR/main boundary: PRs test Intel macOS and Linux; main retains both native Mac architectures and Linux. Require successful exact-main native and Homebrew runs through the Actions API before v0.40.0 recovery can stage, sign or publish original accepted bytes.

@@ -42,8 +42,14 @@ func TestCommonDeletePendingIsContentionNotPermission(t *testing.T) {
 	} else if !errors.Is(err, os.ErrPermission) {
 		t.Fatalf("Win32 did not conflate error: %v", err)
 	}
-	if _, err := AcquireCommon(t.Context(), root, key, false, false); !errors.Is(err, ErrWorkbookBusy) {
-		t.Fatalf("delete-pending was operational failure: %v", err)
+	for _, shared := range []bool{false, true} {
+		if _, err := AcquireCommon(t.Context(), root, key, shared, false); !errors.Is(err, ErrWorkbookBusy) {
+			t.Fatalf("delete-pending was operational failure (shared=%t): %v", shared, err)
+		}
+	}
+	entries, err := os.ReadDir(filepath.Join(root, key, "readers"))
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("rejected reader left an owner marker: %v %v", entries, err)
 	}
 	if err := windows.CloseHandle(handle); err != nil {
 		t.Fatal(err)
@@ -55,6 +61,60 @@ func TestCommonDeletePendingIsContentionNotPermission(t *testing.T) {
 	}
 	if err := next.Release(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestCommonReaderProbePreservesACLFailureAndCleansOnlyItsOwnMarker(t *testing.T) {
+	root := t.TempDir()
+	key, _ := CommonKey(ResourceWorkbook, "Book.xlsm")
+	writer, err := AcquireCommon(t.Context(), root, key, false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := windows.GetNamedSecurityInfo(writer.Marker, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dacl, _, err := original.DACL()
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(writer.Marker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := windows.SetNamedSecurityInfo(writer.Marker, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION, nil, nil, dacl, nil); err != nil {
+			t.Error(err)
+		}
+		after, err := os.ReadFile(writer.Marker)
+		if err != nil || string(after) != string(before) {
+			t.Errorf("foreign writer was changed: %q %v", after, err)
+		}
+		if err := writer.Release(); err != nil {
+			t.Error(err)
+		}
+	})
+	// Deny SYNCHRONIZE, which the synchronous NT probe explicitly requests.
+	deny, err := windows.SecurityDescriptorFromString("D:P(D;;0x00100000;;;WD)(A;;FA;;;WD)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	denied, _, err := deny.DACL()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := windows.SetNamedSecurityInfo(writer.Marker, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION|windows.PROTECTED_DACL_SECURITY_INFORMATION, nil, nil, denied, nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, wait := range []bool{false, true} {
+		if _, err := AcquireCommon(t.Context(), root, key, true, wait); !errors.Is(err, os.ErrPermission) || errors.Is(err, ErrWorkbookBusy) {
+			t.Fatalf("writer probe denial was masked or retried (wait=%t): %v", wait, err)
+		}
+	}
+	entries, err := os.ReadDir(filepath.Join(root, key, "readers"))
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("denied reader left an owner marker: %v %v", entries, err)
 	}
 }
 

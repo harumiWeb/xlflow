@@ -193,12 +193,7 @@ func tryCommon(namespace, key string, shared bool) (*CommonLease, error) {
 	}
 	var checkErr error
 	if shared {
-		_, checkErr = os.Lstat(filepath.Join(root, "writer.json"))
-		if checkErr == nil {
-			checkErr = &CommonBusyError{Marker: filepath.Join(root, "writer.json")}
-		} else if errors.Is(checkErr, os.ErrNotExist) {
-			checkErr = nil
-		}
+		checkErr = probeCommonWriter(filepath.Join(root, "writer.json"))
 	} else {
 		var entries []os.DirEntry
 		entries, checkErr = os.ReadDir(readers)
