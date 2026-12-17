@@ -1,4 +1,30 @@
 {
+  "constants": [
+    {
+      "name": "fmShowDropButtonWhenNever",
+      "library": "MSForms",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "fmShowDropButtonWhen"
+    },
+    {
+      "name": "fmShowDropButtonWhenFocus",
+      "library": "MSForms",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "fmShowDropButtonWhen"
+    },
+    {
+      "name": "fmShowDropButtonWhenAlways",
+      "library": "MSForms",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "fmShowDropButtonWhen"
+    }
+  ],
   "types": [
     {
       "name": "MSForms.UserForm",

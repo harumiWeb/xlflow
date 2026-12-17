@@ -1,0 +1,32 @@
+{
+  "catalog_revision": "portable-curated-1",
+  "coverage": "partial-positive-only",
+  "legacy_catalog": {
+    "repository": "https://github.com/harumiWeb/xlflow",
+    "revision": "e01d6733cd94e39ef1fb433248d61a0525c93995",
+    "license": "https://github.com/harumiWeb/xlflow/blob/e01d6733cd94e39ef1fb433248d61a0525c93995/LICENSE",
+    "note": "Existing project-authored curated JSON retained. This is not a retrospective claim that every legacy entry was extracted from Microsoft documentation or a complete TypeLib."
+  },
+  "documentation_source": {
+    "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
+    "revision": "cfee1b35b419270636defdbee0ac96e5ded071bb",
+    "license": "https://github.com/MicrosoftDocs/VBA-Docs/blob/cfee1b35b419270636defdbee0ac96e5ded071bb/LICENSE",
+    "license_identity": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Provided without warranties under the upstream license.",
+    "changes": "Selected API identifiers, numeric enumeration values, and signatures transcribed into xlflow JSON. Descriptions and code samples are not copied. All catalogs remain partial.",
+    "files": [
+      "Language/Reference/User-Interface-Help/showdropbuttonwhen-property.md",
+      "api/Office.MsoTriState.md",
+      "api/Office.FileDialog.md",
+      "api/Office.FileDialog.AllowMultiSelect.md",
+      "api/Office.FileDialog.Title.md",
+      "api/Office.FileDialog.Show.md"
+    ]
+  },
+  "version_selection_evidence": [
+    "internal/pack/vbaproject/testdata/forms-reference-excel/form-free.json",
+    "internal/pack/vbaproject/testdata/forms-reference-excel/two-forms.json"
+  ],
+  "limits": "Version identities are recorded fixture identities, not evidence of complete API coverage or successful VBE compilation. No proprietary DLL, TypeLib binary, PIA, or full extracted product catalog is included."
+}
