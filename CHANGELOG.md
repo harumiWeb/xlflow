@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Update the documentation development server dependency Vite to 6.4.6 for GHSA-p4f5-76q4-ffq7 (CVE-2026-140097), affecting network-exposed development servers. This is a developer-tool dependency update, not an offline CLI runtime fix.
+
 - Preserve Windows delete-pending status when a common-lease reader probes a releasing writer, reporting contention instead of a spurious permission error. Keep genuine ACL failures and foreign-owner cleanup protections intact. This fix is not included in the existing sealed v0.40.0 binaries.
 
 - Allow an original recovery run's Homebrew-only retry after main advances by verifying its successful publisher, recorded acceptance and original signed public bytes. Recheck acceptance immediately before staging, signing and publication, and produce Homebrew candidates on every main push; separate API reads still cannot provide atomic authorization.
