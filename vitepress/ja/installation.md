@@ -1,6 +1,9 @@
 # インストール
 
-macOS 15 以降の arm64/Intel の導入・更新と署名の制限は [Mac ガイド](./macos)を参照してください。Mac 対応は未リリースのため Darwin 資産を含む公開タグを選んでください。
+macOS 15 以降の arm64/Intel の導入・更新と署名の制限は [Mac ガイド](./macos)を参照してください。Mac 用 release archive はまだ正式公開されていないため、Darwin 資産を含む正式公開済みの GitHub Release を選んでください。
+
+> [!WARNING]
+> v0.40.0 の GitHub Release と staged assets は未正式公開ですが、公開 Git tag は Go の version 解決対象であり、Windows の delete-pending reader 修正を含みません。v0.40.1 の tag 作成前は `go install ...@latest` が v0.40.0 を選ぶ可能性があります。実際の解決結果は設定された module proxy と取得可能な version に依存し、GitHub Release の draft 状態だけでは Go install の対象外になりません。
 
 v0.38.0 以降の Linux x64 で保存済みの `.xlsm` を編集する場合は、[Linux クイックスタート](../guides/linux-saved-workbook)を参照してください。
 

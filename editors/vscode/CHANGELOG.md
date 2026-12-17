@@ -4,7 +4,7 @@
 
 ## v0.15.0
 
-Use xlflow CLI v0.40.1 for the execution capabilities and platform behavior below. CLI v0.40.0 remains unpublished; this extension release remains v0.15.0.
+Use xlflow CLI v0.40.1 for the execution capabilities and platform behavior below. The CLI v0.40.0 GitHub Release remains a draft, but its public Git tag is available to Go installs and lacks the Windows reader fix. Before v0.40.1 is tagged, `go install ...@latest` may select v0.40.0 depending on the configured module proxy and its available versions. This extension release remains v0.15.0.
 
 - CLI v0.40.1 adds binary Homebrew distribution for macOS 15+ arm64/Intel and Linux x86_64 glibc 2.39+. The initial tap formula is proposed only after stable release publication and checksum verification. CLI installation remains explicit and separate from the extension.
 

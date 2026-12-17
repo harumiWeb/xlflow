@@ -1,8 +1,10 @@
 # macOS ネイティブのファイルワークフロー
 
 macOS 15 以降の Apple Silicon（arm64）と Intel（x86_64）で Linux と共通の
-file バックエンドを使います。macOS 対応は未リリースです。Darwin 資産を含む
-公開タグを選んでください。古いリリースにインストーラだけを更新しても Mac
+file バックエンドを使います。Mac 用 release archive はまだ正式公開されていないため、
+Darwin 資産を含む正式公開済みの GitHub Release を選んでください。公開 Git tag は
+Go install から別途参照できるため、[導入時の注意](./installation)も確認してください。
+古いリリースにインストーラだけを更新しても Mac
 バイナリは追加されません。
 
 ## インストールと更新

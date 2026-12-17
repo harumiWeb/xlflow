@@ -6,7 +6,7 @@ All notable changes to xlflow will be documented in this file.
 
 ## v0.40.1
 
-The first public release in the 0.40 series supersedes the unpublished v0.40.0 candidate. It includes all previously staged features below and the Windows reader fix; v0.40.0 remains an unpublished draft with its original tag and assets preserved.
+The first formally published GitHub Release in the 0.40 series supersedes the v0.40.0 GitHub Release draft. It includes all previously staged features below and the Windows reader fix. The v0.40.0 draft assets remain unchanged, but its public Git tag is available to Go version resolution.
 
 - Update the documentation development server dependency Vite to 6.4.6 for GHSA-p4f5-76q4-ffq7 (CVE-2026-140097), affecting network-exposed development servers. This is a developer-tool dependency update, not an offline CLI runtime fix.
 
@@ -49,9 +49,9 @@ The first public release in the 0.40 series supersedes the unpublished v0.40.0 c
 
 - Linux, WSL, and WSL-derived containers now default to local file workflows. Windows Excel delegation requires global `--wsl` or `XLFLOW_WSL=1`; use `--wsl=false` to override the environment. Migrate Excel workflows with `xlflow push --wsl`, `xlflow run Main.Run --wsl`, or `export XLFLOW_WSL=1`. `--backend excel` alone never delegates; `--wsl --backend file` runs the Windows file backend. Local file commands and doctor no longer require Windows interop. Native Windows defaults are unchanged. See #1009 and the WSL guide.
 
-## v0.40.0 (unpublished)
+## v0.40.0 (GitHub Release draft)
 
-This candidate was staged but never published. Its tag, draft release and original assets are retained unchanged; they do not contain the Windows reader fix. The previously staged features and breaking changes are included in v0.40.1 above. Do not resume v0.40.0 publication.
+The GitHub Release and its staged assets were not formally published. Its public Git tag, draft release and original assets are retained unchanged; the tagged source and staged binaries lack the Windows reader fix. Go installs can resolve the public tag independently of the GitHub Release draft: before v0.40.1 is tagged, `go install ...@latest` may select v0.40.0 and obtain that defect. Actual resolution depends on the configured module proxy and its available versions; no proxy's current `@latest` result is asserted here. The previously staged features and breaking changes are included in v0.40.1 above. Do not resume v0.40.0 GitHub Release publication.
 
 ## v0.39.1
 

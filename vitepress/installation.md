@@ -1,6 +1,9 @@
 # Installation
 
-For native macOS 15+ arm64/Intel installation, signing limits and updates, see the [Mac guide](./guides/macos). macOS support is unreleased; select a tag containing Darwin assets.
+For native macOS 15+ arm64/Intel installation, signing limits and updates, see the [Mac guide](./guides/macos). Native macOS release archives have not yet been formally published; select a published GitHub Release containing Darwin assets.
+
+> [!WARNING]
+> The v0.40.0 GitHub Release and staged assets are not formally published, but its public Git tag remains available to Go version resolution and lacks the Windows delete-pending reader fix. Before v0.40.1 is tagged, `go install ...@latest` may select v0.40.0. Actual resolution depends on your module proxy and its available versions; the draft status does not exclude a Git tag from Go installs.
 
 For the native Linux x64 workflow in v0.38.0 and later, follow the [saved-workbook quickstart](./guides/linux-saved-workbook) to install the CLI and edit VBA in an existing `.xlsm`.
 
