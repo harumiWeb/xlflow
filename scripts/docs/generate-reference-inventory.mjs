@@ -100,6 +100,7 @@ const source = sourceFiles.map((file) => fs.readFileSync(file, "utf8")).join("\n
 // same snake_case shape as error-code literals but are not user-facing errors
 // and do not belong in this inventory.
 const excludedErrorInventoryLiterals = new Set([
+  "value_name_guards", // TypeLib metadata field, not a user-facing error.
   "analysis_outcome", // Standalone analyze JSON field and outcome value.
   "blocking_findings",
   "control_tip_text", // UserForm inspection metadata wire key, not an error.

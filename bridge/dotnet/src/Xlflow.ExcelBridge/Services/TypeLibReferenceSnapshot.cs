@@ -13,20 +13,26 @@ internal sealed record TypeLibProjectReference(
     [property: JsonPropertyName("libid")] string LibID,
     [property: JsonPropertyName("major")] int Major,
     [property: JsonPropertyName("minor")] int Minor,
-    [property: JsonPropertyName("lcid")] int LCID,
+    [property: JsonPropertyName("lcid")] int? LCID,
     [property: JsonPropertyName("broken")] bool Broken,
-    [property: JsonIgnore] string Path);
+    [property: JsonIgnore] string Path,
+    [property: JsonPropertyName("source_unavailable")] bool SourceUnavailable = false,
+    [property: JsonPropertyName("source_error")] string? SourceError = null)
+{
+    [JsonIgnore] internal bool CanImport => !Broken && !SourceUnavailable && LCID.HasValue && Path.Length > 0;
+}
 
 [SuppressMessage("Interoperability", "CA1416:Validate platform compatibility", Justification = "Only called by the Windows TypeLib import command.")]
 internal static class TypeLibReferenceSnapshot
 {
     // The workbook is read without saving, macros disabled. Only the created
     // Excel process is owned; cleanup failure prevents publishing a snapshot.
-    internal static IReadOnlyList<TypeLibProjectReference> Capture(string path, out int ownedPid)
+    internal static IReadOnlyList<TypeLibProjectReference> Capture(string path, out int ownedPid, out string inspectedSHA256)
     {
         ownedPid = 0;
         path = ExcelBridgeSupport.NormalizePath(path);
-        if (!File.Exists(path) || !ExcelBridgeSupport.IsExcelFile(path)) { throw new InvalidOperationException("Reference workbook must be an existing Excel workbook"); }
+        using var input = ReferenceWorkbookInput.Prepare(path);
+        inspectedSHA256 = input.SHA256;
         object? excel = null;
         object? workbook = null;
         object? workbooks = null;
@@ -46,9 +52,10 @@ internal static class TypeLibReferenceSnapshot
             app.Visible = false;
             app.DisplayAlerts = false;
             app.EnableEvents = false;
+            app.AskToUpdateLinks = false;
             app.AutomationSecurity = 3;
             workbooks = app.Workbooks;
-            workbook = ((dynamic)workbooks).Open(path, 0, true);
+            workbook = ((dynamic)workbooks).Open(input.Path, UpdateLinks: 0, ReadOnly: true, Password: "", WriteResPassword: "", IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false);
             project = ((dynamic)workbook).VBProject;
             references = ((dynamic)project).References;
             var count = (int)((dynamic)references).Count;
@@ -57,36 +64,7 @@ internal static class TypeLibReferenceSnapshot
                 object reference = ((dynamic)references).Item(i);
                 try
                 {
-                    dynamic item = reference;
-                    var name = (string)item.Name;
-                    var id = (string)item.GUID;
-                    var major = (int)item.Major;
-                    var minor = (int)item.Minor;
-                    var broken = (bool)item.IsBroken;
-                    var source = broken ? "" : (string)item.FullPath;
-                    var lcid = 0;
-                    if (!broken)
-                    {
-                        var resolved = ResolveSource(ResolveVirtualSource(source, pid), id, major, minor);
-                        source = resolved;
-                        ITypeLib library;
-                        try { LoadTypeLibEx(source, 2 /* REGKIND_NONE */, out library); }
-                        catch (COMException ex) { throw new InvalidOperationException($"Reference {name} ({id} {major}.{minor}) source {source}: {ex.Message}", ex); }
-                        try
-                        {
-                            library.GetLibAttr(out var ptr);
-                            try
-                            {
-                                var attr = Marshal.PtrToStructure<TYPELIBATTR>(ptr);
-                                if (attr.guid != Guid.Parse(id) || attr.wMajorVerNum != major || attr.wMinorVerNum != minor)
-                                { throw new InvalidOperationException("Reference and source TypeLib identity differ: " + name); }
-                                lcid = attr.lcid;
-                            }
-                            finally { library.ReleaseTLibAttr(ptr); }
-                        }
-                        finally { ExcelBridgeSupport.ReleaseComObject(library); }
-                    }
-                    result.Add(new(name, id, major, minor, lcid, broken, source));
+                    result.Add(ReadReference(i, property => ReadProperty(reference, property), (source, id, major, minor) => ResolveReferenceSource(source, id, major, minor, pid)));
                 }
                 finally { ExcelBridgeSupport.ReleaseComObject(reference); }
             }
@@ -100,6 +78,52 @@ internal static class TypeLibReferenceSnapshot
         }
         if (!cleanupConfirmed) { throw new InvalidOperationException("Reference snapshot Excel cleanup was not confirmed"); }
         return result;
+    }
+
+    private static object ReadProperty(dynamic item, string name) => name switch
+    {
+        "IsBroken" => item.IsBroken,
+        "Name" => item.Name,
+        "GUID" => item.GUID,
+        "Major" => item.Major,
+        "Minor" => item.Minor,
+        "FullPath" => item.FullPath,
+        _ => throw new ArgumentException("Unknown reference property", nameof(name)),
+    };
+
+    internal static TypeLibProjectReference ReadReference(int priority, Func<string, object> read, Func<string, string, int, int, (string Path, int LCID)> resolve)
+    {
+        if ((bool)read("IsBroken")) { return new($"BrokenReference{priority}", "", 0, 0, 0, true, ""); }
+        var name = (string)read("Name");
+        var id = (string)read("GUID");
+        var major = (int)read("Major");
+        var minor = (int)read("Minor");
+        try
+        {
+            var result = resolve((string)read("FullPath"), id, major, minor);
+            return new(name, id, major, minor, result.LCID, false, result.Path);
+        }
+        catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        { return new(name, id, major, minor, null, false, "", true, ex.Message); }
+    }
+
+    private static (string Path, int LCID) ResolveReferenceSource(string source, string id, int major, int minor, int pid)
+    {
+        source = ResolveSource(ResolveVirtualSource(source, pid), id, major, minor);
+        LoadTypeLibEx(source, 2, out var library);
+        try
+        {
+            library.GetLibAttr(out var ptr);
+            try
+            {
+                var attr = Marshal.PtrToStructure<TYPELIBATTR>(ptr);
+                if (attr.guid != Guid.Parse(id) || attr.wMajorVerNum != major || attr.wMinorVerNum != minor)
+                { throw new InvalidOperationException("Reference and source TypeLib identity differ: " + id); }
+                return (source, attr.lcid);
+            }
+            finally { library.ReleaseTLibAttr(ptr); }
+        }
+        finally { ExcelBridgeSupport.ReleaseComObject(library); }
     }
 
     // VBIDE FullPath can omit the resource suffix (notably VBE7.DLL\3).

@@ -1,6 +1,7 @@
 package vbadb
 
 import (
+	"bytes"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -187,17 +188,20 @@ func (db *DB) MergeJSON(body []byte) error {
 		return err
 	}
 	if envelope.SchemaVersion != 0 {
-		if envelope.SchemaVersion != 2 || len(envelope.Symbols) == 0 {
+		symbols := bytes.TrimSpace(envelope.Symbols)
+		if envelope.SchemaVersion != 2 || len(symbols) == 0 || symbols[0] != '{' {
 			return fmt.Errorf("unsupported generated metadata schema %d", envelope.SchemaVersion)
 		}
 		body = envelope.Symbols
-		db.GeneratedSchema = envelope.SchemaVersion
 	}
 	var data fileData
 	if err := json.Unmarshal(body, &data); err != nil {
 		return err
 	}
 	db.MergeData(data)
+	if envelope.SchemaVersion != 0 {
+		db.GeneratedSchema = envelope.SchemaVersion
+	}
 	return nil
 }
 

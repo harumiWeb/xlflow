@@ -5,6 +5,36 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class TypeLibImporterServiceTests
 {
     [Fact]
+    public void RefreshInvalidatesOnlyOwnedInventoryAndGeneratedFiles()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-inventory-control-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            foreach (var name in new[] { "manifest.json", "reference-inventory.json", "old.generated.json", "manual.json" }) { File.WriteAllText(Path.Combine(directory, name), "old"); }
+            TypeLibImporterService.RemoveStaleGeneratedFiles(directory);
+            Assert.Equal(["manual.json"], Directory.GetFiles(directory).Select(Path.GetFileName).ToArray());
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    public void WorkbookRequestDoesNotValidateDiscardedRegistrySelection()
+    {
+        var response = new TypeLibImporterService().Execute(new Xlflow.ExcelBridge.Contract.BridgeRequest { Command = "type-db-import" },
+            new TypeDbImportArguments(Path.GetTempPath(), "test", 5, "unknown-library", Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".xls")), CancellationToken.None);
+        Assert.Contains("unencrypted xlsx/xlsm", response.Error?.Message);
+    }
+
+    [Fact]
+    public void LocaleSelectionUsesActualRegisteredLocale()
+    {
+        Assert.Equal(9, TypeLibImporterService.SelectRegisteredLocale(["FLAGS", "HELPDIR", "409", "9"]));
+        Assert.Equal(0, TypeLibImporterService.SelectRegisteredLocale(["9", "0"]));
+        Assert.Null(TypeLibImporterService.SelectRegisteredLocale(["FLAGS", "HELPDIR"]));
+    }
+
+    [Fact]
     public void IncompatibleCallerCannotDeleteExistingPublication()
     {
         var directory = Path.Combine(Path.GetTempPath(), "xlflow-revision-control-" + Guid.NewGuid().ToString("N"));

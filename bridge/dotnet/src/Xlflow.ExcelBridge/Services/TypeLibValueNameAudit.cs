@@ -43,8 +43,12 @@ internal sealed class TypeLibValueNameAudit
         {
             _failures.Add("unsupported library " + identity);
         }
-        library.GetDocumentation(-1, out var libraryName, out _, out _, out _);
-        Add(libraryName);
+        try
+        {
+            library.GetDocumentation(-1, out var libraryName, out _, out _, out _);
+            Add(libraryName);
+        }
+        catch (Exception ex) { _failures.Add(identity + " root name: " + ex.Message); }
         for (var i = 0; i < library.GetTypeInfoCount(); i++)
         {
             try
