@@ -81,3 +81,13 @@ recorded separately. Consumer COM/VBE was not run.
 - [x] Apply converted settings through real CLI/stdio LSP without automatic JSON loading or new CLI/config syntax.
 - [x] Profile the retained private v5 checkpoint, identify allocation/CPU ownership and repeated loading versus per-token lookup, and coordinate any producer-owned improvement.
 - [ ] Preserve the existing 222-check checkpoint; wait for a new tested producer SHA before claiming renewed metadata acceptance.
+
+## Capture/schema and sort correction integration
+
+- [x] Merge producer capture/schema `4f5b68c3` then sort `5bf9d116` normally; preserve consumer notes and producer ownership.
+- [x] Independently check new and old seven-file hashes, transfer the new snapshot unchanged to WSL and apply its exact inventory through the adapter.
+- [x] Recheck original/valid/guard/fallback/old-reader contracts and conditional oracle sources without reusing previous checkpoint pass counts.
+- [ ] Finish timing/review/Ready gates: compare actual load/edit with the same new snapshot, counts and machine on `c627d2ed` and the integrated consumer head; retain global no-regression and Ready as unproven.
+
+The general modal/stalled-COM termination-bound issue remains outside this
+checkpoint. Consumer collection/COM is not needed and must not be started.
