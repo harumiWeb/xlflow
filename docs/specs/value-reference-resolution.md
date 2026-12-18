@@ -117,6 +117,13 @@ references. Rejected fixtures remain explicitly unbound until the fixture
 analysis has suitable complete metadata; this acceptance gap remains tracked
 by #1022/#1023.
 
+Builtin constant-assignment tests use an explicit builtin-only snapshot for
+both declarations and constant values, independent of ambient generated catalogs.
+The missing-project-config LSP check uses a dedicated current synthetic TypeDB
+fixture so prerequisite checking cannot bootstrap or read/write a shared runtime.
+Collision and shared-directory nonmutation controls protect this test boundary;
+they do not establish the cause of a historical hosted-runner failure.
+
 Private exact-reference verification may connect those same sources to the
 shared diagnostic on lint, analyze and production stdio LSP, with the accepted
 neighbors forbidding VB029. Such evidence is conditional on the captured

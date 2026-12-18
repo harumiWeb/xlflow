@@ -24,6 +24,7 @@ import (
 	formulaspkg "github.com/harumiWeb/xlflow/internal/formulas"
 	"github.com/harumiWeb/xlflow/internal/lint"
 	"github.com/harumiWeb/xlflow/internal/output"
+	"github.com/harumiWeb/xlflow/internal/testsupport/refmetadata"
 	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/analysisstats"
 	forms "github.com/harumiWeb/xlflow/internal/vba/userforms/spec"
@@ -683,11 +684,15 @@ func TestAnalyzerUsesApplicationRootAndConfig(t *testing.T) {
 }
 
 func TestLSPCheckUsesDefaultConfigWhenProjectConfigIsMissing(t *testing.T) {
+	typeDBDir := t.TempDir()
+	refmetadata.Write(t, typeDBDir, false)
+	t.Setenv(typedb.EnvDir, typeDBDir)
 	var stdout bytes.Buffer
+	var stderr bytes.Buffer
 	a := &app{
 		cwd:            t.TempDir(),
 		stdout:         &stdout,
-		stderr:         &bytes.Buffer{},
+		stderr:         &stderr,
 		stdoutTerminal: func() bool { return false },
 		stderrTerminal: func() bool { return false },
 	}
@@ -701,6 +706,11 @@ func TestLSPCheckUsesDefaultConfigWhenProjectConfigIsMissing(t *testing.T) {
 	var got struct {
 		Status      string         `json:"status"`
 		Diagnostics map[string]any `json:"diagnostics"`
+		TypeDB      struct {
+			Dir            string `json:"dir"`
+			ManifestExists bool   `json:"manifest_exists"`
+			Stale          bool   `json:"stale"`
+		} `json:"type_db"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &got); err != nil {
 		t.Fatalf("json output should be valid: %v\n%s", err, stdout.String())
@@ -710,6 +720,52 @@ func TestLSPCheckUsesDefaultConfigWhenProjectConfigIsMissing(t *testing.T) {
 	}
 	if got.Diagnostics["server"] != "xlflow-vba-lsp" {
 		t.Fatalf("unexpected diagnostics: %+v", got.Diagnostics)
+	}
+	if got.TypeDB.Dir != typeDBDir || !got.TypeDB.ManifestExists || got.TypeDB.Stale {
+		t.Fatalf("LSP check must use its dedicated current TypeDB: %+v", got.TypeDB)
+	}
+	if strings.Contains(stderr.String(), "attempting best-effort generation") {
+		t.Fatalf("current fixture unexpectedly entered TypeDB bootstrap: %s", stderr.String())
+	}
+}
+
+func TestLSPCheckDedicatedTypeDBPreservesAmbientRuntime(t *testing.T) {
+	shared := t.TempDir()
+	refmetadata.Write(t, shared, false)
+	if err := os.WriteFile(filepath.Join(shared, "shared-marker.bin"), []byte("shared runtime must remain untouched"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir(shared)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := map[string][]byte{}
+	for _, entry := range entries {
+		body, err := os.ReadFile(filepath.Join(shared, entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		before[entry.Name()] = body
+	}
+	t.Setenv(typedb.EnvDir, shared)
+	// A current synthetic ambient cache makes even the pre-isolation control
+	// safe to execute: no real Excel/COM bootstrap is needed or permitted.
+	t.Run("missing config check", TestLSPCheckUsesDefaultConfigWhenProjectConfigIsMissing)
+	entries, err = os.ReadDir(shared)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != len(before) {
+		t.Fatalf("shared runtime file count changed: %d != %d", len(entries), len(before))
+	}
+	for _, entry := range entries {
+		body, err := os.ReadFile(filepath.Join(shared, entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(body, before[entry.Name()]) {
+			t.Fatalf("shared runtime changed: %s", entry.Name())
+		}
 	}
 }
 
