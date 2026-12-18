@@ -329,7 +329,9 @@ metadata/inventory/manifest is published until result and owned exit are confirm
 Failures use `type_db_capture_timeout`, `type_db_capture_canceled`,
 `type_db_capture_protocol_invalid`, `type_db_capture_worker_failed` or
 `type_db_capture_cleanup_failed`, in the existing metadata environment-failure
-exit category. Details report cleanup confirmation and known owner/worker
+exit category. Null messages, malformed JSON, truncated frames and oversized
+frames are protocol failures; a worker closing its channel without sending any
+frame remains a worker failure. Details report cleanup confirmation and known owner/worker
 identities. Cleanup failure is never reported as success. Preflight/registry
 errors retain their existing import error behavior. File inspection, OS process
 creation and abrupt termination of the supervising bridge/OS are not a hard
