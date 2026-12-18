@@ -253,8 +253,10 @@ Both manifest-driven readers verify supplied output digests against the same
 bytes passed to their decoder. Legacy outputs without digests remain usable for
 positives. Runtime loading does not perform the project reader's second manifest
 observation. Manifest-free runtime fallback excludes legacy `reference-inventory.json`
-and generation-specific inventory names case-insensitively,
+and `reference-inventory.<32-hex-generation>.json` case-insensitively,
 as well as unpublished generation outputs; manual JSON declarations remain usable.
+Other inventory-like names, including `REFERENCE-INVENTORY.custom.json`, remain
+eligible manual declarations; a prefix alone does not establish publisher ownership.
 
 These guarantees apply to the cooperating producer protocol. A third-party or
 older producer that bypasses it, overwrites stable names, and supplies no digest

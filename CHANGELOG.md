@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep inventory-like manual metadata files readable unless their names match the publisher-owned legacy filename or exact 32-hex generation pattern. Isolate builtin-assignment and CLI status fixtures from ambient runtime caches.
+
 - Preserve literal canonical types ahead of synthesized spellings, ignore inventory sidecars case-insensitively, and retain case-insensitive legacy registry command compatibility. Clarify publisher-owned generated filenames and keep metadata fields out of the generated error-code inventory.
 
 - Publish TypeDB revision-6 generations through one manifest commit point, retain the old catalog on precommit failures, and coordinate publishers and clean through a common destination lease. Bind captured inventory paths/digests to the same immutable snapshot, require matching v2 bridge operations, and refuse cleanup of a successor observed after acquisition.

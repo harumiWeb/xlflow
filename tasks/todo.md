@@ -1543,6 +1543,13 @@ CI or publication is claimed.
 - [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
 - [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
 
+## Approved producer reacceptance (attempt 1 of 2)
+
+- [x] Preserve the failing Windows CI raw log and independently reproduce ambient builtin collisions and overbroad inventory-prefix exclusion.
+- [x] Isolate parallel builtin tests in subprocess runtime directories and provide a current nonempty synthetic CLI manifest without importing consumer product semantics.
+- [x] Restrict inventory exclusion to the legacy fixed filename and exact 32-hex generation pattern; retain inventory-like manual positives and missing-manifest incompleteness.
+- [ ] Verify pinned Go 1.26.12 Windows/Linux regression, unchanged private v6, normal hooks/push, English body/reply readback and hand off exact-head acceptance.
+
 ## Approved generation publication follow-up (attempt 1 of 2)
 
 - [x] Specify revision-6 generation/inventory commit-point, v2 capability and validated snapshot API; hand the producer contract to the coordinator for the consumer adapter.

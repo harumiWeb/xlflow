@@ -124,6 +124,18 @@ func ReadManifest(dir string) (Manifest, error) {
 	return manifest, nil
 }
 
+// inventoryPublicationFile excludes only publisher inventory identities. Other
+// similarly named JSON files remain eligible as manual declarations.
+func inventoryPublicationFile(name string) bool {
+	name = strings.ToLower(name)
+	if name == "reference-inventory.json" {
+		return true
+	}
+	const prefix, suffix = "reference-inventory.", ".json"
+	return strings.HasPrefix(name, prefix) && strings.HasSuffix(name, suffix) &&
+		validGeneration(strings.TrimSuffix(strings.TrimPrefix(name, prefix), suffix))
+}
+
 func WriteManifest(dir string, manifest Manifest) error {
 	manifest.SchemaVersion = vbadb.SchemaVersion
 	if manifest.Generator == "" {
@@ -359,7 +371,7 @@ func generatedFiles(dir string) []string {
 			continue
 		}
 		name := entry.Name()
-		if strings.EqualFold(name, "manifest.json") || strings.HasPrefix(strings.ToLower(name), "reference-inventory.") || !strings.EqualFold(filepath.Ext(name), ".json") {
+		if strings.EqualFold(name, "manifest.json") || inventoryPublicationFile(name) || !strings.EqualFold(filepath.Ext(name), ".json") {
 			continue
 		}
 		files = append(files, filepath.Join(dir, name))
