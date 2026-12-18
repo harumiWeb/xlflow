@@ -14,6 +14,17 @@ be confirmed absent. Partial type coverage does not disable independently
 attested value absence. The consumer uses the same tri-state API for both
 curated and generated metadata, without interpreting guard data itself.
 
+Current catalog revision 6 binds the revision-5 value-name envelope to a
+generation manifest. Explicit tools use `typedb.LoadCapturedSnapshot` once,
+convert its caller-owned `InventoryJSON` with the existing adapter, and use its
+`Metadata` from that same observation. Missing inventory, invalid paths/digests,
+mixed generations and registry-only manifests are rejected before configuration
+is applied; they cannot enable absence. See `typedb-publication.md` for the
+publication and matching bridge capability contract. This adds no automatic
+inventory loading or project configuration syntax. Revision-5 snapshots remain
+separate legacy-adapter checkpoints; the revision-6 reader does not inherit their
+negative proofs. Metadata changes still require a language-server restart.
+
 Generate the metadata and ordered reference inventory on Windows using the
 explicit `type db refresh --reference-workbook` workflow documented in
 `portable-metadata.md`. Apply the captured identity, version, LCID, broken

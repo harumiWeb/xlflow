@@ -33,6 +33,7 @@ internal sealed class CaptureOwnedProcess : IDisposable
         try { return new CaptureOwnedProcess(process); }
         catch (Exception identityFailure)
         {
+            var startedPid = process.Id;
             // This is still the exact Process.Start object/handle, not a PID
             // claimed by the child. Retire it even if identity inspection fails.
             try
@@ -51,7 +52,7 @@ internal sealed class CaptureOwnedProcess : IDisposable
                 }
             }
             catch (Exception cleanupFailure)
-            { throw new ReferenceCaptureException("type_db_capture_cleanup_failed", identityFailure.Message + "; startup cleanup unconfirmed: " + cleanupFailure.Message); }
+            { throw new ReferenceCaptureException("type_db_capture_cleanup_failed", identityFailure.Message + "; startup cleanup unconfirmed for started PID " + startedPid + ": " + cleanupFailure.Message); }
             throw;
         }
     }

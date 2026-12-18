@@ -55,8 +55,8 @@ func TestAttempt2BareTypesHaveQualifiedIndex(t *testing.T) {
 	}
 }
 
-// The existing publisher has no OutputDir lock, allowing A output1 -> B
-// cleanup/output2 -> A manifest1. Both manifest reads then see manifest1.
+// This legacy stable-filename producer schedule has no OutputDir lock:
+// A output1 -> B cleanup/output2 -> A manifest1. Both reads see manifest1.
 func TestAttempt2OldTwoWriterScheduleControl(t *testing.T) {
 	dir := t.TempDir()
 	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}

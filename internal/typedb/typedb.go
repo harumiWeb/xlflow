@@ -1,6 +1,9 @@
 package typedb
 
 import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,18 +20,21 @@ import (
 const (
 	GeneratorName         = "xlflow"
 	EnvDir                = "XLFLOW_TYPE_DB_DIR"
-	TypeDBCatalogRevision = 5
+	TypeDBCatalogRevision = 6
 )
 
 type Manifest struct {
-	SchemaVersion    int               `json:"schema_version"`
-	Generator        string            `json:"generator"`
-	GeneratorVersion string            `json:"generator_version"`
-	CatalogRevision  int               `json:"catalog_revision"`
-	GeneratedAt      string            `json:"generated_at"`
-	Platform         string            `json:"platform"`
-	Arch             string            `json:"arch"`
-	Libraries        []ManifestLibrary `json:"libraries"`
+	SchemaVersion      int                `json:"schema_version"`
+	Generator          string             `json:"generator"`
+	GeneratorVersion   string             `json:"generator_version"`
+	CatalogRevision    int                `json:"catalog_revision"`
+	GeneratedAt        string             `json:"generated_at"`
+	Platform           string             `json:"platform"`
+	Arch               string             `json:"arch"`
+	Libraries          []ManifestLibrary  `json:"libraries"`
+	Publication        string             `json:"publication,omitempty"`
+	Generation         string             `json:"generation,omitempty"`
+	ReferenceInventory *ManifestInventory `json:"reference_inventory,omitempty"`
 }
 
 type ManifestLibrary struct {
@@ -232,20 +238,7 @@ func StatusFor(opts Options) (Status, error) {
 }
 
 func Clean(dir string) (string, error) {
-	resolved, err := ResolveDir(dir)
-	if err != nil {
-		return "", err
-	}
-	if unsafeCleanTarget(resolved) {
-		return "", fmt.Errorf("refusing to clean unsafe type DB directory %q", resolved)
-	}
-	if err := validateCleanTarget(resolved); err != nil {
-		return "", err
-	}
-	if err := os.RemoveAll(resolved); err != nil {
-		return "", err
-	}
-	return resolved, nil
+	return CleanContext(context.Background(), dir)
 }
 
 func LoadGenerated(dir string) (*vbadb.DB, error) {
@@ -301,7 +294,30 @@ func loadForRuntimeWithManifestReader(dir string, readManifest func(string) (Man
 	}
 	db := vbadb.New()
 	if len(files) > 0 {
-		generated, err := vbadb.LoadFiles(files...)
+		generated := vbadb.New()
+		var err error
+		for _, path := range files {
+			var body []byte
+			body, err = os.ReadFile(path)
+			if err != nil {
+				break
+			}
+			digest := sha256.Sum256(body)
+			for _, entry := range manifest.Libraries {
+				if filepath.Clean(filepath.Join(resolved, entry.Output)) == filepath.Clean(path) {
+					if c := entry.NamespaceCoverage; c != nil && strings.TrimSpace(c.SHA256) != "" && !strings.EqualFold(c.SHA256, hex.EncodeToString(digest[:])) {
+						err = fmt.Errorf("output digest does not match manifest: %s", entry.Output)
+						break
+					}
+				}
+			}
+			if err != nil {
+				break
+			}
+			if err = generated.MergeJSON(body); err != nil {
+				break
+			}
+		}
 		if err != nil {
 			result.Complete = false
 			result.Warnings = append(result.Warnings, "generated type database could not be loaded: "+err.Error())
@@ -343,7 +359,7 @@ func generatedFiles(dir string) []string {
 			continue
 		}
 		name := entry.Name()
-		if strings.EqualFold(name, "manifest.json") || !strings.EqualFold(filepath.Ext(name), ".json") {
+		if strings.EqualFold(name, "manifest.json") || strings.HasPrefix(name, "reference-inventory.") || !strings.EqualFold(filepath.Ext(name), ".json") {
 			continue
 		}
 		files = append(files, filepath.Join(dir, name))
@@ -425,13 +441,14 @@ func validateCleanTarget(dir string) error {
 	if len(entries) == 0 {
 		return nil
 	}
+	hasManifest := false
 	if _, err := os.Stat(ManifestPath(dir)); err == nil {
-		return nil
+		hasManifest = true
 	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".json") || !strings.HasSuffix(strings.ToLower(entry.Name()), ".generated.json") {
+		if entry.IsDir() || entry.Type()&os.ModeSymlink != 0 || (!hasManifest && !ownedPublicationFile(entry.Name())) {
 			return fmt.Errorf("refusing to clean %q: does not look like a type DB directory", dir)
 		}
 	}

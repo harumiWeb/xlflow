@@ -64,7 +64,7 @@ public sealed class TypeLibValueNameAuditTests
         audit.Visit(library);
         Assert.Contains("RestrictedVariableVBA", audit.Names);
         library.GetTypeInfo(0, out var info);
-        Assert.Empty(TypeLibImporterService.ImportConstants(info, new TYPEATTR { cVars = 1, wTypeFlags = TYPEFLAGS.TYPEFLAG_FRESTRICTED }, "VBA", ""));
+        Assert.Empty(TypeLibImporterService.ImportConstants(info, new TYPEATTR { cVars = 1, typekind = kind, wTypeFlags = TYPEFLAGS.TYPEFLAG_FRESTRICTED }, "VBA", ""));
     }
 
     [Theory]

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.IO.Pipes;
 using System.Text.Json;
 using Xlflow.ExcelBridge.Services;
 
@@ -11,6 +12,13 @@ internal sealed record ReferenceCaptureResult(IReadOnlyList<TypeLibProjectRefere
 internal static class ReferenceCaptureSupervisor
 {
     internal static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
+
+    internal static System.Runtime.InteropServices.SafeHandle InputHandle(Stream stream) => stream switch
+    {
+        FileStream file => file.SafeFileHandle,
+        PipeStream pipe => pipe.SafePipeHandle,
+        _ => throw new InvalidOperationException("Unsupported capture stdin pipe transport"),
+    };
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "DisposeInput in finally owns disposal and preserves the primary capture error when deleting the inspected copy fails.")]
     internal static ReferenceCaptureResult Capture(string path, CancellationToken cancellationToken, out string hash)
@@ -59,7 +67,8 @@ internal static class ReferenceCaptureSupervisor
     internal static ReferenceCaptureResult Run(string path, TimeSpan timeout,
         Func<CaptureOwnedProcess> startOwner, Func<ReferenceCaptureRequest, ProcessStartInfo> workerInfo,
         Action<CaptureProcessIdentity>? ownerStarted = null, Action? ownerWaitCompleted = null,
-        Action<Process>? workerStarted = null, Func<TimeSpan>? elapsed = null, CancellationToken cancellationToken = default)
+        Action<Process>? workerStarted = null, Func<TimeSpan>? elapsed = null, Action? cleanupCompleted = null,
+        CancellationToken cancellationToken = default)
     {
         var watch = Stopwatch.StartNew();
         CaptureOwnedProcess? owner = null;
@@ -72,7 +81,7 @@ internal static class ReferenceCaptureSupervisor
         using var ioCancellation = new CancellationTokenSource();
         StreamReader? stdout = null;
         StreamWriter? stdin = null;
-        Microsoft.Win32.SafeHandles.SafeFileHandle? inputHandle = null;
+        System.Runtime.InteropServices.SafeHandle? inputHandle = null;
         var ioTasks = new List<Task>();
         try
         {
@@ -87,7 +96,7 @@ internal static class ReferenceCaptureSupervisor
             stdout = worker.Process.StandardOutput;
             // Obtain the handle while the stream is empty. Asking FileStream
             // for it later can itself flush buffered bytes into a stalled pipe.
-            inputHandle = (stdin.BaseStream as FileStream)?.SafeFileHandle ?? throw new InvalidOperationException("Unsupported capture stdin pipe transport");
+            inputHandle = InputHandle(stdin.BaseStream);
             stdin.AutoFlush = true;
             Write(ReferenceCaptureProtocol.Encode(request));
             var claim = Read();
@@ -96,8 +105,11 @@ internal static class ReferenceCaptureSupervisor
             Write(request.Nonce);
             var response = Read();
             if (response.Nonce != request.Nonce) { throw new ReferenceCaptureException("type_db_capture_protocol_invalid", "Capture result nonce did not match"); }
-            if (response.Kind != "result" || response.References is null)
-            { throw new ReferenceCaptureException("type_db_capture_worker_failed", response.Error ?? "Capture worker did not return a complete result"); }
+            if (response.Kind == "error")
+            { throw new ReferenceCaptureException("type_db_capture_worker_failed", response.Error ?? "Capture worker failed"); }
+            if (response.Kind != "result" || response.References is null || response.References.Any(entry =>
+                entry is null || entry.Reference is null || entry.SourcePath is null || entry.Reference.Name is null || entry.Reference.LibID is null))
+            { throw new ReferenceCaptureException("type_db_capture_protocol_invalid", "Capture result contains incomplete reference fields"); }
             // No additional output, successful child exit and actual Excel exit
             // are required. Result availability alone cannot permit publication.
             var extra = ReadText();
@@ -111,8 +123,6 @@ internal static class ReferenceCaptureSupervisor
             ownerWaitCompleted?.Invoke();
             Check();
             var references = response.References.Select(entry => entry.Reference with { Path = entry.SourcePath }).ToArray();
-            if (references.Any(reference => reference.Name is null || reference.LibID is null || reference.Path is null))
-            { throw new InvalidDataException("Capture result contains incomplete reference fields"); }
             result = new(references, owner.Identity.Pid, forced);
 
             ReferenceCaptureMessage Read()
@@ -157,8 +167,14 @@ internal static class ReferenceCaptureSupervisor
             { _ = task.ContinueWith(completed => _ = completed.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default); }
             worker?.Dispose(); owner?.Dispose();
         }
+        cleanupCompleted?.Invoke();
         if (!ownerClean || !workerClean || failure is ReferenceCaptureException { Code: "type_db_capture_cleanup_failed", CleanupConfirmed: false })
-        { throw new ReferenceCaptureException("type_db_capture_cleanup_failed", "Capture failed to confirm owned process exit; no metadata was published", owner: owner?.Identity, workerPid: worker?.Identity.Pid); }
+        { throw new ReferenceCaptureException("type_db_capture_cleanup_failed", (failure?.Message ?? "Capture failed to confirm owned process exit") + "; no metadata was published", owner: owner?.Identity ?? (failure as ReferenceCaptureException)?.Owner, workerPid: worker?.Identity.Pid ?? (failure as ReferenceCaptureException)?.WorkerPid); }
+        if (failure is null)
+        {
+            try { Check(); }
+            catch (ReferenceCaptureException ex) { failure = ex; }
+        }
         if (failure is not null)
         {
             var code = failure is ReferenceCaptureException known ? known.Code : "type_db_capture_worker_failed";

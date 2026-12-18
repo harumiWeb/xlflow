@@ -36,6 +36,8 @@ internal static class ReferenceCaptureLaunch
         else
         {
             var end = command.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+            while (end >= 0 && end + 4 < command.Length && !char.IsWhiteSpace(command[end + 4]))
+            { end = command.IndexOf(".exe", end + 4, StringComparison.OrdinalIgnoreCase); }
             if (end < 0 || end + 4 < command.Length && !char.IsWhiteSpace(command[end + 4])) { throw new InvalidOperationException("Invalid registered Excel command"); }
             path = command[..(end + 4)];
         }

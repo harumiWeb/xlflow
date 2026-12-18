@@ -1536,6 +1536,20 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## Approved generation publication follow-up (attempt 1 of 2)
+
+- [x] Specify revision-6 generation/inventory commit-point, v2 capability and validated snapshot API; hand the producer contract to the coordinator for the consumer adapter.
+- [x] Implement staged publication and common publisher/clean exclusion with generation-bound deletion.
+- [x] Verify pure IO faults, cross-language contention, snapshot races and Windows/Linux regressions; safe-owned private v6 capture preserves both old generations and matches Windows/Linux bytes and original reader states.
+- [ ] Confirm exact-head CI and independent/external correction review after normal publication; keep consumer production acceptance separate.
+
+## External review attempt 2
+
+- [x] Preserve producer/consumer Linux CI and full-base review evidence; reproduce the stdin transport failure without COM.
+- [x] Fix ordinary validated capture/reader findings with controlled fail-before/pass-after regressions; retain publication transaction and cleanup coordination as unresolved design boundaries for owner review.
+- [x] Verify Windows/Linux affected regressions and documentation/format checks.
+- [ ] Confirm exact-head CI, independent/external correction review and the remaining publication design boundaries before acceptance.
+
 ## PR1037 protocol classification correction
 
 - [x] Verify independent P3 evidence against decode/framing paths and preserve empty-EOF worker-crash classification.
@@ -1610,3 +1624,5 @@ CI or publication is claimed.
 
 - [x] Consumer integration of producer fff383c7 after 5d443e86: preserve both review fixes by ordinary merge; unchanged reader/API/schema/catalog revision and five payload/coverage identities verified, both old/new seven-file snapshots intact, all 54 reader states equal and generation cache keys intentionally different. New-generation Windows/Linux CLI lint/analyze/stdio LSP passed 27 surfaces per OS (exact, missing-LCID and unknown-broken adapter controls); original/valid/guard-only source bytes match the prior checkpoint. Final shared consumer focused tests and docs passed; exact pushed integration SHA, external/independent integration review and CI remain separate gates. No consumer COM/capture, performance repetition, paid fallback or GitHub PR merge/tag/release.
 - [x] CI attempt 2: isolate the two builtin/qualified constant-assignment tests with explicit builtin declaration/value snapshots and give the missing-config LSP check a dedicated current fixture. Original expectations and product semantics remain unchanged. Synthetic-collision and safe shared-runtime controls fail without isolation and pass after it; pinned Go 1.26.12 focused lint (20 counts), full lint and focused CLI (3 counts) race checks passed without COM. Normal hooks and PR body/readback accompany the test-only push. The hosted CI cause remains unproved; a default-runtime full-suite baseline timed out before the target tests, and new exact-head CI/external/independent review remain separate pending gates.
+
+- [x] Integrate committed producer 2ab2c5b2 into consumer 540f770f by ordinary merge, retaining both lanes. Add explicit snapshot/adapter parity and generation-rejection consumer tests; Windows/Linux focused race, 27 CLI/analyze/stdio LSP surfaces and 18 generation controls per OS passed. Independently retain both old v5 seven-file snapshots, verify the new v6 seven hashes, five payload/coverage identities, 54 reader states and 124 capture-source blobs. New-head CI, substantive external review and independent correction review remain pending; no consumer COM/capture, performance rerun or merge/tag/release.

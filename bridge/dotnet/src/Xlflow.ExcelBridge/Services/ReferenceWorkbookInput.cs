@@ -26,7 +26,7 @@ internal sealed class ReferenceWorkbookInput : IDisposable
         locked.Position = 0;
     }
 
-    internal static ReferenceWorkbookInput Prepare(string source)
+    internal static ReferenceWorkbookInput Prepare(string source, Action<string>? deleteDirectory = null)
     {
         var extension = System.IO.Path.GetExtension(source).ToLowerInvariant();
         if (extension is not (".xlsx" or ".xlsm")) { throw new InvalidOperationException("Reference capture requires inspected unencrypted xlsx/xlsm; legacy/binary/template formats are unsupported"); }
@@ -47,10 +47,16 @@ internal sealed class ReferenceWorkbookInput : IDisposable
             locked.Position = 0;
             return new ReferenceWorkbookInput(directory, path, locked);
         }
-        catch
+        catch (Exception primaryFailure)
         {
             locked?.Dispose();
-            Directory.Delete(directory, true);
+            try
+            {
+                if (deleteDirectory is null) { Directory.Delete(directory, true); }
+                else { deleteDirectory(directory); }
+            }
+            catch (Exception cleanupFailure) when (cleanupFailure is IOException or UnauthorizedAccessException)
+            { throw new InvalidOperationException(primaryFailure.Message + "; inspected copy remains at " + path + ": " + cleanupFailure.Message, primaryFailure); }
             throw;
         }
     }
@@ -127,6 +133,14 @@ internal sealed class ReferenceWorkbookInput : IDisposable
         var tail = new byte[(int)Math.Min(stream.Length, 65557)];
         stream.Position = stream.Length - tail.Length;
         stream.ReadExactly(tail);
+        var endRecords = 0;
+        for (var i = tail.Length - 22; i >= 0; i--)
+        {
+            var candidate = tail.AsSpan(i);
+            if (BinaryPrimitives.ReadUInt32LittleEndian(candidate) == 0x06054b50 &&
+                i + 22 + BinaryPrimitives.ReadUInt16LittleEndian(candidate[20..]) == tail.Length && ++endRecords > 1)
+            { throw new InvalidDataException("Ambiguous ZIP end records"); }
+        }
         for (var i = tail.Length - 22; i >= 0; i--)
         {
             var end = tail.AsSpan(i);

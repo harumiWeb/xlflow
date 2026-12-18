@@ -1,7 +1,7 @@
 package typedb
 
 import (
-	"path/filepath"
+	"os"
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/vbadb"
@@ -44,9 +44,16 @@ func TestValueSupersetGuardsAreNotDeclarations(t *testing.T) {
 				t.Fatal("compatible curated positive lost")
 			}
 			// Changing the exported compatibility DB cannot change the frozen index.
-			got.DB.ValueNameGuards[0].Name = "Changed"
+			for i := range got.DB.ValueNameGuards {
+				if got.DB.ValueNameGuards[i].Name == "GuardOnly" {
+					got.DB.ValueNameGuards[i].Name = "ChangedGuard"
+				}
+			}
 			if got.Symbols.Resolve("GuardOnly", SymbolValue).State != Incomplete {
 				t.Fatal("guard index was mutable")
+			}
+			if got.Symbols.Resolve("ChangedGuard", SymbolValue).State != want {
+				t.Fatal("changed compatibility guard leaked into index")
 			}
 			ref.Minor++
 			mismatched, err := LoadForProject(dir, ReferenceInventory{Complete: true, References: []Reference{ref}})
@@ -69,8 +76,11 @@ func TestGeneratedEnvelopeVersionAndLegacyFallback(t *testing.T) {
 	body := `{"schema_version":2,"symbols":{"value_name_guards":[{"name":"Protected","library":"Excel"}]}}`
 	writeProjectMetadata(t, dir, ref, body, &NamespaceCoverage{Values: true, Contract: "typelib-value-name-superset-v1", Evidence: "synthetic"})
 	// Manifest-free project selection cannot adopt raw output guards as coverage.
-	got, err := LoadForProject(filepath.Join(dir, "missing"), ReferenceInventory{Complete: true, References: []Reference{ref}})
-	if err != nil || got.Symbols.Resolve("Miss", SymbolValue).State != Incomplete {
+	if err := os.Remove(ManifestPath(dir)); err != nil {
+		t.Fatal(err)
+	}
+	got, err := LoadForProject(dir, ReferenceInventory{Complete: true, References: []Reference{ref}})
+	if err != nil || len(got.GeneratedFiles) != 0 || got.Generated || got.Symbols.Resolve("Miss", SymbolValue).State != Incomplete {
 		t.Fatal("missing manifest proved absence")
 	}
 }

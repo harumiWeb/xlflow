@@ -28,6 +28,9 @@ internal sealed class TypeLibPublicationLease : IDisposable
     }
 
     internal static TypeLibPublicationLease Acquire(string outputDir, CancellationToken cancellationToken)
+        => Acquire(outputDir, null, cancellationToken);
+
+    internal static TypeLibPublicationLease Acquire(string outputDir, Action? waitBlocked, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var mutex = new Mutex(false, MutexName(outputDir));
@@ -38,6 +41,7 @@ internal sealed class TypeLibPublicationLease : IDisposable
             {
                 while (!mutex.WaitOne(TimeSpan.FromMilliseconds(100)))
                 {
+                    waitBlocked?.Invoke();
                     cancellationToken.ThrowIfCancellationRequested();
                 }
                 owned = true;

@@ -5666,7 +5666,7 @@ func (a *app) typeDBCleanCommand() *cobra.Command {
 		Short: "Delete generated TypeLib type databases",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cleaned, err := typedb.Clean(dir)
+			cleaned, err := typedb.CleanContext(cmd.Context(), dir)
 			if err != nil {
 				return a.writeFailure("type db clean", output.ExitEnvironment, "type_db_clean_failed", err)
 			}

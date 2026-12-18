@@ -21,9 +21,14 @@ public sealed class TypeLibImporterServiceTests
     [Fact]
     public void WorkbookRequestDoesNotValidateDiscardedRegistrySelection()
     {
-        var response = new TypeLibImporterService().Execute(new Xlflow.ExcelBridge.Contract.BridgeRequest { Command = "type-db-import" },
-            new TypeDbImportArguments(Path.GetTempPath(), "test", 5, "unknown-library", Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".xls")), CancellationToken.None);
-        Assert.Contains("unencrypted xlsx/xlsm", response.Error?.Message);
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-invalid-workbook-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var response = new TypeLibImporterService().Execute(new Xlflow.ExcelBridge.Contract.BridgeRequest { Command = "type-db-import" },
+                new TypeDbImportArguments(directory, "test", 5, "unknown-library", Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".xls")), CancellationToken.None);
+            Assert.Contains("unencrypted xlsx/xlsm", response.Error?.Message);
+        }
+        finally { if (Directory.Exists(directory)) { Directory.Delete(directory, true); } }
     }
 
     [Fact]
