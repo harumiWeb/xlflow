@@ -35,19 +35,36 @@ public sealed class TypeDbGenerationTests
         }
     }
 
-    [Fact]
-    public void CommittedImporterReportsCommonReleaseQuarantineWithoutFalseFailure()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CommittedImporterReportsCommonReleaseQuarantineWithoutFalseFailure(bool usePathAlias)
     {
-        var dir = NewDirectory();
+        if (usePathAlias && !OperatingSystem.IsWindows()) { return; } // Windows junction identity control.
+        var directory = NewDirectory();
+        var dir = directory;
+        string? alias = null;
         string? marker = null;
         try
         {
+            if (usePathAlias)
+            {
+                var physical = Path.Combine(directory, "physical");
+                Directory.CreateDirectory(physical);
+                alias = Path.Combine(directory, "alias");
+                var info = new System.Diagnostics.ProcessStartInfo("cmd.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                foreach (var argument in new[] { "/d", "/c", "mklink", "/J", alias, physical }) { info.ArgumentList.Add(argument); }
+                using var process = System.Diagnostics.Process.Start(info)!;
+                var completed = process.WaitForExit(10000);
+                if (!completed) { process.Kill(false); Assert.True(process.WaitForExit(5000)); }
+                Assert.True(completed, "Test junction creation did not complete");
+                Assert.Equal(0, process.ExitCode);
+                dir = alias;
+            }
             Accepted(dir);
-            var root = Path.GetPathRoot(dir)!;
-            var state = OperatingSystem.IsWindows() ? Path.Combine(root, ".xlflow-coordination-v1") : Path.Combine(Path.GetDirectoryName(dir)!, ".xlflow-typedb-coordination-v1");
-            var relative = OperatingSystem.IsWindows() ? dir[root.Length..] : dir.TrimStart('/');
-            var key = CommonFileLease.ResourceKey("type_db_directory", relative);
-            marker = Path.Combine(state, key, "writer.json");
+            string key;
+            using (var probe = TypeDbDestinationLease.Common(dir, CancellationToken.None))
+            { marker = probe.Marker; key = probe.Key; }
             var importer = new TypeLibImporterService((_, _) => (new ReferenceCaptureResult([], 1234, false), "fixture"), (point, _) =>
             { if (point == "cleanup") { File.WriteAllText(marker, "{\"token\":\"controlled-foreign\",\"key\":\"" + key + "\"}"); } });
             var response = importer.Execute(new BridgeRequest { Command = "type-db-reference-capture-v2" }, new TypeDbImportArguments(dir, "fixture", 6, "ignored", "unused.xlsx"), CancellationToken.None);
@@ -56,7 +73,7 @@ public sealed class TypeDbGenerationTests
             Assert.True(File.Exists(Path.Combine(dir, "manifest.json")));
             Assert.Throws<CommonLeaseBusyException>(() => TypeDbDestinationLease.Common(dir, CancellationToken.None));
         }
-        finally { if (marker is not null) { File.Delete(marker); } Directory.Delete(dir, true); }
+        finally { if (marker is not null && File.Exists(marker)) { File.Delete(marker); } if (alias is not null && Directory.Exists(alias)) { Directory.Delete(alias); } Directory.Delete(directory, true); }
     }
 
     [Theory]

@@ -4,6 +4,26 @@ namespace Xlflow.ExcelBridge.Tests;
 
 public sealed class TypeLibImporterServiceTests
 {
+    [Theory]
+    [InlineData("type-db-import", 5, true)]
+    [InlineData("TYPE-DB-IMPORT", 5, true)]
+    [InlineData("TyPe-Db-ImPoRt", 5, true)]
+    [InlineData("TYPE-DB-IMPORT-V2", 5, false)]
+    [InlineData("type-db-import-v2", 5, false)]
+    [InlineData("type-db-import-v2", 6, true)]
+    public void LegacyRevisionGateUsesCaseInsensitiveCommandIdentity(string command, int revision, bool accepted)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-revision-case-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var response = new TypeLibImporterService().Execute(new Xlflow.ExcelBridge.Contract.BridgeRequest { Command = command },
+                new TypeDbImportArguments(directory, "fixture", revision, "unknown-library"), CancellationToken.None);
+            Assert.NotNull(response.Error);
+            if (accepted) { Assert.DoesNotContain("requires catalog revision", response.Error.Message, StringComparison.Ordinal); Assert.Contains("unknown-library", response.Error.Message, StringComparison.Ordinal); }
+            else { Assert.Contains("requires catalog revision 6", response.Error.Message, StringComparison.Ordinal); }
+        }
+        finally { if (Directory.Exists(directory)) { Directory.Delete(directory, true); } }
+    }
     [Fact]
     public void RefreshInvalidatesOnlyOwnedInventoryAndGeneratedFiles()
     {

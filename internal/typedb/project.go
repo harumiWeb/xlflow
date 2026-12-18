@@ -364,10 +364,16 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
 			index[key] = cloneResolution(resolution)
 		}
 	}
-	for _, name := range db.TypeNames() {
+	typeNames := db.TypeNames()
+	for _, name := range typeNames {
 		typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
 		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
 		put(r.types, typ.Name, resolution)
+	}
+	// Install all literal canonical keys before any synthesized spelling.
+	for _, name := range typeNames {
+		typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
+		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
 		if !strings.Contains(typ.Name, ".") {
 			put(r.types, library+"."+typ.Name, resolution)
 		}
@@ -375,8 +381,8 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
 		put(r.types, short, resolution)
 	}
 	// Canonical declarations win over aliases within a reference. Existing
-	// entries from an earlier reference keep their priority in both passes.
-	for _, name := range db.TypeNames() {
+	// entries from an earlier reference keep their priority in every phase.
+	for _, name := range typeNames {
 		typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
 		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
 		for _, alias := range typ.Aliases {

@@ -359,7 +359,7 @@ func generatedFiles(dir string) []string {
 			continue
 		}
 		name := entry.Name()
-		if strings.EqualFold(name, "manifest.json") || strings.HasPrefix(name, "reference-inventory.") || !strings.EqualFold(filepath.Ext(name), ".json") {
+		if strings.EqualFold(name, "manifest.json") || strings.HasPrefix(strings.ToLower(name), "reference-inventory.") || !strings.EqualFold(filepath.Ext(name), ".json") {
 			continue
 		}
 		files = append(files, filepath.Join(dir, name))
