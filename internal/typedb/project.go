@@ -14,7 +14,8 @@ import (
 )
 
 // Reference identifies an actual project reference. Slice order is VBA reference
-// priority. Zero/unknown versions do not match portable or generated metadata.
+// priority. Versions match exactly, including an explicitly supplied major zero.
+// Inventory adapters must preserve unknown versions as incomplete identities.
 type Reference struct {
 	Name   string `json:"name"`
 	LibID  string `json:"libid"`
@@ -319,7 +320,7 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 func sameReference(a, b Reference) bool {
 	return !a.Broken && !b.Broken && strings.EqualFold(strings.TrimSpace(a.Name), strings.TrimSpace(b.Name)) &&
 		strings.Trim(strings.ToLower(strings.TrimSpace(a.LibID)), "{}") == strings.Trim(strings.ToLower(strings.TrimSpace(b.LibID)), "{}") &&
-		strings.TrimSpace(a.LibID) != "" && a.Major > 0 && a.Major == b.Major && a.Minor == b.Minor && a.LCID == b.LCID
+		strings.TrimSpace(a.LibID) != "" && a.Major >= 0 && a.Major == b.Major && a.Minor == b.Minor && a.LCID == b.LCID
 }
 
 func projectOutputPath(dir, output string) (string, bool) {

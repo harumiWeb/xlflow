@@ -1543,6 +1543,12 @@ CI or publication is claimed.
 - [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
 - [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
 
+## Approved producer major-zero correction (attempt 2 of 2)
+
+- [x] Independently reproduce matching major-zero project positives being lost while version/locale/broken/unknown boundaries remain conservative.
+- [x] Accept explicit major zero only in exact project matching; preserve captured-snapshot validation and document the distinct input boundary.
+- [ ] Verify Windows/Linux focused race and snapshot/retained-v6 controls, then normal hooks/push and body/reply readback; hand off exact-head CI/review acceptance.
+
 ## Approved producer reacceptance (attempt 1 of 2)
 
 - [x] Preserve the failing Windows CI raw log and independently reproduce ambient builtin collisions and overbroad inventory-prefix exclusion.

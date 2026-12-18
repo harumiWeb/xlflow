@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Match explicitly configured major-zero project references to exact metadata identities while retaining incomplete unknown versions and the separate captured-snapshot validation policy.
+
 - Keep inventory-like manual metadata files readable unless their names match the publisher-owned legacy filename or exact 32-hex generation pattern. Isolate builtin-assignment and CLI status fixtures from ambient runtime caches.
 
 - Preserve literal canonical types ahead of synthesized spellings, ignore inventory sidecars case-insensitively, and retain case-insensitive legacy registry command compatibility. Clarify publisher-owned generated filenames and keep metadata fields out of the generated error-code inventory.

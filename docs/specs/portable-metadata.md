@@ -22,8 +22,11 @@ Each `Reference` supplies `Name`, `LibID`, `Major`, `Minor`, optional `LCID`
 (default 0) and optional `Broken`.
 Matching is case-insensitive, accepts GUIDs with or without braces, and requires
 the exact library identity/version/LCID. Broken references and unknown versions are
-unavailable, even when their names match familiar libraries. Name prefixes never
-imply library membership. The manifest describes collected metadata, **not** a
+unavailable, even when their names match familiar libraries. An explicit project
+reference with major zero can match an exact major-zero manifest; missing
+versions must remain incomplete at the input
+adapter. This does not change the stricter captured-snapshot identity validation.
+Name prefixes never imply library membership. The manifest describes collected metadata, **not** a
 project's references. Consumers must obtain references from an authoritative
 project/workbook inventory; absent that, pass `Complete: false`. Do not invent
 references from source spelling, installed libraries, or the portable baseline.
