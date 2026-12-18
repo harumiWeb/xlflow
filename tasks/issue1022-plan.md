@@ -73,3 +73,11 @@ also failed open. These are private-profile acceptance results, not evidence
 that the embedded distributable baseline is exhaustive. Default Excel-free
 oracle fixtures stay unbound; conditional private-profile binding evidence is
 recorded separately. Consumer COM/VBE was not run.
+
+## Fallback inventory adapter and real-load attribution
+
+- [x] Add a reusable JSON-to-semantic-config adapter that preserves healthy exact references and priority, excludes unknown identity/locale/source failures with warnings, and never restores completeness after exclusions.
+- [x] Verify normal LCID zero versus missing/null, known/unknown broken references, invalid/empty/versioned input, config round-trip and positive-resolution/absence boundaries.
+- [x] Apply converted settings through real CLI/stdio LSP without automatic JSON loading or new CLI/config syntax.
+- [x] Profile the retained private v5 checkpoint, identify allocation/CPU ownership and repeated loading versus per-token lookup, and coordinate any producer-owned improvement.
+- [ ] Preserve the existing 222-check checkpoint; wait for a new tested producer SHA before claiming renewed metadata acceptance.

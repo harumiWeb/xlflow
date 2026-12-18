@@ -59,6 +59,21 @@ coverage. Without configuration, existing type/member resolution is preserved
 and a nonblocking warning states that new expression coverage is incomplete.
 With explicit references, only applicable libraries are loaded.
 
+`semanticrefs.ConfigFromInventoryJSON` is a reusable internal adapter for tools
+that explicitly apply a captured `reference-inventory.json` to `SemanticConfig`.
+It does not add automatic JSON loading to production or new CLI/config syntax.
+An omitted inventory schema uses the existing capture shape; explicit schema 1
+is supported and other schemas are rejected. Invalid JSON is an error. Null or
+missing LCID/version, invalid identity and unavailable sources are excluded with
+reasoned warnings, preserving the relative priority of retained entries. LCID 0
+is an exact locale only when explicitly present. Exclusions, empty usable lists,
+broken references and an incomplete input list keep `references_complete=false`;
+healthy complete lists preserve `true`. A known broken identity can be retained
+with `broken=true`, but cannot enable absence. The authored GUID validation is
+unchanged. Consumers must surface conversion warnings and explicitly write/apply
+the resulting TOML; manually omitting unknown entries must likewise keep the
+list incomplete, rather than turning unknown LCID into zero.
+
 Metadata is immutable within a language-server session. Reload the server
 after editing project references or metadata files. Resolver cache identities
 include inventory order, version/locale, coverage and content; diagnostic

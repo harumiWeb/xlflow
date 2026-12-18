@@ -1342,6 +1342,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `source_counts`
 - `source_discovery`
 - `source_encoding_invalid`
+- `source_error`
 - `source_file`
 - `source_files`
 - `source_line_count`
@@ -1357,6 +1358,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `source_tree_busy`
 - `source_tree_busy_cancelled`
 - `source_tree_busy_timeout`
+- `source_unavailable`
 - `source_workbook`
 - `spec_parse_failed`
 - `spec_path`

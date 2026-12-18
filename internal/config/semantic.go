@@ -5,6 +5,12 @@ import (
 	"strings"
 )
 
+// Validate checks the existing authored-reference configuration contract.
+// It does not attest reference enumeration or external namespace coverage.
+func (cfg SemanticConfig) Validate() error {
+	return validateSemanticReferences(cfg)
+}
+
 func validateSemanticReferences(cfg SemanticConfig) error {
 	seen := make(map[string]bool, len(cfg.References))
 	for i, ref := range cfg.References {
