@@ -1,7 +1,43 @@
+using System.Diagnostics;
+using System.Reflection;
 using Xlflow.ExcelBridge.Workers;
 
 // Controlled non-COM subprocess fixtures; never selected by production flags.
 if (args[0] == "owned") { Thread.Sleep(Timeout.Infinite); return 0; }
+if (args[0] == "stdin-hang") { Thread.Sleep(Timeout.Infinite); return 0; }
+if (args[0] == "authority-supervisor")
+{
+    using var owner = CaptureOwnedProcess.Start(Self("owned"));
+    try
+    {
+        var authorityIdentity = owner.Identity;
+        if (args.Length > 1 && int.TryParse(args[1], out var otherPid))
+        {
+            using var other = Process.GetProcessById(otherPid);
+            authorityIdentity = new(other.Id, other.StartTime.ToUniversalTime().Ticks, other.MainModule!.FileName);
+        }
+        using var worker = CaptureOwnedProcess.Start(Self("authority-worker"));
+        try
+        {
+            using var input = worker.Process.StandardInput;
+            using var output = worker.Process.StandardOutput;
+            input.WriteLine(ReferenceCaptureProtocol.Encode(new ReferenceCaptureRequest("fixture", "unused", authorityIdentity)));
+            input.Flush();
+            if (!worker.Wait(5000)) { return 30; }
+            Console.WriteLine(output.ReadToEnd());
+            return worker.Process.ExitCode;
+        }
+        finally { worker.StopAndConfirm(); }
+    }
+    finally { owner.StopAndConfirm(); }
+}
+if (args[0] == "authority-worker")
+{
+    var authorityRequest = ReferenceCaptureProtocol.Decode<ReferenceCaptureRequest>(Console.ReadLine()!);
+    try { CaptureWorkerAuthority.ValidateProcesses(authorityRequest.Owner); Console.WriteLine("authorized"); return 0; }
+    catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or ArgumentException)
+    { Console.WriteLine("rejected: " + ex.Message); return 31; }
+}
 var request = ReferenceCaptureProtocol.Decode<ReferenceCaptureRequest>(Console.ReadLine()!);
 if (args[0] == "pre-owner-hang") { Thread.Sleep(Timeout.Infinite); return 0; }
 if (args[0] == "pre-owner-crash") { return 23; }
@@ -27,3 +63,12 @@ if (args[0] == "wrong-result")
 ReferenceCaptureProtocol.Write(Console.Out, new ReferenceCaptureMessage("result", nonce, References: []));
 if (args[0] == "result-hang") { Thread.Sleep(Timeout.Infinite); }
 return 0;
+
+static ProcessStartInfo Self(string mode)
+{
+    var info = new ProcessStartInfo(Environment.ProcessPath!) { RedirectStandardInput = true, RedirectStandardOutput = true };
+    if (Path.GetFileNameWithoutExtension(info.FileName).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+    { info.ArgumentList.Add(Assembly.GetExecutingAssembly().Location); }
+    info.ArgumentList.Add(mode);
+    return info;
+}

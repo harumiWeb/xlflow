@@ -2105,7 +2105,7 @@ internal static class ExcelBridgeSupport
         return false;
     }
 
-    private static int TryGetParentProcessId(int processId)
+    internal static int TryGetParentProcessId(int processId)
     {
         if (!OperatingSystem.IsWindows())
         {

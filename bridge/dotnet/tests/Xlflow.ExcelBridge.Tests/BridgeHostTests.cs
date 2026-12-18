@@ -111,6 +111,7 @@ public sealed class BridgeHostTests
         Assert.Contains("session", commands);
         Assert.Contains("test", commands);
         Assert.Contains("type-db-import", commands);
+        Assert.Contains("type-db-reference-capture", commands);
         Assert.Contains("ui", commands);
         Assert.Contains("vbe-oracle", commands);
     }

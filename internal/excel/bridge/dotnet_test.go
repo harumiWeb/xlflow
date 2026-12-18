@@ -205,6 +205,7 @@ func TestDotNetSupportedCommandsMatchExpectedSet(t *testing.T) {
 		"session",
 		"test",
 		"type-db-import",
+		"type-db-reference-capture",
 		"ui",
 	}
 

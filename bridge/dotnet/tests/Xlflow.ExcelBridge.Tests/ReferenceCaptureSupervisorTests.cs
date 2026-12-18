@@ -43,7 +43,7 @@ public sealed class ReferenceCaptureSupervisorTests
                 var result = ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(2),
                     () => CaptureOwnedProcess.Start(Fixture("owned")),
                     _ => Fixture(mode, other.Identity.Pid.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-                    identity => ownerPid = identity.Pid, token);
+                    identity => ownerPid = identity.Pid, cancellationToken: token);
                 return (result, "fixture-hash");
             });
             var watch = Stopwatch.StartNew();
@@ -55,11 +55,106 @@ public sealed class ReferenceCaptureSupervisorTests
             AssertExited(ownerPid);
             foreach (var path in Directory.GetFiles(dir)) { Assert.Equal("accepted-old-generation", File.ReadAllText(path)); }
             Assert.Equal(3, Directory.GetFiles(dir).Length);
-            using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(1));
-            using var lease = TypeLibPublicationLease.Acquire(dir, cancel.Token);
+            Assert.True(ProbeLeaseFromAnotherThread(dir));
             _output.WriteLine($"mode={mode}; owner={ownerPid}; other={other.Identity.Pid}; otherAlive={!other.Exited}; cleanup=true; oldGenerationPreserved=true; leaseReacquired=true; elapsedMs={watch.ElapsedMilliseconds}");
         }
         finally { other.StopAndConfirm(); Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void LeaseProbeRejectsOwnershipStillHeldByCallingThread()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "xlflow-lease-probe-" + Guid.NewGuid().ToString("N"));
+        using var lease = TypeLibPublicationLease.Acquire(dir, CancellationToken.None);
+        Assert.False(ProbeLeaseFromAnotherThread(dir));
+    }
+
+    [Fact]
+    public void CancellationDuringOwnerExitWaitCannotProduceSuccessfulCapture()
+    {
+        using var cancel = new CancellationTokenSource();
+        var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(10),
+            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("success"),
+            cancellationToken: cancel.Token, ownerWaitCompleted: cancel.Cancel));
+        Assert.Equal("type_db_capture_canceled", failure.Code);
+        Assert.True(failure.CleanupConfirmed);
+        AssertExited(failure.Owner!.Pid);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DeadlineAfterOwnerExitCannotPublishResult(bool expire)
+    {
+        var elapsed = TimeSpan.Zero;
+        var reachedWait = false;
+        var failure = Record.Exception(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(60),
+            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("success"),
+            ownerWaitCompleted: () => { reachedWait = true; if (expire) { elapsed = TimeSpan.FromSeconds(60); } },
+            elapsed: () => elapsed));
+        Assert.True(reachedWait);
+        if (!expire) { Assert.Null(failure); }
+        else
+        {
+            var timeout = Assert.IsType<ReferenceCaptureException>(failure);
+            Assert.Equal("type_db_capture_timeout", timeout.Code);
+            Assert.True(timeout.CleanupConfirmed);
+            AssertExited(timeout.Owner!.Pid);
+        }
+    }
+
+    [Theory]
+    [InlineData("success")]
+    [InlineData("com-hang")]
+    public void AccessedWorkerPipesAreClosedAfterSuccessOrTimeout(string mode)
+    {
+        StreamReader? stdout = null;
+        StreamWriter? stdin = null;
+        var failure = Record.Exception(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(mode == "success" ? 10 : 2),
+            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture(mode),
+            workerStarted: process => { stdin = process.StandardInput; stdout = process.StandardOutput; }));
+        if (mode == "success") { Assert.Null(failure); }
+        else { Assert.Equal("type_db_capture_timeout", Assert.IsType<ReferenceCaptureException>(failure).Code); }
+        Assert.Throws<ObjectDisposedException>(() => stdin!.Write("closed"));
+        Assert.Throws<ObjectDisposedException>(() => stdout!.Peek());
+    }
+
+    [Fact]
+    public void StalledStdinWriteCannotMakeTimeoutCleanupFlushIndefinitely()
+    {
+        StreamWriter? input = null;
+        var watch = Stopwatch.StartNew();
+        var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run(new string('x', 256 * 1024), TimeSpan.FromSeconds(2),
+            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("stdin-hang"),
+            workerStarted: process => input = process.StandardInput));
+        Assert.Equal("type_db_capture_timeout", failure.Code);
+        Assert.True(failure.CleanupConfirmed);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15));
+        AssertExited(failure.Owner!.Pid);
+        Assert.Throws<ObjectDisposedException>(() => input!.Write("closed"));
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The probe captures failures on its thread and asserts them on the test thread.")]
+    private static bool ProbeLeaseFromAnotherThread(string directory)
+    {
+        var acquired = false;
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+                using var lease = TypeLibPublicationLease.Acquire(directory, cancel.Token);
+                acquired = true;
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { failure = ex; }
+        })
+        { IsBackground = true };
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(10)), "Lease probe did not finish");
+        Assert.Null(failure);
+        return acquired;
     }
 
     [Fact]
@@ -69,7 +164,7 @@ public sealed class ReferenceCaptureSupervisorTests
         var ownerPid = 0;
         var error = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(10),
             () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("com-hang"),
-            identity => { ownerPid = identity.Pid; cancel.CancelAfter(500); }, cancel.Token));
+            identity => { ownerPid = identity.Pid; cancel.CancelAfter(500); }, cancellationToken: cancel.Token));
         Assert.Equal("type_db_capture_canceled", error.Code);
         Assert.True(error.CleanupConfirmed);
         AssertExited(ownerPid);
@@ -113,7 +208,7 @@ public sealed class ReferenceCaptureSupervisorTests
             var service = new TypeLibImporterService((_, token) =>
             {
                 var result = ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(5),
-                    () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("success"), identity => ownerPid = identity.Pid, token);
+                    () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("success"), identity => ownerPid = identity.Pid, cancellationToken: token);
                 AssertExited(ownerPid);
                 Assert.False(File.Exists(Path.Combine(dir, "manifest.json")));
                 return (result, "fixture-hash");
@@ -122,6 +217,9 @@ public sealed class ReferenceCaptureSupervisorTests
             Assert.Null(response.Error);
             Assert.True(File.Exists(Path.Combine(dir, "manifest.json")));
             Assert.True(File.Exists(Path.Combine(dir, "reference-inventory.json")));
+            var metadata = Assert.IsType<Dictionary<string, object?>>(response.Extensions["type_db"]);
+            Assert.Equal("supervised-v1", metadata["reference_capture"]);
+            Assert.Equal(Path.Combine(dir, "reference-inventory.json"), metadata["reference_inventory_path"]);
             AssertExited(ownerPid);
             _output.WriteLine($"success owner={ownerPid}; result plus exit confirmed before publication=true");
         }
@@ -143,8 +241,16 @@ public sealed class ReferenceCaptureSupervisorTests
     [InlineData("EXCEL.EXE /automation")]
     [InlineData("cmd.exe /c EXCEL.EXE")]
     [InlineData("\"unclosed EXCEL.EXE")]
+    [InlineData("C:\\Office\\EXCEL.EXE.old /automation")]
+    [InlineData("\"C:\\Office\\EXCEL.EXE\".old")]
     public void RegisteredLauncherRejectsAmbiguousOrRelativeExecutables(string command)
     { Assert.Throws<InvalidOperationException>(() => ReferenceCaptureLaunch.RegisteredExecutable(command)); }
+
+    [Theory]
+    [InlineData("C:\\Program Files\\Office\\EXCEL.EXE /automation")]
+    [InlineData("\"C:\\Program Files\\Office\\EXCEL.EXE\" /automation")]
+    public void RegisteredLauncherPreservesExecutableToken(string command)
+    { if (OperatingSystem.IsWindows()) { Assert.Equal("C:\\Program Files\\Office\\EXCEL.EXE", ReferenceCaptureLaunch.RegisteredExecutable(command)); } }
 
     private static void AssertExited(int pid)
     {

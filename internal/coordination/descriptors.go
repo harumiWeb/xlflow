@@ -81,7 +81,7 @@ func buildDescriptors() []Descriptor {
 		both("test", "test", workbookExecute, bridge("test")),
 		cli("test.list", "test list", sourceRead),
 		cli("type.db.status", "type db status", sourceRead),
-		both("type.db.init", "type db init", excelRead, bridge("type-db-import")),
+		both("type.db.init", "type db init", excelRead, bridge("type-db-import"), bridge("type-db-reference-capture")),
 		cliExcel("type.db.refresh", "type db refresh", excelRead),
 		cli("type.db.clean", "type db clean", sourceMutate),
 		both("process.list", "process list", withRecovery(excelRead, RecoveryObserve), bridgeArgs("process", "Action", "list")),
@@ -136,9 +136,9 @@ func cliExcel(id CommandID, path string, policy Policy) Descriptor {
 	return descriptor
 }
 
-func both(id CommandID, path string, policy Policy, selector BridgeSelector) Descriptor {
+func both(id CommandID, path string, policy Policy, selectors ...BridgeSelector) Descriptor {
 	descriptor := cliExcel(id, path, policy)
-	descriptor.Bridge = []BridgeSelector{selector}
+	descriptor.Bridge = selectors
 	return descriptor
 }
 

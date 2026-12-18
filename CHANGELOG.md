@@ -4,11 +4,13 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Require a matching capture-capable ExcelBridge apphost and verify worker/Excel ancestry before workbook capture. Bound ZIP inspection before entry allocation, validate relationship parts regardless of content type, preserve primary capture errors and pipe cleanup, reject late cancellation/deadlines, and keep restricted-parent values as guards without positive exports.
+
 - Supervise optional workbook reference capture with a dedicated child, a parent-created Excel process handle, ownership handshake, a 60-second operation limit and confirmed cleanup before metadata publication. Timeouts, cancellation and invalid worker identities preserve the old generation and never target other Excel processes.
 
 - Precompute constant sort identities during metadata enumeration, reducing repeated normalization allocations while preserving ordering, duplicate winners and resolver cache identity.
 
-- Require an explicit directory for optional workbook metadata capture, reject unsupported/encrypted/XLM/external-content packages before COM, preserve unavailable references conservatively, and correct TypeLib variable restriction flags and registry locale selection. Unknown modal/stalled COM calls remain outside the synchronous capture guarantee.
+- Require an explicit directory for optional workbook metadata capture, reject unsupported/encrypted/XLM/external-content packages before COM, preserve unavailable references conservatively, and correct TypeLib variable restriction flags and registry locale selection. Supervised capture bounds modal/stalled COM calls; OS process creation and abrupt supervisor termination remain outside hard-real-time/crash-recovery guarantees.
 
 - Add opt-in `type db refresh --reference-workbook` for exact ordered workbook references and private portable value-name superset metadata. Revision 5 keeps guard-only names incomplete, preserves partial type coverage, and rejects unsupported sources instead of assuming collection success proves completeness.
 

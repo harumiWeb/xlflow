@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Xml;
@@ -56,6 +57,7 @@ internal sealed class ReferenceWorkbookInput : IDisposable
 
     internal static void Validate(Stream stream)
     {
+        ValidateDirectory(stream);
         using var package = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
         if (package.Entries.Count > 10000 || package.Entries.Sum(entry => entry.Length) > 256L * 1024 * 1024)
         { throw new InvalidOperationException("Reference capture package exceeds inspection limits"); }
@@ -80,8 +82,9 @@ internal sealed class ReferenceWorkbookInput : IDisposable
             if (entry.FullName == "[Content_Types].xml") { continue; }
             if (!overrides.TryGetValue(entry.FullName, out var contentType) && !defaults.TryGetValue(System.IO.Path.GetExtension(entry.FullName).TrimStart('.'), out contentType))
             { throw new InvalidOperationException("Unclassified reference capture part: " + entry.FullName); }
-            if (contentType == "application/vnd.ms-office.vbaProject") { continue; } // ForceDisable applies to VBA, not XLM.
-            if (contentType is "image/png" or "image/jpeg") { continue; }
+            var relationships = entry.FullName.EndsWith(".rels", StringComparison.OrdinalIgnoreCase);
+            if (!relationships && contentType == "application/vnd.ms-office.vbaProject") { continue; } // ForceDisable applies to VBA, not XLM.
+            if (!relationships && contentType is "image/png" or "image/jpeg") { continue; }
             var document = ReadXML(entry);
             foreach (var element in document.Descendants())
             {
@@ -89,7 +92,7 @@ internal sealed class ReferenceWorkbookInput : IDisposable
                 if (name.Contains("macro", StringComparison.OrdinalIgnoreCase) || name is "definedNames" or "definedName" or "externalReferences" or "externalReference" or "connections" or "connection" or "f" || name.Contains("formula", StringComparison.OrdinalIgnoreCase))
                 { throw new InvalidOperationException("Reference capture rejects XLM, defined names, formulas and external connections before opening Excel"); }
             }
-            if (entry.FullName.EndsWith(".rels", StringComparison.OrdinalIgnoreCase))
+            if (relationships)
             {
                 XNamespace rel = "http://schemas.openxmlformats.org/package/2006/relationships";
                 if (document.Root?.Name != rel + "Relationships") { throw new InvalidOperationException("Invalid package relationships"); }
@@ -104,6 +107,57 @@ internal sealed class ReferenceWorkbookInput : IDisposable
         }
         XNamespace spreadsheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
         if (ReadXML(entries["xl/workbook.xml"]).Root?.Name != spreadsheet + "workbook") { throw new InvalidOperationException("Invalid reference capture workbook root"); }
+    }
+
+    // The parent owns deletion of this copy. The worker independently inspects
+    // and locks those same bytes, without creating an untracked second copy.
+    internal static FileStream InspectPrepared(string path)
+    {
+        var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        try { Validate(stream); stream.Position = 0; return stream; }
+        catch { stream.Dispose(); throw; }
+    }
+
+    // ZipArchive materializes its entire central directory on first Entries
+    // access. Bound and count it with fixed storage before allowing that read.
+    // ZIP64 and split archives are outside this optional capture input contract.
+    private static void ValidateDirectory(Stream stream)
+    {
+        if (!stream.CanSeek || stream.Length > 256L * 1024 * 1024) { throw new InvalidOperationException("Reference capture package exceeds inspection limits"); }
+        var tail = new byte[(int)Math.Min(stream.Length, 65557)];
+        stream.Position = stream.Length - tail.Length;
+        stream.ReadExactly(tail);
+        for (var i = tail.Length - 22; i >= 0; i--)
+        {
+            var end = tail.AsSpan(i);
+            if (BinaryPrimitives.ReadUInt32LittleEndian(end) != 0x06054b50 || i + 22 + BinaryPrimitives.ReadUInt16LittleEndian(end[20..]) != tail.Length) { continue; }
+            var count = BinaryPrimitives.ReadUInt16LittleEndian(end[10..]);
+            var size = BinaryPrimitives.ReadUInt32LittleEndian(end[12..]);
+            var offset = BinaryPrimitives.ReadUInt32LittleEndian(end[16..]);
+            var directoryEnd = stream.Length - tail.Length + i;
+            if (count > 10000 || BinaryPrimitives.ReadUInt32LittleEndian(end[4..]) != 0 ||
+                BinaryPrimitives.ReadUInt16LittleEndian(end[8..]) != count || (long)offset + size != directoryEnd)
+            { throw new InvalidOperationException("Reference capture package exceeds inspection limits or uses unsupported ZIP layout"); }
+            stream.Position = offset;
+            Span<byte> header = stackalloc byte[46];
+            for (var entry = 0; entry < count; entry++)
+            {
+                if (stream.Position + header.Length > directoryEnd) { throw new InvalidDataException("Truncated ZIP central directory"); }
+                stream.ReadExactly(header);
+                if (BinaryPrimitives.ReadUInt32LittleEndian(header) != 0x02014b50 ||
+                    BinaryPrimitives.ReadUInt32LittleEndian(header[20..]) == uint.MaxValue ||
+                    BinaryPrimitives.ReadUInt32LittleEndian(header[24..]) == uint.MaxValue ||
+                    BinaryPrimitives.ReadUInt32LittleEndian(header[42..]) == uint.MaxValue ||
+                    BinaryPrimitives.ReadUInt16LittleEndian(header[34..]) != 0)
+                { throw new InvalidDataException("Invalid or unsupported ZIP central directory"); }
+                stream.Position += BinaryPrimitives.ReadUInt16LittleEndian(header[28..]) + BinaryPrimitives.ReadUInt16LittleEndian(header[30..]) + BinaryPrimitives.ReadUInt16LittleEndian(header[32..]);
+                if (stream.Position > directoryEnd) { throw new InvalidDataException("Truncated ZIP central directory entry"); }
+            }
+            if (stream.Position != directoryEnd) { throw new InvalidDataException("ZIP central directory count does not match its bytes"); }
+            stream.Position = 0;
+            return;
+        }
+        throw new InvalidDataException("Missing supported ZIP end record");
     }
 
     private static string ResolveTarget(string relationshipPart, string target)

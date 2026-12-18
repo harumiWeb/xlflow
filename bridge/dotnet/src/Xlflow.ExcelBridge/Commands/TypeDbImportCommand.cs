@@ -6,13 +6,15 @@ namespace Xlflow.ExcelBridge.Commands;
 public sealed class TypeDbImportCommand : ICommandHandler
 {
     private readonly TypeLibImporterService _service;
+    private readonly bool _referenceCapture;
 
-    public TypeDbImportCommand(TypeLibImporterService? service = null)
+    public TypeDbImportCommand(TypeLibImporterService? service = null, bool referenceCapture = false)
     {
         _service = service ?? new TypeLibImporterService();
+        _referenceCapture = referenceCapture;
     }
 
-    public string CommandName => "type-db-import";
+    public string CommandName => _referenceCapture ? "type-db-reference-capture" : "type-db-import";
 
     public bool Supports(BridgeRequest request)
     {
@@ -27,6 +29,8 @@ public sealed class TypeDbImportCommand : ICommandHandler
             CatalogRevision: BridgePayload.GetInt(request.Payload, "CatalogRevision"),
             Libraries: BridgePayload.GetString(request.Payload, "Libraries") ?? "excel",
             ReferenceWorkbook: BridgePayload.GetString(request.Payload, "ReferenceWorkbook") ?? "");
+        if (_referenceCapture && string.IsNullOrWhiteSpace(args.ReferenceWorkbook))
+        { return BridgeResponse.Failed(request, BridgeError.Create("type_db_args_invalid", "ReferenceWorkbook is required for capture", "type-db-import")); }
         return _service.Execute(request, args, cancellationToken);
     }
 }

@@ -30,13 +30,13 @@ internal static class ReferenceCaptureLaunch
         if (command.StartsWith('"'))
         {
             var end = command.IndexOf('"', 1);
-            if (end < 0) { throw new InvalidOperationException("Invalid registered Excel command"); }
+            if (end < 0 || end + 1 < command.Length && !char.IsWhiteSpace(command[end + 1])) { throw new InvalidOperationException("Invalid registered Excel command"); }
             path = command[1..end];
         }
         else
         {
             var end = command.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
-            if (end < 0) { throw new InvalidOperationException("Invalid registered Excel command"); }
+            if (end < 0 || end + 4 < command.Length && !char.IsWhiteSpace(command[end + 4])) { throw new InvalidOperationException("Invalid registered Excel command"); }
             path = command[..(end + 4)];
         }
         if (!Path.IsPathFullyQualified(path) || !string.Equals(Path.GetFileName(path), "EXCEL.EXE", StringComparison.OrdinalIgnoreCase))

@@ -55,6 +55,33 @@ public sealed class TypeLibValueNameAuditTests
     }
 
     [Theory]
+    [InlineData(TYPEKIND.TKIND_MODULE)]
+    [InlineData(TYPEKIND.TKIND_ENUM)]
+    public void RestrictedParentConstantsRemainGuardsWithoutPositiveExports(TYPEKIND kind)
+    {
+        var library = Library("VBA", "000204EF-0000-0000-C000-000000000046", 4, 2, 9, kind, null, varFlags: 0, typeFlags: TYPEFLAGS.TYPEFLAG_FRESTRICTED);
+        var audit = new TypeLibValueNameAudit();
+        audit.Visit(library);
+        Assert.Contains("RestrictedVariableVBA", audit.Names);
+        library.GetTypeInfo(0, out var info);
+        Assert.Empty(TypeLibImporterService.ImportConstants(info, new TYPEATTR { cVars = 1, wTypeFlags = TYPEFLAGS.TYPEFLAG_FRESTRICTED }, "VBA", ""));
+    }
+
+    [Theory]
+    [InlineData(TYPEFLAGS.TYPEFLAG_FRESTRICTED, 0)]
+    [InlineData(TYPEFLAGS.TYPEFLAG_FHIDDEN, 1)]
+    [InlineData((TYPEFLAGS)0, 1)]
+    public void ModuleVariableRespectsParentRestrictionWithoutDroppingHiddenPositives(TYPEFLAGS flags, int expected)
+    {
+        var library = Library("VBA", "000204EF-0000-0000-C000-000000000046", 4, 2, 9, TYPEKIND.TKIND_MODULE, null, varFlags: 0, typeFlags: flags, varKind: VARKIND.VAR_STATIC);
+        var audit = new TypeLibValueNameAudit();
+        audit.Visit(library);
+        Assert.Contains("RestrictedVariableVBA", audit.Names);
+        library.GetTypeInfo(0, out var info);
+        Assert.Equal(expected, TypeLibImporterService.ImportModuleVariables(info, new TYPEATTR { cVars = 1, typekind = TYPEKIND.TKIND_MODULE, wTypeFlags = flags }, "VBA").Count);
+    }
+
+    [Theory]
     [InlineData(0, 1)]
     [InlineData(1, 1)]
     [InlineData(0x40, 1)]
@@ -67,7 +94,7 @@ public sealed class TypeLibValueNameAuditTests
         Assert.Equal(expected, TypeLibImporterService.ImportConstants(info, new TYPEATTR { cVars = 1 }, "VBA", "").Count);
     }
 
-    private static ITypeLib Library(string name, string id, short major, short minor, int lcid, TYPEKIND kind, ITypeLib? imported, bool failEdge = false, string edge = "alias", bool rootFailure = false, bool rootEmpty = false, short varFlags = (short)(VARFLAGS.VARFLAG_FHIDDEN | VARFLAGS.VARFLAG_FRESTRICTED))
+    private static ITypeLib Library(string name, string id, short major, short minor, int lcid, TYPEKIND kind, ITypeLib? imported, bool failEdge = false, string edge = "alias", bool rootFailure = false, bool rootEmpty = false, short varFlags = (short)(VARFLAGS.VARFLAG_FHIDDEN | VARFLAGS.VARFLAG_FRESTRICTED), TYPEFLAGS typeFlags = 0, VARKIND varKind = VARKIND.VAR_CONST)
     {
         var library = DispatchProxy.Create<ITypeLib, AuditProxy>();
         var info = DispatchProxy.Create<ITypeInfo, AuditProxy>();
@@ -79,7 +106,7 @@ public sealed class TypeLibValueNameAuditTests
             cFuncs = 1,
             cVars = 1,
             cImplTypes = (short)(edge == "impl" ? 1 : 0),
-            wTypeFlags = edge == "dual" ? TYPEFLAGS.TYPEFLAG_FDUAL : 0,
+            wTypeFlags = typeFlags | (edge == "dual" ? TYPEFLAGS.TYPEFLAG_FDUAL : 0),
             tdescAlias = imported is not null || failEdge ? reference : primitive,
         };
         ((AuditProxy)(object)library).Handle = (method, args) =>
@@ -109,7 +136,7 @@ public sealed class TypeLibValueNameAuditTests
                 case "GetContainingTypeLib": args[0] = library; args[1] = 0; return null;
                 case "GetDocumentation": Documentation(args, (int)args[0]! switch { -1 => "_Type" + name, 1 => "HiddenFunction" + name, _ => "RestrictedVariable" + name }); return null;
                 case "GetFuncDesc": args[1] = Allocate(new FUNCDESC { memid = 1, wFuncFlags = 0x41, cParams = (short)(edge == "parameter" ? 1 : 0), lprgelemdescParam = edge == "parameter" ? Allocate(new ELEMDESC { tdesc = reference }) : IntPtr.Zero, elemdescFunc = new ELEMDESC { tdesc = edge == "return" ? reference : primitive } }); return null;
-                case "GetVarDesc": args[1] = Allocate(new VARDESC { memid = 2, varkind = VARKIND.VAR_CONST, wVarFlags = varFlags, elemdescVar = new ELEMDESC { tdesc = edge == "variable" ? reference : primitive } }); return null;
+                case "GetVarDesc": args[1] = Allocate(new VARDESC { memid = 2, varkind = varKind, wVarFlags = varFlags, elemdescVar = new ELEMDESC { tdesc = edge == "variable" ? reference : primitive } }); return null;
                 case "GetRefTypeOfImplType": args[1] = 1; return null;
                 case "GetRefTypeInfo":
                     if (failEdge || imported is null) { throw new COMException("missing referenced type"); }

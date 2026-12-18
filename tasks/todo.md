@@ -1592,3 +1592,10 @@ CI or publication is claimed.
 - [x] Add reference-scoped portable fallback and applicable local metadata precedence, explicit coverage, deterministic cache identity and compatibility tests.
 - [x] Document catalog identities, source/license evidence, version limits and update workflow without distributing proprietary payloads or declaring curated catalogs exhaustive.
 - [x] Run bounded pure-Go tests and formatting, commit/push metadata lane, create and read back validated English PR; report exact SHA and remaining limits.
+
+# PR1037 external review attempt 1 (Item436)
+
+- Validate latest f9c52d3e inline, architecture and additional observations with safe controls; preserve actual incremental coverage and skipped files.
+- Add fail-before regressions and minimally fix bounded ZIP inspection, restricted-parent positives, launcher parsing, capture cleanup/deadline/pipe lifetime and lease probing.
+- Keep unverified Office/locale/network observations separate and escalate any broader worker-authority design choice.
+- Verify focused .NET and affected Windows/Linux Go race checks, preserve private hashes, update English spec/changelog/PR body and grounded replies, and report fixed SHA without merging.
