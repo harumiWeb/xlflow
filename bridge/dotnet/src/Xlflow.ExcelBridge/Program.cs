@@ -18,6 +18,9 @@ public static class Program
             stderr,
             Services.ExcelBridgeSupport.RegisterOleMessageFilter,
             Workers.MacroRunWorker.Run,
-            (startupArgs, startupStdin, startupStdout, startupStderr) => BridgeHost.Run(startupArgs, startupStdin, startupStdout, startupStderr));
+            (startupArgs, startupStdin, startupStdout, startupStderr) =>
+                startupArgs.SequenceEqual(["--reference-capture-worker"])
+                    ? Workers.ReferenceCaptureWorker.Run(startupStdin, startupStdout)
+                    : BridgeHost.Run(startupArgs, startupStdin, startupStdout, startupStderr));
     }
 }

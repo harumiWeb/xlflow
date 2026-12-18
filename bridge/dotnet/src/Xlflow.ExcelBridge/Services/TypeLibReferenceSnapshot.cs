@@ -27,27 +27,15 @@ internal static class TypeLibReferenceSnapshot
 {
     // The workbook is read without saving, macros disabled. Only the created
     // Excel process is owned; cleanup failure prevents publishing a snapshot.
-    internal static IReadOnlyList<TypeLibProjectReference> Capture(string path, out int ownedPid, out string inspectedSHA256)
+    internal static IReadOnlyList<TypeLibProjectReference> CaptureAttached(string path, object excel, int pid)
     {
-        ownedPid = 0;
-        path = ExcelBridgeSupport.NormalizePath(path);
-        using var input = ReferenceWorkbookInput.Prepare(path);
-        inspectedSHA256 = input.SHA256;
-        object? excel = null;
         object? workbook = null;
         object? workbooks = null;
         object? project = null;
         object? references = null;
-        var pid = 0;
-        var cleanupConfirmed = false;
         var result = new List<TypeLibProjectReference>();
         try
         {
-            var excelType = Type.GetTypeFromProgID("Excel.Application") ?? throw new InvalidOperationException("Excel is not registered");
-            excel = Activator.CreateInstance(excelType) ?? throw new InvalidOperationException("Cannot create Excel");
-            pid = ExcelBridgeSupport.GetExcelProcessId(excel);
-            ownedPid = pid;
-            if (pid <= 0) { throw new InvalidOperationException("Cannot identify owned Excel process"); }
             dynamic app = excel;
             app.Visible = false;
             app.DisplayAlerts = false;
@@ -55,7 +43,7 @@ internal static class TypeLibReferenceSnapshot
             app.AskToUpdateLinks = false;
             app.AutomationSecurity = 3;
             workbooks = app.Workbooks;
-            workbook = ((dynamic)workbooks).Open(input.Path, UpdateLinks: 0, ReadOnly: true, Password: "", WriteResPassword: "", IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false);
+            workbook = ((dynamic)workbooks).Open(path, UpdateLinks: 0, ReadOnly: true, Password: "", WriteResPassword: "", IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false);
             project = ((dynamic)workbook).VBProject;
             references = ((dynamic)project).References;
             var count = (int)((dynamic)references).Count;
@@ -74,9 +62,14 @@ internal static class TypeLibReferenceSnapshot
             ExcelBridgeSupport.ReleaseComObject(references);
             ExcelBridgeSupport.ReleaseComObject(project);
             ExcelBridgeSupport.ReleaseComObject(workbooks);
-            cleanupConfirmed = excel is not null && ExcelBridgeSupport.CloseWorkbookAndQuitApplicationAndConfirmExit(workbook, excel, pid);
+            if (workbook is not null)
+            {
+                try { ((dynamic)workbook).Close(false); }
+                finally { ExcelBridgeSupport.ReleaseComObject(workbook); }
+            }
+            try { ((dynamic)excel).Quit(); }
+            finally { ExcelBridgeSupport.ReleaseComObject(excel); }
         }
-        if (!cleanupConfirmed) { throw new InvalidOperationException("Reference snapshot Excel cleanup was not confirmed"); }
         return result;
     }
 

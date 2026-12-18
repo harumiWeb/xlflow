@@ -5611,7 +5611,7 @@ func (a *app) typeDBInitCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "override generated type database directory")
-	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture references from inspected unencrypted xlsx/xlsm into explicit --dir; init may skip a fresh cache (use refresh for a new snapshot)")
+	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture inspected xlsx/xlsm into explicit --dir (60s supervised operation + up to 10s cleanup); init may skip a fresh cache, use refresh for a new snapshot")
 	cmd.Flags().StringSliceVar(&libraries, "library", []string{"excel"}, "TypeLib library to import (repeat or comma-separated; use all for every known library present; default: excel)")
 	return cmd
 }
@@ -5630,7 +5630,7 @@ func (a *app) typeDBRefreshCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "override generated type database directory")
-	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture references from inspected unencrypted xlsx/xlsm into explicit --dir (rejects XLM and external content; read-only, no save)")
+	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture inspected unencrypted xlsx/xlsm into explicit --dir (60s supervised operation + up to 10s cleanup; rejects XLM/external content, no save)")
 	cmd.Flags().StringSliceVar(&libraries, "library", []string{"excel"}, "TypeLib library to import (repeat or comma-separated; use all for every known library present; default: excel)")
 	cmd.Flags().BoolVar(&force, "force", false, "deprecated compatibility flag; refresh always regenerates")
 	return cmd

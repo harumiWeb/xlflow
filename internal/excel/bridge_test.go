@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -1611,6 +1612,22 @@ func TestRunnerTypeDBImportUsesDotNetAndMapsTypeDBPayload(t *testing.T) {
 	})
 	if err != nil || code != output.ExitSuccess || len(requests) != 1 || requests[0].Args["ReferenceWorkbook"] != filepath.Join(root, "references.xlsm") {
 		t.Fatalf("reference workbook payload not resolved: requests=%+v code=%d err=%v", requests, code, err)
+	}
+}
+
+func TestTypeDBCaptureFailureCodesRemainDistinctEnvironmentErrors(t *testing.T) {
+	original := bridgeProviderForMode
+	t.Cleanup(func() { bridgeProviderForMode = original })
+	for _, failureCode := range []string{"type_db_capture_timeout", "type_db_capture_canceled", "type_db_capture_protocol_invalid", "type_db_capture_worker_failed", "type_db_capture_cleanup_failed"} {
+		t.Run(failureCode, func(t *testing.T) {
+			bridgeProviderForMode = func(_ string, mode excelbridge.Mode) excelbridge.Provider {
+				return trackingBridgeProvider{name: string(mode), supports: true, response: excelbridge.Response{Stdout: []byte(fmt.Sprintf(`{"protocol_version":1,"status":"failed","command":"type-db-import","error":{"code":%q,"message":"capture rejected","source":"xlflow-excel-bridge","phase":"type-db-import"}}`, failureCode))}}
+			}
+			env, code, err := (Runner{RootDir: t.TempDir(), BridgeMode: "dotnet"}).TypeDBImport(TypeDBImportOptions{OutputDir: t.TempDir(), ReferenceWorkbook: "copy.xlsx"})
+			if err != nil || code != output.ExitEnvironment || env.Error == nil || env.Error.Code != failureCode {
+				t.Fatalf("code=%d err=%v envelope=%+v", code, err, env.Error)
+			}
+		})
 	}
 }
 

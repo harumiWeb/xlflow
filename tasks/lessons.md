@@ -196,3 +196,5 @@
 - Use the named VARFLAGS restriction bit rather than copying a similarly named FUNCFLAGS mask. Keep hidden-only/readonly positive controls and restricted guard-only controls distinct.
 - VBA AutomationSecurity does not disable XLM or guarantee noninteractive Excel opening. Bound optional capture inputs before COM, inspect the exact owned bytes that will be opened, preserve cleanup evidence, and report the remaining modal deadline limitation explicitly.
 - Commit schema/provenance state only after full payload decoding succeeds. A failed audit must close negative coverage without unnecessarily discarding independently readable positive declarations.
+- Own a dedicated capture process handle before starting the COM worker; never infer ownership from a child notification or a process-name/list difference. Validate the handshake but retire only parent-created handles, including when the child stops before ACK.
+- A terminating process may reject TerminateProcess before its handle is signaled. Confirm the bounded wait rather than reporting cleanup failure from that race alone, and never publish results without actual owned exit confirmation.

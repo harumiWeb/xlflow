@@ -8,9 +8,11 @@ All notable changes to xlflow will be documented in this file.
 
 - Extend shared VB029 value-reference resolution for standard-module expressions when project and applicable external namespaces prove absence; partial metadata stays nonblocking and reports incomplete coverage. Add explicit `[semantic]` project references, align analyze with lint/LSP assignment and loop checks, and replace the separate LSP receiver warning with the shared error contract.
 
+- Supervise optional workbook reference capture with a dedicated child, a parent-created Excel process handle, ownership handshake, a 60-second operation limit and confirmed cleanup before metadata publication. Timeouts, cancellation and invalid worker identities preserve the old generation and never target other Excel processes.
+
 - Precompute constant sort identities during metadata enumeration, reducing repeated normalization allocations while preserving ordering, duplicate winners and resolver cache identity.
 
-- Require an explicit directory for optional workbook metadata capture, reject unsupported/encrypted/XLM/external-content packages before COM, preserve unavailable references conservatively, and correct TypeLib variable restriction flags and registry locale selection. Unknown modal/stalled COM calls remain outside the synchronous capture guarantee.
+- Require an explicit directory for optional workbook metadata capture, reject unsupported/encrypted/XLM/external-content packages before COM, preserve unavailable references conservatively, and correct TypeLib variable restriction flags and registry locale selection.
 
 - Add opt-in `type db refresh --reference-workbook` for exact ordered workbook references and private portable value-name superset metadata. Revision 5 keeps guard-only names incomplete, preserves partial type coverage, and rejects unsupported sources instead of assuming collection success proves completeness.
 

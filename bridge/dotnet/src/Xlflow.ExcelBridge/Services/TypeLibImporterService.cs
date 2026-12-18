@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Win32;
 using Xlflow.ExcelBridge.Contract;
+using Xlflow.ExcelBridge.Workers;
 
 namespace Xlflow.ExcelBridge.Services;
 
@@ -15,6 +16,14 @@ namespace Xlflow.ExcelBridge.Services;
 [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Command services keep instance Execute methods for consistency with other bridge services.")]
 public sealed class TypeLibImporterService
 {
+    private readonly Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> _capture;
+    public TypeLibImporterService() : this((path, token) =>
+    {
+        var result = ReferenceCaptureSupervisor.Capture(path, token, out var hash);
+        return (result, hash);
+    })
+    { }
+    internal TypeLibImporterService(Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> capture) { _capture = capture; }
     private const int TypeDbCatalogRevision = 5;
     private const int MemberIDNil = -1;
     private const int DispIDValue = 0;
@@ -70,13 +79,20 @@ public sealed class TypeLibImporterService
             Directory.CreateDirectory(outputDir);
             var snapshotPid = 0;
             var inputSHA256 = "";
-            var references = string.IsNullOrWhiteSpace(args.ReferenceWorkbook) ? null : TypeLibReferenceSnapshot.Capture(args.ReferenceWorkbook, out snapshotPid, out inputSHA256);
+            ReferenceCaptureResult? capture = null;
+            if (!string.IsNullOrWhiteSpace(args.ReferenceWorkbook))
+            {
+                (capture, inputSHA256) = _capture(args.ReferenceWorkbook, cancellationToken);
+                snapshotPid = capture.OwnedPid;
+            }
+            var references = capture?.References;
             var libraries = references is null ? ResolveLibraries(args.Libraries) : new ResolvedLibraries([], true);
             if (references is not null)
             {
                 libraries = new ResolvedLibraries(references.Select((reference, index) => (reference, index)).Where(item => item.reference.CanImport)
                     .Select(item => new LibraryTarget(item.reference.Name, [item.reference.LibID], $"reference-{item.index}.generated.json", new(item.reference.LibID, item.reference.Major, item.reference.Minor, item.reference.LCID!.Value, item.reference.Path))).ToList(), true);
             }
+            cancellationToken.ThrowIfCancellationRequested();
             RemoveStaleGeneratedFiles(outputDir);
             var manifestLibraries = new List<Dictionary<string, object?>>();
             var generatedFiles = new List<string>();
@@ -147,6 +163,7 @@ public sealed class TypeLibImporterService
                 logs.AddRange(references.Where(reference => reference.SourceUnavailable).Select(reference => $"source unavailable for {reference.Name}: {reference.SourceError}"));
                 logs.Add($"reference inventory captured in project priority order; owned Excel PID {snapshotPid} cleanup confirmed");
                 logs.Add("inspected and opened workbook copy SHA256 " + inputSHA256);
+                logs.Add("supervised capture owned cleanup confirmed; forced=" + capture!.ForcedCleanup);
             }
             var manifest = new Dictionary<string, object?>
             {
@@ -182,10 +199,11 @@ public sealed class TypeLibImporterService
         catch (Exception ex)
         {
             return BridgeResponse.Failed(request, new BridgeError(
-                Code: "type_db_import_failed",
+                Code: ex is ReferenceCaptureException captureError ? captureError.Code : "type_db_import_failed",
                 Message: ex.Message,
                 Phase: "type-db-import",
-                Source: "xlflow-excel-bridge"));
+                Source: "xlflow-excel-bridge",
+                Details: ex is ReferenceCaptureException detail ? new Dictionary<string, object?> { ["cleanup_confirmed"] = detail.CleanupConfirmed, ["owned_process"] = detail.Owner, ["worker_pid"] = detail.WorkerPid } : null));
         }
     }
 
