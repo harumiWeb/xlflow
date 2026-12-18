@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 using Xlflow.ExcelBridge.Services;
@@ -13,7 +14,7 @@ public sealed class ReferenceWorkbookInputTests
     [InlineData(".xlam")]
     public void UnsupportedFormatsAreRejectedWithoutOpeningExcel(string extension)
     {
-        var source = System.IO.Path.GetTempFileName() + extension;
+        var source = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid() + extension);
         try { File.WriteAllBytes(source, [0xD0, 0xCF, 0x11, 0xE0]); Assert.Throws<InvalidOperationException>(() => ReferenceWorkbookInput.Prepare(source)); }
         finally { File.Delete(source); }
     }
@@ -66,6 +67,25 @@ public sealed class ReferenceWorkbookInputTests
     }
 
     [Fact]
+    public void PreflightCleanupPreservesRejectionAndResidualPath()
+    {
+        var source = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid() + ".xlsx");
+        string? residual = null;
+        try
+        {
+            File.WriteAllText(source, "invalid package");
+            var primary = Assert.Throws<InvalidDataException>(() => ReferenceWorkbookInput.Prepare(source));
+            var failure = Assert.Throws<InvalidOperationException>(() => ReferenceWorkbookInput.Prepare(source,
+                directory => { residual = directory; throw new IOException("controlled delete failure"); }));
+            Assert.Contains(primary.Message, failure.Message);
+            Assert.Contains(residual!, failure.Message);
+            Assert.Contains("controlled delete failure", failure.Message);
+            Assert.IsType<InvalidDataException>(failure.InnerException);
+        }
+        finally { File.Delete(source); if (residual is not null) { Directory.Delete(residual, true); } }
+    }
+
+    [Fact]
     public void WorkerIndependentlyInspectsAndLocksParentOwnedCopy()
     {
         var source = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid() + ".xlsx");
@@ -85,6 +105,37 @@ public sealed class ReferenceWorkbookInputTests
             Assert.Throws<InvalidDataException>(() => ReferenceWorkbookInput.InspectPrepared(source));
         }
         finally { File.Delete(source); }
+    }
+
+    [Fact]
+    public void WorkerLockDoesNotDependOnAParentPrepareHandle()
+    {
+        var source = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid() + ".xlsx");
+        try
+        {
+            File.WriteAllBytes(source, Package(""));
+            using (var inspected = ReferenceWorkbookInput.InspectPrepared(source))
+            {
+                Assert.Equal(0, inspected.Position);
+                if (OperatingSystem.IsWindows()) { Assert.Throws<IOException>(() => File.Open(source, FileMode.Open, FileAccess.Write).Dispose()); }
+            }
+            using var writable = File.Open(source, FileMode.Open, FileAccess.Write);
+        }
+        finally { File.Delete(source); }
+    }
+
+    [Fact]
+    public void AmbiguousEndRecordsAreRejectedBeforeDirectorySelection()
+    {
+        var original = Package("");
+        var bytes = new byte[original.Length + 22];
+        original.CopyTo(bytes, 0);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(original.Length - 2), 22);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(original.Length), 0x06054b50);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(original.Length + 16), (uint)original.Length);
+        using var stream = new MemoryStream(bytes);
+        var failure = Assert.Throws<InvalidDataException>(() => ReferenceWorkbookInput.Validate(stream));
+        Assert.Contains("Ambiguous ZIP end records", failure.Message);
     }
 
     [Fact]

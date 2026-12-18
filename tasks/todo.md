@@ -1536,6 +1536,13 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## External review attempt 2
+
+- [x] Preserve producer/consumer Linux CI and full-base review evidence; reproduce the stdin transport failure without COM.
+- [x] Fix ordinary validated capture/reader findings with controlled fail-before/pass-after regressions; retain publication transaction and cleanup coordination as unresolved design boundaries for owner review.
+- [x] Verify Windows/Linux affected regressions and documentation/format checks.
+- [ ] Confirm exact-head CI, independent/external correction review and the remaining publication design boundaries before acceptance.
+
 ## PR1037 protocol classification correction
 
 - [x] Verify independent P3 evidence against decode/framing paths and preserve empty-EOF worker-crash classification.

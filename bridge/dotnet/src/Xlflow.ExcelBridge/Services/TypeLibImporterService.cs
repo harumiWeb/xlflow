@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -138,8 +137,6 @@ public sealed class TypeLibImporterService
                     ["lcid"] = registration.LCID,
                     ["source"] = registration.Path is null ? "registry" : "project-reference",
                     ["source_path"] = registration.Path,
-                    ["source_sha256"] = registration.Path is not null && File.Exists(registration.Path) ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(registration.Path))).ToLowerInvariant() : null,
-                    ["source_version"] = registration.Path is not null && File.Exists(registration.Path) ? FileVersionInfo.GetVersionInfo(registration.Path).FileVersion : null,
                     ["output"] = outputName,
                     ["namespace_coverage"] = new Dictionary<string, object?>
                     {

@@ -186,7 +186,9 @@ broken or unavailable sources, unsupported descriptors and any failed traversal
 disable that reference's coverage, and therefore unqualified absence proofs.
 Type coverage stays false. The bounded support table does not certify every
 Office build: successful traversal of the actual source and all its closure
-is still required, and file versions/source hashes are recorded when available.
+is still required. `source_path` is only a locator: source hashes and file
+versions are omitted because reading a path after COM loading cannot bind those
+bytes to the loaded TypeLib. The output digest identifies the generated JSON.
 
 Hidden is browser visibility, whereas restricted is macro accessibility; see
 [TYPEFLAGS](https://learn.microsoft.com/en-us/windows/win32/api/oaidl/ne-oaidl-typeflags)
@@ -200,7 +202,7 @@ excluded from positive exports. Unexported inherited/app-object declarations
 remain guarded rather than being guessed as positives. Imported type visibility
 and alias semantics do not receive exhaustive type coverage.
 
-The reader compares the manifest bytes before and after reading all selected
+`LoadForProject` compares the manifest bytes before and after reading all selected
 outputs. If the manifest changes or becomes unreadable, it discards every
 generated declaration from that attempt and returns portable fallback with an
 incomplete-resolution warning. Stable legacy outputs without digests remain
@@ -232,6 +234,11 @@ and artifact completeness. If the observation is missing, that load retains
 manual-file positives but stays incomplete with the missing-manifest warning,
 even if a publisher creates the manifest before loading finishes. A subsequent
 load can consume the newly published generation.
+Both manifest-driven readers verify supplied output digests against the same
+bytes passed to their decoder. Legacy outputs without digests remain usable for
+positives. Runtime loading does not perform the project reader's second manifest
+observation. Manifest-free runtime fallback excludes `reference-inventory.json`
+as well as unpublished generation outputs; manual JSON declarations remain usable.
 
 These guarantees apply to the cooperating producer protocol. A third-party or
 older producer that bypasses it, overwrites stable names, and supplies no digest
@@ -337,7 +344,15 @@ injection, parent spoofing or installed executable replacement.
 
 Capture requires the matching `xlflow-excel-bridge.exe` apphost. The release
 build script publishes a self-contained single-file executable, and normal Go
-bridge selection prefers sibling/repository `.exe` candidates before `.dll`.
+bridge selection uses the first existing candidate in list order: repository
+`artifacts/publish/win-x64` apphost then DLL, repository `bin/Release/net8.0/win-x64`
+apphost then DLL, repository `bin/Release/net8.0` apphost then DLL, repository
+`bin/Debug/net8.0` apphost then DLL, then sibling apphost, extensionless binary
+and DLL (including the resolved executable's sibling candidates). A repository
+DLL can therefore precede a sibling apphost. Capture through `dotnet` fails with
+`type_db_capture_worker_failed` before Excel starts. Publish the matching bridge
+apphost to `bridge/dotnet/artifacts/publish/win-x64/xlflow-excel-bridge.exe` to use
+capture from that checkout; apphost availability is not inferred from a DLL build.
 If only `dotnet xlflow-excel-bridge.dll` is available, capture explicitly fails
 with `type_db_capture_worker_failed` before Excel starts; registry import remains
 supported. The generic dotnet image cannot prove which bridge assembly owns it.

@@ -60,6 +60,14 @@ if (args[0] == "null-result") { Console.WriteLine("null"); return 24; }
 if (args[0] == "truncated-result") { Console.Write("{"); return 24; }
 if (args[0] == "wrong-result")
 { ReferenceCaptureProtocol.Write(Console.Out, new ReferenceCaptureMessage("result", "bad-result", References: [])); return 0; }
+if (args[0] == "missing-list")
+{ ReferenceCaptureProtocol.Write(Console.Out, new ReferenceCaptureMessage("result", nonce)); return 0; }
+if (args[0] == "null-entry")
+{ Console.WriteLine("{\"Kind\":\"result\",\"Nonce\":\"" + nonce + "\",\"References\":[null]}"); return 0; }
+if (args[0] == "missing-source")
+{ Console.WriteLine("{\"Kind\":\"result\",\"Nonce\":\"" + nonce + "\",\"References\":[{\"Reference\":{\"Name\":\"Test\",\"LibID\":\"test\"}}]}"); return 0; }
+if (args[0] == "worker-error")
+{ ReferenceCaptureProtocol.Write(Console.Out, new ReferenceCaptureMessage("error", nonce, Error: "controlled worker error")); return 27; }
 ReferenceCaptureProtocol.Write(Console.Out, new ReferenceCaptureMessage("result", nonce, References: []));
 if (args[0] == "result-hang") { Thread.Sleep(Timeout.Infinite); }
 return 0;

@@ -31,6 +31,8 @@ public sealed class TypeDbImportCommand : ICommandHandler
             ReferenceWorkbook: BridgePayload.GetString(request.Payload, "ReferenceWorkbook") ?? "");
         if (_referenceCapture && string.IsNullOrWhiteSpace(args.ReferenceWorkbook))
         { return BridgeResponse.Failed(request, BridgeError.Create("type_db_args_invalid", "ReferenceWorkbook is required for capture", "type-db-import")); }
+        if (!_referenceCapture && !string.IsNullOrWhiteSpace(args.ReferenceWorkbook))
+        { return BridgeResponse.Failed(request, BridgeError.Create("type_db_args_invalid", "ReferenceWorkbook requires type-db-reference-capture", "type-db-import")); }
         return _service.Execute(request, args, cancellationToken);
     }
 }

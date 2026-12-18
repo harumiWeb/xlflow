@@ -275,7 +275,7 @@ func splitLongFlag(arg string) (string, string, bool) {
 
 func isPathFlag(name string) bool {
 	switch name {
-	case "--input", "--out", "--output-dir", "--path", "--save-as", "--src", "--template", "--vba-before", "--vba-after":
+	case "--input", "--out", "--output-dir", "--path", "--reference-workbook", "--save-as", "--src", "--template", "--vba-before", "--vba-after":
 		return true
 	default:
 		return false
@@ -287,7 +287,7 @@ func flagTakesValue(name string) bool {
 	case "--address", "--agent", "--arg", "--backup", "--bridge", "--cell", "--clear",
 		"--columns", "--events", "--filedialog", "--fill", "--filter", "--format", "--from",
 		"--formula", "--id", "--initializer", "--input", "--inputbox", "--line-numbers", "--macro",
-		"--module", "--msgbox", "--name", "--out", "--output-dir", "--range", "--rows",
+		"--module", "--msgbox", "--name", "--out", "--output-dir", "--range", "--reference-workbook", "--rows",
 		"--path", "--save-as", "--sheet", "--src", "--tag", "--target", "--template", "--text", "--timeout", "--to", "--value",
 		"--vba-after", "--vba-before":
 		return true

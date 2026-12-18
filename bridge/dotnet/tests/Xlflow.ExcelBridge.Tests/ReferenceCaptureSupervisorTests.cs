@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO.Pipes;
 using Xlflow.ExcelBridge.Contract;
 using Xlflow.ExcelBridge.Services;
 using Xlflow.ExcelBridge.Workers;
@@ -10,6 +11,29 @@ public sealed class ReferenceCaptureSupervisorTests
 {
     private readonly ITestOutputHelper _output;
     public ReferenceCaptureSupervisorTests(ITestOutputHelper output) { _output = output; }
+    [Fact]
+    public void AnonymousPipeTransportSupportsExplicitAbortBeforeWriterDisposal()
+    {
+        using var pipe = new AnonymousPipeServerStream(PipeDirection.Out);
+        var handle = ReferenceCaptureSupervisor.InputHandle(pipe);
+        Assert.Same(pipe.SafePipeHandle, handle);
+        handle.Dispose();
+        Assert.True(handle.IsClosed);
+    }
+
+    [Fact]
+    public void FileTransportSupportsExplicitAbortAndOtherStreamsAreRejected()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "xlflow-pipe-control-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var file = File.Create(path);
+            Assert.Same(file.SafeFileHandle, ReferenceCaptureSupervisor.InputHandle(file));
+            using var memory = new MemoryStream();
+            Assert.Throws<InvalidOperationException>(() => ReferenceCaptureSupervisor.InputHandle(memory));
+        }
+        finally { File.Delete(path); }
+    }
     [Theory]
     [InlineData("pre-owner-hang", "type_db_capture_timeout")]
     [InlineData("ack-hang", "type_db_capture_timeout")]
@@ -29,6 +53,10 @@ public sealed class ReferenceCaptureSupervisorTests
     [InlineData("wrong-image", "type_db_capture_protocol_invalid")]
     [InlineData("wrong-nonce", "type_db_capture_protocol_invalid")]
     [InlineData("wrong-result", "type_db_capture_protocol_invalid")]
+    [InlineData("missing-list", "type_db_capture_protocol_invalid")]
+    [InlineData("null-entry", "type_db_capture_protocol_invalid")]
+    [InlineData("missing-source", "type_db_capture_protocol_invalid")]
+    [InlineData("worker-error", "type_db_capture_worker_failed")]
     public void FailureRetiresOnlyParentCreatedProcessesAndPreservesPublication(string mode, string code)
     {
         using var other = CaptureOwnedProcess.Start(Fixture("owned"));
@@ -79,6 +107,38 @@ public sealed class ReferenceCaptureSupervisorTests
         Assert.Equal("type_db_capture_canceled", failure.Code);
         Assert.True(failure.CleanupConfirmed);
         AssertExited(failure.Owner!.Pid);
+    }
+
+    [Fact]
+    public void CancellationDuringFinalCleanupCannotProduceSuccessfulCapture()
+    {
+        using var cancel = new CancellationTokenSource();
+        var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(10),
+            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("success"),
+            cancellationToken: cancel.Token, cleanupCompleted: cancel.Cancel));
+        Assert.Equal("type_db_capture_canceled", failure.Code);
+        Assert.True(failure.CleanupConfirmed);
+        AssertExited(failure.Owner!.Pid);
+    }
+
+    [Fact]
+    public void StartupCleanupFailurePreservesRecoveryDiagnosticAndKnownOwner()
+    {
+        var identity = new CaptureProcessIdentity(1234, 5678, "controlled-startup-image");
+        var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(10),
+            () => throw new ReferenceCaptureException("type_db_capture_cleanup_failed", "controlled startup cleanup failure", owner: identity),
+            _ => throw new InvalidOperationException("must not launch")));
+        Assert.False(failure.CleanupConfirmed);
+        Assert.Equal(identity, failure.Owner);
+        Assert.Contains("controlled startup cleanup failure", failure.Message);
+        Assert.Contains("no metadata was published", failure.Message);
+    }
+
+    [Fact]
+    public void RegisteredLauncherAllowsExeInDirectoryName()
+    {
+        if (OperatingSystem.IsWindows())
+        { Assert.Equal(@"C:\Office.exe\Bin\EXCEL.EXE", ReferenceCaptureLaunch.RegisteredExecutable(@"C:\Office.exe\Bin\EXCEL.EXE /automation")); }
     }
 
     [Theory]

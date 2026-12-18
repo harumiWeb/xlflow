@@ -9,6 +9,16 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class BridgeHostTests
 {
     [Fact]
+    public void LegacyRegistryCommandRejectsWorkbookSelectorWithoutCallingCapture()
+    {
+        var called = false;
+        var service = new TypeLibImporterService((_, _) => { called = true; throw new InvalidOperationException("capture must not start"); });
+        var handler = new TypeDbImportCommand(service);
+        var response = handler.Handle(new BridgeRequest { Command = "type-db-import", Payload = JsonSerializer.SerializeToElement(new { OutputDir = "unused", ReferenceWorkbook = "fixture.xlsx" }) }, CancellationToken.None);
+        Assert.Equal("type_db_args_invalid", response.Error?.Code);
+        Assert.False(called);
+    }
+    [Fact]
     public void PublishedSuccessSurvivesCleanupFailureAndReportsMarker()
     {
         if (!OperatingSystem.IsWindows())

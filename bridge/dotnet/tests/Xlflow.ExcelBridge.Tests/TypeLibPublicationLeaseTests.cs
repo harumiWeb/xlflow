@@ -6,6 +6,17 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class TypeLibPublicationLeaseTests
 {
     [Fact]
+    public void PreCanceledLeaseDoesNotEnterTheWaitLoop()
+    {
+        using var cancel = new CancellationTokenSource();
+        cancel.Cancel();
+        var waited = false;
+        Assert.Throws<OperationCanceledException>(() => TypeLibPublicationLease.Acquire(
+            Path.Combine(Path.GetTempPath(), "xlflow-publication-" + Guid.NewGuid().ToString("N")), () => waited = true, cancel.Token));
+        Assert.False(waited);
+    }
+
+    [Fact]
     public void CanonicalDirectoryKeysMatchCaseAndDotAliases()
     {
         var dir = Path.Combine(Path.GetTempPath(), "xlflow-publication", "catalog");
@@ -49,8 +60,7 @@ public sealed class TypeLibPublicationLeaseTests
         {
             try
             {
-                ready.Set();
-                Assert.Throws<OperationCanceledException>(() => TypeLibPublicationLease.Acquire(dir, cancellation.Token));
+                Assert.Throws<OperationCanceledException>(() => TypeLibPublicationLease.Acquire(dir, ready.Set, cancellation.Token));
             }
             catch (Exception ex)
             {
@@ -159,27 +169,27 @@ public sealed class TypeLibPublicationLeaseTests
                 firstWritten.Set();
             }
         });
-        first.Start();
         try
         {
-            Assert.True(firstWritten.Wait(TimeSpan.FromSeconds(10)));
-            Assert.Null(firstFailure);
-            // A second publisher cannot enter stale cleanup while output1 is
-            // written but manifest1 is pending. A canceled contender proves it
-            // cannot change that stage, without timing an attempted file write.
-            OnThread(() =>
+            first.Start();
+            try
             {
-                using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
-                Assert.Throws<OperationCanceledException>(() => TypeLibPublicationLease.Acquire(dir, cancel.Token));
-            });
-        }
-        finally
-        {
-            finishFirst.Set();
-            Assert.True(first.Join(TimeSpan.FromSeconds(10)));
-        }
-        try
-        {
+                Assert.True(firstWritten.Wait(TimeSpan.FromSeconds(10)));
+                Assert.Null(firstFailure);
+                // A second publisher cannot enter stale cleanup while output1 is
+                // written but manifest1 is pending. A canceled contender proves it
+                // cannot change that stage, without timing an attempted file write.
+                OnThread(() =>
+                {
+                    using var cancel = new CancellationTokenSource();
+                    Assert.Throws<OperationCanceledException>(() => TypeLibPublicationLease.Acquire(dir, cancel.Cancel, cancel.Token));
+                });
+            }
+            finally
+            {
+                finishFirst.Set();
+                Assert.True(first.Join(TimeSpan.FromSeconds(10)));
+            }
             Assert.Null(firstFailure);
             File.WriteAllText(Path.Combine(dir, "keep.txt"), "unrelated");
             using (var lease = TypeLibPublicationLease.Acquire(dir, CancellationToken.None))

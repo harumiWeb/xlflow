@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Support Linux capture-fixture stdin pipes without losing bounded cleanup, reject malformed results and cancellation during final cleanup, and keep legacy registry imports separate from workbook capture. Verify runtime output digests, preserve canonical types and reference-priority winners, translate WSL capture paths, and exclude inventory sidecars from manual metadata fallback.
+
 - Require a matching capture-capable ExcelBridge apphost and verify worker/Excel ancestry before workbook capture. Bound ZIP inspection before entry allocation, validate relationship parts regardless of content type, preserve primary capture errors and pipe cleanup, reject late cancellation/deadlines, and keep restricted-parent values as guards without positive exports.
 
 - Supervise optional workbook reference capture with a dedicated child, a parent-created Excel process handle, ownership handshake, a 60-second operation limit and confirmed cleanup before metadata publication. Timeouts, cancellation and invalid worker identities preserve the old generation and never target other Excel processes.

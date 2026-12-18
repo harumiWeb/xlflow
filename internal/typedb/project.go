@@ -365,16 +365,25 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
 		}
 	}
 	for _, name := range db.TypeNames() {
-		typ, _ := db.ResolveType(name)
+		typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
 		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
 		put(r.types, typ.Name, resolution)
 		if !strings.Contains(typ.Name, ".") {
 			put(r.types, library+"."+typ.Name, resolution)
 		}
+	}
+	// Canonical declarations win over aliases within a reference. Existing
+	// entries from an earlier reference keep their priority in both passes.
+	for _, name := range db.TypeNames() {
+		typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
+		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
 		_, short, _ := strings.Cut(typ.Name, ".")
 		put(r.types, short, resolution)
 		for _, alias := range typ.Aliases {
 			put(r.types, alias, resolution)
+			if !strings.Contains(alias, ".") {
+				put(r.types, library+"."+alias, resolution)
+			}
 		}
 		if typ.GlobalNamespace {
 			for _, member := range db.Members(typ.Name) {

@@ -31,7 +31,7 @@ func (db *DB) library(name string, declaredGlobals bool) *DB {
 		}
 	}
 	for _, key := range db.TypeNames() {
-		typ, _ := db.ResolveType(key)
+		typ := db.Types[fold(key)]
 		if strings.EqualFold(typ.Library, name) {
 			data.Types = append(data.Types, typ)
 		}
@@ -52,6 +52,11 @@ func (db *DB) library(name string, declaredGlobals bool) *DB {
 		}
 	}
 	out.MergeData(data)
+	// In this one-library projection canonical spellings outrank aliases,
+	// regardless of the declaration names' sorted enumeration order.
+	for key, typ := range out.Types {
+		out.Aliases[key] = typ.Name
+	}
 	return out
 }
 
@@ -76,7 +81,7 @@ func (db *DB) Merge(other *DB) {
 		db.ConstantCandidates[key] = kept
 	}
 	for _, key := range other.TypeNames() {
-		typ, _ := other.ResolveType(key)
+		typ := other.Types[fold(key)]
 		data.Types = append(data.Types, typ)
 	}
 	for key, typ := range other.GlobalValues {
@@ -86,4 +91,12 @@ func (db *DB) Merge(other *DB) {
 		data.ProgIDs[other.ProgIDNames[key]] = typ
 	}
 	db.MergeData(data)
+	// Enumeration order must not select different short-name winners when a
+	// previously combined DB is overlaid again.
+	for key, canonical := range other.Aliases {
+		db.Aliases[key] = canonical
+	}
+	for key, constant := range other.Constants {
+		db.Constants[key] = constant
+	}
 }
