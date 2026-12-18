@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using System.Text.Json;
 using Xlflow.ExcelBridge.Services;
 
@@ -13,30 +12,54 @@ internal static class ReferenceCaptureSupervisor
 {
     internal static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "DisposeInput in finally owns disposal and preserves the primary capture error when deleting the inspected copy fails.")]
     internal static ReferenceCaptureResult Capture(string path, CancellationToken cancellationToken, out string hash)
     {
-        using var input = ReferenceWorkbookInput.Prepare(ExcelBridgeSupport.NormalizePath(path));
-        hash = input.SHA256;
-        using var cancelled = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        ConsoleCancelEventHandler handler = (_, args) => { args.Cancel = true; cancelled.Cancel(); };
-        Console.CancelKeyPress += handler;
+        var input = ReferenceWorkbookInput.Prepare(ExcelBridgeSupport.NormalizePath(path));
+        ReferenceCaptureException? captureFailure = null;
         try
         {
-            return Run(input.Path, Timeout, () => CaptureOwnedProcess.Start(ReferenceCaptureLaunch.Excel()), CreateWorker, cancellationToken: cancelled.Token);
+            hash = input.SHA256;
+            using var cancelled = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            ConsoleCancelEventHandler handler = (_, args) => { args.Cancel = true; cancelled.Cancel(); };
+            Console.CancelKeyPress += handler;
+            try
+            {
+                CaptureWorkerAuthority.RequireAppHost(Environment.ProcessPath);
+                return Run(input.Path, Timeout, () => CaptureOwnedProcess.Start(ReferenceCaptureLaunch.Excel()), CreateWorker, cancellationToken: cancelled.Token);
+            }
+            finally { Console.CancelKeyPress -= handler; }
         }
-        catch (ReferenceCaptureException failure) when (!failure.CleanupConfirmed)
+        catch (ReferenceCaptureException failure)
         {
-            input.RetainForRecovery();
-            throw new ReferenceCaptureException(failure.Code, failure.Message + "; inspected copy retained for recovery: " + input.Path, false, failure.Owner, failure.WorkerPid);
+            captureFailure = failure;
+            if (!failure.CleanupConfirmed)
+            {
+                input.RetainForRecovery();
+                throw new ReferenceCaptureException(failure.Code, failure.Message + "; inspected copy retained for recovery: " + input.Path, false, failure.Owner, failure.WorkerPid);
+            }
+            throw;
         }
-        finally { Console.CancelKeyPress -= handler; }
+        finally { DisposeInput(input, captureFailure); }
+    }
+
+    internal static void DisposeInput(ReferenceWorkbookInput input, ReferenceCaptureException? failure)
+    {
+        try { input.Dispose(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new ReferenceCaptureException(failure?.Code ?? "type_db_capture_cleanup_failed",
+                (failure?.Message ?? "Capture copy cleanup failed") + "; inspected copy remains at " + input.Path + ": " + ex.Message,
+                failure?.CleanupConfirmed ?? true, failure?.Owner, failure?.WorkerPid);
+        }
     }
 
     // Starts and owns Excel itself, before the capture worker exists. A child
     // notification is checked against that handle's identity, never adopted.
     internal static ReferenceCaptureResult Run(string path, TimeSpan timeout,
         Func<CaptureOwnedProcess> startOwner, Func<ReferenceCaptureRequest, ProcessStartInfo> workerInfo,
-        Action<CaptureProcessIdentity>? ownerStarted = null, CancellationToken cancellationToken = default)
+        Action<CaptureProcessIdentity>? ownerStarted = null, Action? ownerWaitCompleted = null,
+        Action<Process>? workerStarted = null, Func<TimeSpan>? elapsed = null, CancellationToken cancellationToken = default)
     {
         var watch = Stopwatch.StartNew();
         CaptureOwnedProcess? owner = null;
@@ -46,6 +69,11 @@ internal static class ReferenceCaptureSupervisor
         var ownerClean = true;
         var workerClean = true;
         var forced = false;
+        using var ioCancellation = new CancellationTokenSource();
+        StreamReader? stdout = null;
+        StreamWriter? stdin = null;
+        Microsoft.Win32.SafeHandles.SafeFileHandle? inputHandle = null;
+        var ioTasks = new List<Task>();
         try
         {
             Check();
@@ -54,7 +82,13 @@ internal static class ReferenceCaptureSupervisor
             Check();
             var request = new ReferenceCaptureRequest(Guid.NewGuid().ToString("N"), path, owner.Identity);
             worker = CaptureOwnedProcess.Start(workerInfo(request));
-            worker.Process.StandardInput.AutoFlush = true;
+            workerStarted?.Invoke(worker.Process);
+            stdin = worker.Process.StandardInput;
+            stdout = worker.Process.StandardOutput;
+            // Obtain the handle while the stream is empty. Asking FileStream
+            // for it later can itself flush buffered bytes into a stalled pipe.
+            inputHandle = (stdin.BaseStream as FileStream)?.SafeFileHandle ?? throw new InvalidOperationException("Unsupported capture stdin pipe transport");
+            stdin.AutoFlush = true;
             Write(ReferenceCaptureProtocol.Encode(request));
             var claim = Read();
             if (claim.Kind != "owner" || claim.Nonce != request.Nonce || !owner.Matches(claim.Owner) || owner.Exited)
@@ -74,6 +108,8 @@ internal static class ReferenceCaptureSupervisor
             if (!owner.Wait(1500)) { forced = true; ownerClean = owner.StopAndConfirm(); }
             else { ownerClean = true; }
             if (!ownerClean) { throw new ReferenceCaptureException("type_db_capture_cleanup_failed", "Owned Excel exit could not be confirmed"); }
+            ownerWaitCompleted?.Invoke();
+            Check();
             var references = response.References.Select(entry => entry.Reference with { Path = entry.SourcePath }).ToArray();
             if (references.Any(reference => reference.Name is null || reference.LibID is null || reference.Path is null))
             { throw new InvalidDataException("Capture result contains incomplete reference fields"); }
@@ -88,7 +124,8 @@ internal static class ReferenceCaptureSupervisor
             }
             string? ReadText()
             {
-                var pending = ReferenceCaptureProtocol.ReadLine(worker.Process.StandardOutput);
+                var pending = ReferenceCaptureProtocol.ReadLine(stdout, ioCancellation.Token);
+                ioTasks.Add(pending);
                 while (!pending.IsCompleted) { Check(); Thread.Sleep(20); }
                 try { return pending.GetAwaiter().GetResult(); }
                 catch (InvalidDataException ex)
@@ -96,7 +133,8 @@ internal static class ReferenceCaptureSupervisor
             }
             void Write(string line)
             {
-                var pending = worker.Process.StandardInput.WriteLineAsync(line);
+                var pending = stdin.WriteLineAsync(line.AsMemory(), ioCancellation.Token);
+                ioTasks.Add(pending);
                 while (!pending.IsCompleted) { Check(); Thread.Sleep(20); }
                 pending.GetAwaiter().GetResult();
             }
@@ -104,10 +142,19 @@ internal static class ReferenceCaptureSupervisor
         catch (Exception ex) { failure = ex; }
         finally
         {
+            ioCancellation.Cancel();
             // Terminate child first so it cannot reconnect or make more COM
             // calls while Excel is retired. Never terminate descendants/scans.
             try { workerClean = worker is null || worker.StopAndConfirm(); } catch { workerClean = false; }
             try { if (ownerClean) { ownerClean = owner is null || owner.StopAndConfirm(); } } catch { ownerClean = false; }
+            // Abort the pipe handle before disposing the writer: disposing a
+            // buffered writer alone can flush indefinitely on a blocked child.
+            try { inputHandle?.Dispose(); } catch { workerClean = false; }
+            try { stdin?.BaseStream.Dispose(); } catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
+            try { stdin?.Dispose(); } catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { }
+            try { stdout?.Dispose(); } catch { workerClean = false; }
+            foreach (var task in ioTasks)
+            { _ = task.ContinueWith(completed => _ = completed.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default); }
             worker?.Dispose(); owner?.Dispose();
         }
         if (!ownerClean || !workerClean || failure is ReferenceCaptureException { Code: "type_db_capture_cleanup_failed", CleanupConfirmed: false })
@@ -122,7 +169,7 @@ internal static class ReferenceCaptureSupervisor
         void Check()
         {
             if (cancellationToken.IsCancellationRequested) { throw new ReferenceCaptureException("type_db_capture_canceled", "Reference capture was canceled"); }
-            if (watch.Elapsed >= timeout) { throw new ReferenceCaptureException("type_db_capture_timeout", "Reference capture exceeded its time limit"); }
+            if ((elapsed?.Invoke() ?? watch.Elapsed) >= timeout) { throw new ReferenceCaptureException("type_db_capture_timeout", "Reference capture exceeded its time limit"); }
         }
     }
 
@@ -131,8 +178,6 @@ internal static class ReferenceCaptureSupervisor
         _ = request;
         var path = Environment.ProcessPath ?? throw new InvalidOperationException("Cannot resolve capture worker executable");
         var info = new ProcessStartInfo(path) { RedirectStandardInput = true, RedirectStandardOutput = true };
-        if (string.Equals(Path.GetFileNameWithoutExtension(path), "dotnet", StringComparison.OrdinalIgnoreCase))
-        { info.ArgumentList.Add(Assembly.GetExecutingAssembly().Location); }
         info.ArgumentList.Add(BridgeStartup.InternalRunFlag);
         info.ArgumentList.Add("--reference-capture-worker");
         return info;

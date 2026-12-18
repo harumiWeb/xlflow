@@ -16,16 +16,20 @@ internal static class ReferenceCaptureWorker
             var line = ReferenceCaptureProtocol.ReadLine(input).GetAwaiter().GetResult() ?? throw new InvalidDataException("Missing capture request");
             var request = ReferenceCaptureProtocol.Decode<ReferenceCaptureRequest>(line);
             nonce = request.Nonce;
+            CaptureWorkerAuthority.Validate(request.Owner);
             ValidateIdentity(request.Owner);
             ReferenceCaptureProtocol.Write(output, new ReferenceCaptureMessage("owner", nonce, request.Owner));
             if (input.ReadLine() != nonce) { throw new InvalidDataException("Capture ownership acknowledgement was not received"); }
+            using var inspected = ReferenceWorkbookInput.InspectPrepared(request.Path);
             while (excel is null)
             {
+                CaptureWorkerAuthority.Validate(request.Owner);
                 ValidateIdentity(request.Owner);
                 excel = ExcelBridgeSupport.TryGetExcelByProcessId(request.Owner.Pid);
                 if (excel is null) { Thread.Sleep(50); }
             }
             ValidateIdentity(request.Owner);
+            CaptureWorkerAuthority.Validate(request.Owner);
             if (ExcelBridgeSupport.GetExcelProcessId(excel) != request.Owner.Pid)
             { throw new InvalidOperationException("NativeOM returned another Excel instance"); }
             var attached = excel;

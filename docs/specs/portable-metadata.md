@@ -143,12 +143,25 @@ must be version 2 with guards, and evidence/digest must match before coverage is
 accepted. Unknown envelopes/contracts fail open. The flat schema remains valid
 for curated and legacy positive metadata. Manifest schema stays 1; catalog
 revision becomes 5. A pre-PR reader warns on revision 5 and marks the result
-incomplete but can still read outputs; without a manifest it also enumerates
-generation files. Its flat-schema decoder ignores the version-2 envelope, so
-that binary's protection comes from the envelope, not filename exclusion.
+incomplete. It can open and parse the output JSON, but its flat-schema decoder
+does not recover declarations nested in the version-2 envelope; generated
+positives are lost and built-in fallback remains. Without a manifest it also
+enumerates generation files. That binary's protection comes from the envelope,
+not filename exclusion. Preserve a separate revision-4 generation for rollback,
+or restore/regenerate one using a matching older CLI and bridge. An in-place
+refresh removes the previous generated files; changing a revision number does
+not convert the envelope back to the older declaration format.
 The updated loader separately excludes unpublished generations and applies
 scoped revision checks. Never rewrite the revision to bypass
 compatibility checks.
+
+Workbook capture uses the distinct bridge operation `type-db-reference-capture`.
+Older bridges reject that unsupported command before reaching registry import;
+the caller never retries capture as `type-db-import`. A successful capture must
+return `type_db.reference_capture: "supervised-v1"` and a nonempty
+`reference_inventory_path`. Registry import keeps its existing operation.
+This capability boundary is independent of catalog revision and preserves the
+existing metadata schema and reader API.
 
 Every declared type name, FUNCDESC name and VARDESC name is collected, including
 hidden/restricted entries. Raw names and the exporter's leading-underscore
@@ -280,7 +293,11 @@ collection sequentially with other oracle work.
 `xlflow type db refresh --reference-workbook C:\private\Project.xlsm --dir C:\private\typedb`
 requires an explicit destination (registry generation retains its existing
 default). Before starting COM it accepts only inspected, unencrypted xlsx/xlsm
-packages. Legacy/binary/template formats, encrypted containers, XLM macro sheets,
+packages. The 10,000-entry central-directory budget is checked with bounded
+storage before ZIP entries are materialized; ZIP64 and split archives are
+unsupported. Every `.rels` part receives relationship validation even when its
+declared content type is an otherwise opaque image or VBA project.
+Legacy/binary/template formats, encrypted containers, XLM macro sheets,
 defined names, formulas, external relationships/connections and unsupported
 active parts are rejected with a reason. This bounded capture contract does not
 change supported formats for ordinary analysis or registry import.
@@ -307,6 +324,25 @@ The parent retains Process.Start's kernel handle **before the worker exists**.
 This avoids unknown ownership if a worker stops before notification or ACK.
 Startup-file suppression follows [Microsoft's automation-switch guidance](https://learn.microsoft.com/en-gb/troubleshoot/microsoft-365-apps/excel/files-open-automatically).
 
+Before COM attachment, settings changes, Open or Quit, the worker validates live
+OS process identities and actual ancestry: its supervisor must have the same
+apphost image, be older than the owned Excel, and be the actual parent of both
+Excel and the worker. The claimed owner must match the live PID, creation time
+and image. Missing ancestry, parent exit, PID reuse, image mismatch or unrelated
+ownership fails closed. Nonce/ACK is protocol agreement, not authority. The
+worker independently validates and read-locks the same parent-owned copy before
+opening it; it creates no additional untracked copy. These checks are a local
+cooperating-process boundary, not isolation against same-privilege process
+injection, parent spoofing or installed executable replacement.
+
+Capture requires the matching `xlflow-excel-bridge.exe` apphost. The release
+build script publishes a self-contained single-file executable, and normal Go
+bridge selection prefers sibling/repository `.exe` candidates before `.dll`.
+If only `dotnet xlflow-excel-bridge.dll` is available, capture explicitly fails
+with `type_db_capture_worker_failed` before Excel starts; registry import remains
+supported. The generic dotnet image cannot prove which bridge assembly owns it.
+No automatic installation or trust changes are performed.
+
 The child reports the supplied PID/start-time/image identity over its dedicated
 pipe with a per-request nonce and must receive an ACK. The parent compares that
 claim to its already owned handle; it never adopts a claimed PID or a new process
@@ -317,6 +353,12 @@ targets. The normal result channel is bounded, and a result alone is insufficien
 the child must exit successfully and the actual parent-owned Excel must exit.
 
 The post-validation supervised operation has a fixed 60-second deadline.
+The deadline and linked cancellation are checked again after owned Excel exit,
+before a result is accepted. Parent-accessed pipe streams are explicitly closed;
+failure cleanup cancels pending I/O and aborts the pipe before disposing a writer
+so cleanup does not perform an unbounded buffered flush. A failed temporary-copy
+deletion preserves an existing capture error and process-exit confirmation and
+reports the residual path; a deletion-only failure prevents publication.
 Cooperative cancellation (including a delivered console cancellation event)
 is distinct from timeout. Failed handshake, child crash, NativeOM/Open/COM or
 cleanup stalls stop the child and the exact owned Excel; each termination is

@@ -16,11 +16,11 @@ internal static class ReferenceCaptureProtocol
     internal static T Decode<T>(string line) => JsonSerializer.Deserialize<T>(line, JSON) ?? throw new InvalidDataException("Empty capture protocol message");
     internal static void Write<T>(TextWriter output, T value) { output.WriteLine(Encode(value)); output.Flush(); }
 
-    internal static async Task<string?> ReadLine(TextReader input)
+    internal static async Task<string?> ReadLine(TextReader input, CancellationToken cancellationToken = default)
     {
         var text = new StringBuilder();
         var buffer = new char[1];
-        while (await input.ReadAsync(buffer.AsMemory()).ConfigureAwait(false) > 0)
+        while (await input.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false) > 0)
         {
             if (buffer[0] == '\n') { return text.ToString().TrimEnd('\r'); }
             if (text.Length >= 1024 * 1024) { throw new InvalidDataException("Capture protocol message exceeds limit"); }

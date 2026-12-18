@@ -540,6 +540,17 @@ func (r Runner) TypeDBImport(opts TypeDBImportOptions) (output.Envelope, int, er
 	}
 	if opts.ReferenceWorkbook != "" {
 		args["ReferenceWorkbook"] = workbookPath(r.RootDir, opts.ReferenceWorkbook)
+		// A distinct operation makes an older bridge reject capture before it
+		// can interpret the request as a destructive registry refresh.
+		env, code, err := r.run("type-db-reference-capture", args, opts.Keepalive)
+		if err == nil && code == output.ExitSuccess {
+			metadata, ok := env.TypeDB.(map[string]any)
+			inventoryPath, pathOK := metadata["reference_inventory_path"].(string)
+			if !ok || metadata["reference_capture"] != "supervised-v1" || !pathOK || strings.TrimSpace(inventoryPath) == "" {
+				return output.Failure("type-db-reference-capture", output.Error{Code: "type_db_capture_protocol_invalid", Source: "xlflow", Message: "Excel bridge did not confirm supervised reference capture; install a matching CLI and ExcelBridge"}), output.ExitEnvironment, nil
+			}
+		}
+		return env, code, err
 	}
 	return r.run("type-db-import", args, opts.Keepalive)
 }

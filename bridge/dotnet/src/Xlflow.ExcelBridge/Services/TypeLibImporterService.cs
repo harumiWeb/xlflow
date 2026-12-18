@@ -192,6 +192,8 @@ public sealed class TypeLibImporterService
                         ["catalog_revision"] = catalogRevision,
                         ["generated_files"] = generatedFiles,
                         ["libraries"] = manifestLibraries,
+                        ["reference_capture"] = capture is not null ? "supervised-v1" : null,
+                        ["reference_inventory_path"] = capture is not null ? Path.Combine(outputDir, "reference-inventory.json") : null,
                     },
                 },
             };
@@ -376,23 +378,10 @@ public sealed class TypeLibImporterService
                         });
                         continue;
                     }
-                    if (attr.typekind == TYPEKIND.TKIND_MODULE)
+                    if (attr.typekind == TYPEKIND.TKIND_MODULE && (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) == 0)
                     {
                         constants.AddRange(ImportConstants(typeInfo, attr, target.Name, ""));
-                        for (var v = 0; v < attr.cVars; v++)
-                        {
-                            typeInfo.GetVarDesc(v, out var varPtr);
-                            try
-                            {
-                                var variable = Marshal.PtrToStructure<VARDESC>(varPtr);
-                                if (variable.varkind != VARKIND.VAR_CONST && (variable.wVarFlags & VarFlagRestricted) == 0)
-                                {
-                                    typeInfo.GetDocumentation(variable.memid, out var globalName, out _, out _, out _);
-                                    globals[globalName] = TypeName(typeInfo, variable.elemdescVar.tdesc, target.Name);
-                                }
-                            }
-                            finally { typeInfo.ReleaseVarDesc(varPtr); }
-                        }
+                        foreach (var global in ImportModuleVariables(typeInfo, attr, target.Name)) { globals[global.Key] = global.Value; }
                     }
                     if ((attr.wTypeFlags & (TYPEFLAGS.TYPEFLAG_FAPPOBJECT | TYPEFLAGS.TYPEFLAG_FPREDECLID)) != 0 &&
                         (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) == 0)
@@ -643,9 +632,31 @@ public sealed class TypeLibImporterService
         return new DefaultMemberMetadata(normalized[0].Name, normalized[0].ReturnTypes[0]);
     }
 
+    internal static Dictionary<string, string> ImportModuleVariables(ITypeInfo typeInfo, TYPEATTR attr, string library)
+    {
+        var globals = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (attr.typekind != TYPEKIND.TKIND_MODULE || (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) != 0) { return globals; }
+        for (var v = 0; v < attr.cVars; v++)
+        {
+            typeInfo.GetVarDesc(v, out var varPtr);
+            try
+            {
+                var variable = Marshal.PtrToStructure<VARDESC>(varPtr);
+                if (variable.varkind != VARKIND.VAR_CONST && (variable.wVarFlags & VarFlagRestricted) == 0)
+                {
+                    typeInfo.GetDocumentation(variable.memid, out var globalName, out _, out _, out _);
+                    globals[globalName] = TypeName(typeInfo, variable.elemdescVar.tdesc, library);
+                }
+            }
+            finally { typeInfo.ReleaseVarDesc(varPtr); }
+        }
+        return globals;
+    }
+
     internal static List<Dictionary<string, object?>> ImportConstants(ITypeInfo typeInfo, TYPEATTR attr, string library, string enumName)
     {
         var constants = new List<Dictionary<string, object?>>();
+        if ((attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) != 0) { return constants; }
         for (var i = 0; i < attr.cVars; i++)
         {
             typeInfo.GetVarDesc(i, out var varDescPtr);

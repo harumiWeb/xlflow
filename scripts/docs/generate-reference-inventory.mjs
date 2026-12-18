@@ -108,6 +108,8 @@ const excludedErrorInventoryLiterals = new Set([
   "references_complete", // Configuration key.
   "predeclared_instance", // Symbol kind.
   "value_name_guards", // TypeLib metadata field, not a user-facing error.
+  "reference_capture", // Capture result metadata, not user-facing errors.
+  "reference_inventory_path",
   "analysis_outcome", // Standalone analyze JSON field and outcome value.
   "blocking_findings",
   "control_tip_text", // UserForm inspection metadata wire key, not an error.
