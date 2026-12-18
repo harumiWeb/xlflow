@@ -83,13 +83,16 @@ internal static class ReferenceCaptureSupervisor
             {
                 var line = ReadText() ?? throw new ReferenceCaptureException("type_db_capture_worker_failed", "Capture worker closed its channel without a result");
                 try { return ReferenceCaptureProtocol.Decode<ReferenceCaptureMessage>(line); }
-                catch (JsonException ex) { throw new ReferenceCaptureException("type_db_capture_protocol_invalid", ex.Message); }
+                catch (Exception ex) when (ex is JsonException or InvalidDataException)
+                { throw new ReferenceCaptureException("type_db_capture_protocol_invalid", ex.Message); }
             }
             string? ReadText()
             {
                 var pending = ReferenceCaptureProtocol.ReadLine(worker.Process.StandardOutput);
                 while (!pending.IsCompleted) { Check(); Thread.Sleep(20); }
-                return pending.GetAwaiter().GetResult();
+                try { return pending.GetAwaiter().GetResult(); }
+                catch (InvalidDataException ex)
+                { throw new ReferenceCaptureException("type_db_capture_protocol_invalid", ex.Message); }
             }
             void Write(string line)
             {

@@ -1536,6 +1536,12 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## PR1037 protocol classification correction
+
+- [x] Verify independent P3 evidence against decode/framing paths and preserve empty-EOF worker-crash classification.
+- [x] Add null/truncated/oversized protocol subprocess controls, demonstrate five classification failures before correction, then normalize only protocol decode/framing errors; 95 focused .NET cases verify cleanup/no-publication/old-generation and actual crash controls.
+- [ ] Run focused regressions, normally push the bounded correction, validate PR readback and hand off exact SHA with pending CI/review distinguished.
+
 ## Supervised reference capture
 
 - [x] Confirm the dedicated capture process/ownership handshake and timeout/cancel contract, including unknown ownership before COM and no adoption of user Excel.
