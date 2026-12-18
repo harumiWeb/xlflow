@@ -151,6 +151,12 @@ select the target Custom Editor and observe its active tab, group, visible
 Webview and native dirty acknowledgement. Record that selection at dispatch
 and the target provider callback's entry and completion; the command's return
 alone is not evidence that its intended editor was saved.
+This contract also applies to the front-half generic Save case, before the
+queued-edit case. Deliberately focus a different Designer in another group;
+the target tab being selected inside an inactive group is insufficient.
+Observe the exact target callback and its own checkpoint at completion, retaining
+the source/disk unchanged, pending-draft dirty and native-tab clean assertions.
+Automatic checkpoint completion without that callback must not satisfy the test.
 Checkpoint writes must be attributed to their actual asynchronous operation,
 not inferred from a token differing from the automatic-checkpoint token:
 native backup also writes this store using its own cancellation token. A real
