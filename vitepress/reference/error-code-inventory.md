@@ -585,7 +585,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `external_session_detached`
 - `external_sub_declaration`
 - `external_value_concatenation`
-- `external_value_references`
 - `fail_fast_with_max_failures`
 - `failed_entries`
 - `field_count`
@@ -688,7 +687,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `generic_dataflow_cfg_walks`
 - `generic_dataflow_kernel_runs`
 - `get_statement`
-- `global_namespace`
 - `global_values`
 - `gosub_statement`
 - `goto_count`
@@ -717,7 +715,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `implements_statement`
 - `implicit_intersection`
 - `implicit_member_expression`
-- `implicit_value_references`
 - `in_call_cycle`
 - `included_components`
 - `incompressible_short_over_limit_errors`
@@ -1056,7 +1053,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `post_while`
 - `pre_until`
 - `pre_while`
-- `predeclared_instance`
 - `preflight_diagnostic_allowed`
 - `prepare_compiler`
 - `prepare_snapshot`
@@ -1194,7 +1190,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `redim_declarator`
 - `redim_statement`
 - `referenced_document_declaration_ready_ms`
-- `references_complete`
 - `refers_to`
 - `relative_path`
 - `replaced_existing`
@@ -1342,7 +1337,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `source_counts`
 - `source_discovery`
 - `source_encoding_invalid`
-- `source_error`
 - `source_file`
 - `source_files`
 - `source_line_count`
@@ -1358,7 +1352,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `source_tree_busy`
 - `source_tree_busy_cancelled`
 - `source_tree_busy_timeout`
-- `source_unavailable`
 - `source_workbook`
 - `spec_parse_failed`
 - `spec_path`

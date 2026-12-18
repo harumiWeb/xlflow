@@ -166,3 +166,72 @@ func TestIssue1022CLIUnicodeTokenRanges(t *testing.T) {
 		}
 	}
 }
+
+func TestIssue1022ReviewCLIParity(t *testing.T) {
+	for _, tc := range refmetadata.ReviewCases() {
+		t.Run(tc.Name, func(t *testing.T) {
+			root, metadata := t.TempDir(), t.TempDir()
+			t.Setenv("XLFLOW_TYPE_DB_DIR", metadata)
+			cfg := config.Default()
+			cfg.Semantic = refmetadata.Write(t, metadata, true)
+			if err := config.Write(filepath.Join(root, config.FileName), cfg); err != nil {
+				t.Fatal(err)
+			}
+			for name, source := range map[string]string{"Main.bas": tc.Main, "Helper.bas": tc.Helper} {
+				if source == "" {
+					continue
+				}
+				path := filepath.Join(root, cfg.Src.Modules, name)
+				if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, command := range []string{"lint", "analyze"} {
+				var stdout bytes.Buffer
+				a := &app{cwd: root, stdout: &stdout, stderr: &bytes.Buffer{}, stdoutTerminal: func() bool { return false }, stderrTerminal: func() bool { return false }}
+				cmd := a.rootCommand()
+				cmd.SetArgs([]string{"--json", command})
+				_ = cmd.Execute() // Other diagnostics are independent of this VB029 contract.
+				var output struct {
+					Issues, Analysis []struct {
+						Code, Message, Severity string
+						Line, Column            int
+					}
+				}
+				if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
+					t.Fatalf("%s: %v: %s", command, err, stdout.String())
+				}
+				rows := output.Issues
+				if command == "analyze" {
+					rows = output.Analysis
+				}
+				seen := map[string]bool{}
+				for _, row := range rows {
+					if row.Code != "VB029" {
+						continue
+					}
+					name := strings.TrimPrefix(strings.Split(row.Message, " is not declared")[0], "Variable ")
+					if seen[name] {
+						t.Fatalf("%s duplicate %s", command, name)
+					}
+					seen[name] = true
+					lines := strings.Split(tc.Main, "\n")
+					if row.Severity != "error" || row.Line < 1 || row.Line > len(lines) || row.Column != strings.Index(lines[row.Line-1], name)+1 {
+						t.Fatalf("%s range/severity=%+v", command, row)
+					}
+				}
+				if len(seen) != len(tc.Missing) {
+					t.Fatalf("%s missing=%v want=%v output=%s", command, seen, tc.Missing, stdout.String())
+				}
+				for _, name := range tc.Missing {
+					if !seen[name] {
+						t.Errorf("%s omitted %s", command, name)
+					}
+				}
+			}
+		})
+	}
+}

@@ -45,6 +45,10 @@ lcid = 0
 		t.Fatalf("roundtrip=%+v", roundtrip.Semantic)
 	}
 	for _, replacement := range []struct{ from, to string }{
+		{"major = 4\n", ""},
+		{"minor = 2\n", ""},
+		{"major = 1\n", ""},
+		{"minor = 9\n", ""},
 		{"major = 4", "major = -1"},
 		{"lcid = 0", "lcid = -1"},
 		{"00020813-0000-0000-C000-000000000046", "invalid"},
@@ -57,5 +61,20 @@ lcid = 0
 		if _, err := Load(dir); err == nil {
 			t.Errorf("accepted invalid change %s", replacement.to)
 		}
+	}
+}
+
+func TestSemanticReferenceExplicitZeroMinorAndOptionalLCID(t *testing.T) {
+	dir := t.TempDir()
+	body := "[[semantic.references]]\nname = \"Example\"\nlibid = \"{000204EF-0000-0000-C000-000000000046}\"\nmajor = 1\nminor = 0\n"
+	if err := os.WriteFile(filepath.Join(dir, FileName), []byte(body), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Semantic.References[0].Minor != 0 || cfg.Semantic.References[0].LCID != 0 {
+		t.Fatalf("reference=%+v", cfg.Semantic.References[0])
 	}
 }

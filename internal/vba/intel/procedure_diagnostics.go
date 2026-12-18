@@ -230,6 +230,13 @@ func (a Analyzer) fastDiagnosticsContext(ctx context.Context, doc Document, cata
 				continue
 			}
 			for _, diagnostic := range cached.Diagnostics {
+				// VB029 can depend on sibling declarations, which are absent
+				// from this source/reference-only cache identity. Fast is a
+				// preview; Full must refresh these unchanged-procedure results.
+				// Do not mutate the immutable cached snapshot when withholding.
+				if diagnostic.Code == "VB029" && a.ValueSymbols != nil {
+					continue
+				}
 				if !interproceduralDiagnostic(diagnostic.Code) {
 					out = append(out, rebaseDiagnostic(diagnostic, cached.Entry.Range.Start, entry.Range.Start))
 				}

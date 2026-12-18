@@ -1,9 +1,11 @@
 package lint
 
 import (
+	"context"
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/config"
+	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 )
 
 func TestIssue1022IncompleteSourcePreservesAssignmentDetection(t *testing.T) {
@@ -22,5 +24,31 @@ End Sub
 	got := issuesByCode(issues, "VB029")
 	if len(got) != 1 || got[0].Symbol != "y" {
 		t.Fatalf("incomplete source=%+v", got)
+	}
+}
+
+func TestIssue1022ProcedureReadDoesNotDeclareWriteTarget(t *testing.T) {
+	source := "Option Explicit\nPublic Sub Example()\nOtherWork = 1\nFor OtherLoop = 1 To 2\nNext OtherLoop\nSharedValue = 1\nDebug.Print OtherValue\nEnd Sub\n"
+	main, err := procedureir.BuildSource(procedureir.BuildOptions{Path: "Main.bas"}, []byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	helper, err := procedureir.BuildSource(procedureir.BuildOptions{Path: "Helper.bas"}, []byte("Option Explicit\nPublic SharedValue As Long\nPublic Sub OtherWork()\nEnd Sub\nPublic Function OtherLoop() As Long\nEnd Function\nPublic Function OtherValue() As Long\nEnd Function\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolver := procedureir.ValueResolver{Project: procedureir.BuildProjectResolver([]procedureir.DocumentIR{main, helper}, nil, true)}
+	l := Linter{Config: config.Default(), ValueResolver: resolver}
+	issues, err := l.UndeclaredVariablesFromIRContext(context.Background(), "Main.bas", source, main)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := issuesByCode(issues, "VB029")
+	if len(got) != 2 || got[0].Symbol != "OtherWork" || got[1].Symbol != "OtherLoop" {
+		t.Fatalf("write diagnostics=%+v", got)
+	}
+	ref := procedureir.SymbolReference{Name: "OtherValue", Module: "Main", Caller: procedureir.ProcedureRef{QualifiedName: "Main.Example"}}
+	if got := resolver.ResolveSymbol(ref).Status; got != procedureir.ResolutionMatched {
+		t.Fatalf("implicit function read=%s", got)
 	}
 }

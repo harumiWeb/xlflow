@@ -10,6 +10,7 @@ import (
 
 	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/testsupport/refmetadata"
+	"github.com/harumiWeb/xlflow/internal/vba/intel"
 	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 )
@@ -127,5 +128,76 @@ End Sub
 	}
 	if caller, err := s.docs.getOrRead(string(mainURI)); err != nil || caller.Version != 1 || caller.Source != mainSource {
 		t.Fatalf("caller must remain unedited: version=%d err=%v", caller.Version, err)
+	}
+}
+
+func TestIssue1022ReviewActualLSPParity(t *testing.T) {
+	for _, tc := range refmetadata.ReviewCases() {
+		t.Run(tc.Name, func(t *testing.T) {
+			root, metadata := t.TempDir(), t.TempDir()
+			cfg := config.Default()
+			cfg.Semantic = refmetadata.Write(t, metadata, true)
+			for name, source := range map[string]string{"Main.bas": tc.Main, "Helper.bas": tc.Helper} {
+				if source == "" {
+					continue
+				}
+				path := filepath.Join(root, cfg.Src.Modules, name)
+				if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			s, cleanup, err := New(Options{RootDir: root, Config: cfg, TypeDBDir: metadata})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cleanup()
+			if err := s.analysis.waitReady(); err != nil {
+				t.Fatal(err)
+			}
+			s.diagnosticsDebounce, s.diagnosticsFullIdleDelay = 0, 0
+			f := &referenceEditFixture{s: s, uri: protocol.DocumentUri(pathToFileURI(filepath.Join(root, cfg.Src.Modules, "Main.bas"))), results: make(chan referencePublication, 16), want: len(tc.Missing)}
+			original := s.projectDiagnosticsRequest
+			s.projectDiagnosticsRequest = func(ctx context.Context, request intel.DiagnosticRequest, project intel.ProjectAnalysisSnapshot) intel.DiagnosticResult {
+				result := original(ctx, request, project)
+				f.fullVersion.Store(request.Document.Version)
+				return result
+			}
+			f.ctx = &glsp.Context{Notify: func(method string, params any) {
+				if method == string(protocol.ServerTextDocumentPublishDiagnostics) {
+					select {
+					case f.results <- referencePublication{params: params.(protocol.PublishDiagnosticsParams), fullVersion: f.fullVersion.Load()}:
+					case <-t.Context().Done():
+					}
+				}
+			}}
+			if err := s.didOpen(f.ctx, &protocol.DidOpenTextDocumentParams{TextDocument: protocol.TextDocumentItem{URI: f.uri, LanguageID: "vba", Version: 1, Text: tc.Main}}); err != nil {
+				t.Fatal(err)
+			}
+			params := f.wait(t, 1)
+			seen := map[string]bool{}
+			for _, diag := range params.Diagnostics {
+				if diag.Code == nil || diag.Code.Value != "VB029" {
+					continue
+				}
+				name := strings.TrimPrefix(strings.Split(diag.Message, " is not declared")[0], "Variable ")
+				if seen[name] {
+					t.Fatalf("duplicate %s", name)
+				}
+				seen[name] = true
+				line := strings.Split(tc.Main, "\n")[diag.Range.Start.Line]
+				start := strings.Index(line, name)
+				if start < 0 || diag.Range.Start.Character != uint32(len([]rune(line[:start]))) || diag.Range.End.Character != uint32(len([]rune(line[:start+len(name)]))) || diag.Severity == nil || *diag.Severity != protocol.DiagnosticSeverityError {
+					t.Fatalf("range/severity=%+v", diag)
+				}
+			}
+			for _, name := range tc.Missing {
+				if !seen[name] {
+					t.Errorf("omitted %s; got=%v", name, seen)
+				}
+			}
+		})
 	}
 }

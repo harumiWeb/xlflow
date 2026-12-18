@@ -8,7 +8,7 @@ import (
 func HasOptionExplicit(source string) bool {
 	for _, line := range strings.Split(strings.ReplaceAll(source, "\r\n", "\n"), "\n") {
 		code, _, _ := strings.Cut(line, "'")
-		if strings.EqualFold(strings.TrimSpace(code), "Option Explicit") {
+		if strings.EqualFold(strings.Join(strings.Fields(code), " "), "Option Explicit") {
 			return true
 		}
 	}
@@ -90,6 +90,44 @@ func (r ValueResolver) ResolveSymbol(ref SymbolReference) SymbolResolution {
 		external.Status = ResolutionIncomplete
 	}
 	return external
+}
+
+// ResolveAssignmentTarget preserves the project resolver's variable lookup.
+// A visible procedure may satisfy an expression read, but does not declare an
+// assignment/loop target. Other historical target semantics remain unchanged.
+func (r ValueResolver) ResolveAssignmentTarget(ref SymbolReference) SymbolResolution {
+	if r.Project == nil {
+		return SymbolResolution{Status: ResolutionIncomplete, Scope: ScopeUnresolved}
+	}
+	resolve := r.Project.ResolveSymbol
+	if targets, ok := r.Project.(interface {
+		ResolveAssignmentTarget(SymbolReference) SymbolResolution
+	}); ok {
+		resolve = targets.ResolveAssignmentTarget
+	}
+	result := resolve(ref)
+	if result.Status != ResolutionUnresolved {
+		return result
+	}
+	if r.External == nil {
+		return SymbolResolution{Status: ResolutionIncomplete, Scope: ScopeUnresolved}
+	}
+	result = r.External(ref)
+	if result.Status == ResolutionUnresolved {
+		result.Status = ResolutionIncomplete
+	}
+	return result
+}
+
+// ResolveAssignmentTarget includes source-declared default instances, which
+// support Set assignment, while retaining variable-only procedure filtering.
+func (r SymbolResolver) ResolveAssignmentTarget(ref SymbolReference) SymbolResolution {
+	// Keep the expression resolver's project-module visibility boundary.
+	r.valueReference = true
+	if r.defaultInstances[strings.ToLower(cleanIdentifier(ref.Name))] {
+		return SymbolResolution{Status: ResolutionMatched, Scope: ScopeProject}
+	}
+	return r.ResolveSymbol(ref)
 }
 
 // ResolveValue accepts procedure and namespace references in addition to

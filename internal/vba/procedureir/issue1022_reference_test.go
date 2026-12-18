@@ -84,6 +84,30 @@ End Function
 	}
 }
 
+func TestIssue1022ComputedTransferCollectsOnlySelector(t *testing.T) {
+	for _, transfer := range []string{"GoTo", "GoSub"} {
+		source := "Option Explicit\nPublic Sub Example()\nOn MissingSelector " + transfer + " FirstLabel, SecondLabel\nFirstLabel:\nSecondLabel:\nEnd Sub\n"
+		doc, err := BuildSource(BuildOptions{Path: "Main.bas"}, []byte(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if doc.Parse.HasError || doc.Parse.HasMissing {
+			t.Fatalf("parse=%+v", doc.Parse)
+		}
+		var reads []string
+		for _, proc := range doc.Procedures {
+			for _, a := range proc.Accesses {
+				if a.Mode == AccessRead {
+					reads = append(reads, a.Name)
+				}
+			}
+		}
+		if !reflect.DeepEqual(reads, []string{"MissingSelector"}) {
+			t.Errorf("%s reads=%v", transfer, reads)
+		}
+	}
+}
+
 func TestIssue1022LoopCloserDoesNotDuplicateUndeclaredControl(t *testing.T) {
 	doc, err := BuildSource(BuildOptions{Path: "Main.bas"}, []byte("Option Explicit\nPublic Sub Example()\nFor missingLoop = 1 To 2\nNext missingLoop\nEnd Sub\n"))
 	if err != nil {

@@ -114,6 +114,8 @@ func TestIssue1022SemanticContextsAndExactRanges(t *testing.T) {
 		want         []string
 	}{
 		{"project module qualifier", "Public Const Known As Long = 1\nPublic Sub Example()\n Debug.Print Main.Known\nEnd Sub", nil},
+		{"computed goto labels", "Public Sub Example()\nDim selector As Long\nOn selector GoTo FirstLabel, SecondLabel\nFirstLabel:\nSecondLabel:\nEnd Sub", nil},
+		{"computed gosub selector", "Public Sub Example()\nOn MissingSelector GoSub FirstLabel, SecondLabel\nFirstLabel:\nSecondLabel:\nEnd Sub", []string{"MissingSelector"}},
 		{"function property constants", "Private Enum Choice\n FirstChoice = 1\nEnd Enum\nPrivate Function Value() As Long\n Value = FirstChoice\nEnd Function\nPrivate Property Get Item() As Long\n Item = Value\nEnd Property\nPublic Sub Example()\n Dim KnownExternal As Long\n KnownExternal = Item\n Debug.Print KnownExternal, vbCrLf, xlUp, fmShowDropButtonWhenAlways\nEnd Sub", nil},
 		{"labels and named arguments", "Public Sub Consume(ByVal named As Long)\nEnd Sub\nPublic Sub Example()\nOn Error GoTo Failed\nCall Consume(named:=KnownExternal)\nFailed:\nResume Finished\nFinished:\nEnd Sub", nil},
 		{"late bound suffix", "Public Sub Example()\nDim obj As Object\nDebug.Print obj.ArbitraryLateBoundMember\nEnd Sub", nil},
@@ -150,6 +152,53 @@ func TestIssue1022SemanticContextsAndExactRanges(t *testing.T) {
 	}
 }
 
+func TestIssue1022OptionExplicitWhitespace(t *testing.T) {
+	dir := t.TempDir()
+	loaded, err := semanticrefs.Load(dir, refmetadata.Write(t, dir, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, option := range []string{"Option Explicit", "Option\tExplicit", "Option    Explicit"} {
+		t.Run(option, func(t *testing.T) {
+			a := newTestAnalyzer(t)
+			a.SourceOnly, a.DB, a.ValueSymbols = true, loaded.DB, loaded.Symbols
+			doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: option + "\nPublic Sub Example()\nDebug.Print MissingRead\nMissingWrite = 1\nFor MissingLoop = 1 To 2\nNext MissingLoop\nEnd Sub\n"}
+			if got := diagnosticsByCode(a.Diagnostics(doc), "VB029"); len(got) != 3 {
+				t.Fatalf("diagnostics=%+v", got)
+			}
+		})
+	}
+}
+
+func TestIssue1022WorkspaceProcedureLocalsStayIsolated(t *testing.T) {
+	dir := t.TempDir()
+	loaded, err := semanticrefs.Load(dir, refmetadata.Write(t, dir, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newTestAnalyzer(t)
+	a.SourceOnly, a.DB, a.ValueSymbols = true, loaded.DB, loaded.Symbols
+	main := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: "Option Explicit\nPublic Sub Example()\nDebug.Print MissingRead, SharedValue\nEnd Sub\n"}
+	helper := Document{Path: filepath.Join(a.RootDir, "Helper.bas"), ModuleKind: "standard", Source: "Option Explicit\nPublic Const SharedValue As Long = 1\nPublic Sub Example(ByVal MissingRead As Long)\nDim LocalOnly As Long\nDebug.Print MissingRead, LocalOnly\nEnd Sub\n"}
+	scoped := a.withRequestWorkspaceResolution(context.Background(), []Document{main, helper})
+	scoped.ValueResolver = scoped.valueReferenceResolver()
+	for _, tc := range []struct {
+		name string
+		want procedureir.ResolutionStatus
+	}{{"MissingRead", procedureir.ResolutionUndeclared}, {"LocalOnly", procedureir.ResolutionUndeclared}, {"SharedValue", procedureir.ResolutionMatched}} {
+		ref := procedureir.SymbolReference{Name: tc.name, Module: "Main", Caller: procedureir.ProcedureRef{QualifiedName: "Main.Example"}}
+		if got := scoped.valueReferenceResolver().ResolveSymbol(ref).Status; got != tc.want {
+			t.Errorf("%s=%s want %s", tc.name, got, tc.want)
+		}
+	}
+	if got := diagnosticsByCode(scoped.Diagnostics(main), "VB029"); len(got) != 1 || !strings.Contains(got[0].Message, "MissingRead") {
+		t.Fatalf("main=%+v", got)
+	}
+	if got := diagnosticsByCode(scoped.Diagnostics(helper), "VB029"); len(got) != 0 {
+		t.Fatalf("own locals=%+v", got)
+	}
+}
+
 func TestIssue1022ReferenceCoverageInvalidatesFastDiagnosticCache(t *testing.T) {
 	dir := t.TempDir()
 	semantic := refmetadata.Write(t, dir, true)
@@ -175,6 +224,46 @@ func TestIssue1022ReferenceCoverageInvalidatesFastDiagnosticCache(t *testing.T) 
 	second := a.DiagnosticsRequestContext(context.Background(), DiagnosticRequest{Document: doc, Mode: DiagnosticModeFast, PreviousCache: first.Cache})
 	if got := diagnosticsByCode(second.Diagnostics, "VB029"); len(got) != 0 {
 		t.Fatalf("stale namespace result reused=%+v", got)
+	}
+}
+
+func TestIssue1022FastDoesNotReplayProjectDependentVB029(t *testing.T) {
+	dir := t.TempDir()
+	loaded, err := semanticrefs.Load(dir, refmetadata.Write(t, dir, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newTestAnalyzer(t)
+	a.SourceOnly, a.DB, a.ValueSymbols = true, loaded.DB, loaded.Symbols
+	doc := Document{Path: filepath.Join(a.RootDir, "Main.bas"), ModuleKind: "standard", Source: "Option Explicit\nPublic Sub Example()\nDebug.Print MissingRead\nEnd Sub\n"}
+	main, err := procedureir.BuildSource(procedureir.BuildOptions{Path: doc.Path}, []byte(doc.Source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.ValueResolver = semanticrefs.Resolver(procedureir.BuildProjectResolver([]procedureir.DocumentIR{main}, nil, true), loaded.Symbols)
+	first := a.DiagnosticsRequestContext(context.Background(), DiagnosticRequest{Document: doc, Mode: DiagnosticModeFull})
+	if got := diagnosticsByCode(first.Diagnostics, "VB029"); len(got) != 1 {
+		t.Fatalf("before=%+v", got)
+	}
+	helper, err := procedureir.BuildSource(procedureir.BuildOptions{Path: filepath.Join(a.RootDir, "Helper.bas")}, []byte("Option Explicit\nPublic Const MissingRead As Long = 1\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.ValueResolver = semanticrefs.Resolver(procedureir.BuildProjectResolver([]procedureir.DocumentIR{main, helper}, nil, true), loaded.Symbols)
+	fast := a.DiagnosticsRequestContext(context.Background(), DiagnosticRequest{Document: doc, Mode: DiagnosticModeFast, PreviousCache: first.Cache})
+	if got := diagnosticsByCode(fast.Diagnostics, "VB029"); len(got) != 0 {
+		t.Fatalf("stale project-dependent cache replay=%+v", got)
+	}
+	full := a.DiagnosticsRequestContext(context.Background(), DiagnosticRequest{Document: doc, Mode: DiagnosticModeFull})
+	if got := diagnosticsByCode(full.Diagnostics, "VB029"); len(got) != 0 {
+		t.Fatalf("new project full=%+v", got)
+	}
+	var cached []Diagnostic
+	for _, proc := range first.Cache.Procedures {
+		cached = append(cached, proc.Diagnostics...)
+	}
+	if got := diagnosticsByCode(cached, "VB029"); len(got) != 1 {
+		t.Fatalf("immutable old cache lost its diagnostic: %+v", got)
 	}
 }
 

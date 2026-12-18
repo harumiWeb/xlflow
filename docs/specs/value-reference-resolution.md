@@ -28,12 +28,21 @@ tokens, named-argument names and control-flow labels are excluded. Syntactic
 procedure invocations retain their existing call-validation contracts.
 GoSub label operands and optional Next control-variable repetitions are
 control-flow metadata; the latter must not duplicate the loop-header finding.
+Computed `On selector GoTo/GoSub label1, label2` retains the selector's value
+reads but excludes each label operand. `Option Explicit` recognizes token
+separators including tabs and multiple spaces, as the legacy target checker does.
 
 The value resolver first applies lexical/project binding, including parameters,
 locals, return slots, module constants/enums, implicit Function/Property Get
 references, project module qualifiers and predeclared instances. External
 lookup follows only after a complete project miss. Project completeness and
 the completeness of the reference inventory are independent inputs.
+Expression procedure matches do not declare assignment or loop targets: these
+checks retain the project resolver's variable lookup. This does not add new
+readonly/property-assignment semantics. Source-declared default instances retain
+their existing `Set` assignment support and object-module visibility boundaries
+remain intact. Workspace-to-project conversion excludes
+procedure-owned parameters and locals; their own procedure IR resolves them.
 
 The external resolver distinguishes resolved, absent and incomplete results.
 Only an explicit absent result from every applicable namespace becomes the IR
@@ -54,6 +63,8 @@ receiver warning on a metadata miss.
 The optional `[semantic]` reference inventory is documented in
 `vitepress/reference/config-file.md`. Entries contain exact name, LIBID,
 major/minor version, LCID and broken-reference status. Array order is priority.
+TOML decoding requires the presence of both major and minor for every entry;
+explicit zero versions remain valid and omitted TOML LCID still defaults to 0.
 `references_complete` attests the list only, never a library's namespace
 coverage. Without configuration, existing type/member resolution is preserved
 and a nonblocking warning states that new expression coverage is incomplete.
@@ -80,6 +91,12 @@ include inventory order, version/locale, coverage and content; diagnostic
 caches include that identity. Source overlays use the current workspace
 snapshot, so unsaved sibling declaration changes invalidate their dependent
 diagnostics. Reference resolution performs no I/O or project scan per token.
+The procedure diagnostic cache does not include sibling project-binding identity.
+With reference-aware analysis, Fast therefore withholds cached VB029 from
+unchanged procedures rather than replaying an obsolete project-dependent error;
+changed procedures are still analyzed and Full replaces the preview. Withholding
+must leave the cached snapshot immutable. This addresses an observed request-API
+cache defect; it does not establish a historical editor scheduling failure.
 With explicit reference resolution, an unsaved sibling declaration change
 also republishes impacted open documents without editing those callers. This
 always-enabled VB029 refresh is independent of the VBA237 setting.
@@ -107,3 +124,12 @@ reference/metadata profile. It does not change the committed Excel-free
 fixture's unbound status: that fixture deliberately has no external inventory
 or private catalog. Do not promote a default binding using a synthetic
 exhaustive namespace or publish generated Office data to satisfy the fixture.
+
+The reference-edit benchmark waits for the target revision's Full publication.
+It captures the Full revision when each notification is enqueued because protocol
+notifications may omit Version. A later global revision must not relabel a queued
+Fast event. Earlier edit timings using a later global read are historical samples
+and do not prove the stated Full-publication latency; independent load/index and
+ready-hover measurements do not use that waiter. Corrected synthetic edit samples
+are separate observations, not a statistical no-regression comparison or an
+actual-Office-catalog performance guarantee.

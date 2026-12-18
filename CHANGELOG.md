@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Fix coverage-aware VB029 handling of Option Explicit whitespace, computed-transfer labels, procedure write targets, and workspace parameter isolation; reject omitted semantic reference versions and withhold stale project-dependent cached errors in Fast previews.
+
 - Add conservative captured-reference conversion for internal tools: unknown identities, unavailable sources and null/missing locales retain incomplete reference coverage with warnings, while known references preserve priority.
 
 - Extend shared VB029 value-reference resolution for standard-module expressions when project and applicable external namespaces prove absence; partial metadata stays nonblocking and reports incomplete coverage. Add explicit `[semantic]` project references, align analyze with lint/LSP assignment and loop checks, and replace the separate LSP receiver warning with the shared error contract.

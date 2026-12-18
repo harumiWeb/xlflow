@@ -20,12 +20,17 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 )
 
+type referencePublication struct {
+	params      protocol.PublishDiagnosticsParams
+	fullVersion int32
+}
+
 type referenceEditFixture struct {
 	s           *Server
 	ctx         *glsp.Context
 	uri         protocol.DocumentUri
 	source      string
-	results     chan protocol.PublishDiagnosticsParams
+	results     chan referencePublication
 	fullVersion atomic.Int32
 	fullRuns    atomic.Uint64
 	want        int
@@ -65,7 +70,7 @@ func newReferenceEditFixture(tb testing.TB, reads int, covered bool) *referenceE
 	}
 	s.diagnosticsDebounce = 0
 	s.diagnosticsFullIdleDelay = 0
-	f := &referenceEditFixture{s: s, uri: protocol.DocumentUri(pathToFileURI(path)), source: body.String(), results: make(chan protocol.PublishDiagnosticsParams, 128)}
+	f := &referenceEditFixture{s: s, uri: protocol.DocumentUri(pathToFileURI(path)), source: body.String(), results: make(chan referencePublication, 128)}
 	if covered {
 		f.want = reads
 	}
@@ -79,7 +84,7 @@ func newReferenceEditFixture(tb testing.TB, reads int, covered bool) *referenceE
 	f.ctx = &glsp.Context{Notify: func(method string, params any) {
 		if method == string(protocol.ServerTextDocumentPublishDiagnostics) {
 			select {
-			case f.results <- params.(protocol.PublishDiagnosticsParams):
+			case f.results <- referencePublication{params: params.(protocol.PublishDiagnosticsParams), fullVersion: f.fullVersion.Load()}:
 			case <-tb.Context().Done():
 			}
 		}
@@ -91,16 +96,17 @@ func newReferenceEditFixture(tb testing.TB, reads int, covered bool) *referenceE
 	return f
 }
 
-func (f *referenceEditFixture) wait(tb testing.TB, version int32) {
+func (f *referenceEditFixture) wait(tb testing.TB, version int32) protocol.PublishDiagnosticsParams {
 	tb.Helper()
 	deadline, cancel := context.WithTimeout(tb.Context(), time.Minute)
 	defer cancel()
 	for {
 		select {
-		case params := <-f.results:
-			// A client that has not negotiated versionSupport may receive no
-			// Version field. The production Full wrapper attests this revision.
-			if params.URI != f.uri || (params.Version != nil && int32(*params.Version) != version) || f.fullVersion.Load() != version {
+		case publication := <-f.results:
+			params := publication.params
+			// Version may be absent. Use the Full revision attested at enqueue,
+			// not a later global value that could relabel an older Fast event.
+			if params.URI != f.uri || (params.Version != nil && int32(*params.Version) != version) || publication.fullVersion != version {
 				continue
 			}
 			count := 0
@@ -112,10 +118,25 @@ func (f *referenceEditFixture) wait(tb testing.TB, version int32) {
 			if count != f.want {
 				tb.Fatalf("reference coverage=%d diagnostics=%d version=%d", f.want, count, version)
 			}
-			return
+			return params
 		case <-deadline.Done():
 			tb.Fatalf("Full reference diagnostics did not publish version %d", version)
 		}
+	}
+}
+
+func TestIssue1022ReferenceWaitBindsQueuedPublication(t *testing.T) {
+	f := &referenceEditFixture{uri: "file:///Main.bas", results: make(chan referencePublication, 2)}
+	// Both production notifications omit Version. The first was queued by Fast
+	// before revision 2 Full completed; receiving it after computation cannot
+	// turn that old notification into the revision 2 Full publication.
+	params := protocol.PublishDiagnosticsParams{URI: f.uri}
+	f.results <- referencePublication{params: params, fullVersion: 1}
+	f.fullVersion.Store(2)
+	f.results <- referencePublication{params: params, fullVersion: 2}
+	f.wait(t, 2)
+	if len(f.results) != 0 {
+		t.Fatal("accepted buffered Fast instead of consuming the Full publication")
 	}
 }
 

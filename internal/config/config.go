@@ -615,9 +615,32 @@ func load(cwd string, allowInvalidExcelBridge bool) (Config, error) {
 		}
 		return cfg, err
 	}
-	meta, err := toml.DecodeFile(path, &cfg)
+	body, err := os.ReadFile(path)
 	if err != nil {
 		return cfg, err
+	}
+	meta, err := toml.Decode(string(body), &cfg)
+	if err != nil {
+		return cfg, err
+	}
+	// The public integer fields retain explicitly authored zero versions.
+	// Decode presence from the same bytes so an omitted version cannot silently
+	// select covered 0.x/x.0 metadata. LCID remains optional and defaults to 0.
+	var presence struct {
+		Semantic struct {
+			References []struct {
+				Major *int `toml:"major"`
+				Minor *int `toml:"minor"`
+			} `toml:"references"`
+		} `toml:"semantic"`
+	}
+	if _, err := toml.Decode(string(body), &presence); err != nil {
+		return cfg, err
+	}
+	for i, ref := range presence.Semantic.References {
+		if ref.Major == nil || ref.Minor == nil {
+			return cfg, fmt.Errorf("semantic.references[%d] requires major and minor", i)
+		}
 	}
 	if meta.IsDefined("pack", "userform_topology") && strings.TrimSpace(cfg.Pack.UserFormTopology) == "" {
 		return cfg, fmt.Errorf("pack.userform_topology must be one of template, source")

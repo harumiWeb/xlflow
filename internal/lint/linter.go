@@ -1332,7 +1332,13 @@ func (l Linter) undeclaredVariableIssuesFromScopeContext(ctx context.Context, pa
 					continue
 				}
 				if l.ValueResolver != nil {
-					resolved := l.ValueResolver.ResolveSymbol(procedureir.SymbolReference{Name: name, Module: proc.Module, Caller: procedureir.ProcedureRef{Name: proc.Name, QualifiedName: proc.Module + "." + proc.Name}})
+					resolve := l.ValueResolver.ResolveSymbol
+					if targets, ok := l.ValueResolver.(interface {
+						ResolveAssignmentTarget(procedureir.SymbolReference) procedureir.SymbolResolution
+					}); ok {
+						resolve = targets.ResolveAssignmentTarget
+					}
+					resolved := resolve(procedureir.SymbolReference{Name: name, Module: proc.Module, Caller: procedureir.ProcedureRef{Name: proc.Name, QualifiedName: proc.Module + "." + proc.Name}})
 					if resolved.Status == procedureir.ResolutionMatched || resolved.Status == procedureir.ResolutionExternal || resolved.Status == procedureir.ResolutionBuiltinLike {
 						continue
 					}

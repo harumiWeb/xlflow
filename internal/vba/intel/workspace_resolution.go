@@ -123,6 +123,11 @@ func (a Analyzer) withRequestWorkspaceResolution(ctx context.Context, open []Doc
 	if a.ValueSymbols != nil && a.ValueResolver == nil {
 		entries := make([]procedureir.ResolverSymbol, 0, len(symbols))
 		for _, sym := range symbols {
+			if sym.Parent != "" && !strings.EqualFold(sym.Kind, "enum_member") {
+				// Procedure parameters and locals belong to their own syntax IR,
+				// never to project lookup. Enum members keep their enum ownership.
+				continue
+			}
 			entries = append(entries, procedureir.ResolverSymbol{Name: sym.Name, Type: sym.ReturnType, Module: sym.Module, ModuleKind: sym.ModuleKind, Kind: sym.Kind, Visibility: sym.Visibility, File: sym.File, Line: sym.Range.Start.Line + 1, Parent: sym.Parent, ConditionalBranches: sym.ConditionalBranches, IsArray: sym.IsArray, DefaultInstance: strings.EqualFold(sym.Kind, "module") && (sym.PredeclaredID || strings.EqualFold(sym.ModuleKind, "document") || strings.EqualFold(sym.ModuleKind, "form"))})
 		}
 		a.valueProjectResolver = procedureir.NewResolverWithCompleteness(entries, complete)
