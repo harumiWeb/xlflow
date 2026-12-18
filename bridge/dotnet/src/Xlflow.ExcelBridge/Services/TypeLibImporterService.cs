@@ -22,7 +22,7 @@ public sealed class TypeLibImporterService
     private const short VariantTypePtr = 26;
     private const short VariantTypeSafeArray = 27;
     private const short FuncFlagRestricted = 0x1;
-    private const short VarFlagRestricted = 0x1;
+    private const short VarFlagRestricted = (short)VARFLAGS.VARFLAG_FRESTRICTED;
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
@@ -68,13 +68,14 @@ public sealed class TypeLibImporterService
             // Execute is synchronous: acquisition and disposal stay on this thread.
             using var publication = TypeLibPublicationLease.Acquire(outputDir, cancellationToken);
             Directory.CreateDirectory(outputDir);
-            var libraries = ResolveLibraries(args.Libraries);
             var snapshotPid = 0;
-            var references = string.IsNullOrWhiteSpace(args.ReferenceWorkbook) ? null : TypeLibReferenceSnapshot.Capture(args.ReferenceWorkbook, out snapshotPid);
+            var inputSHA256 = "";
+            var references = string.IsNullOrWhiteSpace(args.ReferenceWorkbook) ? null : TypeLibReferenceSnapshot.Capture(args.ReferenceWorkbook, out snapshotPid, out inputSHA256);
+            var libraries = references is null ? ResolveLibraries(args.Libraries) : new ResolvedLibraries([], true);
             if (references is not null)
             {
-                libraries = new ResolvedLibraries(references.Where(reference => !reference.Broken)
-                    .Select((reference, index) => new LibraryTarget(reference.Name, [reference.LibID], $"reference-{index}.generated.json")).ToList(), true);
+                libraries = new ResolvedLibraries(references.Select((reference, index) => (reference, index)).Where(item => item.reference.CanImport)
+                    .Select(item => new LibraryTarget(item.reference.Name, [item.reference.LibID], $"reference-{item.index}.generated.json", new(item.reference.LibID, item.reference.Major, item.reference.Minor, item.reference.LCID!.Value, item.reference.Path))).ToList(), true);
             }
             RemoveStaleGeneratedFiles(outputDir);
             var manifestLibraries = new List<Dictionary<string, object?>>();
@@ -89,10 +90,9 @@ public sealed class TypeLibImporterService
                 TypeLibRegistration registration;
                 try
                 {
-                    var reference = references?.FirstOrDefault(item => string.Equals(item.Name, target.Name, StringComparison.OrdinalIgnoreCase));
-                    if (reference is not null)
+                    if (target.Registration is not null)
                     {
-                        registration = new(reference.LibID, reference.Major, reference.Minor, reference.LCID, reference.Path);
+                        registration = target.Registration;
                         db = ImportLibrary(target, registration);
                     }
                     else
@@ -136,15 +136,17 @@ public sealed class TypeLibImporterService
                 });
             }
 
-            if (generatedFiles.Count == 0)
+            if (generatedFiles.Count == 0 && references is null)
             {
                 throw new InvalidOperationException("No requested TypeLib libraries were found on this machine.");
             }
 
             if (references is not null)
             {
-                File.WriteAllText(Path.Combine(outputDir, "reference-inventory.json"), JsonSerializer.Serialize(new { complete = true, references }, JsonOptions) + Environment.NewLine);
+                File.WriteAllText(Path.Combine(outputDir, "reference-inventory.json"), JsonSerializer.Serialize(new { complete = references.All(reference => !reference.SourceUnavailable), references }, JsonOptions) + Environment.NewLine);
+                logs.AddRange(references.Where(reference => reference.SourceUnavailable).Select(reference => $"source unavailable for {reference.Name}: {reference.SourceError}"));
                 logs.Add($"reference inventory captured in project priority order; owned Excel PID {snapshotPid} cleanup confirmed");
+                logs.Add("inspected and opened workbook copy SHA256 " + inputSHA256);
             }
             var manifest = new Dictionary<string, object?>
             {
@@ -198,6 +200,7 @@ public sealed class TypeLibImporterService
         {
             File.Delete(manifestPath);
         }
+        File.Delete(Path.Combine(outputDir, "reference-inventory.json"));
     }
 
     internal static string GenerationOutputName(string output, string generation)
@@ -248,10 +251,15 @@ public sealed class TypeLibImporterService
             .OrderByDescending(item => item.Major)
             .ThenByDescending(item => item.Minor)
             .FirstOrDefault();
-        return version == default
-            ? null
-            : new TypeLibRegistration(libID, version.Major, version.Minor, 0);
+        if (version == default) { return null; }
+        using var versionKey = root.OpenSubKey($"{version.Major:x}.{version.Minor:x}");
+        var locale = SelectRegisteredLocale(versionKey?.GetSubKeyNames() ?? []);
+        return locale is null ? null : new TypeLibRegistration(libID, version.Major, version.Minor, locale.Value);
     }
+
+    internal static int? SelectRegisteredLocale(IEnumerable<string> names) => names
+        .Select(name => int.TryParse(name, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var locale) && locale >= 0 ? (int?)locale : null)
+        .Where(locale => locale.HasValue).Order().FirstOrDefault();
 
     internal static (T Result, TypeLibRegistration Registration) ImportFirstAvailable<T>(
         LibraryTarget target,
@@ -617,7 +625,7 @@ public sealed class TypeLibImporterService
         return new DefaultMemberMetadata(normalized[0].Name, normalized[0].ReturnTypes[0]);
     }
 
-    private static List<Dictionary<string, object?>> ImportConstants(ITypeInfo typeInfo, TYPEATTR attr, string library, string enumName)
+    internal static List<Dictionary<string, object?>> ImportConstants(ITypeInfo typeInfo, TYPEATTR attr, string library, string enumName)
     {
         var constants = new List<Dictionary<string, object?>>();
         for (var i = 0; i < attr.cVars; i++)
@@ -787,7 +795,7 @@ public sealed class TypeLibImporterService
     [DllImport("oleaut32.dll", PreserveSig = false)]
     private static extern void LoadRegTypeLib(ref Guid rguid, ushort wVerMajor, ushort wVerMinor, int lcid, out ITypeLib typeLib);
 
-    internal sealed record LibraryTarget(string Name, IReadOnlyList<string> LibIDs, string Output)
+    internal sealed record LibraryTarget(string Name, IReadOnlyList<string> LibIDs, string Output, TypeLibRegistration? Registration = null)
     {
         internal string LibID => LibIDs[0];
     }

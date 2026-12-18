@@ -5591,6 +5591,9 @@ func (a *app) typeDBInitCommand() *cobra.Command {
 		Short: "Generate TypeLib type databases when missing",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if referenceWorkbook != "" && strings.TrimSpace(dir) == "" {
+				return a.writeFailure("type db init", output.ExitValidation, "type_db_args_invalid", fmt.Errorf("--reference-workbook requires an explicit --dir"))
+			}
 			status, err := typedb.StatusFor(typedb.Options{Dir: dir})
 			if err != nil {
 				return a.writeFailure("type db init", output.ExitEnvironment, "type_db_status_failed", err)
@@ -5599,13 +5602,16 @@ func (a *app) typeDBInitCommand() *cobra.Command {
 				env := output.New("type db init")
 				env.TypeDB = status
 				env.Logs = []string{"generated type database already exists"}
+				if referenceWorkbook != "" {
+					env.Logs = append(env.Logs, "workbook capture skipped; use type db refresh --reference-workbook with --dir for a new snapshot")
+				}
 				return a.write(env, output.ExitSuccess)
 			}
 			return a.generateTypeDB("type db init", dir, libraries, referenceWorkbook)
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "override generated type database directory")
-	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture exact references from this workbook (opens Excel with macros disabled; does not save)")
+	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture references from inspected unencrypted xlsx/xlsm into explicit --dir; init may skip a fresh cache (use refresh for a new snapshot)")
 	cmd.Flags().StringSliceVar(&libraries, "library", []string{"excel"}, "TypeLib library to import (repeat or comma-separated; use all for every known library present; default: excel)")
 	return cmd
 }
@@ -5624,13 +5630,16 @@ func (a *app) typeDBRefreshCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "override generated type database directory")
-	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture exact references from this workbook (opens Excel with macros disabled; does not save)")
+	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture references from inspected unencrypted xlsx/xlsm into explicit --dir (rejects XLM and external content; read-only, no save)")
 	cmd.Flags().StringSliceVar(&libraries, "library", []string{"excel"}, "TypeLib library to import (repeat or comma-separated; use all for every known library present; default: excel)")
 	cmd.Flags().BoolVar(&force, "force", false, "deprecated compatibility flag; refresh always regenerates")
 	return cmd
 }
 
 func (a *app) generateTypeDB(command string, dir string, libraries []string, referenceWorkbook string) error {
+	if referenceWorkbook != "" && strings.TrimSpace(dir) == "" {
+		return a.writeFailure(command, output.ExitValidation, "type_db_args_invalid", fmt.Errorf("--reference-workbook requires an explicit --dir"))
+	}
 	resolvedDir, err := typedb.ResolveDir(dir)
 	if err != nil {
 		return a.writeFailure(command, output.ExitEnvironment, "type_db_dir_failed", err)

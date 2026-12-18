@@ -1423,6 +1423,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `type_database_incomplete`
 - `type_database_loaded`
 - `type_db`
+- `type_db_args_invalid`
 - `type_db_clean_failed`
 - `type_db_dir_failed`
 - `type_db_init`
@@ -1520,7 +1521,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `utf16_bom`
 - `utf8_bom`
 - `vague_boolean_parameter_count`
-- `value_name_guards`
 - `variable_declaration`
 - `variable_declarator`
 - `vb_hide`

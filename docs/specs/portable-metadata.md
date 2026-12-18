@@ -135,9 +135,12 @@ envelope: `{"schema_version":2,"symbols":{"types":[],"constants":[],
 must be version 2 with guards, and evidence/digest must match before coverage is
 accepted. Unknown envelopes/contracts fail open. The flat schema remains valid
 for curated and legacy positive metadata. Manifest schema stays 1; catalog
-revision becomes 5. Old readers reject the revision; without a manifest they
-ignore generation files, and even a raw envelope does not expose guarded
-declarations to old flat-schema readers. Never rewrite the revision to bypass
+revision becomes 5. A pre-PR reader warns on revision 5 and marks the result
+incomplete but can still read outputs; without a manifest it also enumerates
+generation files. Its flat-schema decoder ignores the version-2 envelope, so
+that binary's protection comes from the envelope, not filename exclusion.
+The updated loader separately excludes unpublished generations and applies
+scoped revision checks. Never rewrite the revision to bypass
 compatibility checks.
 
 Every declared type name, FUNCDESC name and VARDESC name is collected, including
@@ -194,7 +197,9 @@ physical junction/symlink alias unification is not claimed.
 
 Every published output has a fresh `.<32-hex-generation>.generated.json` suffix,
 and `manifest.Output` names that exact generation. Existing cleanup remains
-limited to `*.generated.json` and `manifest.json`; unrelated files are preserved.
+limited to `*.generated.json`, `manifest.json` and the producer-owned
+`reference-inventory.json`; unrelated files are preserved. Replacing a generation
+invalidates the old inventory even for a registry-only refresh.
 An old reader can receive missing metadata if its old generation is cleaned,
 but cannot read a newer version through the same filename. Both scoped and
 legacy manifest-driven reads retain missing-to-incomplete behavior. Without a
@@ -266,8 +271,32 @@ developer operation, not an analysis dependency. Schedule any live Excel/VBE
 collection sequentially with other oracle work.
 
 `xlflow type db refresh --reference-workbook C:\private\Project.xlsm --dir C:\private\typedb`
-opens a dedicated Excel instance with automation macros disabled, reads the
-saved project's exact ordered References, closes without saving and requires
+requires an explicit destination (registry generation retains its existing
+default). Before starting COM it accepts only inspected, unencrypted xlsx/xlsm
+packages. Legacy/binary/template formats, encrypted containers, XLM macro sheets,
+defined names, formulas, external relationships/connections and unsupported
+active parts are rejected with a reason. This bounded capture contract does not
+change supported formats for ordinary analysis or registry import.
+
+The input is copied under a privately owned temporary path, inspected there and
+kept locked against writes/deletion until Excel closes. The inspected hash and
+the path opened by Excel describe the same bytes, independent of later changes
+to the caller's original path. Parsing prohibits external XML/DTD resolution and
+bounds part counts/sizes. Copying can change relative project-reference resolution;
+such unavailable sources cannot establish coverage.
+
+Capture opens a dedicated Excel instance with VBA automation macros disabled,
+explicit empty open/write passwords, no link updates/notifications, read-only
+opening and no read-only-recommendation prompt. Excel's AutomationSecurity does
+not disable XLM; preflight rejection supplies that input boundary, not
+DisplayAlerts or read-only mode. See [AutomationSecurity](https://learn.microsoft.com/en-us/office/vba/api/excel.application.automationsecurity)
+and [Workbooks.Open](https://learn.microsoft.com/en-us/office/vba/api/excel.workbooks.open).
+This is not a guarantee against every unknown modal or stalled COM call: the
+synchronous open has no general owned-process deadline. A bridge timeout alone
+would not prove Excel cleanup. That boundary needs a separate supervised-process
+design; no user trust settings are changed here.
+
+It reads the saved project's ordered References, closes without saving and requires
 confirmed owned-process cleanup. It neither changes VBIDE trust nor changes
 the workbook. `--reference-workbook` replaces `--library` target selection;
 without it the existing registered-library selection remains the default and
@@ -282,7 +311,15 @@ registered version is never substituted. `reference-inventory.json` contains
 still not a project inventory. Consumers must explicitly apply this snapshot
 to its matching project. Broken/failed imports cannot create coverage; a
 manifest can contain only the successfully imported libraries while the
-inventory retains the full reference list.
+inventory retains the full reference list. `IsBroken` is read first; an unknown
+broken identity uses `BrokenReferenceN`, empty LibID, zero versions/LCID and
+`broken:true`, without reading unreliable properties. A non-broken source that
+cannot be loaded retains its readable identity with `lcid:null`,
+`source_unavailable:true` and a reason, is excluded from import, and makes the
+inventory `complete:false`. Null does not assert LCID zero. Adapters unable to
+represent unknown identities must retain overall incompleteness while keeping
+the order and positives for representable references, without reinterpreting
+placeholders as exact identities.
 
 Preserve the manifest and every named output byte-for-byte for Linux use;
 verify their SHA256 values before analysis. No Excel/COM/network is required

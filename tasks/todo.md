@@ -1536,6 +1536,13 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## Revision 5 review attempt 1
+
+- [ ] Independently validate all 15 inline findings and the full same-head review; retain valid/invalid/partially addressed decisions and fail-before controls.
+- [ ] Apply bounded capture input rejection and byte ownership, explicit destination, broken/unavailable reference fallback, audit/VARFLAGS/locale fixes and transactional envelope validation; preserve registry and consumer checkpoints.
+- [ ] Verify Windows/Linux regression/race, safe capture and separate private generation without replacing the accepted original; push existing PR, validate/read back/reply, and hand off the exact SHA with pending modal/CI/review limits separated.
+- [ ] In a separate commit, compare precomputed constant sort identities under identical synthetic/private input and sample counts; preserve ordering, duplicates, caller ownership and tri-state/cache identity without a global cache.
+
 ## Private Windows generation and Linux carry-in
 
 - [x] Audit real reference/TypeLib completeness gaps, coordinate COM exclusivity and share a versioned guard-only superset contract with the consumer.
