@@ -1543,6 +1543,13 @@ CI or publication is claimed.
 - [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
 - [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
 
+## Approved producer reacceptance (attempt 1 of 2)
+
+- [x] Preserve the failing Windows CI raw log and independently reproduce ambient builtin collisions and overbroad inventory-prefix exclusion.
+- [x] Isolate parallel builtin tests in subprocess runtime directories and provide a current nonempty synthetic CLI manifest without importing consumer product semantics.
+- [x] Restrict inventory exclusion to the legacy fixed filename and exact 32-hex generation pattern; retain inventory-like manual positives and missing-manifest incompleteness.
+- [ ] Verify pinned Go 1.26.12 Windows/Linux regression, unchanged private v6, normal hooks/push, English body/reply readback and hand off exact-head acceptance.
+
 ## Approved generation publication follow-up (attempt 1 of 2)
 
 - [x] Specify revision-6 generation/inventory commit-point, v2 capability and validated snapshot API; hand the producer contract to the coordinator for the consumer adapter.
@@ -1635,3 +1642,5 @@ CI or publication is claimed.
 - [x] Integrate committed producer 2ab2c5b2 into consumer 540f770f by ordinary merge, retaining both lanes. Add explicit snapshot/adapter parity and generation-rejection consumer tests; Windows/Linux focused race, 27 CLI/analyze/stdio LSP surfaces and 18 generation controls per OS passed. Independently retain both old v5 seven-file snapshots, verify the new v6 seven hashes, five payload/coverage identities, 54 reader states and 124 capture-source blobs. New-head CI, substantive external review and independent correction review remain pending; no consumer COM/capture, performance rerun or merge/tag/release.
 
 - [x] Integrate producer correction 180dca1f into consumer 7385e1df, preserving both lanes and the shared metadata-literal exclusion union. Snapshot API/schema and retained v6 payloads are unchanged; focused snapshot/publication/adapter race and representative exact-profile CLI/analyze/stdio LSP passed on Windows/Linux. The broader 7385 acceptance and its successful CI remain earlier checkpoints; new-head CI/external/independent review are separate pending gates. No new capture/performance measurement or GitHub merge/tag/release.
+
+- [x] Integrate producer 43ecf11a into consumer 959ae807. Preserve explicit declaration/value isolation, add ambient nonmutation assertions, and adopt the prechecked current CLI fixture without duplicate child isolation. Windows/Linux focused race and representative exact CLI/analyze/stdio LSP each nine surfaces passed; retained v6 seven hashes, 54 states and CacheKey match. Producer initial private registry-bootstrap controls and Windows full-race timeout remain explicit limitations; broader prior acceptance/CI is not relabeled. Latest-head CI/external/independent review remain pending, with no new capture/performance measurement or GitHub merge/tag/release.

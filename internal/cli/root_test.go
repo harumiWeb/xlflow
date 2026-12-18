@@ -24,7 +24,6 @@ import (
 	formulaspkg "github.com/harumiWeb/xlflow/internal/formulas"
 	"github.com/harumiWeb/xlflow/internal/lint"
 	"github.com/harumiWeb/xlflow/internal/output"
-	"github.com/harumiWeb/xlflow/internal/testsupport/refmetadata"
 	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/analysisstats"
 	forms "github.com/harumiWeb/xlflow/internal/vba/userforms/spec"
@@ -685,7 +684,7 @@ func TestAnalyzerUsesApplicationRootAndConfig(t *testing.T) {
 
 func TestLSPCheckUsesDefaultConfigWhenProjectConfigIsMissing(t *testing.T) {
 	typeDBDir := t.TempDir()
-	refmetadata.Write(t, typeDBDir, false)
+	writeLSPCheckTypeDB(t, typeDBDir)
 	t.Setenv(typedb.EnvDir, typeDBDir)
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
@@ -731,7 +730,7 @@ func TestLSPCheckUsesDefaultConfigWhenProjectConfigIsMissing(t *testing.T) {
 
 func TestLSPCheckDedicatedTypeDBPreservesAmbientRuntime(t *testing.T) {
 	shared := t.TempDir()
-	refmetadata.Write(t, shared, false)
+	writeLSPCheckTypeDB(t, shared)
 	if err := os.WriteFile(filepath.Join(shared, "shared-marker.bin"), []byte("shared runtime must remain untouched"), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -8712,4 +8711,20 @@ func stringSliceContains(items []string, want string) bool {
 		}
 	}
 	return false
+}
+
+// A nonempty current synthetic manifest prevents best-effort generation.
+// It is a status fixture, not a project inventory or Office namespace proof.
+func writeLSPCheckTypeDB(t testing.TB, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "test.generated.json"), []byte(`{"types":[]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := typedb.WriteManifest(dir, typedb.Manifest{Libraries: []typedb.ManifestLibrary{{Name: "Synthetic", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1, Output: "test.generated.json"}}}); err != nil {
+		t.Fatal(err)
+	}
+	status, err := typedb.StatusFor(typedb.Options{Dir: dir})
+	if err != nil || status.Stale {
+		t.Fatalf("fixture must be current before CLI execution: %+v, %v", status, err)
+	}
 }

@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"bytes"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -289,6 +290,14 @@ func TestBuiltinConstantAssignmentFixturesIgnoreAmbientCollision(t *testing.T) {
 		if !strings.Contains(string(output), "--- PASS: "+name) {
 			t.Fatalf("child did not execute %s:\n%s", name, output)
 		}
+	}
+	after, err := os.ReadFile(filepath.Join(dir, "synthetic.json"))
+	if err != nil || !bytes.Equal(after, body) {
+		t.Fatalf("ambient collision fixture changed: %v", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("ambient collision directory changed: %v, %v", entries, err)
 	}
 }
 
