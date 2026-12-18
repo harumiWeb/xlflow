@@ -93,7 +93,7 @@ func TestLoadForRuntimeRejectsIncompatibleManifestMetadata(t *testing.T) {
 				CatalogRevision:  TypeDBCatalogRevision - 1,
 				Libraries:        []ManifestLibrary{{Name: "Excel", Output: "excel.generated.json"}},
 			},
-			warning: "catalog revision 4 is stale",
+			warning: "catalog revision 5 is stale",
 		},
 	}
 

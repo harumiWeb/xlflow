@@ -42,6 +42,8 @@ public sealed class CommandRegistry
             new TestCommand(),
             new TypeDbImportCommand(),
             new TypeDbImportCommand(referenceCapture: true),
+            new TypeDbImportCommand(legacy: true),
+            new TypeDbImportCommand(referenceCapture: true, legacy: true),
             new UICommand(),
             new VbeOracleCommand(),
         });
@@ -94,6 +96,8 @@ public sealed class CommandRegistry
             new TestCommand(testService),
             new TypeDbImportCommand(typeLibImporterService),
             new TypeDbImportCommand(typeLibImporterService, referenceCapture: true),
+            new TypeDbImportCommand(typeLibImporterService, legacy: true),
+            new TypeDbImportCommand(typeLibImporterService, referenceCapture: true, legacy: true),
             new UICommand(uiService),
             new VbeOracleCommand(vbeOracleService),
         });

@@ -276,10 +276,10 @@ public sealed class ReferenceCaptureSupervisorTests
             var response = service.Execute(new BridgeRequest { Command = "type-db-import" }, new TypeDbImportArguments(dir, "test", 5, "ignored", "fixture.xlsx"), CancellationToken.None);
             Assert.Null(response.Error);
             Assert.True(File.Exists(Path.Combine(dir, "manifest.json")));
-            Assert.True(File.Exists(Path.Combine(dir, "reference-inventory.json")));
             var metadata = Assert.IsType<Dictionary<string, object?>>(response.Extensions["type_db"]);
-            Assert.Equal("supervised-v1", metadata["reference_capture"]);
-            Assert.Equal(Path.Combine(dir, "reference-inventory.json"), metadata["reference_inventory_path"]);
+            Assert.Equal("supervised-v2", metadata["reference_capture"]);
+            Assert.True(File.Exists(Assert.IsType<string>(metadata["reference_inventory_path"])));
+            Assert.Equal(Path.Combine(dir, "reference-inventory." + metadata["generation"] + ".json"), metadata["reference_inventory_path"]);
             AssertExited(ownerPid);
             _output.WriteLine($"success owner={ownerPid}; result plus exit confirmed before publication=true");
         }

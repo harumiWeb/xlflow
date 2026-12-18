@@ -1,8 +1,21 @@
 using System.Diagnostics;
 using System.Reflection;
+using Xlflow.ExcelBridge.Services;
 using Xlflow.ExcelBridge.Workers;
 
 // Controlled non-COM subprocess fixtures; never selected by production flags.
+if (args[0] == "typedb-lease")
+{
+    try
+    {
+        using var lease = TypeDbDestinationLease.Common(args[1], CancellationToken.None);
+        Console.WriteLine("ready:" + lease.Key);
+        Console.Out.Flush();
+        _ = Console.ReadLine();
+        return 0;
+    }
+    catch (IOException ex) { Console.WriteLine("rejected:" + ex.Message); return 41; }
+}
 if (args[0] == "owned") { Thread.Sleep(Timeout.Infinite); return 0; }
 if (args[0] == "stdin-hang") { Thread.Sleep(Timeout.Infinite); return 0; }
 if (args[0] == "authority-supervisor")

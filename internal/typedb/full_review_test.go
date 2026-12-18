@@ -25,6 +25,28 @@ func TestFullReviewCanonicalTypesAndQualifiedAliases(t *testing.T) {
 	}
 }
 
+func TestFullReviewCanonicalShortNamesOutrankAliases(t *testing.T) {
+	for _, aliaser := range []string{"Aliaser", "Z"} {
+		t.Run(aliaser, func(t *testing.T) {
+			dir := t.TempDir()
+			ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+			writeProjectMetadata(t, dir, ref, `{"types":[{"name":"TestLib.`+aliaser+`","library":"TestLib","aliases":["Widget"]},{"name":"TestLib.Widget","library":"TestLib"}]}`, &NamespaceCoverage{Types: true, Values: true, Evidence: "controlled canonical names"})
+			loaded, err := LoadForProject(dir, ReferenceInventory{References: []Reference{ref}, Complete: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			resolved := loaded.Symbols.Resolve("Widget", SymbolType)
+			if resolved.Type == nil || resolved.Type.Name != "TestLib.Widget" {
+				t.Errorf("canonical short name shadowed: %+v", resolved.Type)
+			}
+			legacy, ok := loaded.DB.ResolveType("Widget")
+			if !ok || legacy.Name != "TestLib.Widget" {
+				t.Errorf("compatibility canonical short name shadowed: %+v", legacy)
+			}
+		})
+	}
+}
+
 func TestFullReviewThreeReferenceCompatibilityPriority(t *testing.T) {
 	dir := t.TempDir()
 	refs := []Reference{}

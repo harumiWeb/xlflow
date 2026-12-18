@@ -132,7 +132,7 @@ asserted name set. The revision-5 superset contract below is different: it
 protects possible names independently of positive declarations, so compatible
 curated positives can remain without weakening its negative proof.
 
-### Local value-name superset contract (catalog revision 5)
+### Local value-name superset contract (introduced in catalog revision 5)
 
 `typelib-value-name-superset-v1` covers **value misses outside a conservative
 name superset**, not exhaustive positive declarations. Outputs use a version-2
@@ -142,24 +142,28 @@ envelope: `{"schema_version":2,"symbols":{"types":[],"constants":[],
 must be version 2 with guards, and evidence/digest must match before coverage is
 accepted. Unknown envelopes/contracts fail open. The flat schema remains valid
 for curated and legacy positive metadata. Manifest schema stays 1; catalog
-revision becomes 5. A pre-PR reader warns on revision 5 and marks the result
+revision 5 introduced this envelope. Current publication uses catalog revision 6
+and the [generation publication contract](typedb-publication.md). A pre-PR reader warns on revision 5 and marks the result
 incomplete. It can open and parse the output JSON, but its flat-schema decoder
 does not recover declarations nested in the version-2 envelope; generated
 positives are lost and built-in fallback remains. Without a manifest it also
 enumerates generation files. That binary's protection comes from the envelope,
 not filename exclusion. Preserve a separate revision-4 generation for rollback,
-or restore/regenerate one using a matching older CLI and bridge. An in-place
-refresh removes the previous generated files; changing a revision number does
+or restore/regenerate one using a matching older CLI and bridge. A legacy revision-5
+in-place refresh removes the previous generated files before import; revision 6
+retains them until its manifest commit point. Changing a revision number does
 not convert the envelope back to the older declaration format.
 The updated loader separately excludes unpublished generations and applies
 scoped revision checks. Never rewrite the revision to bypass
 compatibility checks.
 
-Workbook capture uses the distinct bridge operation `type-db-reference-capture`.
+Workbook capture uses the distinct bridge operation `type-db-reference-capture-v2`.
 Older bridges reject that unsupported command before reaching registry import;
-the caller never retries capture as `type-db-import`. A successful capture must
-return `type_db.reference_capture: "supervised-v1"` and a nonempty
-`reference_inventory_path`. Registry import keeps its existing operation.
+the caller never retries capture as a legacy import. A successful capture must
+return `type_db.reference_capture: "supervised-v2"`, matching generation/publication
+fields and the inventory path/digest. Registry import uses `type-db-import-v2`;
+the new bridge retains the old registry-only operation for older callers, with
+revision-6 output that older readers treat conservatively.
 This capability boundary is independent of catalog revision and preserves the
 existing metadata schema and reader API.
 
@@ -209,19 +213,26 @@ incomplete-resolution warning. Stable legacy outputs without digests remain
 usable for positives. This check alone cannot detect an already mixed snapshot
 left by competing writers, so the Windows producer also serializes publication.
 
-The TypeLib importer holds a cross-process named mutex for the entire synchronous
-cleanup/import/output/manifest operation. Its key uses the full output path with
+The TypeLib importer first acquires the common `type_db_directory` destination
+lease, then a cross-process named mutex for the entire synchronous
+import/output/manifest operation. The named mutex key uses the full output path with
 trailing separators removed and Windows case folded. Acquisition and release
 must stay on the same thread; cancellation while waiting does not touch files,
-and an abandoned owner is recovered before ordinary stale-generated cleanup.
+and an abandoned named owner is recovered only after common acquisition. Common
+crash markers remain quarantined for explicit offline recovery.
 Different canonical directories are independent. This is lexical path identity;
 physical junction/symlink alias unification is not claimed.
 
 Every published output has a fresh `.<32-hex-generation>.generated.json` suffix,
-and `manifest.Output` names that exact generation. Existing cleanup remains
-limited to `*.generated.json`, `manifest.json` and the producer-owned
-`reference-inventory.json`; unrelated files are preserved. Replacing a generation
-invalidates the old inventory even for a registry-only refresh.
+and `manifest.Output` names that exact generation. Capture inventory is immutable
+`reference-inventory.<generation>.json`, named and hashed by the manifest.
+Outputs/inventory/temp manifest are staged without removing the old publication;
+a same-volume manifest rename is the single commit point. Only after commit are
+old generated outputs, legacy/current orphan inventory names and temporary
+manifests cleaned. Cleanup failures warn without reporting publication failure.
+Unrelated files are preserved. Registry manifests have no inventory field and
+cannot adopt a leftover capture inventory. See the publication contract for the
+validated `LoadCapturedSnapshot` API and coordinated, generation-bound clean.
 An old reader can receive missing metadata if its old generation is cleaned,
 but cannot read a newer version through the same filename. Both scoped and
 legacy manifest-driven reads retain missing-to-incomplete behavior. Without a
@@ -243,8 +254,8 @@ as well as unpublished generation outputs; manual JSON declarations remain usabl
 These guarantees apply to the cooperating producer protocol. A third-party or
 older producer that bypasses it, overwrites stable names, and supplies no digest
 still needs a publication/generation agreement; successful loading is not proof
-of compatibility or namespace completeness. No filesystem transaction or
-retention of every old generation is promised.
+of compatibility or namespace completeness. The single-manifest commit provides
+atomic visibility, not power-loss durability or retention of every old generation.
 
 An unqualified miss becomes `Absent` only when inventory completeness and all
 applicable namespaces for that symbol kind are explicitly covered. A one-level

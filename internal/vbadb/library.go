@@ -57,6 +57,19 @@ func (db *DB) library(name string, declaredGlobals bool) *DB {
 	for key, typ := range out.Types {
 		out.Aliases[key] = typ.Name
 	}
+	shortNames := map[string]bool{}
+	for _, name := range out.TypeNames() {
+		typ := out.Types[fold(name)]
+		_, short, _ := strings.Cut(typ.Name, ".")
+		key := fold(short)
+		if key == "" || shortNames[key] {
+			continue
+		}
+		shortNames[key] = true
+		if _, canonical := out.Types[key]; !canonical {
+			out.Aliases[key] = typ.Name
+		}
+	}
 	return out
 }
 

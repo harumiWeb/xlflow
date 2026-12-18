@@ -1536,6 +1536,13 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## Approved generation publication follow-up (attempt 1 of 2)
+
+- [x] Specify revision-6 generation/inventory commit-point, v2 capability and validated snapshot API; hand the producer contract to the coordinator for the consumer adapter.
+- [x] Implement staged publication and common publisher/clean exclusion with generation-bound deletion.
+- [x] Verify pure IO faults, cross-language contention, snapshot races and Windows/Linux regressions; safe-owned private v6 capture preserves both old generations and matches Windows/Linux bytes and original reader states.
+- [ ] Confirm exact-head CI and independent/external correction review after normal publication; keep consumer production acceptance separate.
+
 ## External review attempt 2
 
 - [x] Preserve producer/consumer Linux CI and full-base review evidence; reproduce the stdin transport failure without COM.

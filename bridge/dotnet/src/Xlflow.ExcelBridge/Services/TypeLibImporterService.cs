@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Win32;
 using Xlflow.ExcelBridge.Contract;
@@ -16,14 +15,15 @@ namespace Xlflow.ExcelBridge.Services;
 public sealed class TypeLibImporterService
 {
     private readonly Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> _capture;
+    private readonly Action<string, string>? _publicationFault;
     public TypeLibImporterService() : this((path, token) =>
     {
         var result = ReferenceCaptureSupervisor.Capture(path, token, out var hash);
         return (result, hash);
     })
     { }
-    internal TypeLibImporterService(Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> capture) { _capture = capture; }
-    private const int TypeDbCatalogRevision = 5;
+    internal TypeLibImporterService(Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> capture, Action<string, string>? publicationFault = null) { _capture = capture; _publicationFault = publicationFault; }
+    private const int TypeDbCatalogRevision = 6;
     private const int MemberIDNil = -1;
     private const int DispIDValue = 0;
     private const short VariantTypeUserDefined = 29;
@@ -68,13 +68,17 @@ public sealed class TypeLibImporterService
                 Source: "xlflow"));
         }
 
+        TypeDbGeneration? attempt = null;
+        TypeDbDestinationLease? destination = null;
         try
         {
             var catalogRevision = args.CatalogRevision > 0 ? args.CatalogRevision : TypeDbCatalogRevision;
-            if (catalogRevision != TypeDbCatalogRevision) { throw new InvalidOperationException("Producer requires catalog revision 5"); }
+            if (catalogRevision != TypeDbCatalogRevision && !(catalogRevision == 5 && request.Command == "type-db-import")) { throw new InvalidOperationException("Producer requires catalog revision 6"); }
+            catalogRevision = TypeDbCatalogRevision;
             var outputDir = Path.GetFullPath(args.OutputDir);
             // Execute is synchronous: acquisition and disposal stay on this thread.
-            using var publication = TypeLibPublicationLease.Acquire(outputDir, cancellationToken);
+            using var publication = TypeDbDestinationLease.Acquire(outputDir, cancellationToken);
+            destination = publication;
             Directory.CreateDirectory(outputDir);
             var snapshotPid = 0;
             var inputSHA256 = "";
@@ -92,11 +96,12 @@ public sealed class TypeLibImporterService
                     .Select(item => new LibraryTarget(item.reference.Name, [item.reference.LibID], $"reference-{item.index}.generated.json", new(item.reference.LibID, item.reference.Major, item.reference.Minor, item.reference.LCID!.Value, item.reference.Path))).ToList(), true);
             }
             cancellationToken.ThrowIfCancellationRequested();
-            RemoveStaleGeneratedFiles(outputDir);
+            using var staged = new TypeDbGeneration(outputDir, cancellationToken, _publicationFault);
+            attempt = staged;
             var manifestLibraries = new List<Dictionary<string, object?>>();
             var generatedFiles = new List<string>();
             var logs = new List<string>();
-            var generation = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
+            var generation = staged.Generation;
 
             foreach (var target in libraries.Targets)
             {
@@ -125,8 +130,7 @@ public sealed class TypeLibImporterService
                 }
                 var outputName = GenerationOutputName(target.Output, generation);
                 var outputPath = Path.Combine(outputDir, outputName);
-                File.WriteAllText(outputPath, JsonSerializer.Serialize(db, JsonOptions) + Environment.NewLine);
-                var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(outputPath))).ToLowerInvariant();
+                var digest = staged.Write(outputName, System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(db, JsonOptions) + Environment.NewLine));
                 generatedFiles.Add(outputPath);
                 manifestLibraries.Add(new Dictionary<string, object?>
                 {
@@ -154,9 +158,12 @@ public sealed class TypeLibImporterService
                 throw new InvalidOperationException("No requested TypeLib libraries were found on this machine.");
             }
 
+            string? inventoryName = null;
+            string? inventoryDigest = null;
             if (references is not null)
             {
-                File.WriteAllText(Path.Combine(outputDir, "reference-inventory.json"), JsonSerializer.Serialize(new { complete = references.All(reference => !reference.SourceUnavailable), references }, JsonOptions) + Environment.NewLine);
+                inventoryName = "reference-inventory." + generation + ".json";
+                inventoryDigest = staged.Write(inventoryName, System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { complete = references.All(reference => !reference.SourceUnavailable), references }, JsonOptions) + Environment.NewLine));
                 logs.AddRange(references.Where(reference => reference.SourceUnavailable).Select(reference => $"source unavailable for {reference.Name}: {reference.SourceError}"));
                 logs.Add($"reference inventory captured in project priority order; owned Excel PID {snapshotPid} cleanup confirmed");
                 logs.Add("inspected and opened workbook copy SHA256 " + inputSHA256);
@@ -173,7 +180,11 @@ public sealed class TypeLibImporterService
                 ["arch"] = RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(),
                 ["libraries"] = manifestLibraries,
             };
-            File.WriteAllText(Path.Combine(outputDir, "manifest.json"), JsonSerializer.Serialize(manifest, JsonOptions) + Environment.NewLine);
+            if (inventoryName is not null) { manifest["reference_inventory"] = new { output = inventoryName, sha256 = inventoryDigest }; }
+            staged.Commit(manifest);
+            publication.Dispose();
+            logs.AddRange(staged.Warnings);
+            logs.AddRange(publication.Warnings);
 
             return new BridgeResponse
             {
@@ -189,8 +200,11 @@ public sealed class TypeLibImporterService
                         ["catalog_revision"] = catalogRevision,
                         ["generated_files"] = generatedFiles,
                         ["libraries"] = manifestLibraries,
-                        ["reference_capture"] = capture is not null ? "supervised-v1" : null,
-                        ["reference_inventory_path"] = capture is not null ? Path.Combine(outputDir, "reference-inventory.json") : null,
+                        ["publication"] = "generation-v1",
+                        ["generation"] = generation,
+                        ["reference_capture"] = capture is not null ? "supervised-v2" : null,
+                        ["reference_inventory_path"] = inventoryName is not null ? Path.Combine(outputDir, inventoryName) : null,
+                        ["reference_inventory_sha256"] = inventoryDigest,
                     },
                 },
             };
@@ -199,7 +213,7 @@ public sealed class TypeLibImporterService
         {
             return BridgeResponse.Failed(request, new BridgeError(
                 Code: ex is ReferenceCaptureException captureError ? captureError.Code : "type_db_import_failed",
-                Message: ex.Message,
+                Message: ex.Message + (attempt is null ? "" : "; " + string.Join("; ", attempt.Warnings)) + (destination is null ? "" : "; " + string.Join("; ", destination.Warnings)),
                 Phase: "type-db-import",
                 Source: "xlflow-excel-bridge",
                 Details: ex is ReferenceCaptureException detail ? new Dictionary<string, object?> { ["cleanup_confirmed"] = detail.CleanupConfirmed, ["owned_process"] = detail.Owner, ["worker_pid"] = detail.WorkerPid } : null));
