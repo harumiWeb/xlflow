@@ -1536,6 +1536,13 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## Supervised reference capture
+
+- [x] Confirm the dedicated capture process/ownership handshake and timeout/cancel contract, including unknown ownership before COM and no adoption of user Excel.
+- [x] Implement a bounded capture-only supervisor that requires result plus confirmed owned cleanup before publication and preserves the inspected copy, lease and old generation on failure.
+- [ ] Exercise controlled separate-process success/hang/cancel/crash/protocol/identity controls and safe real capture without dangerous workbooks; preserve private checkpoints and document exact source/evidence/remaining limits.
+- [ ] Push the separate correction to PR1037, validate/read back the English body and review replies, then hand off the tested SHA and pending exact-head gates.
+
 ## Revision 5 review attempt 1
 
 - [x] Independently validate all 15 inline findings and the full same-head review; retain valid/invalid/partially addressed decisions and fail-before controls.

@@ -298,10 +298,43 @@ opening and no read-only-recommendation prompt. Excel's AutomationSecurity does
 not disable XLM; preflight rejection supplies that input boundary, not
 DisplayAlerts or read-only mode. See [AutomationSecurity](https://learn.microsoft.com/en-us/office/vba/api/excel.application.automationsecurity)
 and [Workbooks.Open](https://learn.microsoft.com/en-us/office/vba/api/excel.workbooks.open).
-This is not a guarantee against every unknown modal or stalled COM call: the
-synchronous open has no general owned-process deadline. A bridge timeout alone
-would not prove Excel cleanup. That boundary needs a separate supervised-process
-design; no user trust settings are changed here.
+The inspected copy is passed to a dedicated supervised capture process. After
+validation, the supervising bridge starts the registered Excel executable with
+`/x /automation`, hidden and without shell execution. It verifies the absolute
+registered EXCEL.EXE path and original filename/product metadata; the installed
+registration remains a trusted input, not a new certificate/trust policy.
+The parent retains Process.Start's kernel handle **before the worker exists**.
+This avoids unknown ownership if a worker stops before notification or ACK.
+Startup-file suppression follows [Microsoft's automation-switch guidance](https://learn.microsoft.com/en-gb/troubleshoot/microsoft-365-apps/excel/files-open-automatically).
+
+The child reports the supplied PID/start-time/image identity over its dedicated
+pipe with a per-request nonce and must receive an ACK. The parent compares that
+claim to its already owned handle; it never adopts a claimed PID or a new process
+found by name/list differences. The child attaches only through NativeOM for that
+PID, rechecks its start time/image and resulting Application PID, and has no
+CreateObject/active-instance fallback. Existing user Excel instances are never
+targets. The normal result channel is bounded, and a result alone is insufficient:
+the child must exit successfully and the actual parent-owned Excel must exit.
+
+The post-validation supervised operation has a fixed 60-second deadline.
+Cooperative cancellation (including a delivered console cancellation event)
+is distinct from timeout. Failed handshake, child crash, NativeOM/Open/COM or
+cleanup stalls stop the child and the exact owned Excel; each termination is
+waited for up to five seconds. Windows termination/wait uses the original kernel
+handles, preventing PID reuse from redirecting cleanup. No process trees, name
+scans, other Excel instances or unknown owners are killed. Publication is still
+under the existing directory lease, but no old generation is removed and no new
+metadata/inventory/manifest is published until result and owned exit are confirmed.
+
+Failures use `type_db_capture_timeout`, `type_db_capture_canceled`,
+`type_db_capture_protocol_invalid`, `type_db_capture_worker_failed` or
+`type_db_capture_cleanup_failed`, in the existing metadata environment-failure
+exit category. Details report cleanup confirmation and known owner/worker
+identities. Cleanup failure is never reported as success. Preflight/registry
+errors retain their existing import error behavior. File inspection, OS process
+creation and abrupt termination of the supervising bridge/OS are not a hard
+real-time or crash-recovery guarantee; forcibly killing only that supervisor is
+not equivalent to its cooperative cancellation. No user trust settings change.
 
 It reads the saved project's ordered References, closes without saving and requires
 confirmed owned-process cleanup. It neither changes VBIDE trust nor changes

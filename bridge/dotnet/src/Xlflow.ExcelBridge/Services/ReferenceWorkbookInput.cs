@@ -12,6 +12,7 @@ internal sealed class ReferenceWorkbookInput : IDisposable
 {
     private readonly string _directory;
     private readonly FileStream _locked;
+    private bool _retain;
     internal string Path { get; }
     internal string SHA256 { get; }
 
@@ -157,6 +158,8 @@ internal sealed class ReferenceWorkbookInput : IDisposable
     public void Dispose()
     {
         _locked.Dispose();
-        Directory.Delete(_directory, true);
+        if (!_retain) { Directory.Delete(_directory, true); }
     }
+
+    internal void RetainForRecovery() => _retain = true;
 }
