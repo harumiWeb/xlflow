@@ -701,21 +701,32 @@ func (db *DB) AllConstantsList() []ConstantInfo {
 			allCandidates = append(allCandidates, candidate)
 		}
 	}
-	// Map iteration order is intentionally unspecified. Sort all candidates
-	// before folding duplicate library/enum/name identities so the retained
-	// winner is stable even when legacy DB values were populated directly.
-	sort.SliceStable(allCandidates, func(i, j int) bool {
-		return constantLess(allCandidates[i], allCandidates[j])
+	// Normalize each identity once, rather than allocating folded strings for
+	// every sort comparison and again for deduplication. Keep all historical raw
+	// field tie breaks and stable ordering; these keys are local to this call.
+	type keyedConstant struct {
+		value    ConstantInfo
+		identity string
+	}
+	keyed := make([]keyedConstant, len(allCandidates))
+	for i, candidate := range allCandidates {
+		keyed[i] = keyedConstant{candidate, constantIdentity(candidate)}
+	}
+	sort.SliceStable(keyed, func(i, j int) bool {
+		if keyed[i].identity != keyed[j].identity {
+			return keyed[i].identity < keyed[j].identity
+		}
+		return constantRawLess(keyed[i].value, keyed[j].value)
 	})
 	out := make([]ConstantInfo, 0, len(allCandidates))
 	seen := make(map[string]struct{}, len(allCandidates))
-	for _, candidate := range allCandidates {
-		key := constantIdentity(candidate)
+	for _, candidate := range keyed {
+		key := candidate.identity
 		if _, ok := seen[key]; ok {
 			continue
 		}
 		seen[key] = struct{}{}
-		out = append(out, candidate)
+		out = append(out, candidate.value)
 	}
 	return out
 }
@@ -760,9 +771,9 @@ func constantIdentity(c ConstantInfo) string {
 	return fold(c.Library) + "\x00" + fold(c.EnumGroup) + "\x00" + fold(c.Name)
 }
 
-func constantLess(a, b ConstantInfo) bool {
-	left := []string{constantIdentity(a), a.Library, a.EnumGroup, a.Name, a.Kind, a.Type, a.Value, a.Summary}
-	right := []string{constantIdentity(b), b.Library, b.EnumGroup, b.Name, b.Kind, b.Type, b.Value, b.Summary}
+func constantRawLess(a, b ConstantInfo) bool {
+	left := []string{a.Library, a.EnumGroup, a.Name, a.Kind, a.Type, a.Value, a.Summary}
+	right := []string{b.Library, b.EnumGroup, b.Name, b.Kind, b.Type, b.Value, b.Summary}
 	for i := range left {
 		if left[i] == right[i] {
 			continue
