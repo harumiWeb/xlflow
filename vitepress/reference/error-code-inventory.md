@@ -1190,8 +1190,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `recovery_required`
 - `redim_declarator`
 - `redim_statement`
-- `reference_inventory`
-- `reference_inventory_sha256`
 - `referenced_document_declaration_ready_ms`
 - `refers_to`
 - `relative_path`
@@ -1355,7 +1353,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `source_tree_busy`
 - `source_tree_busy_cancelled`
 - `source_tree_busy_timeout`
-- `source_unavailable`
 - `source_workbook`
 - `spec_parse_failed`
 - `spec_path`
@@ -1434,7 +1431,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `type_db_capture_worker_failed`
 - `type_db_clean_failed`
 - `type_db_dir_failed`
-- `type_db_directory`
 - `type_db_generation_changed`
 - `type_db_init`
 - `type_db_init_later`

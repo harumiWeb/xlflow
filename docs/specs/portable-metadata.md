@@ -230,7 +230,11 @@ Outputs/inventory/temp manifest are staged without removing the old publication;
 a same-volume manifest rename is the single commit point. Only after commit are
 old generated outputs, legacy/current orphan inventory names and temporary
 manifests cleaned. Cleanup failures warn without reporting publication failure.
-Unrelated files are preserved. Registry manifests have no inventory field and
+The `*.generated.json` suffix is reserved for publisher-owned outputs, including
+legacy stable names. Publication/refresh cleanup removes manual files using that
+suffix too. Manual JSON intended to survive refresh must use a nonreserved name;
+only unrelated files outside the reserved output/inventory/temp patterns are
+preserved. Registry manifests have no inventory field and
 cannot adopt a leftover capture inventory. See the publication contract for the
 validated `LoadCapturedSnapshot` API and coordinated, generation-bound clean.
 An old reader can receive missing metadata if its old generation is cleaned,
@@ -248,7 +252,8 @@ load can consume the newly published generation.
 Both manifest-driven readers verify supplied output digests against the same
 bytes passed to their decoder. Legacy outputs without digests remain usable for
 positives. Runtime loading does not perform the project reader's second manifest
-observation. Manifest-free runtime fallback excludes `reference-inventory.json`
+observation. Manifest-free runtime fallback excludes legacy `reference-inventory.json`
+and generation-specific inventory names case-insensitively,
 as well as unpublished generation outputs; manual JSON declarations remain usable.
 
 These guarantees apply to the cooperating producer protocol. A third-party or
@@ -416,7 +421,7 @@ cache; use `refresh` when the workbook's references change.
 The snapshot records name/GUID/major/minor/broken and obtains LCID from the
 loaded source TLIBATTR. DLL resource registrations and Office virtual paths
 are only locators: actual GUID/version/LCID must still match. A different
-registered version is never substituted. `reference-inventory.json` contains
+registered version is never substituted. `reference-inventory.<generation>.json` contains
 `complete` (the enumeration only) and ordered `references`; the manifest is
 still not a project inventory. Consumers must explicitly apply this snapshot
 to its matching project. Broken/failed imports cannot create coverage; a

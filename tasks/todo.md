@@ -1536,6 +1536,13 @@ CI or publication is claimed.
 
 # Issue #1023 portable metadata lane
 
+## Approved publication review correction (attempt 2 of 2)
+
+- [x] Validate case-insensitive inventory/legacy dispatch, literal canonical precedence and marker identity with controlled fail-before cases.
+- [x] Apply confirmed fixes, document publisher-owned suffixes/generation inventory names and exclude four non-error fields from the generated error inventory while retaining the actual generation-changed error.
+- [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
+- [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
+
 ## Approved generation publication follow-up (attempt 1 of 2)
 
 - [x] Specify revision-6 generation/inventory commit-point, v2 capability and validated snapshot API; hand the producer contract to the coordinator for the consumer adapter.

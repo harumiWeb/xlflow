@@ -73,7 +73,7 @@ public sealed class TypeLibImporterService
         try
         {
             var catalogRevision = args.CatalogRevision > 0 ? args.CatalogRevision : TypeDbCatalogRevision;
-            if (catalogRevision != TypeDbCatalogRevision && !(catalogRevision == 5 && request.Command == "type-db-import")) { throw new InvalidOperationException("Producer requires catalog revision 6"); }
+            if (catalogRevision != TypeDbCatalogRevision && !(catalogRevision == 5 && string.Equals(request.Command, "type-db-import", StringComparison.OrdinalIgnoreCase))) { throw new InvalidOperationException("Producer requires catalog revision 6"); }
             catalogRevision = TypeDbCatalogRevision;
             var outputDir = Path.GetFullPath(args.OutputDir);
             // Execute is synchronous: acquisition and disposal stay on this thread.

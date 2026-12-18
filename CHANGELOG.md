@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve literal canonical types ahead of synthesized spellings, ignore inventory sidecars case-insensitively, and retain case-insensitive legacy registry command compatibility. Clarify publisher-owned generated filenames and keep metadata fields out of the generated error-code inventory.
+
 - Publish TypeDB revision-6 generations through one manifest commit point, retain the old catalog on precommit failures, and coordinate publishers and clean through a common destination lease. Bind captured inventory paths/digests to the same immutable snapshot, require matching v2 bridge operations, and refuse cleanup of a successor observed after acquisition.
 
 - Support Linux capture-fixture stdin pipes without losing bounded cleanup, reject malformed results and cancellation during final cleanup, and keep legacy registry imports separate from workbook capture. Verify runtime output digests, preserve canonical types and reference-priority winners, translate WSL capture paths, and exclude inventory sidecars from manual metadata fallback.
