@@ -86,6 +86,13 @@ proportional to the returned declaration. `CacheKey()` hashes the reference inve
 selected metadata and coverage content. It includes reference priority and
 completeness, independent of cache directory paths or modification times.
 
+Constant enumeration computes each candidate's folded library/enum/name
+identity once per call, then uses it for stable sorting and deduplication.
+Raw library, enum group, name, kind, type, value and summary remain the ordered
+tie breaks. Keys are local to enumeration; there is no mutable DB-wide/global
+cache. This reduces repeated normalization without changing winners, caller
+ownership, tri-state results or resolver cache identity.
+
 Positive resolution establishes that a known applicable external declaration
 exists. Partial higher-priority libraries can still conceal conflicting names;
 the returned known candidate must not establish exhaustive overload selection or
