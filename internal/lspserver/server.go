@@ -208,7 +208,10 @@ func Check(opts Options) error {
 	for _, warning := range result.Warnings {
 		_, _ = fmt.Fprintf(w, "type database warning: %s\n", warning)
 	}
-	return intel.Analyzer{RootDir: opts.RootDir, Config: opts.Config, DB: result.DB}.Check()
+	return intel.Analyzer{
+		RootDir: opts.RootDir, Config: opts.Config, DB: result.DB,
+		ValueSymbols: result.Symbols, TypeDBResolutionIncomplete: !result.Complete,
+	}.Check()
 }
 
 func RunStdio(opts Options) error {

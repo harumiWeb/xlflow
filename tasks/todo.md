@@ -1543,6 +1543,12 @@ CI or publication is claimed.
 - [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
 - [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
 
+## Approved producer major-zero correction (attempt 2 of 2)
+
+- [x] Independently reproduce matching major-zero project positives being lost while version/locale/broken/unknown boundaries remain conservative.
+- [x] Accept explicit major zero only in exact project matching; preserve captured-snapshot validation and document the distinct input boundary.
+- [ ] Verify Windows/Linux focused race and snapshot/retained-v6 controls, then normal hooks/push and body/reply readback; hand off exact-head CI/review acceptance.
+
 ## Approved producer reacceptance (attempt 1 of 2)
 
 - [x] Preserve the failing Windows CI raw log and independently reproduce ambient builtin collisions and overbroad inventory-prefix exclusion.
@@ -1644,3 +1650,5 @@ CI or publication is claimed.
 - [x] Integrate producer correction 180dca1f into consumer 7385e1df, preserving both lanes and the shared metadata-literal exclusion union. Snapshot API/schema and retained v6 payloads are unchanged; focused snapshot/publication/adapter race and representative exact-profile CLI/analyze/stdio LSP passed on Windows/Linux. The broader 7385 acceptance and its successful CI remain earlier checkpoints; new-head CI/external/independent review are separate pending gates. No new capture/performance measurement or GitHub merge/tag/release.
 
 - [x] Integrate producer 43ecf11a into consumer 959ae807. Preserve explicit declaration/value isolation, add ambient nonmutation assertions, and adopt the prechecked current CLI fixture without duplicate child isolation. Windows/Linux focused race and representative exact CLI/analyze/stdio LSP each nine surfaces passed; retained v6 seven hashes, 54 states and CacheKey match. Producer initial private registry-bootstrap controls and Windows full-race timeout remain explicit limitations; broader prior acceptance/CI is not relabeled. Latest-head CI/external/independent review remain pending, with no new capture/performance measurement or GitHub merge/tag/release.
+
+- [x] Reaccept consumer review 6412934686: reproduce explicit-major-zero matching and scoped pre-launch mismatch with exact ac4f product overlays. Integrate producer 25103d6a without editing shared TypeDB source, preserve strict captured-snapshot validation, and pass truthful scope/completeness into the existing LSP health check while retaining nil-DB/parser/unscoped-builtin guards. Windows/Linux seven-package focused race and three real check plus nine CLI/analyze/stdio surfaces per OS passed; retained v6 probe/hash identity unchanged. Latest-head CI/external/independent correction review remain pending; old Windows full-race timeout and three producer bootstrap controls remain qualified.

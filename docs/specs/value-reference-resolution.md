@@ -81,6 +81,14 @@ coverage. Without configuration, existing type/member resolution is preserved
 and a nonblocking warning states that new expression coverage is incomplete.
 With explicit references, only applicable libraries are loaded.
 
+LSP pre-launch checks use the same reference scope as server startup. A loaded
+project-scoped database need not contain an unreferenced `Excel.Application`;
+partial, unavailable or broken optional reference coverage produces warnings
+without turning a valid server startup into an environment failure. Database
+loading and parser construction remain required. The unscoped runtime path
+retains its embedded `Excel.Application` health sentinel. Passing the startup
+check does not change reference completeness or enable any new absence proof.
+
 `semanticrefs.ConfigFromInventoryJSON` is a reusable internal adapter for tools
 that explicitly apply a captured `reference-inventory.json` to `SemanticConfig`.
 It does not add automatic JSON loading to production or new CLI/config syntax.

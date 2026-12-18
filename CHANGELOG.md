@@ -4,11 +4,15 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Align LSP pre-launch checks with project-scoped startup: optional reference coverage does not require Excel.Application, while database, parser and unscoped builtin checks remain enforced.
+
 - Fix coverage-aware VB029 handling of Option Explicit whitespace, computed-transfer labels, procedure write targets, and workspace parameter isolation; reject omitted semantic reference versions and withhold stale project-dependent cached errors in Fast previews.
 
 - Add conservative captured-reference conversion for internal tools: unknown identities, unavailable sources and null/missing locales retain incomplete reference coverage with warnings, while known references preserve priority.
 
 - Extend shared VB029 value-reference resolution for standard-module expressions when project and applicable external namespaces prove absence; partial metadata stays nonblocking and reports incomplete coverage. Add explicit `[semantic]` project references, align analyze with lint/LSP assignment and loop checks, and replace the separate LSP receiver warning with the shared error contract.
+- Match explicitly configured major-zero project references to exact metadata identities while retaining incomplete unknown versions and the separate captured-snapshot validation policy.
+
 - Keep inventory-like manual metadata files readable unless their names match the publisher-owned legacy filename or exact 32-hex generation pattern. Isolate builtin-assignment and CLI status fixtures from ambient runtime caches.
 
 - Preserve literal canonical types ahead of synthesized spellings, ignore inventory sidecars case-insensitively, and retain case-insensitive legacy registry command compatibility. Clarify publisher-owned generated filenames and keep metadata fields out of the generated error-code inventory.

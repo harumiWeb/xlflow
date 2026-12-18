@@ -285,8 +285,12 @@ func (a Analyzer) Check() error {
 	if a.DB == nil {
 		return fmt.Errorf("VBA type database is not loaded")
 	}
-	if _, ok := a.DB.ResolveType("Excel.Application"); !ok {
-		return fmt.Errorf("built-in type database is missing Excel.Application")
+	// Project-scoped catalogs intentionally omit unreferenced libraries. Only
+	// the unscoped runtime database uses this embedded-catalog health sentinel.
+	if a.ValueSymbols == nil {
+		if _, ok := a.DB.ResolveType("Excel.Application"); !ok {
+			return fmt.Errorf("built-in type database is missing Excel.Application")
+		}
 	}
 	parser, err := ast.NewParser()
 	if err != nil {
