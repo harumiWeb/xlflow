@@ -1765,3 +1765,8 @@ CI or publication is claimed.
 - [x] Compare the generated interface and alias under legacy, complete and incomplete scoped references. Keep ambiguous candidates inconclusive where they cannot establish a deterministic runtime failure.
 - [x] Cover the selected interface, preserve the existing coclass and value-name guards, and integrate the producer alias correction with both lane histories.
 - [x] Verify focused Windows/Linux regressions, analyze and Full LSP projections, and the producer ownership boundary. Each OS passed 868 focused tests/subtests, 57 existing surfaces and 14 additional default-member projections. The earlier five-minute large LSP timeout also reproduced on the previous baseline. Its cause remains unresolved.
+
+## Acceptance review 6423454759
+
+- [x] Read back the e422 review/summary and all threads; distinguish one new documentation overstatement from accepted namespace and bounded-capture limitations.
+- [x] Qualify portable-member retention by overlay applicability; confirm partial/types-only/values-only alias targets with pure metadata controls and retain prior acceptance evidence without repeating capture or full regressions.
