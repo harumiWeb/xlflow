@@ -175,6 +175,13 @@ cache defect; it does not establish a historical editor scheduling failure.
 With explicit reference resolution, an unsaved sibling declaration change
 also republishes impacted open documents without editing those callers. This
 always-enabled VB029 refresh is independent of the VBA237 setting.
+Observing a complete project revision does not acknowledge diagnostic delivery.
+Impacted paths remain queued until handed to the dependent scheduler; incomplete
+or canceled observations cannot consume them. Acknowledgment is bounded by the
+observed revision, so an older handoff cannot remove a newer impact on the same
+path. Open/edit/close/watcher baseline observations and project-ready retries
+share this boundary. Admission still requires the exact current open snapshot;
+closed or replaced instances are not reopened by a retained batch.
 Source-only open documents propagate their cached parse-recovery state into
 project completeness. A symbol-only snapshot callback cannot attest that
 completeness; new negative reads wait for the canonical complete resolver used

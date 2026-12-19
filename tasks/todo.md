@@ -1734,3 +1734,17 @@ CI or publication is claimed.
 - [x] Verify affected Windows/Linux .NET and Go consumer classification, retaining readable/default positives, healthy absence and old private checkpoints; record source binding and delivery evidence privately.
 
 - [x] Integrate producer f9109870 into consumer 9102d384 without consumer feature changes, retaining both lanes and the shared exclusion union. Final-source focused race and real lint/analyze/Full LSP/check controls on Windows/Linux retain readable/default positives while withholding partial-type absence and preserving healthy-type absence. Old three-generation probes, actual hashes, checkpoint/capture binaries and source-binding differences remain explicit; latest-head CI/independent/external review are separate pending gates, with no new COM/capture/performance or GitHub merge/tag/release.
+
+## External review 6422886517
+
+- [x] Reproduce final symlink/junction target deletion and portable alias precedence independently, distinguishing the full-base history from the incremental review span.
+- [x] Refuse final alias clean before and under the common lease; index generated explicit aliases after canonical passes and before portable aliases.
+- [x] Verify Windows/Linux clean, priority, F1 and private-checkpoint boundaries; retain normal delivery and review-coverage evidence privately.
+
+## Project revision to diagnostic handoff review
+
+- [x] Save review 6422888920/run 53930bc9 and fresh outside/thread context; audit consumers that discard project-change paths.
+- [x] Reproduce dependent VB029 delivery loss with a deterministic publish/interleaving barrier, then preserve batches until scheduler handoff without weakening lifecycle or completeness guards.
+- [x] Verify observer/acknowledgment interleavings and existing ready/scoped/lifecycle controls; retain a consumer-only checkpoint until producer handoff.
+
+- [x] Integrate producer de1bca1a while retaining the verified consumer handoff correction and both lane histories. Windows/Linux final-source focused race passes nine packages with 827 test/subtest passes per OS; each OS passes 57 CLI/analyze/Full LSP surfaces, nine checks and two missing-home controls. Original hashes, three-generation full probes, capture/checkpoint binaries and source binding remain unchanged. Additional full LSP race runs time out at five minutes in the existing 1199-procedure artifact-reuse diagnostic test; preserve stacks and leave its cause/baseline comparison unresolved rather than claiming full-suite success or changing performance semantics. Latest-head CI/independent/external review remain separate gates; no COM/capture/performance measurement or GitHub merge/tag/release.

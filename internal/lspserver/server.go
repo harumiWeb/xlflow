@@ -1236,6 +1236,14 @@ func (s *Server) scheduleProjectDependentDiagnostics(ctx *glsp.Context, changedU
 	}
 }
 
+func (s *Server) handoffProjectDiagnostics(ctx *glsp.Context, changedURI string, project intel.ProjectAnalysisSnapshot, paths []string) {
+	s.scheduleProjectDependentDiagnostics(ctx, changedURI, paths)
+	// A newer observation can queue the same path during scheduling. Only
+	// acknowledge the revision this batch actually handed to the scheduler.
+	s.analysis.acknowledgeProjectDiagnostics(project.Revision, paths)
+	s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+}
+
 func (s *Server) flushSemanticInvalidations(ctx context.Context) {
 	if s.semanticQueries == nil {
 		return
@@ -1339,8 +1347,7 @@ func (s *Server) scheduleCloseOverlayRefresh(ctx *glsp.Context, uri, path string
 		}
 		s.scheduleByRefDependentDiagnostics(ctx, uri, changedProcedureNames(closingSignatures, diskSignatures))
 		project, impacted := s.analysis.projectChange()
-		s.scheduleProjectDependentDiagnostics(ctx, uri, impacted)
-		s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+		s.handoffProjectDiagnostics(ctx, uri, project, impacted)
 	}()
 }
 
@@ -1368,8 +1375,7 @@ func (s *Server) didChangeWatchedFiles(ctx *glsp.Context, params *protocol.DidCh
 		}
 	}
 	project, impacted := s.analysis.projectChange()
-	s.scheduleProjectDependentDiagnostics(ctx, "", impacted)
-	s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+	s.handoffProjectDiagnostics(ctx, "", project, impacted)
 	s.semanticTokens.invalidateWorkspace()
 	return nil
 }
@@ -2471,8 +2477,7 @@ func (s *Server) runDocumentAnalysis(
 				state.mu.Unlock()
 				s.scheduleByRefDependentDiagnostics(notify, doc.URI, changedProcedureNames(oldSignatures, newSignatures))
 				project, impacted := s.analysis.projectChangeClassContext(runCtx, analysisWorkBackground.String())
-				s.scheduleProjectDependentDiagnostics(notify, doc.URI, impacted)
-				s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+				s.handoffProjectDiagnostics(notify, doc.URI, project, impacted)
 			}
 		}
 	}
@@ -2654,8 +2659,11 @@ func (s *Server) scheduleProjectReadyDiagnostics(state *diagnosticState) {
 			s.logger.Printf("workspace project diagnostics readiness failed: %v", err)
 			return
 		}
-		project, _ := s.analysis.projectChangeClass("background")
-		s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+		state.mu.Lock()
+		notify := state.notify
+		state.mu.Unlock()
+		project, impacted := s.analysis.projectChangeClass("background")
+		s.handoffProjectDiagnostics(notify, "", project, impacted)
 	})
 }
 

@@ -110,6 +110,13 @@ an uncooperative same-privilege actor changing the filesystem tree.
 
 `CleanContext` observes the intended directory generation before acquisition,
 then revalidates identity and safe ownership under the lease before deleting.
+The final selected path must be a real directory, not a symlink, junction or
+other nondirectory endpoint; this is checked before acquisition and again under
+the lease. Final aliases are refused without deleting either the alias or its
+target. Select the canonical directory explicitly to clean that target. Sharing
+a canonical lease key with an alias does not authorize selecting its target for
+recursive deletion. Ancestor canonicalization and publisher alias coordination
+remain unchanged; this is not isolation against uncooperative filesystem races.
 The observation binds manifest bytes (the immutable generation commit point),
 entry names and regular-file metadata. Clean does not read output/inventory
 payload bodies, so a delete-capable operator need not read those payloads.

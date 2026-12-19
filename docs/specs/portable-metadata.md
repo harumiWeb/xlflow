@@ -11,6 +11,9 @@ including portable global-type members. Generated constants win bare and
 library-qualified spellings within the same reference even when enum groups differ.
 Enum-qualified entries remain distinct, and an earlier project reference still
 wins over every later reference. Candidate inventory sorting is unchanged.
+All canonical type-name passes precede explicit aliases. Within the alias pass,
+generated aliases precede retained portable aliases; an alias cannot displace a
+canonical declaration, and earlier-reference priority remains unchanged.
 
 Unreadable module-variable/constant type entries are contained individually.
 Readable declarations remain exported, while the recorded audit failure disables
