@@ -2195,6 +2195,14 @@ func (s *Server) scheduleDiagnostics(ctx *glsp.Context, doc intel.Document, chan
 }
 
 func (s *Server) scheduleDiagnosticsOnly(ctx *glsp.Context, doc intel.Document) {
+	// Sibling/project-ready lists are observations, not authority to reopen a
+	// diagnostic state. Serialize admission with close/reopen/change and require
+	// the exact current open snapshot, including same-version/text reopens.
+	unlock := s.lockDocumentLifecycle(doc.URI)
+	defer unlock()
+	if !s.docs.currentOpenDocument(doc) {
+		return
+	}
 	s.scheduleDocumentAnalysis(ctx, doc, false, intel.ProcedureChangeSet{})
 }
 
@@ -3988,6 +3996,14 @@ func (d *documents) isOpen(uri string) bool {
 		}
 	}
 	return key != "" && d.docs[key].open
+}
+
+func (d *documents) currentOpenDocument(doc intel.Document) bool {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	key := d.keys[doc.URI]
+	entry, ok := d.docs[key]
+	return ok && entry.open && sameScheduledDocument(entry.currentDocument(), doc)
 }
 
 func (d *documents) closeAll() {

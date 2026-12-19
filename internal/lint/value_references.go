@@ -2,6 +2,7 @@ package lint
 
 import (
 	"context"
+	"fmt"
 	"sort"
 	"strings"
 
@@ -15,7 +16,13 @@ func (l Linter) loadReferenceMetadata() (typedb.LoadResult, error) {
 	if l.referenceMetadata != nil {
 		return *l.referenceMetadata, nil
 	}
-	return semanticrefs.Load("", l.Config.Semantic)
+	dir, err := typedb.ResolveDir("")
+	if err != nil {
+		// Catalog evidence is optional for project-local lint. In particular,
+		// an unset home must not turn every local rule into an environment error.
+		return typedb.LoadResult{Warnings: []string{fmt.Sprintf("TypeLib directory is unavailable; local lint continues with incomplete external coverage: %v", err)}}, nil
+	}
+	return semanticrefs.Load(dir, l.Config.Semantic)
 }
 
 // UndeclaredVariablesFromIRContext reuses the historical assignment/loop

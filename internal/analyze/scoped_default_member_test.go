@@ -17,17 +17,21 @@ import (
 )
 
 func TestScopedDefaultMemberTypeEvidence(t *testing.T) {
-	for _, mode := range []string{"generated", "legacy no digest", "bad digest", "missing output", "curated", "incomplete", "legacy incomplete"} {
+	for _, mode := range []string{"generated", "legacy no digest", "coclass", "bad digest", "missing output", "curated", "incomplete", "legacy incomplete"} {
 		t.Run(mode, func(t *testing.T) {
 			dir, metadata := t.TempDir(), t.TempDir()
 			source, confidence := "typelib", "generated"
+			kind := "interface"
+			if mode == "coclass" {
+				kind = "class"
+			}
 			if mode == "curated" {
 				source, confidence = "xlflow", "curated"
 			}
 			if mode == "incomplete" {
 				confidence = "incomplete"
 			}
-			body := []byte(`{"schema_version":2,"symbols":{"types":[{"name":"Fixture.NoDefault","library":"Fixture","kind":"class","source":"` + source + `","confidence":"` + confidence + `"},{"name":"Fixture.Known","library":"Fixture","kind":"class","source":"typelib","confidence":"generated","properties":[{"name":"Value","return_type":"String","default":true}]},{"name":"Fixture.Ambiguous","library":"Fixture","kind":"class","source":"typelib","confidence":"generated","properties":[{"name":"One","return_type":"String","default":true},{"name":"Two","return_type":"String","default":true}]}]}}`)
+			body := []byte(`{"schema_version":2,"symbols":{"types":[{"name":"Fixture.NoDefault","library":"Fixture","kind":"` + kind + `","source":"` + source + `","confidence":"` + confidence + `"},{"name":"Fixture.Known","library":"Fixture","kind":"class","source":"typelib","confidence":"generated","properties":[{"name":"Value","return_type":"String","default":true}]},{"name":"Fixture.Ambiguous","library":"Fixture","kind":"class","source":"typelib","confidence":"generated","properties":[{"name":"One","return_type":"String","default":true},{"name":"Two","return_type":"String","default":true}]}]}}`)
 			digest := sha256.Sum256(body)
 			coverage := &typedb.NamespaceCoverage{Evidence: "synthetic default-member control", SHA256: hex.EncodeToString(digest[:])}
 			if mode == "legacy no digest" {

@@ -86,7 +86,8 @@ the health of every loaded type. The existing WorksheetFunction member and
 Application dispatch inspections may use a selected
 `Excel.WorksheetFunction` type whose source/confidence are `typelib/generated`,
 even when another reference is unavailable or namespace coverage is partial.
-Only those inspections use this dependency-specific decision. Missing,
+Those inspections use this dependency-specific decision alongside the opt-in
+default-member inspection described below. Missing,
 rejected, curated or incomplete Excel member metadata still fails open; legacy
 callers without the scoped resolver retain their artifact-health gate. Batch
 analysis and LSP share the same immutable resolver and member metadata, without
@@ -104,6 +105,23 @@ VBA249 classification. Unknown receivers, curated/incomplete metadata and
 ambiguous scoped default candidates remain inconclusive; known default-member
 positives and legacy artifact-health gating are preserved. Aggregate coverage
 and the external-value negative-proof contract remain unchanged.
+
+Generated coclass (`kind=class`) member lists do not include an expansion of
+their default interface. An empty coclass list cannot establish default-member
+absence, even with generated source/confidence. Such absence stays inconclusive;
+explicitly exported default positives are preserved. No coclass/default-interface
+interpreter or legacy-loading restriction is added.
+
+If the optional TypeLib directory cannot be resolved (for example, neither a
+home setting nor an explicit directory is available), batch lint emits a
+catalog warning and continues project-local checks. Missing external metadata
+cannot authorize an external-name negative, including for a configured inventory.
+
+Sibling/project-ready diagnostic refreshes must admit only the exact current
+open document snapshot while serialized with its lifecycle transitions. Closing
+or reopening a URI invalidates a captured sibling target even if text and version
+are identical. Once admitted, existing generation/cancellation publication guards
+continue to prevent stale diagnostics after close/reopen.
 
 LSP pre-launch checks use the same reference scope as server startup. A loaded
 project-scoped database need not contain an unreferenced `Excel.Application`;

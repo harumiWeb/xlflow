@@ -370,6 +370,11 @@ func defaultMemberAcceptsArguments(member vbadb.MemberInfo, argumentCount int) b
 // generated receiver's member metadata. Preserve legacy artifact-health gating
 // and never relax scoped ambiguity into a proof that no default exists.
 func (a Analyzer) defaultMemberTypeHasAbsenceEvidence(typ vbadb.TypeInfo, ambiguous bool) bool {
+	// A TypeLib coclass exports its own functions, not the unexpanded default
+	// interface. Empty coclass members therefore cannot prove default absence.
+	if strings.EqualFold(typ.Kind, "class") {
+		return false
+	}
 	if !strings.EqualFold(typ.Source, "typelib") || !strings.EqualFold(typ.Confidence, "generated") {
 		return false
 	}

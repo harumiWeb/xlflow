@@ -1,5 +1,11 @@
 # Captured inventory adapter correction
 
+## Optional catalog, dependent lifecycle and coclass controls (e6260 attempt 2 of 2)
+
+- [x] Save review 6421286315 (actual run f13043df) and all threads/outside evidence; separately reproduce missing-home batch lint abortion, closed/reopened-target stale publications, and generated coclass absence without default-interface evidence. Confirm and correct the dependency-scope documentation contradiction.
+- [x] Continue local lint with a catalog warning and no external absence; serialize dependent-refresh admission with target lifecycle and require its exact current open snapshot. Keep current scoped siblings active with VBA237 off, and withhold coclass absence without adding an interface interpreter or changing catalog compatibility.
+- [x] Windows/Linux eight-package focused race (770 test/subtest passes per OS), 12 lint/analyze/stdio surfaces, four checks and two missing-home CLI controls passed. Preserve interface VBA249, VBA252/VBA261, known defaults, unknown/ambiguity, major-zero and incomplete-value contracts. Windows originals/binaries and actual four hashes/54 states are intact; record lost Linux temporary input/raw separately and use an exact private native-home transport copy with persistent raw. Normal hooks/push and English body/reply readback accompany this correction; newest-head CI and external/independent review remain separate gates.
+
 ## Scoped default-member evidence and legacy digest documentation (e6260 attempt 1 of 2)
 
 - [x] Save review 6421167375 and full outside/thread evidence; independently reproduce exact merge-base 6f63 versus 092b with the same actual metadata, preserving VBA252/VBA261 while isolating the missing VBA249 branch.

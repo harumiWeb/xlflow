@@ -1297,7 +1297,10 @@ func TestDiagnosticsWithoutCodesFiltersProjectResolutionDiagnostics(t *testing.T
 func TestCompleteProjectReschedulesDiagnosticsSuppressedWhileIncomplete(t *testing.T) {
 	s, timers, cleanup := newDiagnosticsTestServer(t)
 	defer cleanup()
-	doc := intel.Document{URI: "file:///pending.bas", Path: filepath.Join(t.TempDir(), "pending.bas"), Source: "Option Explicit", ModuleKind: "standard"}
+	doc, err := s.docs.open(pathToFileURI(filepath.Join(s.opts.RootDir, "pending.bas")), "Option Explicit", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
 	state := &diagnosticState{open: true, latest: doc, projectReadyPending: true}
 	s.diagStates[doc.URI] = state
 
@@ -1332,7 +1335,10 @@ func TestProjectReadyDiagnosticsDoesNotLoseConcurrentStartupCompletion(t *testin
 	s.analysis.declarations.markReady(nil)
 	s.analysis.nonBlockingQueries = true
 	s.analysis.performance = newPerformanceRecorder(true, log.New(&projectReadyLogWriter{index: s.analysis}, "", 0))
-	doc := intel.Document{URI: "file:///pending.bas", Path: filepath.Join(t.TempDir(), "pending.bas"), Source: "Option Explicit", ModuleKind: "standard"}
+	doc, err := s.docs.open(pathToFileURI(filepath.Join(s.opts.RootDir, "pending.bas")), "Option Explicit", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
 	state := &diagnosticState{open: true, latest: doc}
 	s.diagStates[doc.URI] = state
 

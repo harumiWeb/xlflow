@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep project-local lint available with a warning when the optional TypeLib directory cannot be resolved, reject stale sibling refreshes across document close/reopen, and withhold default-member absence claims from unexpanded TypeLib coclasses.
+
 - Preserve default-member runtime-error classification for a healthy selected generated receiver under incomplete scoped references, and document the legacy no-digest metadata exception without changing loading compatibility.
 
 - Keep WorksheetFunction member and Application dispatch inspections active for healthy selected Excel metadata when unrelated project references or namespaces are incomplete, while retaining conservative external-name absence checks.
