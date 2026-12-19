@@ -1704,3 +1704,11 @@ CI or publication is claimed.
 - [x] Specify shared pre-access registry/local gate, same-host view/resource policy and incomplete inventory compatibility; inspect the existing profile before acceptance.
 - [x] Apply worker/publisher gate and publisher failure propagation; exercise pure no-probe, registered positive, changed source, locale/identity, alias and publication controls on Windows/Linux.
 - [x] Preserve old generations/binaries, separate new policy acceptance and source binding, then run normal hooks/push and body/reply readback.
+
+## Registered-source external correction (e6221 attempt 2 of 2)
+
+- [x] Independently reproduce flat captured completeness, opaque workbook preflight, major-zero publication mismatch and synthetic resource ambiguity; keep VBIDE trigger unverified.
+- [x] Apply scoped flat/preflight/ambiguity corrections; apply the coordinator-approved captured-only major-zero refusal and preserve strict snapshot policy.
+- [x] Verify required Windows/Linux pure regressions and old private bytes/source bindings, then ordinary hooks/push and English body/reply readback with exact coverage limits.
+
+- [x] Normally integrate producer b5113c18 into consumer 9af8c695 without changing producer-owned paths or consumer diagnostic/lifecycle fixes. Pinned Go 1.26.12 eight-package race controls passed with 774 test/subtest passes per OS; each OS passed 15 lint/analyze/stdio surfaces, five checks and two missing-home cases. Captured flat metadata retains known positives but cannot authorize absence; scoped healthy-interface diagnostics, strict captured major zero and authored exact zero remain distinct. Actual restricted-profile 54-query snapshot/CacheKey and retained original hashes are unchanged; capture/current source binding is 123/126 with three guard/preflight differences, not new COM acceptance. New-head CI/external/independent review remain separate pending gates, with no consumer capture/performance run or GitHub merge/tag/release.

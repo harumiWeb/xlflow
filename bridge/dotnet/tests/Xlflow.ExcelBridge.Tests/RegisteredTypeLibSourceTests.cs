@@ -6,6 +6,36 @@ public sealed class RegisteredTypeLibSourceTests
 {
     private static readonly Guid ID = Guid.Parse("00020430-0000-0000-C000-000000000046");
     private const string Local = @"C:\Registered\Library.dll";
+    [Fact]
+    public void OmittedResourceWithMultipleExactRegistrationsIsAmbiguousBeforeAccess()
+    {
+        var probes = 0;
+        var gate = new RegisteredTypeLibSource((_, _, _) => [new(ID, 1, 0, 0, Local + @"\1"), new(ID, 1, 0, 9, Local + @"\2")], _ => { probes++; return new Lease(); });
+        Assert.Throws<InvalidOperationException>(() => TypeLibReferenceSnapshot.ResolveReferenceSource(Local, ID.ToString(), 1, 0, gate, _ => new(ID, 1, 0, 0)));
+        Assert.Equal(0, probes);
+        // Explicit registered suffix disambiguates without guessing a locale.
+        var chosen = TypeLibReferenceSnapshot.ResolveReferenceSource(Local + @"\2", ID.ToString(), 1, 0, gate, _ => new(ID, 1, 0, 9));
+        Assert.Equal((Local + @"\2", 9), chosen);
+        Assert.Equal(1, probes);
+    }
+
+    [Fact]
+    public void CapturedMajorZeroIsRefusedBeforeAccessButRegistryZeroRemainsSupported()
+    {
+        var loads = 0;
+        var probes = 0;
+        var gate = new RegisteredTypeLibSource((_, _, _) => { probes++; return [new(ID, 0, 0, 0, Local)]; }, _ => { probes++; return new Lease(); });
+        Assert.Throws<InvalidOperationException>(() => TypeLibReferenceSnapshot.ResolveReferenceSource(Local, ID.ToString(), 0, 0, gate, _ => { loads++; return new(ID, 0, 0, 0); }));
+        Assert.Throws<InvalidOperationException>(() => TypeLibImporterService.WithRegisteredSource(new(ID.ToString(), 0, 0, 0, Local), gate, _ => { loads++; return "must not load"; }));
+        Assert.Equal(0, loads); Assert.Equal(0, probes);
+        var fields = new Dictionary<string, object> { ["IsBroken"] = false, ["Name"] = "Zero", ["GUID"] = ID.ToString(), ["Major"] = 0, ["Minor"] = 0, ["FullPath"] = Local };
+        var rejected = TypeLibReferenceSnapshot.ReadReference(1, name => fields[name], (path, id, major, minor) => TypeLibReferenceSnapshot.ResolveReferenceSource(path, id, major, minor, gate, _ => { loads++; return new(ID, 0, 0, 0); }));
+        Assert.True(rejected.SourceUnavailable); Assert.Null(rejected.LCID); Assert.False(rejected.CanImport);
+        Assert.Equal(0, loads); Assert.Equal(0, probes);
+        var registry = TypeLibImporterService.WithRegisteredSource(new(ID.ToString(), 0, 0, 0), gate, _ => { loads++; return "registry positive"; });
+        Assert.Equal("registry positive", registry); Assert.Equal(1, loads);
+    }
+
     private sealed class Lease : IDisposable
     {
         internal bool Disposed;
@@ -74,7 +104,7 @@ public sealed class RegisteredTypeLibSourceTests
     {
         var leases = new List<Lease>();
         var entry = new RegisteredTypeLibPath(ID, 1, 0, 9, Local + suffix);
-        var gate = new RegisteredTypeLibSource((id, major, minor) => { Assert.Equal(ID, id); Assert.Equal(1, major); Assert.Equal(0, minor); return [entry]; }, path =>
+        var gate = new RegisteredTypeLibSource((id, major, minor) => { Assert.Equal(ID, id); Assert.Equal(1, major); Assert.Equal(0, minor); return [entry, entry with { Path = entry.Path.ToLowerInvariant() }]; }, path =>
         { Assert.Equal(Local, path); var lease = new Lease(); leases.Add(lease); return lease; });
         var observed = TypeLibReferenceSnapshot.ResolveReferenceSource(Local.ToLowerInvariant(), ID.ToString("B"), 1, 0, gate, path =>
         { Assert.False(leases[^1].Disposed); Assert.Equal(entry.Path, path); return new(ID, 1, 0, 9); });
@@ -122,9 +152,11 @@ public sealed class RegisteredTypeLibSourceTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void PublisherSourceRejectionKeepsKnownPositiveButNeverCompleteAndFaultNeverPublishes(bool commitFault)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void PublisherSourceRejectionKeepsKnownPositiveButNeverCompleteAndFaultNeverPublishes(bool commitFault, bool majorZero)
     {
         var dir = Path.Combine(Path.GetTempPath(), "xlflow-source-gate-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
@@ -133,8 +165,8 @@ public sealed class RegisteredTypeLibSourceTests
             var oldFiles = new[] { "manifest.json", "old.generated.json", "reference-inventory.json" };
             foreach (var name in oldFiles) { File.WriteAllText(Path.Combine(dir, name), "accepted-" + name); }
             var second = Guid.Parse("22222222-3333-4444-5555-666666666666");
-            var gate = new RegisteredTypeLibSource((id, major, minor) => [new(id, major, minor, 0, id == ID ? Local : @"C:\Changed\Library.dll")], _ => new Lease());
-            var refs = new[] { new TypeLibProjectReference("Known", ID.ToString(), 1, 0, 0, false, Local), new TypeLibProjectReference("Changed", second.ToString(), 1, 0, 0, false, Local) };
+            var gate = new RegisteredTypeLibSource((id, major, minor) => [new(id, major, minor, 0, id == ID || majorZero ? Local : @"C:\Changed\Library.dll")], _ => new Lease());
+            var refs = new[] { new TypeLibProjectReference("Known", ID.ToString(), 1, 0, 0, false, Local), new TypeLibProjectReference("Changed", second.ToString(), majorZero ? 0 : 1, 0, 0, false, Local) };
             var importer = new TypeLibImporterService((_, _) => (new Xlflow.ExcelBridge.Workers.ReferenceCaptureResult(refs, 1234, false), "fixture"),
                 (point, _) => { if (commitFault && point == "commit") { throw new IOException("controlled commit fault"); } },
                 (_, registration) => TypeLibImporterService.WithRegisteredSource(registration, gate, _ => new Dictionary<string, object?> { ["schema_version"] = 2, ["audit"] = null, ["constants"] = new[] { new { name = "KnownPositive", library = "Known" } } }));

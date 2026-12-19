@@ -85,6 +85,13 @@ applicable portable positives and produce truthful incomplete-resolution
 warnings. Incompatible versions and unreferenced local files are ignored.
 `LoadForRuntime` retains its historical unscoped overlay contract; its existing
 `Complete` field describes artifact health and is **not** namespace coverage.
+For manifests carrying `reference_inventory`, flat runtime loading always sets
+`Complete=false`: even a complete captured inventory proves only its own project,
+not the ordinary analysis/LSP caller's references. Digest-valid positives still
+load. Use the verified snapshot/project reader with matching context to retain
+its namespace coverage and scoped negative results. Registry manifests without
+an inventory binding retain their existing artifact-health behavior; leftover
+inventory files are not adopted as project context.
 `LoadForProject.Complete` instead requires explicit type and value coverage on
 all listed references and a complete inventory.
 
@@ -337,6 +344,9 @@ packages. The 10,000-entry central-directory budget is checked with bounded
 storage before ZIP entries are materialized; ZIP64 and split archives are
 unsupported. Every `.rels` part receives relationship validation even when its
 declared content type is an otherwise opaque image or VBA project.
+The required `xl/workbook.xml` part also receives full XML body inspection
+regardless of an opaque declared content type; a valid workbook root alone does
+not permit defined names or other rejected active content to escape inspection.
 Worksheet relationship targets cannot use PNG, JPEG or VBA-project content
 types to escape XML body inspection. Ordinary image/VBA binary parts retain
 their opaque handling; this policy does not assert how Excel interprets a
@@ -480,8 +490,19 @@ registry view and platform (`win64` or `win32`); publisher additionally requires
 the selected LCID. Other views/platforms and newer registrations are not tried.
 UNC, device, relative, ambiguous, unregistered and mismatched paths are refused
 without probing those paths. DLL resource suffixes come only from that exact
-registration; an omitted suffix may select its registered resource, while a
-conflicting explicit suffix is refused. The loaded identity/locale must match.
+registration; a suffix may be omitted only when the matching locale/resource is
+unambiguous. Multiple distinct matching candidates are refused before file or
+native access, rather than choosing the first LCID. Duplicate identical entries
+do not create ambiguity; a distinguishing explicit suffix can select its exact
+candidate. The loaded identity/locale must match. Whether VBIDE actually omits
+the suffix for a multi-resource source remains unverified by pure controls.
+
+Captured sources require major version greater than zero in both worker and
+publisher, before registration/file/native access. Exact registered major zero
+is unavailable with null LCID for capture, matching the existing strict captured
+snapshot/byte-adapter policy. Registry-only import (no captured source path) and
+explicit hand-written project references retain their major-zero contracts.
+Null worker source paths never select the registry-only mode.
 
 The physical file must be on a fixed local volume, without existing reparse
 ancestors, and its handle's final path must match the registered path. Path
