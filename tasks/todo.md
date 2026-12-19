@@ -1677,3 +1677,9 @@ CI or publication is claimed.
 - [x] Reproduce final symlink/junction target deletion and portable alias precedence independently, distinguishing the full-base history from the incremental review span.
 - [x] Refuse final alias clean before and under the common lease; index generated explicit aliases after canonical passes and before portable aliases.
 - [x] Verify Windows/Linux clean, priority, F1 and private-checkpoint boundaries; retain normal delivery and review-coverage evidence privately.
+
+## External review 6423156073 alias provenance
+
+- [x] Reproduce inherited portable aliases entering the preferred pass through alias-free generated Global; contrast explicit-generated ties and inherited fallback.
+- [x] Use generated-source alias names with merged canonical resolution targets, after all canonical passes; audit bare/qualified, explicit/synthesized and inherited spellings.
+- [x] Verify Windows/Linux race, prior clean/F1/guard boundaries and private checkpoints; retain normal delivery and body/reply evidence privately.

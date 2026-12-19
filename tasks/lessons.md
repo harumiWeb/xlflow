@@ -199,3 +199,4 @@
 - A terminating process may reject TerminateProcess before its handle is signaled. Confirm the bounded wait rather than reporting cleanup failure from that race alone, and never publish results without actual owned exit confirmation.
 - Check generation output digests in every reader and freshness API, including generated-only paths; a successful decode or existing file cannot substitute for the committed byte binding.
 - Keep source priority explicit within each reference rather than deriving constant winners from enum-name sorting, and use structurally valid GUIDs in positive identity fixtures so invalid-input rejection cannot mask the behavior under test.
+- Read preferred alias names from the preferred source, not merged declarations that may inherit lower-priority aliases. Resolve those names to merged canonical metadata separately, and contrast an alias-free overlay, an explicit-source collision and inherited fallback in the same regression.

@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Read preferred TypeDB alias names from generated metadata rather than merged portable aliases, while resolving to merged canonical declarations and retaining canonical precedence and portable positives.
+
 - Refuse recursive TypeDB clean through a final symlink or junction while retaining shared canonical coordination and explicit canonical-directory clean. Preserve generated explicit-alias priority after canonical type indexing.
 
 - Mark only TypeLib types with member-read failures incomplete while retaining readable declarations and healthy types, preventing unsupported member-absence diagnostics from registry-only caches.
