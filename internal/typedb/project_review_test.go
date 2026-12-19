@@ -15,7 +15,7 @@ import (
 
 func TestReviewSymbolAnyRespectsCrossKindPriority(t *testing.T) {
 	dir := t.TempDir()
-	refs := []Reference{{Name: "First", LibID: "{first}", Major: 1}, {Name: "Second", LibID: "{second}", Major: 1}}
+	refs := []Reference{{Name: "First", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}, {Name: "Second", LibID: "{22222222-2222-2222-2222-222222222222}", Major: 1}}
 	for i, ref := range refs {
 		body := `{"types":[{"name":"First.Widget","library":"First"}]}`
 		if i == 1 {
@@ -59,7 +59,7 @@ func TestReviewSymbolAnyRespectsCrossKindPriority(t *testing.T) {
 
 func TestReviewResolverOwnsMetadata(t *testing.T) {
 	dir := t.TempDir()
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	// Construct metadata through its types rather than making schema keys look
 	// like structured error-code literals to the repository's source inventory.
 	body, marshalErr := json.Marshal(map[string]any{
@@ -108,7 +108,7 @@ func TestReviewRefreshCannotMixIdentity(t *testing.T) {
 	for _, mode := range []string{"manifest replaced", "manifest removed", "digest mismatch"} {
 		t.Run(mode, func(t *testing.T) {
 			dir := t.TempDir()
-			ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+			ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 			var coverage *NamespaceCoverage
 			if mode == "digest mismatch" {
 				coverage = &NamespaceCoverage{Types: true, Values: true, Evidence: "fixture:all"}

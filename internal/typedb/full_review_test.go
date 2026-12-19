@@ -8,7 +8,7 @@ import (
 
 func TestFullReviewCanonicalTypesAndQualifiedAliases(t *testing.T) {
 	dir := t.TempDir()
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	writeProjectMetadata(t, dir, ref, `{"types":[{"name":"TestLib.B","library":"TestLib"},{"name":"TestLib.A","library":"TestLib","aliases":["TestLib.B","Alias"]},{"name":"TestLib.Z","library":"TestLib","aliases":["TestLib.A"]}]}`, &NamespaceCoverage{Types: true, Values: true, Evidence: "controlled complete fixture"})
 	r, err := LoadForProject(dir, ReferenceInventory{References: []Reference{ref}, Complete: true})
 	if err != nil {
@@ -29,7 +29,7 @@ func TestFullReviewCanonicalShortNamesOutrankAliases(t *testing.T) {
 	for _, aliaser := range []string{"Aliaser", "Z"} {
 		t.Run(aliaser, func(t *testing.T) {
 			dir := t.TempDir()
-			ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+			ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 			writeProjectMetadata(t, dir, ref, `{"types":[{"name":"TestLib.`+aliaser+`","library":"TestLib","aliases":["Widget"]},{"name":"TestLib.Widget","library":"TestLib"}]}`, &NamespaceCoverage{Types: true, Values: true, Evidence: "controlled canonical names"})
 			loaded, err := LoadForProject(dir, ReferenceInventory{References: []Reference{ref}, Complete: true})
 			if err != nil {
@@ -51,8 +51,8 @@ func TestFullReviewThreeReferenceCompatibilityPriority(t *testing.T) {
 	dir := t.TempDir()
 	refs := []Reference{}
 	entries := []ManifestLibrary{}
-	for _, name := range []string{"ALib", "ZLib", "MLib"} {
-		ref := Reference{Name: name, LibID: "{" + name + "}", Major: 1}
+	for index, name := range []string{"ALib", "ZLib", "MLib"} {
+		ref := Reference{Name: name, LibID: []string{snapshotGUID, "{22222222-2222-3333-4444-555555555555}", "{33333333-2222-3333-4444-555555555555}"}[index], Major: 1}
 		refs = append(refs, ref)
 		body := `{"types":[{"name":"` + name + `.Widget","library":"` + name + `"}],"constants":[{"name":"Shared","library":"` + name + `","value":"1"}]}`
 		if err := os.WriteFile(filepath.Join(dir, name+".json"), []byte(body), 0o644); err != nil {
@@ -77,7 +77,7 @@ func TestFullReviewThreeReferenceCompatibilityPriority(t *testing.T) {
 func TestFullReviewRuntimeDigestAndLegacyControl(t *testing.T) {
 	for _, digest := range []bool{true, false} {
 		dir := t.TempDir()
-		ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+		ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 		var c *NamespaceCoverage
 		if digest {
 			c = &NamespaceCoverage{Evidence: "fixture"}

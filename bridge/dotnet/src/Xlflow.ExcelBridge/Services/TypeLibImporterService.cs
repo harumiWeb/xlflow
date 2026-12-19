@@ -79,6 +79,7 @@ public sealed class TypeLibImporterService
             // Execute is synchronous: acquisition and disposal stay on this thread.
             using var publication = TypeDbDestinationLease.Acquire(outputDir, cancellationToken);
             destination = publication;
+            outputDir = publication.CanonicalDirectory;
             Directory.CreateDirectory(outputDir);
             var snapshotPid = 0;
             var inputSHA256 = "";
@@ -377,7 +378,7 @@ public sealed class TypeLibImporterService
                     }
                     if (attr.typekind == TYPEKIND.TKIND_ENUM)
                     {
-                        constants.AddRange(ImportConstants(typeInfo, attr, target.Name, name));
+                        constants.AddRange(ImportConstants(typeInfo, attr, target.Name, name, audit.RecordFailure));
                         types.Add(new Dictionary<string, object?>
                         {
                             ["name"] = name,
@@ -391,8 +392,8 @@ public sealed class TypeLibImporterService
                     }
                     if (attr.typekind == TYPEKIND.TKIND_MODULE && (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) == 0)
                     {
-                        constants.AddRange(ImportConstants(typeInfo, attr, target.Name, ""));
-                        foreach (var global in ImportModuleVariables(typeInfo, attr, target.Name)) { globals[global.Key] = global.Value; }
+                        constants.AddRange(ImportConstants(typeInfo, attr, target.Name, "", audit.RecordFailure));
+                        foreach (var global in ImportModuleVariables(typeInfo, attr, target.Name, audit.RecordFailure)) { globals[global.Key] = global.Value; }
                     }
                     if ((attr.wTypeFlags & (TYPEFLAGS.TYPEFLAG_FAPPOBJECT | TYPEFLAGS.TYPEFLAG_FPREDECLID)) != 0 &&
                         (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) == 0)
@@ -643,15 +644,16 @@ public sealed class TypeLibImporterService
         return new DefaultMemberMetadata(normalized[0].Name, normalized[0].ReturnTypes[0]);
     }
 
-    internal static Dictionary<string, string> ImportModuleVariables(ITypeInfo typeInfo, TYPEATTR attr, string library)
+    internal static Dictionary<string, string> ImportModuleVariables(ITypeInfo typeInfo, TYPEATTR attr, string library, Action<string>? onFailure = null)
     {
         var globals = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (attr.typekind != TYPEKIND.TKIND_MODULE || (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) != 0) { return globals; }
         for (var v = 0; v < attr.cVars; v++)
         {
-            typeInfo.GetVarDesc(v, out var varPtr);
+            var varPtr = IntPtr.Zero;
             try
             {
+                typeInfo.GetVarDesc(v, out varPtr);
                 var variable = Marshal.PtrToStructure<VARDESC>(varPtr);
                 if (variable.varkind != VARKIND.VAR_CONST && (variable.wVarFlags & VarFlagRestricted) == 0)
                 {
@@ -659,20 +661,23 @@ public sealed class TypeLibImporterService
                     globals[globalName] = TypeName(typeInfo, variable.elemdescVar.tdesc, library);
                 }
             }
-            finally { typeInfo.ReleaseVarDesc(varPtr); }
+            catch (Exception ex) when (ex is COMException or InvalidOperationException)
+            { onFailure?.Invoke($"{library} module variable {v}: {ex.Message}"); }
+            finally { if (varPtr != IntPtr.Zero) { typeInfo.ReleaseVarDesc(varPtr); } }
         }
         return globals;
     }
 
-    internal static List<Dictionary<string, object?>> ImportConstants(ITypeInfo typeInfo, TYPEATTR attr, string library, string enumName)
+    internal static List<Dictionary<string, object?>> ImportConstants(ITypeInfo typeInfo, TYPEATTR attr, string library, string enumName, Action<string>? onFailure = null)
     {
         var constants = new List<Dictionary<string, object?>>();
         if ((attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) != 0) { return constants; }
         for (var i = 0; i < attr.cVars; i++)
         {
-            typeInfo.GetVarDesc(i, out var varDescPtr);
+            var varDescPtr = IntPtr.Zero;
             try
             {
+                typeInfo.GetVarDesc(i, out varDescPtr);
                 var desc = Marshal.PtrToStructure<VARDESC>(varDescPtr);
                 if (desc.varkind != VARKIND.VAR_CONST || (desc.wVarFlags & VarFlagRestricted) != 0)
                 {
@@ -694,9 +699,11 @@ public sealed class TypeLibImporterService
                     ["summary"] = EmptyToNull(summary),
                 });
             }
+            catch (Exception ex) when (ex is COMException or InvalidOperationException)
+            { onFailure?.Invoke($"{library} constant {i}: {ex.Message}"); }
             finally
             {
-                typeInfo.ReleaseVarDesc(varDescPtr);
+                if (varDescPtr != IntPtr.Zero) { typeInfo.ReleaseVarDesc(varDescPtr); }
             }
         }
         return constants;

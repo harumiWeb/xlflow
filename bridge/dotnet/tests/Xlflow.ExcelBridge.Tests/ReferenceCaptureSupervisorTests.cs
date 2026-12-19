@@ -9,6 +9,7 @@ namespace Xlflow.ExcelBridge.Tests;
 
 public sealed class ReferenceCaptureSupervisorTests
 {
+    private static readonly TimeSpan ControlWatchdog = TimeSpan.FromSeconds(60);
     private readonly ITestOutputHelper _output;
     public ReferenceCaptureSupervisorTests(ITestOutputHelper output) { _output = output; }
     [Fact]
@@ -61,23 +62,26 @@ public sealed class ReferenceCaptureSupervisorTests
     {
         using var other = CaptureOwnedProcess.Start(Fixture("owned"));
         var dir = Path.Combine(Path.GetTempPath(), "xlflow-capture-control-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dir);
         var ownerPid = 0;
-        try
+        WithFixtureDirectory(other, dir, () =>
         {
+            using var watchdog = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var phase = Path.Combine(dir, "phase-control");
+            var hangs = mode.EndsWith("-hang", StringComparison.Ordinal);
             foreach (var name in new[] { "manifest.json", "old.generated.json", "reference-inventory.json" }) { File.WriteAllText(Path.Combine(dir, name), "accepted-old-generation"); }
             var service = new TypeLibImporterService((_, token) =>
             {
-                var result = ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(2),
+                var result = ReferenceCaptureSupervisor.Run("fixture", ControlWatchdog,
                     () => CaptureOwnedProcess.Start(Fixture("owned")),
-                    _ => Fixture(mode, other.Identity.Pid.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-                    identity => ownerPid = identity.Pid, cancellationToken: token);
+                    _ => Fixture(mode, other.Identity.Pid.ToString(System.Globalization.CultureInfo.InvariantCulture), hangs ? phase : ""),
+                    identity => ownerPid = identity.Pid, elapsed: hangs ? () => File.Exists(phase) && File.ReadAllText(phase) == mode ? TimeSpan.FromSeconds(60) : TimeSpan.Zero : null, cancellationToken: token);
                 return (result, "fixture-hash");
             });
             var watch = Stopwatch.StartNew();
-            var response = service.Execute(new BridgeRequest { Command = "type-db-import" }, new TypeDbImportArguments(dir, "test", 5, "ignored", "fixture.xlsx"), CancellationToken.None);
+            var response = service.Execute(new BridgeRequest { Command = "type-db-import" }, new TypeDbImportArguments(dir, "test", 5, "ignored", "fixture.xlsx"), watchdog.Token);
             Assert.Equal(code, response.Error?.Code);
-            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15));
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(45));
+            if (hangs) { Assert.Equal(mode, File.ReadAllText(phase)); File.Delete(phase); }
             Assert.Equal(true, response.Error?.Details?["cleanup_confirmed"]);
             Assert.False(other.Exited);
             AssertExited(ownerPid);
@@ -85,8 +89,54 @@ public sealed class ReferenceCaptureSupervisorTests
             Assert.Equal(3, Directory.GetFiles(dir).Length);
             Assert.True(ProbeLeaseFromAnotherThread(dir));
             _output.WriteLine($"mode={mode}; owner={ownerPid}; other={other.Identity.Pid}; otherAlive={!other.Exited}; cleanup=true; oldGenerationPreserved=true; leaseReacquired=true; elapsedMs={watch.ElapsedMilliseconds}");
+        });
+    }
+
+    private static void WithFixtureDirectory(CaptureOwnedProcess other, string directory, Action action)
+    {
+        var existed = Directory.Exists(directory);
+        var created = false;
+        try { Directory.CreateDirectory(directory); created = !existed; action(); }
+        finally { Assert.True(other.StopAndConfirm()); if (created) { Directory.Delete(directory, true); } }
+    }
+
+    [Fact]
+    public void ProtocolErrorIsNotSatisfiedByTheOldStartupBudget()
+    {
+        var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run("fixture", ControlWatchdog,
+            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("wrong-nonce"), elapsed: () => TimeSpan.FromSeconds(3)));
+        Assert.Equal("type_db_capture_protocol_invalid", failure.Code);
+        Assert.True(failure.CleanupConfirmed);
+    }
+
+    [Fact]
+    public void AuthorityFixtureNeverReportsSuccessForUnconfirmedCleanupDecision()
+    {
+        using var fixture = CaptureOwnedProcess.Start(Fixture("authority-supervisor", "", "force-cleanup-unconfirmed"));
+        try
+        {
+            Assert.True(fixture.Wait(10000));
+            Assert.Equal(32, fixture.Process.ExitCode);
+            var error = fixture.Process.StandardError.ReadToEnd();
+            Assert.Contains("actual owned cleanup confirmed: True", error, StringComparison.Ordinal);
+            Assert.Contains("fixture owned cleanup unconfirmed", error, StringComparison.Ordinal);
         }
-        finally { other.StopAndConfirm(); Directory.Delete(dir, true); }
+        finally { Assert.True(fixture.StopAndConfirm()); }
+    }
+
+    [Fact]
+    public void DirectoryCreationFailureStillRetiresFixture()
+    {
+        var blocked = Path.Combine(Path.GetTempPath(), "xlflow-blocked-directory-" + Guid.NewGuid().ToString("N"));
+        using var other = CaptureOwnedProcess.Start(Fixture("owned"));
+        try
+        {
+            File.WriteAllText(blocked, "owned file blocks directory creation");
+            Assert.Throws<IOException>(() => WithFixtureDirectory(other, blocked, () => { }));
+            Assert.True(other.Exited);
+            Assert.True(File.Exists(blocked));
+        }
+        finally { Assert.True(other.StopAndConfirm()); File.Delete(blocked); }
     }
 
     [Fact]
@@ -170,28 +220,44 @@ public sealed class ReferenceCaptureSupervisorTests
     {
         StreamReader? stdout = null;
         StreamWriter? stdin = null;
-        var failure = Record.Exception(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(mode == "success" ? 10 : 2),
-            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture(mode),
-            workerStarted: process => { stdin = process.StandardInput; stdout = process.StandardOutput; }));
-        if (mode == "success") { Assert.Null(failure); }
-        else { Assert.Equal("type_db_capture_timeout", Assert.IsType<ReferenceCaptureException>(failure).Code); }
-        Assert.Throws<ObjectDisposedException>(() => stdin!.Write("closed"));
-        Assert.Throws<ObjectDisposedException>(() => stdout!.Peek());
+        StreamReader? stderr = null;
+        var phase = Path.Combine(Path.GetTempPath(), "xlflow-pipe-phase-" + Guid.NewGuid().ToString("N"));
+        using var watchdog = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        try
+        {
+            var failure = Record.Exception(() => ReferenceCaptureSupervisor.Run("fixture", ControlWatchdog,
+                () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture(mode, "", mode == "success" ? "" : phase),
+                workerStarted: process => { stdin = process.StandardInput; stdout = process.StandardOutput; stderr = process.StandardError; },
+                elapsed: mode == "success" ? null : () => File.Exists(phase) ? ControlWatchdog : TimeSpan.Zero, cancellationToken: watchdog.Token));
+            if (mode == "success") { Assert.Null(failure); }
+            else { Assert.Equal(mode, File.ReadAllText(phase)); Assert.Equal("type_db_capture_timeout", Assert.IsType<ReferenceCaptureException>(failure).Code); }
+            Assert.Throws<ObjectDisposedException>(() => stdin!.Write("closed"));
+            Assert.Throws<ObjectDisposedException>(() => stdout!.Peek());
+            Assert.Throws<ObjectDisposedException>(() => stderr!.Peek());
+        }
+        finally { File.Delete(phase); File.Delete(phase + ".ready"); }
     }
 
     [Fact]
     public void StalledStdinWriteCannotMakeTimeoutCleanupFlushIndefinitely()
     {
         StreamWriter? input = null;
+        var phase = Path.Combine(Path.GetTempPath(), "xlflow-stdin-phase-" + Guid.NewGuid().ToString("N"));
+        using var watchdog = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var watch = Stopwatch.StartNew();
-        var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run(new string('x', 256 * 1024), TimeSpan.FromSeconds(2),
-            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("stdin-hang"),
-            workerStarted: process => input = process.StandardInput));
-        Assert.Equal("type_db_capture_timeout", failure.Code);
-        Assert.True(failure.CleanupConfirmed);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15));
-        AssertExited(failure.Owner!.Pid);
-        Assert.Throws<ObjectDisposedException>(() => input!.Write("closed"));
+        try
+        {
+            var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run(new string('x', 256 * 1024), ControlWatchdog,
+                () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("stdin-hang", "", phase),
+                workerStarted: process => input = process.StandardInput, elapsed: () => File.Exists(phase) ? ControlWatchdog : TimeSpan.Zero, cancellationToken: watchdog.Token));
+            Assert.Equal("stdin-hang", File.ReadAllText(phase));
+            Assert.Equal("type_db_capture_timeout", failure.Code);
+            Assert.True(failure.CleanupConfirmed);
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(45));
+            AssertExited(failure.Owner!.Pid);
+            Assert.Throws<ObjectDisposedException>(() => input!.Write("closed"));
+        }
+        finally { File.Delete(phase); File.Delete(phase + ".ready"); }
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The probe captures failures on its thread and asserts them on the test thread.")]
@@ -295,6 +361,14 @@ public sealed class ReferenceCaptureSupervisorTests
         Assert.Contains("--reference-capture-worker", info.ArgumentList);
         Assert.True(info.RedirectStandardInput);
         Assert.True(info.RedirectStandardOutput);
+        Assert.True(info.RedirectStandardError);
+    }
+
+    [Fact]
+    public void ExecutableSuffixInsideDirectoryWithSpaceIsNotTheServerBoundary()
+    {
+        if (OperatingSystem.IsWindows())
+        { Assert.Equal(@"C:\Office.exe Backup\Bin\EXCEL.EXE", ReferenceCaptureLaunch.RegisteredExecutable(@"C:\Office.exe Backup\Bin\EXCEL.EXE /automation")); }
     }
 
     [Theory]
@@ -319,11 +393,12 @@ public sealed class ReferenceCaptureSupervisorTests
         catch (ArgumentException) { }
     }
 
-    private static ProcessStartInfo Fixture(string mode, string argument = "")
+    private static ProcessStartInfo Fixture(string mode, string argument = "", string phase = "")
     {
         var dll = Path.Combine(AppContext.BaseDirectory, "capture-fixture", "Xlflow.CaptureFixture.dll");
-        var info = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet") { RedirectStandardInput = true, RedirectStandardOutput = true };
+        var info = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet") { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
         info.ArgumentList.Add(dll); info.ArgumentList.Add(mode); info.ArgumentList.Add(argument);
+        info.ArgumentList.Add(phase);
         return info;
     }
 }

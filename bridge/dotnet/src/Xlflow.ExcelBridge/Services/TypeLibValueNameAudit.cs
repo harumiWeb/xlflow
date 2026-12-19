@@ -22,6 +22,8 @@ internal sealed class TypeLibValueNameAudit
     internal IReadOnlyList<string> Failures => _failures;
     internal bool Complete => _libraries.Count > 0 && _failures.Count == 0;
 
+    internal void RecordFailure(string failure) => _failures.Add(failure);
+
     internal static bool Supported(Guid id, int major, int minor, int lcid) =>
         (id.ToString("D").ToUpperInvariant(), major, minor, lcid) is
         ("000204EF-0000-0000-C000-000000000046", 4, 2, 9) or

@@ -114,7 +114,7 @@ func TestProjectLocalPrecedenceAndVersionIsolation(t *testing.T) {
 }
 
 func TestProjectExplicitCoverageAndInventoryAreIndependent(t *testing.T) {
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	body := `{"types":[{"name":"TestLib.Widget","library":"TestLib"}],"constants":[{"name":"Known","library":"TestLib","value":"1"}]}`
 	for _, tt := range []struct {
 		name              string
@@ -161,7 +161,7 @@ func TestProjectExplicitCoverageAndInventoryAreIndependent(t *testing.T) {
 
 func TestProjectUnavailableReferencePreventsUnqualifiedAbsence(t *testing.T) {
 	dir := t.TempDir()
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	writeProjectMetadata(t, dir, ref, `{"constants":[{"name":"Known","library":"TestLib"}]}`, &NamespaceCoverage{Types: true, Values: true, Evidence: "fixture:all"})
 	inventory := ReferenceInventory{Complete: true, References: []Reference{ref, {Name: "ThirdParty", LibID: "{unavailable}", Major: 1}}}
 	result, err := LoadForProject(dir, inventory)
@@ -178,7 +178,7 @@ func TestProjectUnavailableReferencePreventsUnqualifiedAbsence(t *testing.T) {
 
 func TestProjectCacheKeyTracksMetadataAndInventory(t *testing.T) {
 	dir := t.TempDir()
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	writeProjectMetadata(t, dir, ref, `{"constants":[{"name":"Known","library":"TestLib","value":"1"}]}`, nil)
 	inventory := ReferenceInventory{Complete: true, References: []Reference{ref}}
 	first, err := LoadForProject(dir, inventory)
@@ -268,7 +268,7 @@ func TestProjectFallbackFromMalformedAndMissingLocalOutputs(t *testing.T) {
 
 func TestProjectReferencePriorityAndKindSpecificCoverage(t *testing.T) {
 	dir := t.TempDir()
-	refs := []Reference{{Name: "First", LibID: "{first}", Major: 1}, {Name: "Second", LibID: "{second}", Major: 1}}
+	refs := []Reference{{Name: "First", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}, {Name: "Second", LibID: "{22222222-2222-2222-2222-222222222222}", Major: 1}}
 	manifest := Manifest{}
 	for i, ref := range refs {
 		output := ref.Name + ".generated.json"
@@ -344,7 +344,7 @@ func TestProjectNormalizedReferenceNameRetainsCoveredMetadata(t *testing.T) {
 
 func TestProjectGlobalOwnershipIsIndependentOfReturnType(t *testing.T) {
 	dir := t.TempDir()
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	body := `{"types":[{"name":"Other.Widget","library":"Other"}],"global_values":{"Factory":"Other.Widget","Count":"Long","UnknownFactory":"Uncatalogued.Widget"}}`
 	writeProjectMetadata(t, dir, ref, body, &NamespaceCoverage{Types: true, Values: true, Evidence: "fixture:complete-output"})
 	result, err := LoadForProject(dir, ReferenceInventory{References: []Reference{ref}, Complete: true})

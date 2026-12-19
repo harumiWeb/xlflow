@@ -8,6 +8,38 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class TypeLibValueNameAuditTests
 {
     [Theory]
+    [InlineData(VARKIND.VAR_STATIC)]
+    [InlineData(VARKIND.VAR_CONST)]
+    public void UnreadableVariableTypeKeepsOtherEntries(VARKIND kind)
+    {
+        var info = DispatchProxy.Create<ITypeInfo, AuditProxy>();
+        var released = 0;
+        ((AuditProxy)(object)info).Handle = (method, args) =>
+        {
+            switch (method)
+            {
+                case "GetVarDesc":
+                    var index = (int)args[0]!;
+                    args[1] = Allocate(new VARDESC { memid = index, varkind = kind, elemdescVar = new ELEMDESC { tdesc = new TYPEDESC { vt = (short)(index == 0 ? 29 : 3), lpValue = new IntPtr(1) } } }); return null;
+                case "GetDocumentation": Documentation(args, (int)args[0]! == 0 ? "Unreadable" : "Readable"); return null;
+                case "GetRefTypeInfo": throw new COMException("controlled missing type documentation");
+                case "ReleaseVarDesc": released++; Marshal.FreeCoTaskMem((IntPtr)args[0]!); return null;
+                default: throw new NotSupportedException(method);
+            }
+        };
+        var attr = new TYPEATTR { typekind = TYPEKIND.TKIND_MODULE, cVars = 2 };
+        var audit = new TypeLibValueNameAudit();
+        audit.Visit(Library("VBA", "000204EF-0000-0000-C000-000000000046", 4, 2, 9, TYPEKIND.TKIND_MODULE, null));
+        Assert.True(audit.Complete);
+        if (kind == VARKIND.VAR_CONST)
+        { Assert.Equal("Readable", Assert.Single(TypeLibImporterService.ImportConstants(info, attr, "VBA", "", audit.RecordFailure))["name"]); }
+        else { Assert.Contains("Readable", TypeLibImporterService.ImportModuleVariables(info, attr, "VBA", audit.RecordFailure).Keys); }
+        Assert.False(audit.Complete);
+        Assert.Contains(audit.Failures, failure => failure.Contains("controlled missing type documentation", StringComparison.Ordinal));
+        Assert.Equal(2, released);
+    }
+
+    [Theory]
     [InlineData(TYPEKIND.TKIND_MODULE, "return")]
     [InlineData(TYPEKIND.TKIND_MODULE, "parameter")]
     [InlineData(TYPEKIND.TKIND_MODULE, "variable")]

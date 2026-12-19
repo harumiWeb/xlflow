@@ -197,3 +197,5 @@
 - Commit schema/provenance state only after full payload decoding succeeds. A failed audit must close negative coverage without unnecessarily discarding independently readable positive declarations.
 - Own a dedicated capture process handle before starting the COM worker; never infer ownership from a child notification or a process-name/list difference. Validate the handshake but retire only parent-created handles, including when the child stops before ACK.
 - A terminating process may reject TerminateProcess before its handle is signaled. Confirm the bounded wait rather than reporting cleanup failure from that race alone, and never publish results without actual owned exit confirmation.
+- Check generation output digests in every reader and freshness API, including generated-only paths; a successful decode or existing file cannot substitute for the committed byte binding.
+- Keep source priority explicit within each reference rather than deriving constant winners from enum-name sorting, and use structurally valid GUIDs in positive identity fixtures so invalid-input rejection cannot mask the behavior under test.

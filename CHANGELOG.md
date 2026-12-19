@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Validate direct reference GUIDs and generation output digests, retain generated constant priority across enum groups, and keep generated-only loading within publication boundaries. Preserve legacy cleanup casing and readable TypeLib entries after an entry-level failure. Report lease recovery, publish through the leased canonical destination, and harden supervised capture stream/cancellation and ZIP-directory controls.
+
 - Match explicitly configured major-zero project references to exact metadata identities while retaining incomplete unknown versions and the separate captured-snapshot validation policy.
 
 - Keep inventory-like manual metadata files readable unless their names match the publisher-owned legacy filename or exact 32-hex generation pattern. Isolate builtin-assignment and CLI status fixtures from ambient runtime caches.

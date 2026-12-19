@@ -2,8 +2,6 @@ package typedb
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -226,6 +224,14 @@ func StatusFor(opts Options) (Status, error) {
 			libStatus.Reason = "output_missing"
 		} else if _, err := os.Stat(libStatus.OutputPath); err == nil {
 			libStatus.Exists = true
+			if library.NamespaceCoverage != nil && library.NamespaceCoverage.SHA256 != "" || manifest.Publication == "generation-v1" {
+				body, readErr := os.ReadFile(libStatus.OutputPath)
+				if readErr != nil {
+					libStatus.Stale, libStatus.Reason = true, "output_unreadable"
+				} else if validateOutputDigest(manifest, library, body) != nil {
+					libStatus.Stale, libStatus.Reason = true, "output_digest_invalid"
+				}
+			}
 		} else if errors.Is(err, os.ErrNotExist) {
 			libStatus.Stale = true
 			libStatus.Reason = "output_file_missing"
@@ -261,7 +267,32 @@ func LoadGenerated(dir string) (*vbadb.DB, error) {
 	if _, err := os.Stat(resolved); err != nil {
 		return vbadb.New(), nil
 	}
-	return vbadb.LoadDir(resolved)
+	manifest, manifestErr := ReadManifest(resolved)
+	files, missing, err := runtimeGeneratedFiles(resolved, manifest, manifestErr)
+	if err != nil {
+		return nil, err
+	}
+	if len(missing) > 0 {
+		return nil, fmt.Errorf("generated outputs are unavailable: %v", missing)
+	}
+	db := vbadb.New()
+	for _, path := range files {
+		body, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		for _, entry := range manifest.Libraries {
+			if filepath.Clean(filepath.Join(resolved, entry.Output)) == filepath.Clean(path) {
+				if err := validateOutputDigest(manifest, entry, body); err != nil {
+					return nil, err
+				}
+			}
+		}
+		if err := db.MergeJSON(body); err != nil {
+			return nil, err
+		}
+	}
+	return db, nil
 }
 
 func LoadForRuntime(dir string) (LoadResult, error) {
@@ -314,11 +345,10 @@ func loadForRuntimeWithManifestReader(dir string, readManifest func(string) (Man
 			if err != nil {
 				break
 			}
-			digest := sha256.Sum256(body)
 			for _, entry := range manifest.Libraries {
 				if filepath.Clean(filepath.Join(resolved, entry.Output)) == filepath.Clean(path) {
-					if c := entry.NamespaceCoverage; c != nil && strings.TrimSpace(c.SHA256) != "" && !strings.EqualFold(c.SHA256, hex.EncodeToString(digest[:])) {
-						err = fmt.Errorf("output digest does not match manifest: %s", entry.Output)
+					if integrityErr := validateOutputDigest(manifest, entry, body); integrityErr != nil {
+						err = integrityErr
 						break
 					}
 				}

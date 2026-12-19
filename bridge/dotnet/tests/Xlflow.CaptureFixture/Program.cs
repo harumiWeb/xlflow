@@ -17,10 +17,12 @@ if (args[0] == "typedb-lease")
     catch (IOException ex) { Console.WriteLine("rejected:" + ex.Message); return 41; }
 }
 if (args[0] == "owned") { Thread.Sleep(Timeout.Infinite); return 0; }
-if (args[0] == "stdin-hang") { Thread.Sleep(Timeout.Infinite); return 0; }
+if (args[0] == "stdin-hang") { Phase(args); Thread.Sleep(Timeout.Infinite); return 0; }
 if (args[0] == "authority-supervisor")
 {
     using var owner = CaptureOwnedProcess.Start(Self("owned"));
+    CaptureOwnedProcess? worker = null;
+    var exit = 30;
     try
     {
         var authorityIdentity = owner.Identity;
@@ -29,20 +31,23 @@ if (args[0] == "authority-supervisor")
             using var other = Process.GetProcessById(otherPid);
             authorityIdentity = new(other.Id, other.StartTime.ToUniversalTime().Ticks, other.MainModule!.FileName);
         }
-        using var worker = CaptureOwnedProcess.Start(Self("authority-worker"));
-        try
-        {
-            using var input = worker.Process.StandardInput;
-            using var output = worker.Process.StandardOutput;
-            input.WriteLine(ReferenceCaptureProtocol.Encode(new ReferenceCaptureRequest("fixture", "unused", authorityIdentity)));
-            input.Flush();
-            if (!worker.Wait(5000)) { return 30; }
-            Console.WriteLine(output.ReadToEnd());
-            return worker.Process.ExitCode;
-        }
-        finally { worker.StopAndConfirm(); }
+        worker = CaptureOwnedProcess.Start(Self("authority-worker"));
+        using var input = worker.Process.StandardInput;
+        using var output = worker.Process.StandardOutput;
+        input.WriteLine(ReferenceCaptureProtocol.Encode(new ReferenceCaptureRequest("fixture", "unused", authorityIdentity)));
+        input.Flush();
+        if (worker.Wait(5000)) { Console.WriteLine(output.ReadToEnd()); exit = worker.Process.ExitCode; }
     }
-    finally { owner.StopAndConfirm(); }
+    finally
+    {
+        var workerClean = worker?.StopAndConfirm() ?? true;
+        var ownerClean = owner.StopAndConfirm();
+        worker?.Dispose();
+        Console.Error.WriteLine($"actual owned cleanup confirmed: {workerClean && ownerClean}");
+        if (!workerClean || !ownerClean || args.Length > 2 && args[2] == "force-cleanup-unconfirmed")
+        { Console.Error.WriteLine("fixture owned cleanup unconfirmed"); exit = 32; }
+    }
+    return exit;
 }
 if (args[0] == "authority-worker")
 {
@@ -52,7 +57,7 @@ if (args[0] == "authority-worker")
     { Console.WriteLine("rejected: " + ex.Message); return 31; }
 }
 var request = ReferenceCaptureProtocol.Decode<ReferenceCaptureRequest>(Console.ReadLine()!);
-if (args[0] == "pre-owner-hang") { Thread.Sleep(Timeout.Infinite); return 0; }
+if (args[0] == "pre-owner-hang") { Phase(args); Thread.Sleep(Timeout.Infinite); return 0; }
 if (args[0] == "pre-owner-crash") { return 23; }
 if (args[0] == "malformed") { Console.WriteLine("not json"); return 24; }
 if (args[0] == "null") { Console.WriteLine("null"); return 24; }
@@ -65,9 +70,9 @@ if (args[0] == "reused-pid") { identity = identity with { StartTicks = identity.
 if (args[0] == "wrong-image") { identity = identity with { Image = "untrusted.exe" }; }
 if (args[0] == "wrong-nonce") { nonce = "not-the-request"; }
 ReferenceCaptureProtocol.Write(Console.Out, new ReferenceCaptureMessage("owner", nonce, identity));
-if (args[0] == "ack-hang") { Thread.Sleep(Timeout.Infinite); return 0; }
+if (args[0] == "ack-hang") { Phase(args); Thread.Sleep(Timeout.Infinite); return 0; }
 if (Console.ReadLine() != request.Nonce) { return 25; }
-if (args[0] is "nativeom-hang" or "com-hang") { Thread.Sleep(Timeout.Infinite); return 0; }
+if (args[0] is "nativeom-hang" or "com-hang") { Phase(args); Thread.Sleep(Timeout.Infinite); return 0; }
 if (args[0] == "child-crash") { return 26; }
 if (args[0] == "null-result") { Console.WriteLine("null"); return 24; }
 if (args[0] == "truncated-result") { Console.Write("{"); return 24; }
@@ -82,8 +87,14 @@ if (args[0] == "missing-source")
 if (args[0] == "worker-error")
 { ReferenceCaptureProtocol.Write(Console.Out, new ReferenceCaptureMessage("error", nonce, Error: "controlled worker error")); return 27; }
 ReferenceCaptureProtocol.Write(Console.Out, new ReferenceCaptureMessage("result", nonce, References: []));
-if (args[0] == "result-hang") { Thread.Sleep(Timeout.Infinite); }
+if (args[0] == "result-hang") { Phase(args); Thread.Sleep(Timeout.Infinite); }
 return 0;
+
+static void Phase(string[] arguments)
+{
+    if (arguments.Length > 2 && !string.IsNullOrEmpty(arguments[2]))
+    { var temporary = arguments[2] + ".ready"; File.WriteAllText(temporary, arguments[0]); File.Move(temporary, arguments[2]); }
+}
 
 static ProcessStartInfo Self(string mode)
 {

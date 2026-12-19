@@ -35,7 +35,7 @@ func TestPublicationReviewInventoryExclusionIsCaseInsensitive(t *testing.T) {
 
 func TestPublicationReviewLiteralCanonicalPrecedesSynthesizedNames(t *testing.T) {
 	dir := t.TempDir()
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	writeProjectMetadata(t, dir, ref, `{"types":[{"name":"TestLib.Widget","library":"TestLib","properties":[{"name":"QualifiedOnly"}]},{"name":"Widget","library":"TestLib","properties":[{"name":"LiteralOnly"}]}]}`, &NamespaceCoverage{Types: true, Values: true, Evidence: "controlled literal declarations"})
 	got, err := LoadForProject(dir, ReferenceInventory{Complete: true, References: []Reference{ref}})
 	if err != nil {

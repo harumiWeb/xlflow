@@ -1543,6 +1543,13 @@ CI or publication is claimed.
 - [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
 - [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
 
+## Approved full producer review remediation (new attempt 1 of 2)
+
+- [x] Validate every review6413141257 architecture/inline/outside/additional/security hypothesis against contract, source and pure fixture evidence; keep unverified runtime risks separate.
+- [x] Add controlled fail-before cases and minimally correct confirmed identity/digest/priority/clean/publication and process/cleanup boundaries without weakening fail-closed coordination.
+- [x] Verify Windows/Linux affected Go and C# regressions, retained private v6 and capture-source binding differences; update precise compatibility and operational prerequisites.
+- [ ] Complete normal hooks/push, English body/reply readback and the full findings matrix; hand off the exact SHA for consumer integration and independent/external acceptance.
+
 ## Approved producer major-zero correction (attempt 2 of 2)
 
 - [x] Independently reproduce matching major-zero project positives being lost while version/locale/broken/unknown boundaries remain conservative.

@@ -25,6 +25,7 @@ internal sealed partial class CommonFileLease : IDisposable
     private bool _disposed;
     private bool _retained;
     internal Action<string> RemoveMarker { get; init; } = File.Delete;
+    internal string CanonicalResourcePath { get; set; } = "";
 
     internal static string ResourceKey(string scope, string relative)
     {
@@ -251,9 +252,9 @@ internal sealed partial class CommonFileLease : IDisposable
                 throw new IOException("Common coordination borrow grant does not match its owner.");
             }
 
-            return new CommonFileLease { Marker = expected, Token = grant.Token, Key = key, _borrowed = true };
+            return new CommonFileLease { Marker = expected, Token = grant.Token, Key = key, _borrowed = true, CanonicalResourcePath = canonical };
         }
-        try { return AcquireAt(stateRoot, key, shared); }
+        try { var lease = AcquireAt(stateRoot, key, shared); lease.CanonicalResourcePath = canonical; return lease; }
         catch (CommonLeaseBusyException ex) { throw new CommonLeaseBusyException(ex.Marker, ex, scope); }
         catch (CommonAcquisitionException ex) when (ex.InnerException is CommonLeaseBusyException)
         {

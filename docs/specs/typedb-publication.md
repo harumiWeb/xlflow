@@ -15,6 +15,14 @@ Registry manifests omit `reference_inventory`; a leftover inventory never implie
 project references and is never selected by a registry or manifest-free reader.
 Manifest libraries must never be used to synthesize the project reference list.
 
+`LoadForProject`, `LoadForRuntime` and generated-only `LoadGenerated` require a
+valid matching `namespace_coverage.sha256` for every generation-v1 output before
+merging it, even when namespace coverage is false. Supplied legacy digests are
+also checked; legacy outputs without a digest retain positive compatibility.
+`LoadGenerated` uses publication-aware selection and never adds embedded symbols
+or adopts an orphan generation. `StatusFor` treats missing required, invalid or
+mismatched digests as stale, so freshness cannot bypass a loader's rejection.
+
 Write new outputs, inventory and a temporary manifest in the destination's
 filesystem while retaining the previous published files. After validating all
 staged bytes/digests and cancellation, replace manifest.json by same-volume rename:
@@ -33,6 +41,12 @@ generation/publication and inventory path/digest in the response. Do not retry a
 versioned operation through an older command. The legacy registry command remains
 registry-only on the new bridge and publishes revision 6; older readers warn/fall
 back rather than gaining negative coverage. The legacy capture command is rejected.
+This is selector compatibility, not a revision-4 request/output compatibility
+promise: explicit revision-4 requests are rejected before destination mutation.
+The new bridge accepts omitted/current revision 6, and explicit revision 5 only
+through the legacy registry selector. A revision-4 CLI needs its matching older
+bridge/checkpoint, separately from revision-6 operations; do not bypass the gate
+or relabel revision-6 payloads to manufacture revision-4 declarations.
 
 ## Validated consumer snapshot
 
@@ -74,6 +88,21 @@ aliases and unsupported case aliases fail closed. Native local file workflows do
 not probe Windows. C# acquires common before its legacy named mutex, releases in
 reverse order, and never infers marker authority from PID/age. Busy/quarantined
 markers require cancellation or explicit offline recovery after writers stop.
+Write access to the destination alone is insufficient: Windows/WSL participants
+also need their shared fixed-volume `.xlflow-coordination-v1` namespace to be
+usable, including creation and removal of their own markers. Native Linux uses
+the verified sibling `.xlflow-typedb-coordination-v1` namespace. Provision these
+permissions as an explicit deployment prerequisite. Denial fails closed without
+elevation, alternate-root or destination-only fallback. If named acquisition
+fails and common-marker removal also fails, the acquisition error includes the
+retained marker and recovery details; successful rollback preserves the original
+error unchanged.
+
+Publication writes through the canonical destination returned by its common
+lease, including the named lease and manifest commit, rather than re-resolving
+the original alias after acquisition. This prevents an alias retarget from
+redirecting this publication. It does not isolate a canonical ancestor against
+an uncooperative same-privilege actor changing the filesystem tree.
 
 `CleanContext` observes the intended directory generation before acquisition,
 then revalidates identity and safe ownership under the lease before deleting.

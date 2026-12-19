@@ -16,6 +16,7 @@ public sealed class BridgeHostTests
         var handler = new TypeDbImportCommand(service, referenceCapture: true, legacy: true);
         var response = handler.Handle(new BridgeRequest { Command = "type-db-reference-capture", Payload = JsonSerializer.SerializeToElement(new { ReferenceWorkbook = "unused.xlsx" }) }, CancellationToken.None);
         Assert.Equal("type_db_args_invalid", response.Error?.Code);
+        Assert.Equal("Capture requires the generation-v1 v2 command and matching CLI", response.Error!.Message);
         Assert.False(called);
         Assert.True(new TypeDbImportCommand(legacy: true).Supports(new BridgeRequest { Command = "type-db-import" }));
     }

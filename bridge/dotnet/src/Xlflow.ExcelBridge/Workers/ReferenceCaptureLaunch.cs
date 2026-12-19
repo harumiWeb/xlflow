@@ -17,7 +17,7 @@ internal static class ReferenceCaptureLaunch
         if (!string.Equals(version.OriginalFilename, "EXCEL.EXE", StringComparison.OrdinalIgnoreCase) ||
             version.ProductName?.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase) != true)
         { throw new InvalidOperationException("Registered server is not a recognized Excel executable"); }
-        var info = new ProcessStartInfo(executable);
+        var info = new ProcessStartInfo(executable) { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
         info.ArgumentList.Add("/x");
         info.ArgumentList.Add("/automation");
         return info;
@@ -36,9 +36,24 @@ internal static class ReferenceCaptureLaunch
         else
         {
             var end = command.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
-            while (end >= 0 && end + 4 < command.Length && !char.IsWhiteSpace(command[end + 4]))
-            { end = command.IndexOf(".exe", end + 4, StringComparison.OrdinalIgnoreCase); }
-            if (end < 0 || end + 4 < command.Length && !char.IsWhiteSpace(command[end + 4])) { throw new InvalidOperationException("Invalid registered Excel command"); }
+            while (end >= 0)
+            {
+                var candidate = command[..(end + 4)];
+                if ((end + 4 == command.Length || char.IsWhiteSpace(command[end + 4])) &&
+                    string.Equals(Path.GetFileName(candidate), "EXCEL.EXE", StringComparison.OrdinalIgnoreCase)) { break; }
+                var remainder = command[(end + 4)..].TrimStart();
+                if (end + 4 < command.Length && char.IsWhiteSpace(command[end + 4]) &&
+                    (remainder.StartsWith('/') || remainder.StartsWith('\\') || remainder.StartsWith('-') || remainder.Contains(':')))
+                { throw new InvalidOperationException("Registered Excel command cannot be an executable wrapper"); }
+                // An .exe component followed by a directory separator (possibly
+                // after spaces) is part of a path; a wrapper token is not.
+                var nextSeparator = command.IndexOfAny(['\\', '/'], end + 4);
+                var nextExecutable = command.IndexOf(".exe", end + 4, StringComparison.OrdinalIgnoreCase);
+                if (nextSeparator < 0 || nextExecutable < 0 || nextSeparator > nextExecutable)
+                { throw new InvalidOperationException("Invalid registered Excel command"); }
+                end = nextExecutable;
+            }
+            if (end < 0) { throw new InvalidOperationException("Invalid registered Excel command"); }
             path = command[..(end + 4)];
         }
         if (!Path.IsPathFullyQualified(path) || !string.Equals(Path.GetFileName(path), "EXCEL.EXE", StringComparison.OrdinalIgnoreCase))
