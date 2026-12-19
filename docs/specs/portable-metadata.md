@@ -14,6 +14,12 @@ wins over every later reference. Candidate inventory sorting is unchanged.
 All canonical type-name passes precede explicit aliases. Within the alias pass,
 generated aliases precede retained portable aliases; an alias cannot displace a
 canonical declaration, and earlier-reference priority remains unchanged.
+The preferred alias names come from the generated source DB, not its merged
+record: inherited portable aliases enter only the later fallback pass. Alias
+resolution still returns the merged canonical declaration, retaining readable
+portable members omitted by partial generated metadata. When both declarations
+explicitly generate the same alias, the existing deterministic type order is
+unchanged; this does not create a new ambiguity-resolution policy.
 
 Unreadable module-variable/constant type entries are contained individually.
 Readable declarations remain exported, while the recorded audit failure disables

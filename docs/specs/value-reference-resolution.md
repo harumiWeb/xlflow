@@ -107,9 +107,16 @@ The opt-in default-member inspection likewise evaluates a resolved generated
 receiver's own metadata when scoped namespace coverage is incomplete. A
 selected type without a default may retain the existing initialized-receiver
 VBA249 classification. Unknown receivers, curated/incomplete metadata and
-ambiguous scoped default candidates remain inconclusive; known default-member
-positives and legacy artifact-health gating are preserved. Aggregate coverage
-and the external-value negative-proof contract remain unchanged.
+ambiguous default candidates remain inconclusive under incomplete scoped
+coverage. This includes two explicit default flags on the same selected
+interface, whether named directly or through an alias. Multiple flags establish
+neither absence nor a deterministic dispatch failure. The importer can mark
+a write-only property as default, and signatures can accept different argument
+counts. Even two readable candidates do not identify the runtime dispatch
+target. Known positives and the existing healthy unscoped and complete-catalog
+classification are preserved for compatibility. Those paths historically
+report VBA249 when they cannot select a unique generated default. This
+difference does not authorize external-value absence under partial coverage.
 
 Generated coclass (`kind=class`) member lists do not include an expansion of
 their default interface. An empty coclass list cannot establish default-member

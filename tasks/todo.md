@@ -1748,3 +1748,15 @@ CI or publication is claimed.
 - [x] Verify observer/acknowledgment interleavings and existing ready/scoped/lifecycle controls; retain a consumer-only checkpoint until producer handoff.
 
 - [x] Integrate producer de1bca1a while retaining the verified consumer handoff correction and both lane histories. Windows/Linux final-source focused race passes nine packages with 827 test/subtest passes per OS; each OS passes 57 CLI/analyze/Full LSP surfaces, nine checks and two missing-home controls. Original hashes, three-generation full probes, capture/checkpoint binaries and source binding remain unchanged. Additional full LSP race runs time out at five minutes in the existing 1199-procedure artifact-reuse diagnostic test; preserve stacks and leave its cause/baseline comparison unresolved rather than claiming full-suite success or changing performance semantics. Latest-head CI/independent/external review remain separate gates; no COM/capture/performance measurement or GitHub merge/tag/release.
+
+## External review 6423156073 alias provenance
+
+- [x] Reproduce inherited portable aliases entering the preferred pass through alias-free generated Global; contrast explicit-generated ties and inherited fallback.
+- [x] Use generated-source alias names with merged canonical resolution targets, after all canonical passes; audit bare/qualified, explicit/synthesized and inherited spellings.
+- [x] Verify Windows/Linux race, prior clean/F1/guard boundaries and private checkpoints; retain normal delivery and body/reply evidence privately.
+
+## PR 1038 scoped default-member review and producer alias integration
+
+- [x] Compare the generated interface and alias under legacy, complete and incomplete scoped references. Keep ambiguous candidates inconclusive where they cannot establish a deterministic runtime failure.
+- [x] Cover the selected interface, preserve the existing coclass and value-name guards, and integrate the producer alias correction with both lane histories.
+- [x] Verify focused Windows/Linux regressions, analyze and Full LSP projections, and the producer ownership boundary. Each OS passed 868 focused tests/subtests, 57 existing surfaces and 14 additional default-member projections. The earlier five-minute large LSP timeout also reproduced on the previous baseline. Its cause remains unresolved.

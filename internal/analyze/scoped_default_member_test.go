@@ -17,7 +17,7 @@ import (
 )
 
 func TestScopedDefaultMemberTypeEvidence(t *testing.T) {
-	for _, mode := range []string{"generated", "legacy no digest", "coclass", "bad digest", "missing output", "curated", "incomplete", "legacy incomplete"} {
+	for _, mode := range []string{"generated", "ambiguous interface", "legacy no digest", "coclass", "bad digest", "missing output", "curated", "incomplete", "legacy incomplete"} {
 		t.Run(mode, func(t *testing.T) {
 			dir, metadata := t.TempDir(), t.TempDir()
 			source, confidence := "typelib", "generated"
@@ -31,7 +31,11 @@ func TestScopedDefaultMemberTypeEvidence(t *testing.T) {
 			if mode == "incomplete" {
 				confidence = "incomplete"
 			}
-			body := []byte(`{"schema_version":2,"symbols":{"types":[{"name":"Fixture.NoDefault","library":"Fixture","kind":"` + kind + `","source":"` + source + `","confidence":"` + confidence + `"},{"name":"Fixture.Known","library":"Fixture","kind":"class","source":"typelib","confidence":"generated","properties":[{"name":"Value","return_type":"String","default":true}]},{"name":"Fixture.Ambiguous","library":"Fixture","kind":"class","source":"typelib","confidence":"generated","properties":[{"name":"One","return_type":"String","default":true},{"name":"Two","return_type":"String","default":true}]}]}}`)
+			ambiguousKind := "class"
+			if mode == "ambiguous interface" {
+				ambiguousKind = "interface"
+			}
+			body := []byte(`{"schema_version":2,"symbols":{"types":[{"name":"Fixture.NoDefault","library":"Fixture","kind":"` + kind + `","source":"` + source + `","confidence":"` + confidence + `"},{"name":"Fixture.Known","library":"Fixture","kind":"class","source":"typelib","confidence":"generated","properties":[{"name":"Value","return_type":"String","default":true}]},{"name":"Fixture.Ambiguous","library":"Fixture","kind":"` + ambiguousKind + `","aliases":["AmbiguousAlias"],"source":"typelib","confidence":"generated","properties":[{"name":"One","return_type":"String","default":true},{"name":"Two","return_type":"String","default":true}]}]}}`)
 			digest := sha256.Sum256(body)
 			coverage := &typedb.NamespaceCoverage{Evidence: "synthetic default-member control", SHA256: hex.EncodeToString(digest[:])}
 			if mode == "legacy no digest" {
@@ -64,17 +68,29 @@ func TestScopedDefaultMemberTypeEvidence(t *testing.T) {
 			if loaded.Complete || loaded.Symbols.Resolve("MissingRead", typedb.SymbolValue).State != typedb.Incomplete {
 				t.Fatal("partial inventory must not gain external absence")
 			}
-			if mode == "generated" || mode == "legacy no digest" {
+			if mode == "generated" || mode == "ambiguous interface" || mode == "legacy no digest" {
 				typ := loaded.Symbols.Resolve("Fixture.NoDefault", typedb.SymbolType)
 				if typ.Type == nil || typ.Type.Source != "typelib" || typ.Type.Confidence != "generated" {
 					t.Fatalf("generated receiver premise failed: %+v", typ)
+				}
+			}
+			if mode == "ambiguous interface" {
+				for _, name := range []string{"Fixture.Ambiguous", "AmbiguousAlias"} {
+					selected := loaded.Symbols.Resolve(name, typedb.SymbolType)
+					typ, ok := loaded.DB.ResolveType(name)
+					if !ok || selected.State != typedb.Resolved || selected.Type == nil ||
+						selected.Type.Name != "Fixture.Ambiguous" || typ.Name != selected.Type.Name ||
+						typ.Kind != "interface" || typ.Confidence != "generated" ||
+						len(typ.Properties) != 2 || !typ.Properties[0].Default || !typ.Properties[1].Default {
+						t.Fatalf("expected two explicit defaults on the selected interface for %s: %+v", name, selected)
+					}
 				}
 			}
 			db := &TypeDatabase{DB: loaded.DB, Complete: loaded.Complete, Symbols: loaded.Symbols}
 			if mode == "legacy incomplete" {
 				db.Symbols = nil
 			}
-			src := "Option Explicit\nPublic Sub Example()\n Dim result As Variant\n Dim item As Fixture.NoDefault\n Dim known As Fixture.Known\n Dim ambiguous As Fixture.Ambiguous\n Dim unknown As MissingType\n Set item = New Fixture.NoDefault\n Set known = New Fixture.Known\n Set ambiguous = New Fixture.Ambiguous\n Set unknown = New MissingType\n result = item\n result = known\n result = ambiguous\n result = unknown\n result = MissingRead\nEnd Sub\n"
+			src := "Option Explicit\nPublic Sub Example()\n Dim result As Variant\n Dim item As Fixture.NoDefault\n Dim known As Fixture.Known\n Dim ambiguous As Fixture.Ambiguous\n Dim unknown As MissingType\n Set item = New Fixture.NoDefault\n Set known = New Fixture.Known\n Set ambiguous = New Fixture.Ambiguous\n Set unknown = New MissingType\n result = item\n result = known\n result = ambiguous\n result = unknown\n result = MissingRead\n Dim viaAlias As AmbiguousAlias\n Set viaAlias = CreateObject(\"Fixture.Widget\")\n result = viaAlias\nEnd Sub\n"
 			writeModule(t, dir, "Main.bas", src)
 			batch, err := (Analyzer{RootDir: dir, Config: cfg, TypeDB: db}).RunResultContext(t.Context())
 			if err != nil {
@@ -94,7 +110,7 @@ func TestScopedDefaultMemberTypeEvidence(t *testing.T) {
 				t.Fatal(err)
 			}
 			wantInvalid, wantKnown := 0, 1
-			if mode == "generated" || mode == "legacy no digest" {
+			if mode == "generated" || mode == "ambiguous interface" || mode == "legacy no digest" {
 				wantInvalid = 1
 			}
 			if mode == "bad digest" || mode == "missing output" {
