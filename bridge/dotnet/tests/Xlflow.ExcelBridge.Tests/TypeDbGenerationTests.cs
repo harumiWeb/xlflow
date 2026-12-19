@@ -7,7 +7,7 @@ namespace Xlflow.ExcelBridge.Tests;
 
 public sealed class TypeDbGenerationTests
 {
-    [Fact]
+    [NonRootPermissionFact]
     public void ActualManifestRenameFailureRetainsOldAcceptedBytes()
     {
         var dir = NewDirectory();

@@ -16,6 +16,12 @@ Unreadable module-variable/constant type entries are contained individually.
 Readable declarations remain exported, while the recorded audit failure disables
 the library's values-coverage proof. Restricted parents/names remain guards and
 never become positive declarations as a consequence of this recovery.
+Member descriptor/return/parameter failures are contained per member as well;
+readable hidden and visible members remain exported and the failure disables
+values coverage. Native [TLIBATTR](https://learn.microsoft.com/en-us/windows/win32/api/oaidl/ns-oaidl-tlibattr)
+version words are zero-extended from the managed signed fields at every identity
+boundary, including audit strings. Registry locale selection considers only the
+current host platform, without changing a captured reference's exact locale.
 
 `typedb.LoadForProject(dir, ReferenceInventory)` returns a library-scoped `DB`
 and an immutable `Symbols` index. Reference order is project reference priority;
@@ -242,7 +248,11 @@ trailing separators removed and Windows case folded. Acquisition and release
 must stay on the same thread; cancellation while waiting does not touch files,
 and an abandoned named owner is recovered only after common acquisition. Common
 crash markers remain quarantined for explicit offline recovery.
-Different canonical directories are independent. This is lexical path identity;
+Different canonical directories are independent. Windows resolves the nearest
+existing ancestor before deriving the common identity and passes that canonical
+path to the named lease; a junction and its target can therefore share a lease.
+Missing descendants retain that resolved ancestor, while other resolution errors
+are rejected. This is canonical path identity;
 physical junction/symlink alias unification is not claimed.
 
 Every published output has a fresh `.<32-hex-generation>.generated.json` suffix,
@@ -391,12 +401,15 @@ injection, parent spoofing or installed executable replacement.
 
 Capture requires the matching `xlflow-excel-bridge.exe` apphost. The release
 build script publishes a self-contained single-file executable, and normal Go
-bridge selection uses the first existing candidate in list order: repository
+bridge selection uses the first usable existing candidate in list order: repository
 `artifacts/publish/win-x64` apphost then DLL, repository `bin/Release/net8.0/win-x64`
 apphost then DLL, repository `bin/Release/net8.0` apphost then DLL, repository
 `bin/Debug/net8.0` apphost then DLL, then sibling apphost, extensionless binary
 and DLL (including the resolved executable's sibling candidates). A repository
-DLL can therefore precede a sibling apphost. Capture through `dotnet` fails with
+DLL can therefore precede a sibling apphost.
+If `dotnet` is unavailable, an existing DLL is skipped and later candidates,
+including a sibling apphost, are considered. A DLL is selected ahead of that
+apphost only when its host is available. Capture through `dotnet` fails with
 `type_db_capture_worker_failed` before Excel starts. Publish the matching bridge
 apphost to `bridge/dotnet/artifacts/publish/win-x64/xlflow-excel-bridge.exe` to use
 capture from that checkout; apphost availability is not inferred from a DLL build.

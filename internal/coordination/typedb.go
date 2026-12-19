@@ -2,7 +2,9 @@ package coordination
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -25,7 +27,7 @@ func TypeDBLocation(path string) (canonical, namespace, key string, err error) {
 			return "", "", "", err
 		}
 	}
-	canonical, err = resolveNearestExistingAncestor(canonical)
+	canonical, err = resolveTypeDBAncestor(canonical, resolvePlatformPath)
 	if err != nil {
 		return
 	}
@@ -43,6 +45,38 @@ func TypeDBLocation(path string) (canonical, namespace, key string, err error) {
 		err = fmt.Errorf("coordination marker cannot be inside TypeDB destination")
 	}
 	return
+}
+
+func resolveTypeDBAncestor(path string, resolve func(string) (string, error)) (string, error) {
+	candidate := path
+	var tail []string
+	for {
+		resolved, err := resolve(candidate)
+		if err == nil {
+			if len(tail) > 0 {
+				info, e := os.Stat(resolved)
+				if e != nil {
+					return "", e
+				}
+				if !info.IsDir() {
+					return "", fmt.Errorf("TypeDB ancestor is not a directory: %s", resolved)
+				}
+			}
+			for i := len(tail) - 1; i >= 0; i-- {
+				resolved = filepath.Join(resolved, tail[i])
+			}
+			return resolved, nil
+		}
+		if !errors.Is(err, os.ErrNotExist) {
+			return "", err
+		}
+		parent := filepath.Dir(candidate)
+		if parent == candidate {
+			return "", err
+		}
+		tail = append(tail, filepath.Base(candidate))
+		candidate = parent
+	}
 }
 
 func AcquireTypeDB(ctx context.Context, path string, wait bool) (*CommonLease, error) {

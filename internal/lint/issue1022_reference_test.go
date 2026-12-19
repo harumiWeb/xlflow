@@ -27,6 +27,19 @@ End Sub
 	}
 }
 
+func TestContinuedOptionExplicitPreservesLocalAssignments(t *testing.T) {
+	for _, header := range []string{"Option _\n Explicit\n", "Option _\r\n Explicit\r\n"} {
+		issues, err := (Linter{Config: config.Default()}).LintSource("Main.bas", []byte(header+"Public Sub Example()\nDim result As Variant\nresult = MissingRead\ny = 1\nEnd Sub\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := issuesByCode(issues, "VB029")
+		if len(got) != 1 || got[0].Symbol != "y" {
+			t.Fatalf("without external evidence only the local assignment is provable: %+v", got)
+		}
+	}
+}
+
 func TestIssue1022ProcedureReadDoesNotDeclareWriteTarget(t *testing.T) {
 	source := "Option Explicit\nPublic Sub Example()\nOtherWork = 1\nFor OtherLoop = 1 To 2\nNext OtherLoop\nSharedValue = 1\nDebug.Print OtherValue\nEnd Sub\n"
 	main, err := procedureir.BuildSource(procedureir.BuildOptions{Path: "Main.bas"}, []byte(source))

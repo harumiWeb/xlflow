@@ -1422,12 +1422,7 @@ func (s declarationScope) addTextDeclarations(lines []string, procedures []sourc
 }
 
 func sourceHasOptionExplicit(source string) bool {
-	for _, line := range normalizedSourceLines(source) {
-		if strings.EqualFold(normalizedCodeLine(line), "Option Explicit") {
-			return true
-		}
-	}
-	return false
+	return procedureir.HasOptionExplicit(source)
 }
 
 func undeclaredAssignmentTarget(statement string) (string, bool, bool) {

@@ -6,9 +6,24 @@ import (
 )
 
 func HasOptionExplicit(source string) bool {
-	for _, line := range strings.Split(strings.ReplaceAll(source, "\r\n", "\n"), "\n") {
-		code, _, _ := strings.Cut(line, "'")
-		if strings.EqualFold(strings.Join(strings.Fields(code), " "), "Option Explicit") {
+	source = strings.ReplaceAll(strings.ReplaceAll(source, "\r\n", "\n"), "\r", "\n")
+	var continued string
+	for _, line := range strings.Split(source, "\n") {
+		code, _, comment := strings.Cut(line, "'")
+		fields := strings.Fields(code)
+		// A comment cannot continue an Option statement. Keep the marker
+		// separate from identifiers and do not join across a trailing comment.
+		if len(fields) > 0 && strings.EqualFold(fields[0], "Rem") {
+			continued = ""
+			continue
+		}
+		if !comment && len(fields) > 0 && fields[len(fields)-1] == "_" {
+			continued += " " + strings.Join(fields[:len(fields)-1], " ")
+			continue
+		}
+		logical := continued + " " + strings.Join(fields, " ")
+		continued = ""
+		if strings.EqualFold(strings.TrimSpace(logical), "Option Explicit") {
 			return true
 		}
 	}

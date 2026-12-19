@@ -25,6 +25,14 @@ if (args[0] == "authority-supervisor")
     var exit = 30;
     try
     {
+        if (args.Length > 2 && args[2] == "force-authority-hang")
+        {
+            var startToken = owner.Identity.StartTicks.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (OperatingSystem.IsLinux())
+            { var stat = File.ReadAllText($"/proc/{owner.Identity.Pid}/stat"); startToken = stat[(stat.LastIndexOf(')') + 2)..].Split(' ')[19]; }
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { Identity = owner.Identity, StartToken = startToken }));
+            Console.Out.Flush(); Thread.Sleep(Timeout.Infinite);
+        }
         var authorityIdentity = owner.Identity;
         if (args.Length > 1 && int.TryParse(args[1], out var otherPid))
         {

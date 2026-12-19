@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Recognize parser-accepted continued Option Explicit declarations consistently in VB029 value-read and assignment gates while retaining incomplete-reference protection.
+
 - Keep project-local lint available with a warning when the optional TypeLib directory cannot be resolved, reject stale sibling refreshes across document close/reopen, and withhold default-member absence claims from unexpanded TypeLib coclasses.
 
 - Preserve default-member runtime-error classification for a healthy selected generated receiver under incomplete scoped references, and document the legacy no-digest metadata exception without changing loading compatibility.
@@ -19,6 +21,9 @@ All notable changes to xlflow will be documented in this file.
 - Add conservative captured-reference conversion for internal tools: unknown identities, unavailable sources and null/missing locales retain incomplete reference coverage with warnings, while known references preserve priority.
 
 - Extend shared VB029 value-reference resolution for standard-module expressions when project and applicable external namespaces prove absence; partial metadata stays nonblocking and reports incomplete coverage. Add explicit `[semantic]` project references, align analyze with lint/LSP assignment and loop checks, and replace the separate LSP receiver warning with the shared error contract.
+- Preserve generated type priority for qualified names and enumerate canonical global members without following unrelated aliases. Retain readable hidden TypeLib members after descriptor failures, zero-extend native version words, and select only current-platform registry locales.
+- Bind capture inspection to the root-selected workbook, reject inconsistent Stored ZIP sizes, translate WSL capture destinations, and retire TypeDB caches without requiring payload-read permission while retaining coordinated generation checks. Tighten fixture eligibility/watchdogs and recovery documentation.
+
 - Keep captured subsets incomplete for flat runtime analysis while preserving scoped snapshot coverage and positives. Inspect opaque-declared workbook bodies, refuse ambiguous registered resource selection, and reject captured major-zero sources consistently with the strict snapshot contract while retaining registry/manual major-zero support.
 
 - Restrict workbook capture and registry TypeLib import to exact same-host registered sources on fixed local volumes before native loading. Reject unsupported aliases and virtual paths, recheck publisher sources, and preserve incomplete inventory when a source becomes unavailable.

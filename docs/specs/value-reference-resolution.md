@@ -41,7 +41,12 @@ GoSub label operands and optional Next control-variable repetitions are
 control-flow metadata; the latter must not duplicate the loop-header finding.
 Computed `On selector GoTo/GoSub label1, label2` retains the selector's value
 reads but excludes each label operand. `Option Explicit` recognizes token
-separators including tabs and multiple spaces, as the legacy target checker does.
+separators including tabs, multiple spaces and explicit line continuations
+accepted by the pinned parser, including LF and CRLF. The value-read and legacy
+assignment gates share that recognition. Comments, string contents and separate
+uncontinued lines do not enable it; incomplete external evidence still cannot
+authorize a negative read. This parser contract does not establish a new VBE
+language observation.
 
 The value resolver first applies lexical/project binding, including parameters,
 locals, return slots, module constants/enums, implicit Function/Property Get

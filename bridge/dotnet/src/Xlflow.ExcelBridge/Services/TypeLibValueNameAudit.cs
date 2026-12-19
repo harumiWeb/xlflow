@@ -39,9 +39,10 @@ internal sealed class TypeLibValueNameAudit
         TYPELIBATTR attr;
         try { attr = Marshal.PtrToStructure<TYPELIBATTR>(ptr); }
         finally { library.ReleaseTLibAttr(ptr); }
-        var identity = $"{attr.guid:B}/{attr.wMajorVerNum}.{attr.wMinorVerNum}/{attr.lcid}";
+        var version = TypeLibReferenceSnapshot.AttributeIdentity(attr);
+        var identity = $"{attr.guid:B}/{version.Major}.{version.Minor}/{attr.lcid}";
         if (!_libraries.Add(identity)) { return; }
-        if (!Supported(attr.guid, attr.wMajorVerNum, attr.wMinorVerNum, attr.lcid))
+        if (!Supported(attr.guid, version.Major, version.Minor, attr.lcid))
         {
             _failures.Add("unsupported library " + identity);
         }
@@ -87,7 +88,8 @@ internal sealed class TypeLibValueNameAudit
                 try
                 {
                     var libAttr = Marshal.PtrToStructure<TYPELIBATTR>(libPtr);
-                    identity = $"{libAttr.guid}/{libAttr.wMajorVerNum}/{libAttr.wMinorVerNum}/{libAttr.lcid}/{index}/{attr.guid}/{attr.typekind}/{name}";
+                    var version = TypeLibReferenceSnapshot.AttributeIdentity(libAttr);
+                    identity = $"{libAttr.guid}/{version.Major}/{version.Minor}/{libAttr.lcid}/{index}/{attr.guid}/{attr.typekind}/{name}";
                 }
                 finally { containing.ReleaseTLibAttr(libPtr); }
             }

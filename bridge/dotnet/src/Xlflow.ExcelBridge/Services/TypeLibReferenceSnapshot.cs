@@ -99,6 +99,9 @@ internal static class TypeLibReferenceSnapshot
 
     internal sealed record SourceIdentity(Guid LibID, int Major, int Minor, int LCID);
 
+    internal static SourceIdentity AttributeIdentity(TYPELIBATTR attr) =>
+        new(attr.guid, unchecked((ushort)attr.wMajorVerNum), unchecked((ushort)attr.wMinorVerNum), attr.lcid);
+
     internal static (string Path, int LCID) ResolveReferenceSource(string source, string id, int major, int minor,
         RegisteredTypeLibSource sources, Func<string, SourceIdentity> inspect)
     {
@@ -121,7 +124,7 @@ internal static class TypeLibReferenceSnapshot
             try
             {
                 var attr = Marshal.PtrToStructure<TYPELIBATTR>(ptr);
-                return new(attr.guid, attr.wMajorVerNum, attr.wMinorVerNum, attr.lcid);
+                return AttributeIdentity(attr);
             }
             finally { library.ReleaseTLibAttr(ptr); }
         }

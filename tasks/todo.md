@@ -1712,3 +1712,17 @@ CI or publication is claimed.
 - [x] Verify required Windows/Linux pure regressions and old private bytes/source bindings, then ordinary hooks/push and English body/reply readback with exact coverage limits.
 
 - [x] Normally integrate producer b5113c18 into consumer 9af8c695 without changing producer-owned paths or consumer diagnostic/lifecycle fixes. Pinned Go 1.26.12 eight-package race controls passed with 774 test/subtest passes per OS; each OS passed 15 lint/analyze/stdio surfaces, five checks and two missing-home cases. Captured flat metadata retains known positives but cannot authorize absence; scoped healthy-interface diagnostics, strict captured major zero and authored exact zero remain distinct. Actual restricted-profile 54-query snapshot/CacheKey and retained original hashes are unchanged; capture/current source binding is 123/126 with three guard/preflight differences, not new COM acceptance. New-head CI/external/independent review remain separate pending gates, with no consumer capture/performance run or GitHub merge/tag/release.
+
+## Owner-approved full-base review 6421805041
+
+- [x] Classify and independently contrast all nine inline, seven additional and two continuing permission observations from the 84-file full review.
+- [x] Correct valid producer metadata/preflight/canonicalization/WSL/test-fixture/documentation issues, retaining strict capture identity, tri-state and shared coordination boundaries.
+- [x] Verify Windows/Linux regressions, test-owned cleanup, successor rejection and private checkpoint/source binding; use normal hooks/push and grounded English body/reply readback.
+
+## Continued Option Explicit review verification (owner-authorized new scope)
+
+- [x] Save review 6422016864/run d3585460 and all outside/thread context; distinguish pinned parser acceptance from unexecuted VBE semantics.
+- [x] Reproduce continued Option Explicit IR/read-diagnostic loss, add positive/negative continuation and incomplete-evidence regressions, and apply only the validated consumer correction.
+- [x] Preserve a consumer-only source/hash checkpoint and defer integration/push until the confirmed producer handoff.
+
+- [x] Integrate confirmed producer 9efabb67 with the preserved Option continuation correction, retain both lanes and the error-inventory exclusion union, and verify producer-owned paths exactly. Final-source Windows/Linux focused race covers 13 packages (883/914 test/subtest passes with explicit platform skips); 30 Option and 15 profile diagnostic surfaces, five checks and two missing-home cases pass per OS. Preserve all original hashes/binaries and three v6 54-query probes; actual restricted inventory stays incomplete. Capture/current C# binding is 121/126 with five changed guard/export files, not current-SHA Office capture. Record the unrelated Windows push selection rejected by the intentionally invalid bridge mode separately from the passing relevant CLI selection. Latest-head CI/external/independent integration review remain pending; no new COM/capture/performance or GitHub merge/tag/release.
