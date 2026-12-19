@@ -1683,3 +1683,8 @@ CI or publication is claimed.
 - [x] Reproduce inherited portable aliases entering the preferred pass through alias-free generated Global; contrast explicit-generated ties and inherited fallback.
 - [x] Use generated-source alias names with merged canonical resolution targets, after all canonical passes; audit bare/qualified, explicit/synthesized and inherited spellings.
 - [x] Verify Windows/Linux race, prior clean/F1/guard boundaries and private checkpoints; retain normal delivery and body/reply evidence privately.
+
+## Acceptance review 6423454759
+
+- [x] Read back the e422 review/summary and all threads; distinguish one new documentation overstatement from accepted namespace and bounded-capture limitations.
+- [x] Qualify portable-member retention by overlay applicability; confirm partial/types-only/values-only alias targets with pure metadata controls and retain prior acceptance evidence without repeating capture or full regressions.
