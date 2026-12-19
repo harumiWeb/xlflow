@@ -2610,12 +2610,14 @@ func sourceRealtimeFindingsParsedIRCFGWithResolutionContext(ctx context.Context,
 		return nil, nil
 	}
 	var db *vbadb.DB
+	var valueSymbols *typedb.SymbolResolver
 	typeDBResolutionIncomplete := false
 	if typeDB != nil {
 		if typeDB.DB == nil {
 			return nil, fmt.Errorf("analyze: supplied TypeDB is nil")
 		}
 		db = typeDB.DB
+		valueSymbols = typeDB.Symbols
 		typeDBResolutionIncomplete = !typeDB.Complete
 	}
 	if (cfg.Analyze.DetectRangeFindNothingCheck || cfg.Analyze.DetectStatefulExcelCallArguments || cfg.Analyze.DetectExcelAPIFailureContracts || cfg.Analyze.DetectImplicitApproximateLookups || cfg.Analyze.DetectUnavailableWorksheetFunctionMembers || cfg.Analyze.DetectApplicationWorksheetFunction || cfg.Analyze.DetectImplicitDefaultMemberAccess || cfg.Analyze.DetectUnboundDefaultMemberAccess || cfg.Analyze.DetectBangNotation || cfg.Analyze.DetectUnsafeSelectOperations || cfg.Analyze.DetectExcelCellAccessInLoops || cfg.Analyze.DetectLoopInvariantExcelObjectResolution || cfg.Analyze.DetectExpensiveFullRangeOperations || cfg.Analyze.DetectValue2PerformanceOpportunities || cfg.Analyze.DetectUntrustedDataFlow || cfg.Analyze.DetectUnsafeCommandConstruction || cfg.Analyze.DetectUnsafeSQLConstruction || cfg.Analyze.DetectUnsafeFilePath) && db == nil {
@@ -2723,6 +2725,7 @@ func sourceRealtimeFindingsParsedIRCFGWithResolutionContext(ctx context.Context,
 		analyzer := Analyzer{
 			RootDir: rootDir, Config: cfg, typeDB: db,
 			typeDBResolutionIncomplete: typeDBResolutionIncomplete,
+			valueSymbols:               valueSymbols,
 			visibleConstantValues:      projectConstants, excelRootBindings: excelRootBindings,
 			workspaceDocuments: workspaceDocuments, workspaceSymbolsSnapshot: workspaceSymbolsSnapshot,
 		}

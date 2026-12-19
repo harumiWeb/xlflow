@@ -1,5 +1,11 @@
 # Captured inventory adapter correction
 
+## Scoped Excel inspection dependency isolation (e6221 consumer attempt 2 of 2)
+
+- [x] Save review 6420856368 and all outside/thread evidence; reproduce the actual two-reference profile against exact merge-base 6f63 and the preserved 8f consumer binary. Both existing Excel inspections ran at the merge base and were lost at 8f; preserve distinct VB029 behavior.
+- [x] Use the selected generated WorksheetFunction dependency only for VBA252/VBA261, retain legacy artifact-health and missing/invalid/curated/incomplete Excel controls, and pass the existing immutable scoped resolver through batch/realtime/LSP without changing VB029 completeness.
+- [x] Windows/Linux eight-package focused race (321 test/subtest passes per OS), nine real lint/analyze/stdio surfaces and three checks passed. Healthy selected Excel restores VBA252/VBA261; valid and unavailable-Excel controls retain none, while scoped missing/guard names remain inconclusive. Preserve actual four hashes/54-state probe and all prior originals/binaries, classify private fixture/driver errors separately, and accompany normal hooks/push with English body/reply readback; exact-head CI and external/independent review remain separate gates.
+
 ## Registered local source policy integration (e6221 attempt 1 of 2)
 
 - [x] Ordinarily integrate producer 6f63b12c into consumer 406388c8, preserve both lanes and all captured/authored major-zero, scoped Check and incomplete-coverage boundaries; producer-owned source/spec/help paths match exactly.

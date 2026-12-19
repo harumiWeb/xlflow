@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep WorksheetFunction member and Application dispatch inspections active for healthy selected Excel metadata when unrelated project references or namespaces are incomplete, while retaining conservative external-name absence checks.
+
 - Exclude captured major-zero reference identities with warnings and incomplete coverage, including legacy JSON capture shapes, while preserving explicitly authored major-zero project references.
 
 - Align LSP pre-launch checks with project-scoped startup: optional reference coverage does not require Excel.Application, while database, parser and unscoped builtin checks remain enforced.

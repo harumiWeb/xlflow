@@ -258,7 +258,7 @@ func New(opts Options) (*Server, func(), error) {
 			ConditionalProjection:      true,
 			TypeDBResolutionIncomplete: !typeDB.Complete,
 			RealtimeFindingsDocumentFunc: func(ctx context.Context, rootDir string, cfg config.Config, doc *vbaast.ParsedDocument, ir procedureir.DocumentIR, controlFlow vbacfg.Document, sourceDocument intel.Document) ([]intel.RealtimeFinding, error) {
-				findings, err := analyze.SourceRealtimeFindingsParsedIRCFGWithTypeDBAndProjectConstantsViewDocumentContext(ctx, rootDir, cfg, doc, ir, controlFlow, &analyze.TypeDatabase{DB: typeDB.DB, Complete: typeDB.Complete}, effects.ProjectSummary{}, nil, nil, sourceDocument, 0)
+				findings, err := analyze.SourceRealtimeFindingsParsedIRCFGWithTypeDBAndProjectConstantsViewDocumentContext(ctx, rootDir, cfg, doc, ir, controlFlow, &analyze.TypeDatabase{DB: typeDB.DB, Complete: typeDB.Complete, Symbols: typeDB.Symbols}, effects.ProjectSummary{}, nil, nil, sourceDocument, 0)
 				if err != nil {
 					return nil, err
 				}
@@ -385,15 +385,12 @@ func New(opts Options) (*Server, func(), error) {
 				resolution = &projectDocument.Resolution
 				controlFlow = projectDocument.CFG
 			}
-			findings, err := analyze.SourceRealtimeFindingsParsedIRCFGWithTypeDBAndProjectConstantsViewDocumentResolverProjectContextWithWorkspaceSymbols(ctx, rootDir, cfg, doc, ir, controlFlow, &analyze.TypeDatabase{DB: typeDB.DB, Complete: typeDB.Complete}, projectEffects, projectConstants.values, resolution, resolutionResolver, resolvedProjectDocuments, request.Document, workspaceDocuments, workspaceSymbolsSnapshot, s.backgroundProcedureWorkerLimit())
+			findings, err := analyze.SourceRealtimeFindingsParsedIRCFGWithTypeDBAndProjectConstantsViewDocumentResolverProjectContextWithWorkspaceSymbols(ctx, rootDir, cfg, doc, ir, controlFlow, &analyze.TypeDatabase{DB: typeDB.DB, Complete: typeDB.Complete, Symbols: typeDB.Symbols}, projectEffects, projectConstants.values, resolution, resolutionResolver, resolvedProjectDocuments, request.Document, workspaceDocuments, workspaceSymbolsSnapshot, s.backgroundProcedureWorkerLimit())
 			if err != nil {
 				return nil, err
 			}
 			out := make([]intel.RealtimeFinding, 0, len(findings))
 			for _, finding := range findings {
-				if finding.Code == "VBA252" && !typeDB.Complete {
-					continue
-				}
 				out = append(out, realtimeFinding(finding))
 			}
 			resolvedForDiagnostics, ok := resolvedDiagnosticViews[projectKey]

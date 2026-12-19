@@ -81,6 +81,17 @@ coverage. Without configuration, existing type/member resolution is preserved
 and a nonblocking warning states that new expression coverage is incomplete.
 With explicit references, only applicable libraries are loaded.
 
+Aggregate reference/namespace completeness controls external value absence, not
+the health of every loaded type. The existing WorksheetFunction member and
+Application dispatch inspections may use a selected, digest-validated
+`Excel.WorksheetFunction` type whose source/confidence are `typelib/generated`,
+even when another reference is unavailable or namespace coverage is partial.
+Only those inspections use this dependency-specific decision. Missing,
+rejected, curated or incomplete Excel member metadata still fails open; legacy
+callers without the scoped resolver retain their artifact-health gate. Batch
+analysis and LSP share the same immutable resolver and member metadata, without
+changing aggregate completeness or the VB029 negative-proof contract.
+
 LSP pre-launch checks use the same reference scope as server startup. A loaded
 project-scoped database need not contain an unreferenced `Excel.Application`;
 partial, unavailable or broken optional reference coverage produces warnings
