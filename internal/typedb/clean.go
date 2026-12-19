@@ -36,6 +36,9 @@ func cleanWithLease(ctx context.Context, dir string, acquire func(string) (func(
 	if unsafeCleanTarget(resolved) {
 		return "", fmt.Errorf("refusing unsafe type DB clean target %q", resolved)
 	}
+	if e = validateCleanSelection(resolved); e != nil {
+		return "", e
+	}
 	canonical, _, _, e := coordination.TypeDBLocation(resolved)
 	if e != nil {
 		return "", e
@@ -59,6 +62,9 @@ func cleanWithLease(ctx context.Context, dir string, acquire func(string) (func(
 	if err = ctx.Err(); err != nil {
 		return
 	}
+	if e = validateCleanSelection(resolved); e != nil {
+		return "", e
+	}
 	after, e := cleanIdentity(canonical)
 	if e != nil {
 		return "", e
@@ -73,6 +79,23 @@ func cleanWithLease(ctx context.Context, dir string, acquire func(string) (func(
 		return "", e
 	}
 	return resolved, nil
+}
+
+// Canonical lease identity does not authorize recursively deleting a directory
+// selected through a final symlink/junction. Windows junctions may be reported
+// by Lstat as irregular, rather than ModeSymlink, so require a real directory.
+func validateCleanSelection(dir string) error {
+	info, err := os.Lstat(dir)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("refusing final alias or nondirectory TypeDB clean target %q; select the canonical directory explicitly", dir)
+	}
+	return nil
 }
 
 func cleanIdentity(dir string) ([]byte, error) {

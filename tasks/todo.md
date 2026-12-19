@@ -1671,3 +1671,9 @@ CI or publication is claimed.
 - [x] Reproduce descriptor/return-type failure confidence and healthy-type contrast without native loading; retain readable member positives.
 - [x] Mark only member-failed types incomplete and audit the shared exception path; preserve namespace audit and healthy type confidence.
 - [x] Verify affected Windows/Linux .NET and Go consumer classification, retaining readable/default positives, healthy absence and old private checkpoints; record source binding and delivery evidence privately.
+
+## External review 6422886517
+
+- [x] Reproduce final symlink/junction target deletion and portable alias precedence independently, distinguishing the full-base history from the incremental review span.
+- [x] Refuse final alias clean before and under the common lease; index generated explicit aliases after canonical passes and before portable aliases.
+- [x] Verify Windows/Linux clean, priority, F1 and private-checkpoint boundaries; retain normal delivery and review-coverage evidence privately.

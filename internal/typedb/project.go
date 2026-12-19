@@ -392,16 +392,22 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int, preferred
 	indexTypes(typeNames)
 	// Canonical declarations win over aliases within a reference. Existing
 	// entries from an earlier reference keep their priority in every phase.
-	for _, name := range typeNames {
-		typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
-		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
-		for _, alias := range typ.Aliases {
-			put(r.types, alias, resolution)
-			if !strings.Contains(alias, ".") {
-				put(r.types, library+"."+alias, resolution)
+	indexAliases := func(names []string) {
+		for _, name := range names {
+			typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
+			resolution := Resolution{State: Resolved, Type: &typ, Library: library}
+			for _, alias := range typ.Aliases {
+				put(r.types, alias, resolution)
+				if !strings.Contains(alias, ".") {
+					put(r.types, library+"."+alias, resolution)
+				}
 			}
 		}
 	}
+	if len(preferred) > 0 && preferred[0] != nil {
+		indexAliases(preferred[0].TypeNames())
+	}
+	indexAliases(typeNames)
 	// Complete the generated value pass before any retained portable value,
 	// including members of global types. Existing earlier-reference entries win.
 	indexValues := func(values *vbadb.DB) {
