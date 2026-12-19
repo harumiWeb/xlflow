@@ -5583,6 +5583,7 @@ func (a *app) typeDBStatusCommand() *cobra.Command {
 }
 
 func (a *app) typeDBInitCommand() *cobra.Command {
+	var referenceWorkbook string
 	var dir string
 	var libraries []string
 	cmd := &cobra.Command{
@@ -5590,6 +5591,9 @@ func (a *app) typeDBInitCommand() *cobra.Command {
 		Short: "Generate TypeLib type databases when missing",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if referenceWorkbook != "" && strings.TrimSpace(dir) == "" {
+				return a.writeFailure("type db init", output.ExitValidation, "type_db_args_invalid", fmt.Errorf("--reference-workbook requires an explicit --dir"))
+			}
 			status, err := typedb.StatusFor(typedb.Options{Dir: dir})
 			if err != nil {
 				return a.writeFailure("type db init", output.ExitEnvironment, "type_db_status_failed", err)
@@ -5598,17 +5602,22 @@ func (a *app) typeDBInitCommand() *cobra.Command {
 				env := output.New("type db init")
 				env.TypeDB = status
 				env.Logs = []string{"generated type database already exists"}
+				if referenceWorkbook != "" {
+					env.Logs = append(env.Logs, "workbook capture skipped; use type db refresh --reference-workbook with --dir for a new snapshot")
+				}
 				return a.write(env, output.ExitSuccess)
 			}
-			return a.generateTypeDB("type db init", dir, libraries)
+			return a.generateTypeDB("type db init", dir, libraries, referenceWorkbook)
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "override generated type database directory")
+	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture inspected xlsx/xlsm into explicit --dir using matching ExcelBridge .exe apphost (60s + up to 10s cleanup); registered fixed-local same-host TypeLib sources only; unavailable refs remain incomplete; init may skip a fresh cache, use refresh for a new snapshot")
 	cmd.Flags().StringSliceVar(&libraries, "library", []string{"excel"}, "TypeLib library to import (repeat or comma-separated; use all for every known library present; default: excel)")
 	return cmd
 }
 
 func (a *app) typeDBRefreshCommand() *cobra.Command {
+	var referenceWorkbook string
 	var dir string
 	var libraries []string
 	var force bool
@@ -5617,26 +5626,31 @@ func (a *app) typeDBRefreshCommand() *cobra.Command {
 		Short: "Refresh generated TypeLib type databases",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return a.generateTypeDB("type db refresh", dir, libraries)
+			return a.generateTypeDB("type db refresh", dir, libraries, referenceWorkbook)
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "override generated type database directory")
+	cmd.Flags().StringVar(&referenceWorkbook, "reference-workbook", "", "capture inspected unencrypted xlsx/xlsm into explicit --dir using matching ExcelBridge .exe apphost (60s + up to 10s cleanup; rejects XLM/external content, no save; registered fixed-local same-host TypeLib sources only; unavailable refs remain incomplete)")
 	cmd.Flags().StringSliceVar(&libraries, "library", []string{"excel"}, "TypeLib library to import (repeat or comma-separated; use all for every known library present; default: excel)")
 	cmd.Flags().BoolVar(&force, "force", false, "deprecated compatibility flag; refresh always regenerates")
 	return cmd
 }
 
-func (a *app) generateTypeDB(command string, dir string, libraries []string) error {
+func (a *app) generateTypeDB(command string, dir string, libraries []string, referenceWorkbook string) error {
+	if referenceWorkbook != "" && strings.TrimSpace(dir) == "" {
+		return a.writeFailure(command, output.ExitValidation, "type_db_args_invalid", fmt.Errorf("--reference-workbook requires an explicit --dir"))
+	}
 	resolvedDir, err := typedb.ResolveDir(dir)
 	if err != nil {
 		return a.writeFailure(command, output.ExitEnvironment, "type_db_dir_failed", err)
 	}
 	env, code, err := a.excelRunner().TypeDBImport(excel.TypeDBImportOptions{
-		OutputDir:        resolvedDir,
-		GeneratorVersion: a.buildInfo.withDefaults().Version,
-		CatalogRevision:  typedb.TypeDBCatalogRevision,
-		Libraries:        libraries,
-		Keepalive:        buildCommandOptions(a.stderrWriter()),
+		ReferenceWorkbook: referenceWorkbook,
+		OutputDir:         resolvedDir,
+		GeneratorVersion:  a.buildInfo.withDefaults().Version,
+		CatalogRevision:   typedb.TypeDBCatalogRevision,
+		Libraries:         libraries,
+		Keepalive:         buildCommandOptions(a.stderrWriter()),
 	})
 	if err != nil {
 		return err
@@ -5652,7 +5666,7 @@ func (a *app) typeDBCleanCommand() *cobra.Command {
 		Short: "Delete generated TypeLib type databases",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cleaned, err := typedb.Clean(dir)
+			cleaned, err := typedb.CleanContext(cmd.Context(), dir)
 			if err != nil {
 				return a.writeFailure("type db clean", output.ExitEnvironment, "type_db_clean_failed", err)
 			}

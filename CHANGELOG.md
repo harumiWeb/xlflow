@@ -4,6 +4,47 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Read preferred TypeDB alias names from generated metadata rather than merged portable aliases, while resolving to merged canonical declarations and retaining canonical precedence and portable positives.
+
+- Refuse recursive TypeDB clean through a final symlink or junction while retaining shared canonical coordination and explicit canonical-directory clean. Preserve generated explicit-alias priority after canonical type indexing.
+
+- Mark only TypeLib types with member-read failures incomplete while retaining readable declarations and healthy types, preventing unsupported member-absence diagnostics from registry-only caches.
+
+- Preserve generated type priority for qualified names and enumerate canonical global members without following unrelated aliases. Retain readable hidden TypeLib members after descriptor failures, zero-extend native version words, and select only current-platform registry locales.
+- Bind capture inspection to the root-selected workbook, reject inconsistent Stored ZIP sizes, translate WSL capture destinations, and retire TypeDB caches without requiring payload-read permission while retaining coordinated generation checks. Tighten fixture eligibility/watchdogs and recovery documentation.
+
+- Keep captured subsets incomplete for flat runtime analysis while preserving scoped snapshot coverage and positives. Inspect opaque-declared workbook bodies, refuse ambiguous registered resource selection, and reject captured major-zero sources consistently with the strict snapshot contract while retaining registry/manual major-zero support.
+
+- Restrict workbook capture and registry TypeLib import to exact same-host registered sources on fixed local volumes before native loading. Reject unsupported aliases and virtual paths, recheck publisher sources, and preserve incomplete inventory when a source becomes unavailable.
+
+- Bind whitespace-normalized runtime metadata outputs to their manifest digests, prioritize generated values over portable global members, reject invalid reference identity fields, and prevent worksheet targets from bypassing capture body inspection with opaque content types.
+
+- Validate direct reference GUIDs and generation output digests, retain generated constant priority across enum groups, and keep generated-only loading within publication boundaries. Preserve legacy cleanup casing and readable TypeLib entries after an entry-level failure. Report lease recovery, publish through the leased canonical destination, and harden supervised capture stream/cancellation and ZIP-directory controls.
+
+- Match explicitly configured major-zero project references to exact metadata identities while retaining incomplete unknown versions and the separate captured-snapshot validation policy.
+
+- Keep inventory-like manual metadata files readable unless their names match the publisher-owned legacy filename or exact 32-hex generation pattern. Isolate builtin-assignment and CLI status fixtures from ambient runtime caches.
+
+- Preserve literal canonical types ahead of synthesized spellings, ignore inventory sidecars case-insensitively, and retain case-insensitive legacy registry command compatibility. Clarify publisher-owned generated filenames and keep metadata fields out of the generated error-code inventory.
+
+- Publish TypeDB revision-6 generations through one manifest commit point, retain the old catalog on precommit failures, and coordinate publishers and clean through a common destination lease. Bind captured inventory paths/digests to the same immutable snapshot, require matching v2 bridge operations, and refuse cleanup of a successor observed after acquisition.
+
+- Support Linux capture-fixture stdin pipes without losing bounded cleanup, reject malformed results and cancellation during final cleanup, and keep legacy registry imports separate from workbook capture. Verify runtime output digests, preserve canonical types and reference-priority winners, translate WSL capture paths, and exclude inventory sidecars from manual metadata fallback.
+
+- Require a matching capture-capable ExcelBridge apphost and verify worker/Excel ancestry before workbook capture. Bound ZIP inspection before entry allocation, validate relationship parts regardless of content type, preserve primary capture errors and pipe cleanup, reject late cancellation/deadlines, and keep restricted-parent values as guards without positive exports.
+
+- Supervise optional workbook reference capture with a dedicated child, a parent-created Excel process handle, ownership handshake, a 60-second operation limit and confirmed cleanup before metadata publication. Timeouts, cancellation and invalid worker identities preserve the old generation and never target other Excel processes.
+
+- Precompute constant sort identities during metadata enumeration, reducing repeated normalization allocations while preserving ordering, duplicate winners and resolver cache identity.
+
+- Require an explicit directory for optional workbook metadata capture, reject unsupported/encrypted/XLM/external-content packages before COM, preserve unavailable references conservatively, and correct TypeLib variable restriction flags and registry locale selection. Supervised capture bounds modal/stalled COM calls; OS process creation and abrupt supervisor termination remain outside hard-real-time/crash-recovery guarantees.
+
+- Add opt-in `type db refresh --reference-workbook` for exact ordered workbook references and private portable value-name superset metadata. Revision 5 keeps guard-only names incomplete, preserves partial type coverage, and rejects unsupported sources instead of assuming collection success proves completeness.
+
+- Serialize generated TypeLib publication per output directory and publish generation-specific filenames, preventing competing refreshes from mixing library versions while keeping unpublished generations out of legacy fallback.
+
+- Add reference-scoped portable VBA/Excel/Office/MSForms metadata resolution with exact library/version selection, applicable local TypeLib precedence and explicit namespace coverage. Curated metadata resolves known symbols without Excel; partial lookup misses remain inconclusive rather than proving undeclared names.
+
 ## v0.40.1
 
 The first formally published GitHub Release in the 0.40 series supersedes the v0.40.0 GitHub Release draft. It includes all previously staged features below and the Windows reader fix. The v0.40.0 draft assets remain unchanged, but its public Git tag is available to Go version resolution.

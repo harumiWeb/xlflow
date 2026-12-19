@@ -4,6 +4,80 @@ namespace Xlflow.ExcelBridge.Tests;
 
 public sealed class TypeLibImporterServiceTests
 {
+    [Theory]
+    [InlineData("type-db-import", 5, true)]
+    [InlineData("TYPE-DB-IMPORT", 5, true)]
+    [InlineData("TyPe-Db-ImPoRt", 5, true)]
+    [InlineData("TYPE-DB-IMPORT-V2", 5, false)]
+    [InlineData("type-db-import-v2", 5, false)]
+    [InlineData("type-db-import-v2", 6, true)]
+    [InlineData("type-db-import", 4, false)]
+    [InlineData("TYPE-DB-IMPORT", 4, false)]
+    public void LegacyRevisionGateUsesCaseInsensitiveCommandIdentity(string command, int revision, bool accepted)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-revision-case-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var response = new TypeLibImporterService().Execute(new Xlflow.ExcelBridge.Contract.BridgeRequest { Command = command },
+                new TypeDbImportArguments(directory, "fixture", revision, "unknown-library"), CancellationToken.None);
+            Assert.NotNull(response.Error);
+            if (accepted) { Assert.DoesNotContain("requires catalog revision", response.Error.Message, StringComparison.Ordinal); Assert.Contains("unknown-library", response.Error.Message, StringComparison.Ordinal); }
+            else { Assert.Contains("requires catalog revision 6", response.Error.Message, StringComparison.Ordinal); Assert.False(Directory.Exists(directory)); }
+        }
+        finally { if (Directory.Exists(directory)) { Directory.Delete(directory, true); } }
+    }
+    [Fact]
+    public void RefreshInvalidatesOnlyOwnedInventoryAndGeneratedFiles()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-inventory-control-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            foreach (var name in new[] { "manifest.json", "reference-inventory.json", "old.generated.json", "manual.json" }) { File.WriteAllText(Path.Combine(directory, name), "old"); }
+            TypeLibImporterService.RemoveStaleGeneratedFiles(directory);
+            Assert.Equal(["manual.json"], Directory.GetFiles(directory).Select(Path.GetFileName).ToArray());
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    public void WorkbookRequestDoesNotValidateDiscardedRegistrySelection()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-invalid-workbook-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var response = new TypeLibImporterService().Execute(new Xlflow.ExcelBridge.Contract.BridgeRequest { Command = "type-db-import" },
+                new TypeDbImportArguments(directory, "test", 5, "unknown-library", Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".xls")), CancellationToken.None);
+            Assert.Contains("unencrypted xlsx/xlsm", response.Error?.Message);
+        }
+        finally { if (Directory.Exists(directory)) { Directory.Delete(directory, true); } }
+    }
+
+    [Fact]
+    public void LocaleSelectionUsesActualRegisteredLocale()
+    {
+        Assert.Equal(9, TypeLibImporterService.SelectRegisteredLocale(["FLAGS", "HELPDIR", "409", "9"]));
+        Assert.Equal(0, TypeLibImporterService.SelectRegisteredLocale(["9", "0"]));
+        Assert.Null(TypeLibImporterService.SelectRegisteredLocale(["FLAGS", "HELPDIR"]));
+    }
+
+    [Fact]
+    public void IncompatibleCallerCannotDeleteExistingPublication()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "xlflow-revision-control-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var output = Path.Combine(directory, "existing.generated.json");
+        try
+        {
+            File.WriteAllText(output, "old-publication");
+            var response = new TypeLibImporterService().Execute(new Xlflow.ExcelBridge.Contract.BridgeRequest { Command = "type-db-import" },
+                new TypeDbImportArguments(directory, "old", 4, "excel"), CancellationToken.None);
+            Assert.Equal("type_db_import_failed", response.Error?.Code);
+            Assert.Equal("old-publication", File.ReadAllText(output));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
     [Fact]
     public void ResolveLibrariesIncludesOutlookTypeLib()
     {
@@ -48,7 +122,7 @@ public sealed class TypeLibImporterServiceTests
         var byOutput = resolved.Targets.ToDictionary(target => target.Output, StringComparer.OrdinalIgnoreCase);
 
         Assert.True(resolved.BestEffort);
-        Assert.Equal(16, resolved.Targets.Count);
+        Assert.Equal(18, resolved.Targets.Count);
         Assert.Equal(
             ["{4AC9E1DA-5BAD-4AC7-86E3-24F4CDCECA28}", "{00025E01-0000-0000-C000-000000000046}"],
             byOutput["dao.generated.json"].LibIDs);

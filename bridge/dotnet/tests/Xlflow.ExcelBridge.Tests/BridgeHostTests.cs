@@ -9,6 +9,28 @@ namespace Xlflow.ExcelBridge.Tests;
 public sealed class BridgeHostTests
 {
     [Fact]
+    public void LegacyCaptureCommandRejectsBeforeCallingCapture()
+    {
+        var called = false;
+        var service = new TypeLibImporterService((_, _) => { called = true; throw new InvalidOperationException("must not capture"); });
+        var handler = new TypeDbImportCommand(service, referenceCapture: true, legacy: true);
+        var response = handler.Handle(new BridgeRequest { Command = "type-db-reference-capture", Payload = JsonSerializer.SerializeToElement(new { ReferenceWorkbook = "unused.xlsx" }) }, CancellationToken.None);
+        Assert.Equal("type_db_args_invalid", response.Error?.Code);
+        Assert.Equal("Capture requires the generation-v1 v2 command and matching CLI", response.Error!.Message);
+        Assert.False(called);
+        Assert.True(new TypeDbImportCommand(legacy: true).Supports(new BridgeRequest { Command = "type-db-import" }));
+    }
+    [Fact]
+    public void LegacyRegistryCommandRejectsWorkbookSelectorWithoutCallingCapture()
+    {
+        var called = false;
+        var service = new TypeLibImporterService((_, _) => { called = true; throw new InvalidOperationException("capture must not start"); });
+        var handler = new TypeDbImportCommand(service);
+        var response = handler.Handle(new BridgeRequest { Command = "type-db-import", Payload = JsonSerializer.SerializeToElement(new { OutputDir = "unused", ReferenceWorkbook = "fixture.xlsx" }) }, CancellationToken.None);
+        Assert.Equal("type_db_args_invalid", response.Error?.Code);
+        Assert.False(called);
+    }
+    [Fact]
     public void PublishedSuccessSurvivesCleanupFailureAndReportsMarker()
     {
         if (!OperatingSystem.IsWindows())
@@ -111,6 +133,9 @@ public sealed class BridgeHostTests
         Assert.Contains("session", commands);
         Assert.Contains("test", commands);
         Assert.Contains("type-db-import", commands);
+        Assert.Contains("type-db-reference-capture", commands);
+        Assert.Contains("type-db-import-v2", commands);
+        Assert.Contains("type-db-reference-capture-v2", commands);
         Assert.Contains("ui", commands);
         Assert.Contains("vbe-oracle", commands);
     }

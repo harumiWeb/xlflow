@@ -11,15 +11,16 @@ type CommandID string
 type ResourceScope string
 
 const (
-	ResourceNone          ResourceScope = "none"
-	ResourceWorkbook      ResourceScope = "workbook"
-	ResourceSourceTree    ResourceScope = "source_tree"
-	ResourceExcelInstance ResourceScope = "excel_instance"
+	ResourceNone            ResourceScope = "none"
+	ResourceWorkbook        ResourceScope = "workbook"
+	ResourceSourceTree      ResourceScope = "source_tree"
+	ResourceTypeDBDirectory ResourceScope = "type_db_directory"
+	ResourceExcelInstance   ResourceScope = "excel_instance"
 )
 
 func (v ResourceScope) Valid() bool {
 	switch v {
-	case ResourceNone, ResourceWorkbook, ResourceSourceTree, ResourceExcelInstance:
+	case ResourceNone, ResourceWorkbook, ResourceSourceTree, ResourceExcelInstance, ResourceTypeDBDirectory:
 		return true
 	default:
 		return false

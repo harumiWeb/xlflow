@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -1573,12 +1574,13 @@ func TestRunnerTypeDBImportUsesDotNetAndMapsTypeDBPayload(t *testing.T) {
 	t.Cleanup(func() { bridgeProviderForMode = original })
 
 	var requests []excelbridge.Request
+	response := excelbridge.Response{Stdout: []byte(`{"protocol_version":1,"status":"ok","command":"type-db-import","logs":["generated"],"type_db":{"dir":"C:\\typedb","generated_files":["C:\\typedb\\excel.generated.json"]}}`)}
 	bridgeProviderForMode = func(root string, mode excelbridge.Mode) excelbridge.Provider {
 		return trackingBridgeProvider{
 			name:     string(mode),
 			supports: mode == excelbridge.ModeDotNet,
 			requests: &requests,
-			response: excelbridge.Response{Stdout: []byte(`{"protocol_version":1,"status":"ok","command":"type-db-import","logs":["generated"],"type_db":{"dir":"C:\\typedb","generated_files":["C:\\typedb\\excel.generated.json"]}}`)},
+			response: response,
 		}
 	}
 
@@ -1594,15 +1596,67 @@ func TestRunnerTypeDBImportUsesDotNetAndMapsTypeDBPayload(t *testing.T) {
 	if code != output.ExitSuccess {
 		t.Fatalf("exit code = %d, want success: %+v", code, env.Error)
 	}
-	if len(requests) != 1 || requests[0].Command != "type-db-import" {
+	if len(requests) != 1 || requests[0].Command != "type-db-import-v2" {
 		t.Fatalf("requests = %+v", requests)
 	}
-	if requests[0].Args["OutputDir"] != `C:\typedb` || requests[0].Args["GeneratorVersion"] != "1.2.3" || requests[0].Args["CatalogRevision"] != "4" || requests[0].Args["Libraries"] != "excel" {
+	if requests[0].Args["OutputDir"] != `C:\typedb` || requests[0].Args["GeneratorVersion"] != "1.2.3" || requests[0].Args["CatalogRevision"] != "6" || requests[0].Args["Libraries"] != "excel" {
 		t.Fatalf("unexpected request args: %+v", requests[0].Args)
 	}
 	typeDB, ok := env.TypeDB.(map[string]any)
 	if !ok || typeDB["dir"] != `C:\typedb` {
 		t.Fatalf("type_db not mapped: %+v", env.TypeDB)
+	}
+	requests = nil
+	root := t.TempDir()
+	env, code, err = (Runner{RootDir: root, BridgeMode: "auto"}).TypeDBImport(TypeDBImportOptions{
+		OutputDir: root, ReferenceWorkbook: "references.xlsm", CatalogRevision: typedb.TypeDBCatalogRevision,
+	})
+	if err != nil || code != output.ExitEnvironment || env.Error == nil || env.Error.Code != "type_db_capture_protocol_invalid" || len(requests) != 1 || requests[0].Command != "type-db-reference-capture-v2" || requests[0].Args["ReferenceWorkbook"] != filepath.Join(root, "references.xlsm") {
+		t.Fatalf("reference workbook payload not resolved: requests=%+v code=%d err=%v", requests, code, err)
+	}
+	response.Stdout = []byte(`{"protocol_version":1,"status":"ok","command":"type-db-reference-capture-v2","type_db":{"reference_capture":"supervised-v2","publication":"generation-v1","generation":"123456789012345678901234567890ab","reference_inventory_sha256":"123456789012345678901234567890ab123456789012345678901234567890ab","reference_inventory_path":"captured/reference-inventory.123456789012345678901234567890ab.json"}}`)
+	_, code, err = (Runner{RootDir: root, BridgeMode: "auto"}).TypeDBImport(TypeDBImportOptions{OutputDir: root, ReferenceWorkbook: "references.xlsm"})
+	if err != nil || code != output.ExitSuccess {
+		t.Fatalf("confirmed capture failed: code=%d err=%v", code, err)
+	}
+	confirmed := append([]byte(nil), response.Stdout...)
+	for field, bad := range map[string]string{"generation": strings.Repeat("z", 32), "reference_inventory_sha256": strings.Repeat("z", 64), "reference_inventory_path": "captured/wrong-generation.json"} {
+		var decoded map[string]any
+		if e := json.Unmarshal(confirmed, &decoded); e != nil {
+			t.Fatal(e)
+		}
+		decoded["type_db"].(map[string]any)[field] = bad
+		response.Stdout, err = json.Marshal(decoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, code, err = (Runner{RootDir: root, BridgeMode: "auto"}).TypeDBImport(TypeDBImportOptions{OutputDir: root, ReferenceWorkbook: "references.xlsm"})
+		if err != nil || code != output.ExitEnvironment {
+			t.Fatalf("invalid %s accepted: code=%d err=%v", field, code, err)
+		}
+	}
+	for _, metadata := range []string{`{"reference_capture":"supervised-v1","reference_inventory_path":false}`, `{"reference_capture":"supervised-v1","reference_inventory_path":" "}`, `{"reference_inventory_path":"inventory.json"}`} {
+		response.Stdout = []byte(`{"protocol_version":1,"status":"ok","command":"type-db-reference-capture","type_db":` + metadata + `}`)
+		_, code, err = (Runner{RootDir: root, BridgeMode: "auto"}).TypeDBImport(TypeDBImportOptions{OutputDir: root, ReferenceWorkbook: "references.xlsm"})
+		if err != nil || code != output.ExitEnvironment {
+			t.Fatalf("invalid capture confirmation accepted: %s code=%d err=%v", metadata, code, err)
+		}
+	}
+}
+
+func TestTypeDBCaptureFailureCodesRemainDistinctEnvironmentErrors(t *testing.T) {
+	original := bridgeProviderForMode
+	t.Cleanup(func() { bridgeProviderForMode = original })
+	for _, failureCode := range []string{"type_db_capture_timeout", "type_db_capture_canceled", "type_db_capture_protocol_invalid", "type_db_capture_worker_failed", "type_db_capture_cleanup_failed"} {
+		t.Run(failureCode, func(t *testing.T) {
+			bridgeProviderForMode = func(_ string, mode excelbridge.Mode) excelbridge.Provider {
+				return trackingBridgeProvider{name: string(mode), supports: true, response: excelbridge.Response{Stdout: []byte(fmt.Sprintf(`{"protocol_version":1,"status":"failed","command":"type-db-import","error":{"code":%q,"message":"capture rejected","source":"xlflow-excel-bridge","phase":"type-db-import"}}`, failureCode))}}
+			}
+			env, code, err := (Runner{RootDir: t.TempDir(), BridgeMode: "dotnet"}).TypeDBImport(TypeDBImportOptions{OutputDir: t.TempDir(), ReferenceWorkbook: "copy.xlsx"})
+			if err != nil || code != output.ExitEnvironment || env.Error == nil || env.Error.Code != failureCode {
+				t.Fatalf("code=%d err=%v envelope=%+v", code, err, env.Error)
+			}
+		})
 	}
 }
 
