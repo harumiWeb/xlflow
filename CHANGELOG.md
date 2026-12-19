@@ -21,6 +21,8 @@ All notable changes to xlflow will be documented in this file.
 - Add conservative captured-reference conversion for internal tools: unknown identities, unavailable sources and null/missing locales retain incomplete reference coverage with warnings, while known references preserve priority.
 
 - Extend shared VB029 value-reference resolution for standard-module expressions when project and applicable external namespaces prove absence; partial metadata stays nonblocking and reports incomplete coverage. Add explicit `[semantic]` project references, align analyze with lint/LSP assignment and loop checks, and replace the separate LSP receiver warning with the shared error contract.
+- Mark only TypeLib types with member-read failures incomplete while retaining readable declarations and healthy types, preventing unsupported member-absence diagnostics from registry-only caches.
+
 - Preserve generated type priority for qualified names and enumerate canonical global members without following unrelated aliases. Retain readable hidden TypeLib members after descriptor failures, zero-extend native version words, and select only current-platform registry locales.
 - Bind capture inspection to the root-selected workbook, reject inconsistent Stored ZIP sizes, translate WSL capture destinations, and retire TypeDB caches without requiring payload-read permission while retaining coordinated generation checks. Tighten fixture eligibility/watchdogs and recovery documentation.
 

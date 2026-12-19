@@ -74,9 +74,10 @@ public sealed class FullbaseMetadataReviewTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void HiddenMemberFailureRetainsReadableDeclarations(bool descriptorFailure)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void HiddenMemberFailureRetainsReadableDeclarations(bool descriptorFailure, bool healthy)
     {
         var info = DispatchProxy.Create<ITypeInfo, TypeLibValueNameAuditTests.AuditProxy>(); var releases = 0;
         ((TypeLibValueNameAuditTests.AuditProxy)(object)info).Handle = (method, args) =>
@@ -85,11 +86,11 @@ public sealed class FullbaseMetadataReviewTests
             {
                 case "GetFuncDesc":
                     var index = (int)args[0]!;
-                    if (index == 0 && descriptorFailure) { throw new COMException("controlled descriptor read"); }
+                    if (index == 0 && descriptorFailure && !healthy) { throw new COMException("controlled descriptor read"); }
                     var ptr = Marshal.AllocCoTaskMem(Marshal.SizeOf<FUNCDESC>());
-                    Marshal.StructureToPtr(new FUNCDESC { memid = index, invkind = INVOKEKIND.INVOKE_FUNC, wFuncFlags = (short)(index < 2 ? 0x40 : 0), elemdescFunc = new ELEMDESC { tdesc = new TYPEDESC { vt = (short)(index == 0 ? 29 : 3), lpValue = new IntPtr(1) } } }, ptr, false);
+                    Marshal.StructureToPtr(new FUNCDESC { memid = index == 2 ? 0 : index == 0 ? 10 : 1, invkind = INVOKEKIND.INVOKE_FUNC, wFuncFlags = (short)(index < 2 ? 0x40 : 0), elemdescFunc = new ELEMDESC { tdesc = new TYPEDESC { vt = (short)(index == 0 && !healthy ? 29 : 3), lpValue = new IntPtr(1) } } }, ptr, false);
                     args[1] = ptr; return null;
-                case "GetNames": ((string[])args[1]!)[0] = (int)args[0]! switch { 0 => "BrokenHidden", 1 => "ReadableHidden", _ => "Visible" }; args[3] = 1; return null;
+                case "GetNames": ((string[])args[1]!)[0] = (int)args[0]! switch { 10 => "BrokenHidden", 1 => "ReadableHidden", _ => "Visible" }; args[3] = 1; return null;
                 case "GetRefTypeInfo": throw new COMException("controlled hidden return type");
                 case "ReleaseFuncDesc": releases++; Marshal.FreeCoTaskMem((IntPtr)args[0]!); return null;
                 default: throw new NotSupportedException(method);
@@ -98,15 +99,29 @@ public sealed class FullbaseMetadataReviewTests
         var methodInfo = typeof(TypeLibImporterService).GetMethod("ImportMembers", BindingFlags.Static | BindingFlags.NonPublic)!;
         var result = methodInfo.Invoke(null, [info, new TYPEATTR { cFuncs = 3 }, "Synthetic"])!;
         var methods = (IEnumerable<Dictionary<string, object?>>)result.GetType().GetProperty("Methods")!.GetValue(result)!;
-        Assert.Equal(["ReadableHidden", "Visible"], methods.Select(m => m["name"]).OrderBy(x => x));
+        Assert.Equal(healthy ? ["BrokenHidden", "ReadableHidden", "Visible"] : ["ReadableHidden", "Visible"], methods.Select(m => m["name"]).OrderBy(x => x));
         Assert.Equal(descriptorFailure ? 2 : 3, releases);
         var failures = (IReadOnlyList<string>)result.GetType().GetProperty("Failures")!.GetValue(result)!;
-        Assert.Single(failures);
+        if (healthy) { Assert.Empty(failures); } else { Assert.Single(failures); }
         var factory = typeof(TypeLibValueNameAuditTests).GetMethod("Library", BindingFlags.Static | BindingFlags.NonPublic)!;
         var parameters = factory.GetParameters().Select(parameter => parameter.DefaultValue).ToArray();
         parameters[0] = "VBA"; parameters[1] = "000204EF-0000-0000-C000-000000000046"; parameters[2] = (short)4; parameters[3] = (short)2; parameters[4] = 9; parameters[5] = TYPEKIND.TKIND_MODULE; parameters[6] = null;
         var audit = new TypeLibValueNameAudit(); audit.Visit((ITypeLib)factory.Invoke(null, parameters)!); Assert.True(audit.Complete);
         foreach (var failure in failures) { audit.RecordFailure(failure); }
+        Assert.Equal(healthy, audit.Complete);
+
+        // Exercise the production per-type projection with the same managed source.
+        // An already-incomplete library must not downgrade an unrelated healthy type.
+        audit.RecordFailure("unrelated type failure");
+        var type = new Dictionary<string, object?> { ["confidence"] = "generated" };
+        typeof(TypeLibImporterService).GetMethod("ImportTypeMembers", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, [type, info, new TYPEATTR { cFuncs = 3 }, "Synthetic", audit]);
+        Assert.Equal(healthy ? "generated" : "incomplete", type["confidence"]);
+        var projected = Assert.IsType<List<Dictionary<string, object?>>>(type["methods"]);
+        Assert.Equal(healthy ? 3 : 2, projected.Count);
+        Assert.Contains(projected, member => (string)member["name"]! == "ReadableHidden");
+        Assert.Equal("Visible", type["default_member"]);
+        Assert.Equal("Long", type["default_member_type"]);
         Assert.False(audit.Complete);
     }
 

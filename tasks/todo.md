@@ -1726,3 +1726,11 @@ CI or publication is claimed.
 - [x] Preserve a consumer-only source/hash checkpoint and defer integration/push until the confirmed producer handoff.
 
 - [x] Integrate confirmed producer 9efabb67 with the preserved Option continuation correction, retain both lanes and the error-inventory exclusion union, and verify producer-owned paths exactly. Final-source Windows/Linux focused race covers 13 packages (883/914 test/subtest passes with explicit platform skips); 30 Option and 15 profile diagnostic surfaces, five checks and two missing-home cases pass per OS. Preserve all original hashes/binaries and three v6 54-query probes; actual restricted inventory stays incomplete. Capture/current C# binding is 121/126 with five changed guard/export files, not current-SHA Office capture. Record the unrelated Windows push selection rejected by the intentionally invalid bridge mode separately from the passing relevant CLI selection. Latest-head CI/external/independent integration review remain pending; no new COM/capture/performance or GitHub merge/tag/release.
+
+## Independent partial-type confidence correction F1
+
+- [x] Reproduce descriptor/return-type failure confidence and healthy-type contrast without native loading; retain readable member positives.
+- [x] Mark only member-failed types incomplete and audit the shared exception path; preserve namespace audit and healthy type confidence.
+- [x] Verify affected Windows/Linux .NET and Go consumer classification, retaining readable/default positives, healthy absence and old private checkpoints; record source binding and delivery evidence privately.
+
+- [x] Integrate producer f9109870 into consumer 9102d384 without consumer feature changes, retaining both lanes and the shared exclusion union. Final-source focused race and real lint/analyze/Full LSP/check controls on Windows/Linux retain readable/default positives while withholding partial-type absence and preserving healthy-type absence. Old three-generation probes, actual hashes, checkpoint/capture binaries and source-binding differences remain explicit; latest-head CI/independent/external review are separate pending gates, with no new COM/capture/performance or GitHub merge/tag/release.
