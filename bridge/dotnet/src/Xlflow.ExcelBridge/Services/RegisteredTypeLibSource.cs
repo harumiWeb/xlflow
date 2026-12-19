@@ -20,8 +20,11 @@ internal sealed partial class RegisteredTypeLibSource(
     {
         if (!Guid.TryParse(libID, out var id) || id == Guid.Empty || major < 0 || major > ushort.MaxValue || minor < 0 || minor > ushort.MaxValue || locale < 0)
         { throw new InvalidOperationException("Invalid registered TypeLib identity"); }
+        if (source is not null && major == 0)
+        { throw new InvalidOperationException("Captured reference major version zero is unsupported"); }
         // Reject untrusted path forms before registration/drive/file/locator access.
         (string Physical, string Resource)? requested = source is null ? null : Parse(source);
+        var candidates = new Dictionary<string, RegisteredTypeLibPath>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in registrations(id, major, minor).OrderBy(e => e.LCID))
         {
             if (entry.LibID != id || entry.Major != major || entry.Minor != minor || entry.LCID < 0 || locale.HasValue && locale != entry.LCID) { continue; }
@@ -30,11 +33,16 @@ internal sealed partial class RegisteredTypeLibSource(
             catch (InvalidOperationException) { continue; }
             if (requested.HasValue && (!string.Equals(requested.Value.Physical, registered.Physical, StringComparison.OrdinalIgnoreCase) ||
                 requested.Value.Resource.Length > 0 && requested.Value.Resource != registered.Resource)) { continue; }
-            // No arbitrary path probing, virtual relocation, or other registry view.
-            using var locked = acquireLocalFile(registered.Physical);
-            return load(entry with { Path = registered.Physical + registered.Resource });
+            var candidate = entry with { Path = registered.Physical + registered.Resource };
+            candidates.TryAdd(entry.LCID.ToString(CultureInfo.InvariantCulture) + ":" + candidate.Path, candidate);
         }
-        throw new InvalidOperationException("TypeLib source is not an exact registered local source in this host registry view");
+        if (candidates.Count != 1)
+        { throw new InvalidOperationException("TypeLib source is missing or ambiguous among exact registered local sources in this host registry view"); }
+        var selected = candidates.Values.Single();
+        // An omitted suffix is not authority to choose the first locale/resource.
+        // No arbitrary path probing, virtual relocation, or other registry view.
+        using var locked = acquireLocalFile(Parse(selected.Path).Physical);
+        return load(selected);
     }
 
     private static (string Physical, string Resource) Parse(string source)

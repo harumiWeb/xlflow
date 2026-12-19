@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep captured subsets incomplete for flat runtime analysis while preserving scoped snapshot coverage and positives. Inspect opaque-declared workbook bodies, refuse ambiguous registered resource selection, and reject captured major-zero sources consistently with the strict snapshot contract while retaining registry/manual major-zero support.
+
 - Restrict workbook capture and registry TypeLib import to exact same-host registered sources on fixed local volumes before native loading. Reject unsupported aliases and virtual paths, recheck publisher sources, and preserve incomplete inventory when a source becomes unavailable.
 
 - Bind whitespace-normalized runtime metadata outputs to their manifest digests, prioritize generated values over portable global members, reject invalid reference identity fields, and prevent worksheet targets from bypassing capture body inspection with opaque content types.

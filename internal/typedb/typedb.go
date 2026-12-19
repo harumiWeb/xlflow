@@ -314,6 +314,10 @@ func loadForRuntimeWithManifestReader(dir string, readManifest func(string) (Man
 		result.Complete = false
 		result.Warnings = append(result.Warnings, "generated TypeLib manifest is missing; unresolved type-name diagnostics are disabled")
 	} else if readManifestErr == nil {
+		if manifest.ReferenceInventory != nil {
+			result.Complete = false
+			result.Warnings = append(result.Warnings, "captured TypeLib metadata requires matching project context; unresolved type-name diagnostics are disabled")
+		}
 		if len(manifest.Libraries) == 0 {
 			result.Complete = false
 			result.Warnings = append(result.Warnings, "generated TypeLib manifest contains no libraries; unresolved type-name diagnostics are disabled")

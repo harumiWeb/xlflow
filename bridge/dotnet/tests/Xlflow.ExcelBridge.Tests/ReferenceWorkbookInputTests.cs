@@ -12,6 +12,31 @@ public sealed class ReferenceWorkbookInputTests
     [InlineData("image/png")]
     [InlineData("image/jpeg")]
     [InlineData("application/vnd.ms-office.vbaProject")]
+    public void OpaqueWorkbookTypeCannotHideDefinedNames(string contentType)
+    {
+        using var output = new MemoryStream();
+        using (var input = new ZipArchive(new MemoryStream(Package("names")), ZipArchiveMode.Read))
+        using (var rewritten = new ZipArchive(output, ZipArchiveMode.Create, true))
+        {
+            foreach (var entry in input.Entries)
+            {
+                if (entry.FullName == "[Content_Types].xml")
+                {
+                    using var reader = new StreamReader(entry.Open());
+                    Write(rewritten, entry.FullName, reader.ReadToEnd().Replace("</Types>", "<Override PartName='/xl/workbook.xml' ContentType='" + contentType + "'/></Types>", StringComparison.Ordinal));
+                }
+                else { using var source = entry.Open(); using var target = rewritten.CreateEntry(entry.FullName).Open(); source.CopyTo(target); }
+            }
+        }
+        output.Position = 0;
+        var failure = Assert.Throws<InvalidOperationException>(() => ReferenceWorkbookInput.Validate(output));
+        Assert.Contains("defined names", failure.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("image/png")]
+    [InlineData("image/jpeg")]
+    [InlineData("application/vnd.ms-office.vbaProject")]
     public void WorksheetRelationshipCannotHideItsBodyBehindOpaqueContentType(string contentType)
     {
         using var bytes = new MemoryStream(Package(contentType));

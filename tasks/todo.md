@@ -1653,3 +1653,9 @@ CI or publication is claimed.
 - [x] Specify shared pre-access registry/local gate, same-host view/resource policy and incomplete inventory compatibility; inspect the existing profile before acceptance.
 - [x] Apply worker/publisher gate and publisher failure propagation; exercise pure no-probe, registered positive, changed source, locale/identity, alias and publication controls on Windows/Linux.
 - [x] Preserve old generations/binaries, separate new policy acceptance and source binding, then run normal hooks/push and body/reply readback.
+
+## Registered-source external correction (e6221 attempt 2 of 2)
+
+- [x] Independently reproduce flat captured completeness, opaque workbook preflight, major-zero publication mismatch and synthetic resource ambiguity; keep VBIDE trigger unverified.
+- [x] Apply scoped flat/preflight/ambiguity corrections; apply the coordinator-approved captured-only major-zero refusal and preserve strict snapshot policy.
+- [x] Verify required Windows/Linux pure regressions and old private bytes/source bindings, then ordinary hooks/push and English body/reply readback with exact coverage limits.

@@ -89,8 +89,9 @@ internal sealed class ReferenceWorkbookInput : IDisposable
             if (!overrides.TryGetValue(entry.FullName, out var contentType) && !defaults.TryGetValue(System.IO.Path.GetExtension(entry.FullName).TrimStart('.'), out contentType))
             { throw new InvalidOperationException("Unclassified reference capture part: " + entry.FullName); }
             var relationships = entry.FullName.EndsWith(".rels", StringComparison.OrdinalIgnoreCase);
-            if (!relationships && contentType == "application/vnd.ms-office.vbaProject") { continue; } // ForceDisable applies to VBA, not XLM.
-            if (!relationships && contentType is "image/png" or "image/jpeg") { continue; }
+            var workbook = entry.FullName.Equals("xl/workbook.xml", StringComparison.OrdinalIgnoreCase);
+            if (!relationships && !workbook && contentType == "application/vnd.ms-office.vbaProject") { continue; } // ForceDisable applies to VBA, not XLM.
+            if (!relationships && !workbook && contentType is "image/png" or "image/jpeg") { continue; }
             var document = ReadXML(entry);
             foreach (var element in document.Descendants())
             {
