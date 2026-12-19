@@ -2224,6 +2224,12 @@ func (s *Server) scheduleDocumentAnalysis(ctx *glsp.Context, doc intel.Document,
 		s.diagStates[doc.URI] = state
 	}
 	state.mu.Lock()
+	// A dependent refresh belongs to the receiving document. Its trigger
+	// may have closed or reopened while a project-ready retry was waiting.
+	// Preserve the live notifier for both queued and replacement passes.
+	if !buildOverlay && state.open && state.notify != nil && state.notify.Notify != nil {
+		ctx = state.notify
+	}
 	if buildOverlay && state.open && sameScheduledDocument(state.latest, doc) {
 		state.notify = ctx
 		state.mu.Unlock()

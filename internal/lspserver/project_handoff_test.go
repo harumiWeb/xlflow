@@ -3,6 +3,7 @@ package lspserver
 import (
 	"context"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,7 +17,7 @@ import (
 )
 
 func TestProjectHandoffWatcherCannotStealScopedDependentRefresh(t *testing.T) {
-	for _, observer := range []string{"none", "watcher", "open", "edit", "close"} {
+	for _, observer := range []string{"none", "watcher", "open", "edit", "close", "retry-close", "retry-reopen"} {
 		for _, remove := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/remove=%t", observer, remove), func(t *testing.T) {
 				root, metadata := t.TempDir(), t.TempDir()
@@ -103,6 +104,55 @@ func TestProjectHandoffWatcherCannotStealScopedDependentRefresh(t *testing.T) {
 				analysis, err := s.parseIndexedFileContext(context.Background(), symbols.SourceFile{Path: helperPath, ModuleKind: "standard"}, []byte(after))
 				if err != nil {
 					t.Fatal(err)
+				}
+				if strings.HasPrefix(observer, "retry-") {
+					trigger, err := s.docs.open(pathToFileURI(otherPath), otherSource, 1)
+					if err != nil {
+						t.Fatal(err)
+					}
+					foreign := &diagnosticNotificationRecorder{}
+					triggerCtx := diagnosticTestContext(foreign)
+					s.scheduleDiagnosticsOnly(triggerCtx, trigger)
+					s.scheduleDiagnosticsOnly(ctx, main)
+					// Cover both an already queued pass and a receiver that
+					// additionally needs its own complete-project retry.
+					state.projectReadyPending = remove
+					beforeRetry := state.dependencyGeneration
+					s.analysis.beginOverlay(doc, 2)
+					// Stop at the incomplete snapshot, before the retry reads the
+					// trigger's context. Only the retry collects this revision.
+					writer := &projectReadyLogWriter{afterSnapshot: func() {
+						s.closeDiagnostics(triggerCtx, trigger.URI)
+						s.docs.close(trigger.URI)
+						if observer == "retry-reopen" {
+							reopened, err := s.docs.open(trigger.URI, otherSource, 1)
+							if err != nil {
+								t.Fatal(err)
+							}
+							s.scheduleDiagnosticsOnly(diagnosticTestContext(foreign), reopened)
+						}
+						if !s.analysis.publishOverlay(doc, 2, analysis) {
+							t.Fatal("overlay publication rejected")
+						}
+					}}
+					s.analysis.performance = newPerformanceRecorder(true, log.New(writer, "", 0))
+					s.scheduleProjectReadyDiagnostics(s.diagStates[trigger.URI])
+					s.diagWorkers.Wait()
+					if state.dependencyGeneration == beforeRetry || state.projectReadyPending || state.notify != ctx {
+						t.Fatalf("retry did not refresh the live receiver: generation=%d/%d pending=%t ownContext=%t",
+							beforeRetry, state.dependencyGeneration, state.projectReadyPending, state.notify == ctx)
+					}
+					if _, paths := s.analysis.projectChange(); len(paths) != 0 {
+						t.Fatalf("retry left paths unacknowledged: %v", paths)
+					}
+					flush()
+					assertHandoffDiagnostics(t, notifications, main.URI, remove)
+					for _, publication := range foreign.snapshot() {
+						if string(publication.URI) == main.URI {
+							t.Fatal("dependent diagnostics sent through reopened trigger")
+						}
+					}
+					return
 				}
 				published, collect, done := make(chan struct{}), make(chan struct{}), make(chan struct{})
 				go func() {

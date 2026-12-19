@@ -1314,15 +1314,13 @@ func TestCompleteProjectReschedulesDiagnosticsSuppressedWhileIncomplete(t *testi
 }
 
 type projectReadyLogWriter struct {
-	index *workspaceAnalysisIndex
-	once  sync.Once
+	afterSnapshot func()
+	once          sync.Once
 }
 
 func (w *projectReadyLogWriter) Write(p []byte) (int, error) {
 	if strings.Contains(string(p), `stage="projectSnapshot" class="interactive"`) && strings.Contains(string(p), "elapsed_ms=") {
-		// The snapshot has captured Complete=false, but startup finishes
-		// before the caller can check readiness or begin waiting for it.
-		w.once.Do(w.index.closeReady)
+		w.once.Do(w.afterSnapshot)
 	}
 	return len(p), nil
 }
@@ -1334,7 +1332,7 @@ func TestProjectReadyDiagnosticsDoesNotLoseConcurrentStartupCompletion(t *testin
 	s.analysis.startOnce.Do(func() {})
 	s.analysis.declarations.markReady(nil)
 	s.analysis.nonBlockingQueries = true
-	s.analysis.performance = newPerformanceRecorder(true, log.New(&projectReadyLogWriter{index: s.analysis}, "", 0))
+	s.analysis.performance = newPerformanceRecorder(true, log.New(&projectReadyLogWriter{afterSnapshot: s.analysis.closeReady}, "", 0))
 	doc, err := s.docs.open(pathToFileURI(filepath.Join(s.opts.RootDir, "pending.bas")), "Option Explicit", 1)
 	if err != nil {
 		t.Fatal(err)

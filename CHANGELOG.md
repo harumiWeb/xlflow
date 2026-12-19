@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve diagnostics for open dependent documents when the document that triggered a project-ready retry closes or reopens.
+
 - Retain project-dependent diagnostic refreshes until scheduler handoff so overlapping open/edit/close/watcher observations cannot lose scoped VB029 updates; keep revision and document-lifecycle guards intact.
 
 - Recognize parser-accepted continued Option Explicit declarations consistently in VB029 value-read and assignment gates while retaining incomplete-reference protection.

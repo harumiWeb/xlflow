@@ -10,6 +10,31 @@ import (
 	"github.com/harumiWeb/xlflow/internal/vba/intel"
 )
 
+func TestDependentDiagnosticsKeepReceiverWhileOverlayQueued(t *testing.T) {
+	s, timers, cleanup := newDiagnosticsTestServer(t)
+	defer cleanup()
+	receiver := &diagnosticNotificationRecorder{}
+	ctx := diagnosticTestContext(receiver)
+	doc, err := s.docs.open(pathToFileURI(filepath.Join(s.opts.RootDir, "Target.bas")), diagnosticSource(1), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.scheduleDiagnostics(ctx, doc, intel.ProcedureChangeSet{})
+	state := s.diagStates[doc.URI]
+	generation := state.generation
+	s.scheduleDiagnosticsOnly(nil, doc)
+	if !state.dependentPending || state.generation != generation || state.notify != ctx {
+		t.Fatal("dependent refresh displaced the source overlay or its notification context")
+	}
+	for _, timer := range timers.snapshot() {
+		timer.Fire()
+	}
+	s.diagWorkers.Wait()
+	if state.dependentPending || state.generation != generation+1 || len(receiver.snapshot()) == 0 {
+		t.Fatal("queued dependent refresh did not complete through its receiver")
+	}
+}
+
 func TestDependentDiagnosticsRejectsClosedOrReopenedSnapshot(t *testing.T) {
 	for _, reopen := range []bool{false, true} {
 		t.Run(fmt.Sprintf("reopen=%t", reopen), func(t *testing.T) {

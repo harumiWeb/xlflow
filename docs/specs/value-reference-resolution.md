@@ -189,6 +189,10 @@ observed revision, so an older handoff cannot remove a newer impact on the same
 path. Open/edit/close/watcher baseline observations and project-ready retries
 share this boundary. Admission still requires the exact current open snapshot;
 closed or replaced instances are not reopened by a retained batch.
+At admission a dependent refresh preserves the receiving document's live
+notification context, including when queued behind an overlay. Closing or
+reopening the document that requested a project-ready retry cannot redirect
+or suppress publication for an unchanged dependent.
 Source-only open documents propagate their cached parse-recovery state into
 project completeness. A symbol-only snapshot callback cannot attest that
 completeness; new negative reads wait for the canonical complete resolver used

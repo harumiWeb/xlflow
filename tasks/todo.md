@@ -1,5 +1,10 @@
 # Captured inventory adapter correction
 
+## PR 1038 project-ready retry notification review
+
+- [x] Reproduce a close or reopen between an incomplete project observation and the retry collecting a dependent refresh.
+- [x] Verify receiver notification ownership, acknowledgment and lifecycle guards with focused Windows/Linux race and Full LSP checks. Each OS passed 140 focused tests/subtests and six unchanged-document Full publications.
+
 ## Optional catalog, dependent lifecycle and coclass controls (e6260 attempt 2 of 2)
 
 - [x] Save review 6421286315 (actual run f13043df) and all threads/outside evidence; separately reproduce missing-home batch lint abortion, closed/reopened-target stale publications, and generated coclass absence without default-interface evidence. Confirm and correct the dependency-scope documentation contradiction.
