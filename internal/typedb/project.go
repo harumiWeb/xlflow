@@ -322,7 +322,8 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 func sameReference(a, b Reference) bool {
 	return !a.Broken && !b.Broken && strings.EqualFold(strings.TrimSpace(a.Name), strings.TrimSpace(b.Name)) &&
 		strings.Trim(strings.ToLower(strings.TrimSpace(a.LibID)), "{}") == strings.Trim(strings.ToLower(strings.TrimSpace(b.LibID)), "{}") &&
-		validReferenceGUID(a.LibID) && validReferenceGUID(b.LibID) && a.Major >= 0 && a.Major == b.Major && a.Minor == b.Minor && a.LCID == b.LCID
+		strings.TrimSpace(a.Name) != "" && validReferenceGUID(a.LibID) && validReferenceGUID(b.LibID) &&
+		a.Major >= 0 && a.Minor >= 0 && a.LCID >= 0 && a.Major == b.Major && a.Minor == b.Minor && a.LCID == b.LCID
 }
 
 func projectOutputPath(dir, output string) (string, bool) {
@@ -394,38 +395,43 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int, preferred
 				put(r.types, library+"."+alias, resolution)
 			}
 		}
-		if typ.GlobalNamespace {
-			for _, member := range db.Members(typ.Name) {
-				resolution := Resolution{State: Resolved, Global: &member, Library: library}
-				put(r.values, member.Name, resolution)
-				put(r.values, library+"."+member.Name, resolution)
+	}
+	// Complete the generated value pass before any retained portable value,
+	// including members of global types. Existing earlier-reference entries win.
+	indexValues := func(values *vbadb.DB) {
+		for _, name := range values.TypeNames() {
+			typ := values.Types[strings.ToLower(strings.TrimSpace(name))]
+			if typ.GlobalNamespace {
+				for _, member := range values.Members(typ.Name) {
+					resolution := Resolution{State: Resolved, Global: &member, Library: library}
+					put(r.values, member.Name, resolution)
+					put(r.values, library+"."+member.Name, resolution)
+				}
 			}
 		}
+		for _, constant := range values.AllConstantsList() {
+			resolution := Resolution{State: Resolved, Constant: &constant, Library: library}
+			put(r.values, constant.Name, resolution)
+			put(r.values, library+"."+constant.Name, resolution)
+			if constant.EnumGroup != "" {
+				group := constant.EnumGroup
+				if prefix, short, qualified := strings.Cut(group, "."); qualified && strings.EqualFold(prefix, library) {
+					group = short
+				}
+				put(r.values, group+"."+constant.Name, resolution)
+				put(r.values, library+"."+group+"."+constant.Name, resolution)
+			}
+		}
+		for _, global := range values.GlobalsList() {
+			resolution := Resolution{State: Resolved, Global: &global, Library: library}
+			put(r.values, global.Name, resolution)
+			put(r.values, library+"."+global.Name, resolution)
+		}
 	}
-	constants := db.AllConstantsList()
 	if len(preferred) > 0 && preferred[0] != nil {
-		// Prefer applicable generated bare/library spellings without discarding
-		// separate curated enum-qualified entries or changing candidate sorting.
-		constants = append(preferred[0].AllConstantsList(), constants...)
+		indexValues(preferred[0])
 	}
-	for _, constant := range constants {
-		resolution := Resolution{State: Resolved, Constant: &constant, Library: library}
-		put(r.values, constant.Name, resolution)
-		put(r.values, library+"."+constant.Name, resolution)
-		if constant.EnumGroup != "" {
-			group := constant.EnumGroup
-			if prefix, short, qualified := strings.Cut(group, "."); qualified && strings.EqualFold(prefix, library) {
-				group = short
-			}
-			put(r.values, group+"."+constant.Name, resolution)
-			put(r.values, library+"."+group+"."+constant.Name, resolution)
-		}
-	}
-	for _, global := range db.GlobalsList() {
-		resolution := Resolution{State: Resolved, Global: &global, Library: library}
-		put(r.values, global.Name, resolution)
-		put(r.values, library+"."+global.Name, resolution)
-	}
+	indexValues(db)
 }
 
 // cloneResolution separates both caller-owned DB data and returned declarations

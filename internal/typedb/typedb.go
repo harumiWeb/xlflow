@@ -281,12 +281,8 @@ func LoadGenerated(dir string) (*vbadb.DB, error) {
 		if err != nil {
 			return nil, err
 		}
-		for _, entry := range manifest.Libraries {
-			if filepath.Clean(filepath.Join(resolved, entry.Output)) == filepath.Clean(path) {
-				if err := validateOutputDigest(manifest, entry, body); err != nil {
-					return nil, err
-				}
-			}
+		if err := validateSelectedOutput(manifest, resolved, path, body); err != nil {
+			return nil, err
 		}
 		if err := db.MergeJSON(body); err != nil {
 			return nil, err
@@ -345,14 +341,7 @@ func loadForRuntimeWithManifestReader(dir string, readManifest func(string) (Man
 			if err != nil {
 				break
 			}
-			for _, entry := range manifest.Libraries {
-				if filepath.Clean(filepath.Join(resolved, entry.Output)) == filepath.Clean(path) {
-					if integrityErr := validateOutputDigest(manifest, entry, body); integrityErr != nil {
-						err = integrityErr
-						break
-					}
-				}
-			}
+			err = validateSelectedOutput(manifest, resolved, path, body)
 			if err != nil {
 				break
 			}
@@ -432,7 +421,7 @@ func runtimeGeneratedFiles(dir string, manifest Manifest, err error) ([]string, 
 			missing = append(missing, library.Name)
 			continue
 		}
-		path := filepath.Join(dir, output)
+		path := runtimeOutputPath(dir, output)
 		if _, err := os.Stat(path); err == nil {
 			files = append(files, path)
 		} else {

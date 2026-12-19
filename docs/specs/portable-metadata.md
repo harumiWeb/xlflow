@@ -6,8 +6,9 @@ Excel, COM, network, registration, paid service or account dependency.
 
 ## Loading and compatibility
 
-Applicable generated constants win bare and library-qualified spellings over
-curated constants within the same reference, including when enum groups differ.
+Applicable generated values are indexed before retained portable values,
+including portable global-type members. Generated constants win bare and
+library-qualified spellings within the same reference even when enum groups differ.
 Enum-qualified entries remain distinct, and an earlier project reference still
 wins over every later reference. Candidate inventory sorting is unchanged.
 
@@ -31,7 +32,8 @@ document-module members, `Me`, or arbitrary late-bound member expressions.
 Each `Reference` supplies `Name`, `LibID`, `Major`, `Minor`, optional `LCID`
 (default 0) and optional `Broken`.
 Matching is case-insensitive, accepts GUIDs with or without braces, and requires
-valid GUIDs on both sides and the exact library identity/version/LCID. Broken references and unknown versions are
+valid GUIDs on both sides, nonblank names, nonnegative major/minor/LCID and the
+exact library identity/version/LCID. Broken references and unknown versions are
 unavailable, even when their names match familiar libraries. An explicit project
 reference with major zero can match an exact major-zero manifest; missing
 versions must remain incomplete at the input
@@ -335,6 +337,10 @@ packages. The 10,000-entry central-directory budget is checked with bounded
 storage before ZIP entries are materialized; ZIP64 and split archives are
 unsupported. Every `.rels` part receives relationship validation even when its
 declared content type is an otherwise opaque image or VBA project.
+Worksheet relationship targets cannot use PNG, JPEG or VBA-project content
+types to escape XML body inspection. Ordinary image/VBA binary parts retain
+their opaque handling; this policy does not assert how Excel interprets a
+malformed package.
 Legacy/binary/template formats, encrypted containers, XLM macro sheets,
 defined names, formulas, external relationships/connections and unsupported
 active parts are rejected with a reason. This bounded capture contract does not
@@ -466,6 +472,19 @@ inventory `complete:false`. Null does not assert LCID zero. Adapters unable to
 represent unknown identities must retain overall incompleteness while keeping
 the order and positives for representable references, without reinterpreting
 placeholders as exact identities.
+
+Workbook-source approval remains a separate unresolved boundary. A nonbroken
+saved reference can supply a native source path to the worker's resolver, which
+probes/loads it before checking TLIBATTR identity. The publisher reopens the
+returned source outside the supervised capture phase. Neither the workbook's
+package policy/copy lock nor a post-load identity check establishes approval,
+locality or byte stability of these separate sources. There is currently no
+pre-access source-approval gate in both participants. Source/delegate controls
+establish this reachability only; which sources Office resolves, remote access
+and execution consequences have not been verified. Do not treat workbook
+preflight as a native-source trust boundary. A source restriction or explicit
+approval policy requires a separate compatibility decision; no unsafe fallback
+or implicit approval is introduced here.
 
 Preserve the manifest and every named output byte-for-byte for Linux use;
 verify their SHA256 values before analysis. No Excel/COM/network is required

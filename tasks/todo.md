@@ -1543,6 +1543,13 @@ CI or publication is claimed.
 - [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
 - [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
 
+## Approved incremental producer review correction (attempt 2 of 2)
+
+- [x] Reproduce review6420432243 output-selection/digest, value-priority, invalid-identity and worksheet-policy findings; distinguish normal publication/snapshot from edited caches.
+- [x] Apply validated minimal corrections and verify Windows/Linux regressions plus retained private generation/source-binding limits without dangerous Office/native inputs.
+- [x] Trace native TypeLib source access in worker and publisher, report approval-scope options instead of introducing an unapproved security policy.
+- [x] Complete ordinary hooks/push, English body/reply readback and exact-SHA handoff with unresolved design boundaries explicit.
+
 ## Approved full producer review remediation (new attempt 1 of 2)
 
 - [x] Validate every review6413141257 architecture/inline/outside/additional/security hypothesis against contract, source and pure fixture evidence; keep unverified runtime risks separate.

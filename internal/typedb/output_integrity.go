@@ -4,8 +4,31 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"path/filepath"
 	"strings"
 )
+
+func runtimeOutputPath(dir, output string) string {
+	return filepath.Join(dir, strings.TrimSpace(output))
+}
+
+// Selection and validation must agree on normalization. No selected manifest
+// output may reach the decoder merely because its entry lookup found nothing.
+func validateSelectedOutput(manifest Manifest, dir, path string, body []byte) error {
+	matched := false
+	for _, entry := range manifest.Libraries {
+		if runtimeOutputPath(dir, entry.Output) == filepath.Clean(path) {
+			matched = true
+			if err := validateOutputDigest(manifest, entry, body); err != nil {
+				return err
+			}
+		}
+	}
+	if !matched && len(manifest.Libraries) > 0 {
+		return fmt.Errorf("selected output has no manifest binding: %s", path)
+	}
+	return nil // Missing-manifest legacy files have no supplied digest.
+}
 
 // Legacy outputs may lack digests. A generation commit always binds its bytes;
 // any supplied digest, including on a legacy manifest, must be valid and match.
