@@ -12,6 +12,8 @@ import (
 // application to project configuration. Production loaders do not automatically
 // read this JSON. Unknown identities/locales cannot become exact references.
 // Warnings explain every excluded entry; exclusion always disables absence.
+// Captured major versions must be positive, including legacy capture shapes;
+// explicitly authored TOML major zero remains a separate supported contract.
 func ConfigFromInventoryJSON(body []byte) (config.SemanticConfig, []string, error) {
 	var input struct {
 		SchemaVersion json.RawMessage `json:"schema_version"`
@@ -51,6 +53,10 @@ func ConfigFromInventoryJSON(body []byte) (config.SemanticConfig, []string, erro
 		}
 		if entry.Major == nil || entry.Minor == nil || entry.LCID == nil {
 			warn(i, "identity version or LCID is null or missing")
+			continue
+		}
+		if *entry.Major <= 0 {
+			warn(i, "captured major version must be positive")
 			continue
 		}
 		ref := config.SemanticReference{Name: entry.Name, LibID: entry.LibID, Major: *entry.Major, Minor: *entry.Minor, LCID: *entry.LCID, Broken: entry.Broken}

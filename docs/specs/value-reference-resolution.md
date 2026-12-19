@@ -104,6 +104,15 @@ unchanged. Consumers must surface conversion warnings and explicitly write/apply
 the resulting TOML; manually omitting unknown entries must likewise keep the
 list incomplete, rather than turning unknown LCID into zero.
 
+Captured major zero is excluded with a warning and forces
+`references_complete=false`, matching the validated snapshot's stricter identity
+policy. This applies to both the legacy capture shape (schema omitted) and
+schema 1. Earlier byte-only conversion retained captured zero; it no longer
+turns that unverified capture into an authoritative project configuration.
+Explicitly authored TOML/project major zero remains supported, as do captured
+minor zero and an explicitly present LCID zero. The adapter signature, snapshot
+validation and authored-reference matching contract are unchanged.
+
 Metadata is immutable within a language-server session. Reload the server
 after editing project references or metadata files. Resolver cache identities
 include inventory order, version/locale, coverage and content; diagnostic

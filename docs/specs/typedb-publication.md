@@ -19,6 +19,10 @@ Manifest libraries must never be used to synthesize the project reference list.
 valid matching `namespace_coverage.sha256` for every generation-v1 output before
 merging it, even when namespace coverage is false. Supplied legacy digests are
 also checked; legacy outputs without a digest retain positive compatibility.
+Runtime and generated-only selection and digest binding normalize output-name
+whitespace identically; every selected manifest output must match its binding.
+This also protects imported/edited caches. The publisher emits canonical names,
+and captured-snapshot validation retains its stricter canonical-path contract.
 `LoadGenerated` uses publication-aware selection and never adds embedded symbols
 or adopts an orphan generation. `StatusFor` treats missing required, invalid or
 mismatched digests as stale, so freshness cannot bypass a loader's rejection.

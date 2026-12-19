@@ -71,8 +71,12 @@ func TestReviewCapturedMajorZeroRemainsIncomplete(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg, warnings, err := ConfigFromInventoryJSON(snapshot.InventoryJSON)
-	if err != nil || !cfg.ReferencesComplete || len(cfg.References) != 1 || cfg.References[0].Major != 0 || len(warnings) != 0 {
-		t.Fatalf("explicit zero conversion=%+v warnings=%v err=%v", cfg, warnings, err)
+	if err != nil || cfg.ReferencesComplete || len(cfg.References) != 0 || len(warnings) == 0 {
+		t.Errorf("captured zero must be excluded: cfg=%+v warnings=%v err=%v", cfg, warnings, err)
+	}
+	converted, err := Load(dir, cfg)
+	if err != nil || converted.Symbols.Resolve("MissingRead", typedb.SymbolValue).State != typedb.Incomplete {
+		t.Errorf("converted capture gained absence: warnings=%v err=%v", converted.Warnings, err)
 	}
 	// Capture validation remains stricter than explicitly authored versions.
 	// The raw byte adapter must not change the validated snapshot's evidence.

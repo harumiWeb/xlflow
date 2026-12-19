@@ -8,6 +8,24 @@ namespace Xlflow.ExcelBridge.Tests;
 
 public sealed class ReferenceWorkbookInputTests
 {
+    [Theory]
+    [InlineData("image/png")]
+    [InlineData("image/jpeg")]
+    [InlineData("application/vnd.ms-office.vbaProject")]
+    public void WorksheetRelationshipCannotHideItsBodyBehindOpaqueContentType(string contentType)
+    {
+        using var bytes = new MemoryStream(Package(contentType));
+        var failure = Assert.Throws<InvalidOperationException>(() => ReferenceWorkbookInput.Validate(bytes));
+        Assert.Contains("worksheet", failure.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void OrdinaryBinaryImageAndVbaPartsRemainOpaque()
+    {
+        using var bytes = new MemoryStream(Package("binary-assets"));
+        ReferenceWorkbookInput.Validate(bytes);
+    }
+
     [Fact]
     public void OrdinaryZipCommentRetainsTheBoundedDirectory()
     {
@@ -235,12 +253,20 @@ public sealed class ReferenceWorkbookInputTests
                   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
                   <Default Extension="xml" ContentType="application/xml"/>
                 </Types>
-                """.Replace("application/vnd.openxmlformats-package.relationships+xml", kind == "opaque-rels" ? "image/png" : "application/vnd.openxmlformats-package.relationships+xml", StringComparison.Ordinal));
+                """.Replace("application/vnd.openxmlformats-package.relationships+xml", kind == "opaque-rels" ? "image/png" : "application/vnd.openxmlformats-package.relationships+xml", StringComparison.Ordinal)
+                .Replace("</Types>", (kind is "image/png" or "image/jpeg" or "application/vnd.ms-office.vbaProject" ? "<Override PartName='/xl/worksheets/sheet1.xml' ContentType='" + kind + "'/>" : "") +
+                    (kind == "binary-assets" ? "<Default Extension='png' ContentType='image/png'/><Default Extension='bin' ContentType='application/vnd.ms-office.vbaProject'/>" : "") + "</Types>", StringComparison.Ordinal));
             Write(zip, "_rels/.rels", "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='r1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument' Target='xl/workbook.xml'/></Relationships>");
             var extra = kind switch { "names" => "<definedNames><definedName name='Auto_Open'>CALL()</definedName></definedNames>", "connection" => "<connections/>", _ => "" };
             Write(zip, "xl/workbook.xml", (kind == "dtd" ? "<!DOCTYPE workbook [<!ENTITY x 'data'>]>" : "") + "<workbook xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'>" + extra + "</workbook>");
-            Write(zip, "xl/_rels/workbook.xml.rels", "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='r1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet' Target='worksheets/sheet1.xml'" + (kind is "external" or "opaque-rels" ? " TargetMode='External'" : "") + "/></Relationships>");
-            Write(zip, "xl/worksheets/sheet1.xml", kind == "xlm" ? "<macrosheet/>" : "<worksheet>" + (kind == "formula" ? "<f>EXEC()</f>" : "") + "</worksheet>");
+            Write(zip, "xl/_rels/workbook.xml.rels", "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='r1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet' Target='worksheets/sheet1.xml'" + (kind is "external" or "opaque-rels" ? " TargetMode='External'" : "") + "/>" +
+                (kind == "binary-assets" ? "<Relationship Id='image' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/image' Target='media/image.png'/><Relationship Id='vba' Type='http://schemas.microsoft.com/office/2006/relationships/vbaProject' Target='vbaProject.bin'/>" : "") + "</Relationships>");
+            Write(zip, "xl/worksheets/sheet1.xml", kind == "xlm" ? "<macrosheet/>" : "<worksheet>" + (kind == "formula" ? "<f>EXEC()</f>" : kind is "image/png" or "image/jpeg" or "application/vnd.ms-office.vbaProject" ? "<f>1+1</f>" : "") + "</worksheet>");
+            if (kind == "binary-assets")
+            {
+                foreach (var name in new[] { "xl/media/image.png", "xl/vbaProject.bin" })
+                { using var body = zip.CreateEntry(name).Open(); body.Write([0xFF, 0x00, 0x80]); }
+            }
             if (kind == "duplicate") { Write(zip, "XL/WORKBOOK.XML", "<workbook/>"); }
         }
         return bytes.ToArray();

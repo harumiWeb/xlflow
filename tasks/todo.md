@@ -1,3 +1,9 @@
+# Captured inventory adapter correction
+
+- [x] Reproduce review 6420445919 / inline 4985255878: captured major zero survived conversion as complete and could prove absence even though the validated snapshot rejected its identity.
+- [x] Restrict the captured JSON adapter to positive major versions with an exclusion warning and incomplete coverage; preserve authored TOML major zero, minor/LCID zero and healthy reference order. Windows/Linux focused race controls pass.
+- [x] Integrate committed producer d126ced1 while preserving both lanes and matching producer-owned paths. Windows/Linux seven-package focused race (260 tests per OS), 12 adapter surfaces, four pre-launch checks, 18 actual-profile surfaces and 18 generation controls per OS passed. Preserve the recorded Linux DrvFS log-read failure and complete only the four pending surfaces on the native filesystem. Normal hooks/push and English body/reply readback accompany this checkpoint; latest-head CI and external/independent review remain separate gates. The newly approved registered-source policy is still producer work and this retained-profile acceptance does not validate it.
+
 # Homebrew PR #1026 validation follow-up
 
 - [x] Confirm HOMEBREW_TAP_GITHUB_TOKEN registration by name metadata only; keep real permissions unverified until official post-release publication.
@@ -1542,6 +1548,13 @@ CI or publication is claimed.
 - [x] Apply confirmed fixes, document publisher-owned suffixes/generation inventory names and exclude four non-error fields from the generated error inventory while retaining the actual generation-changed error.
 - [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
 - [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
+
+## Approved incremental producer review correction (attempt 2 of 2)
+
+- [x] Reproduce review6420432243 output-selection/digest, value-priority, invalid-identity and worksheet-policy findings; distinguish normal publication/snapshot from edited caches.
+- [x] Apply validated minimal corrections and verify Windows/Linux regressions plus retained private generation/source-binding limits without dangerous Office/native inputs.
+- [x] Trace native TypeLib source access in worker and publisher, report approval-scope options instead of introducing an unapproved security policy.
+- [x] Complete ordinary hooks/push, English body/reply readback and exact-SHA handoff with unresolved design boundaries explicit.
 
 ## Approved full producer review remediation (new attempt 1 of 2)
 

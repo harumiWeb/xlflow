@@ -108,6 +108,12 @@ internal sealed class ReferenceWorkbookInput : IDisposable
                     { throw new InvalidOperationException("Reference capture rejects external or unsupported relationships"); }
                     var target = ResolveTarget(entry.FullName, (string?)relationship.Attribute("Target") ?? "");
                     if (!entries.ContainsKey(target)) { throw new InvalidOperationException("Reference capture relationship target is missing"); }
+                    if ((string?)relationship.Attribute("Type") == "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet")
+                    {
+                        if (!overrides.TryGetValue(target, out var targetType)) { defaults.TryGetValue(System.IO.Path.GetExtension(target).TrimStart('.'), out targetType); }
+                        if (targetType is "image/png" or "image/jpeg" or "application/vnd.ms-office.vbaProject")
+                        { throw new InvalidOperationException("Reference capture worksheet targets must undergo XML body inspection"); }
+                    }
                 }
             }
         }

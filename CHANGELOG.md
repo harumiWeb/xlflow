@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Exclude captured major-zero reference identities with warnings and incomplete coverage, including legacy JSON capture shapes, while preserving explicitly authored major-zero project references.
+
 - Align LSP pre-launch checks with project-scoped startup: optional reference coverage does not require Excel.Application, while database, parser and unscoped builtin checks remain enforced.
 
 - Fix coverage-aware VB029 handling of Option Explicit whitespace, computed-transfer labels, procedure write targets, and workspace parameter isolation; reject omitted semantic reference versions and withhold stale project-dependent cached errors in Fast previews.
@@ -11,6 +13,8 @@ All notable changes to xlflow will be documented in this file.
 - Add conservative captured-reference conversion for internal tools: unknown identities, unavailable sources and null/missing locales retain incomplete reference coverage with warnings, while known references preserve priority.
 
 - Extend shared VB029 value-reference resolution for standard-module expressions when project and applicable external namespaces prove absence; partial metadata stays nonblocking and reports incomplete coverage. Add explicit `[semantic]` project references, align analyze with lint/LSP assignment and loop checks, and replace the separate LSP receiver warning with the shared error contract.
+- Bind whitespace-normalized runtime metadata outputs to their manifest digests, prioritize generated values over portable global members, reject invalid reference identity fields, and prevent worksheet targets from bypassing capture body inspection with opaque content types.
+
 - Validate direct reference GUIDs and generation output digests, retain generated constant priority across enum groups, and keep generated-only loading within publication boundaries. Preserve legacy cleanup casing and readable TypeLib entries after an entry-level failure. Report lease recovery, publish through the leased canonical destination, and harden supervised capture stream/cancellation and ZIP-directory controls.
 
 - Match explicitly configured major-zero project references to exact metadata identities while retaining incomplete unknown versions and the separate captured-snapshot validation policy.
