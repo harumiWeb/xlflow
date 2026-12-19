@@ -1665,3 +1665,9 @@ CI or publication is claimed.
 - [x] Classify and independently contrast all nine inline, seven additional and two continuing permission observations from the 84-file full review.
 - [x] Correct valid producer metadata/preflight/canonicalization/WSL/test-fixture/documentation issues, retaining strict capture identity, tri-state and shared coordination boundaries.
 - [x] Verify Windows/Linux regressions, test-owned cleanup, successor rejection and private checkpoint/source binding; use normal hooks/push and grounded English body/reply readback.
+
+## Independent partial-type confidence correction F1
+
+- [x] Reproduce descriptor/return-type failure confidence and healthy-type contrast without native loading; retain readable member positives.
+- [x] Mark only member-failed types incomplete and audit the shared exception path; preserve namespace audit and healthy type confidence.
+- [x] Verify affected Windows/Linux .NET and Go consumer classification, retaining readable/default positives, healthy absence and old private checkpoints; record source binding and delivery evidence privately.

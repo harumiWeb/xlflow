@@ -18,7 +18,12 @@ the library's values-coverage proof. Restricted parents/names remain guards and
 never become positive declarations as a consequence of this recovery.
 Member descriptor/return/parameter failures are contained per member as well;
 readable hidden and visible members remain exported and the failure disables
-values coverage. Native [TLIBATTR](https://learn.microsoft.com/en-us/windows/win32/api/oaidl/ns-oaidl-tlibattr)
+values coverage. The affected type's `confidence` becomes `incomplete`, so an
+artifact-healthy registry-only cache cannot authorize member/default-member
+absence from that partial type. Readable members and default-member positives
+are retained. Other healthy types keep `generated` confidence even when the
+library audit is already incomplete; library-wide coverage is a separate proof.
+Native [TLIBATTR](https://learn.microsoft.com/en-us/windows/win32/api/oaidl/ns-oaidl-tlibattr)
 version words are zero-extended from the managed signed fields at every identity
 boundary, including audit strings. Registry locale selection considers only the
 current host platform, without changing a captured reference's exact locale.

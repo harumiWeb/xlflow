@@ -426,21 +426,7 @@ public sealed class TypeLibImporterService
                         ["confidence"] = "generated",
                         ["source"] = "typelib",
                     };
-                    var members = ImportMembers(typeInfo, attr, target.Name);
-                    foreach (var failure in members.Failures) { audit.RecordFailure(failure); }
-                    if (members.DefaultMember is not null)
-                    {
-                        type["default_member"] = members.DefaultMember.Name;
-                        type["default_member_type"] = members.DefaultMember.ReturnType;
-                    }
-                    if (members.Properties.Count > 0)
-                    {
-                        type["properties"] = members.Properties;
-                    }
-                    if (members.Methods.Count > 0)
-                    {
-                        type["methods"] = members.Methods;
-                    }
+                    ImportTypeMembers(type, typeInfo, attr, target.Name, audit);
                     types.Add(type);
                 }
                 finally
@@ -554,6 +540,26 @@ public sealed class TypeLibImporterService
     private static string NormalizeGuid(string value)
     {
         return Guid.TryParse(value, out var guid) ? guid.ToString("B").ToUpperInvariant() : value.Trim().ToUpperInvariant();
+    }
+
+    private static void ImportTypeMembers(Dictionary<string, object?> type, ITypeInfo typeInfo, TYPEATTR attr, string library, TypeLibValueNameAudit audit)
+    {
+        var members = ImportMembers(typeInfo, attr, library);
+        foreach (var failure in members.Failures) { audit.RecordFailure(failure); }
+        if (members.Failures.Count > 0) { type["confidence"] = "incomplete"; }
+        if (members.DefaultMember is not null)
+        {
+            type["default_member"] = members.DefaultMember.Name;
+            type["default_member_type"] = members.DefaultMember.ReturnType;
+        }
+        if (members.Properties.Count > 0)
+        {
+            type["properties"] = members.Properties;
+        }
+        if (members.Methods.Count > 0)
+        {
+            type["methods"] = members.Methods;
+        }
     }
 
     private static ImportedMembers ImportMembers(ITypeInfo typeInfo, TYPEATTR attr, string library)
