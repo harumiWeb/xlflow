@@ -1647,3 +1647,9 @@ CI or publication is claimed.
 - Add fail-before regressions and minimally fix bounded ZIP inspection, restricted-parent positives, launcher parsing, capture cleanup/deadline/pipe lifetime and lease probing.
 - Keep unverified Office/locale/network observations separate and escalate any broader worker-authority design choice.
 - Verify focused .NET and affected Windows/Linux Go race checks, preserve private hashes, update English spec/changelog/PR body and grounded replies, and report fixed SHA without merging.
+
+## Approved registered local TypeLib source restriction (e6221 attempt 1 of 2)
+
+- [x] Specify shared pre-access registry/local gate, same-host view/resource policy and incomplete inventory compatibility; inspect the existing profile before acceptance.
+- [x] Apply worker/publisher gate and publisher failure propagation; exercise pure no-probe, registered positive, changed source, locale/identity, alias and publication controls on Windows/Linux.
+- [x] Preserve old generations/binaries, separate new policy acceptance and source binding, then run normal hooks/push and body/reply readback.

@@ -1,10 +1,7 @@
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text.Json.Serialization;
-using Microsoft.Win32;
 
 namespace Xlflow.ExcelBridge.Services;
 
@@ -52,7 +49,7 @@ internal static class TypeLibReferenceSnapshot
                 object reference = ((dynamic)references).Item(i);
                 try
                 {
-                    result.Add(ReadReference(i, property => ReadProperty(reference, property), (source, id, major, minor) => ResolveReferenceSource(source, id, major, minor, pid)));
+                    result.Add(ReadReference(i, property => ReadProperty(reference, property), (source, id, major, minor) => ResolveReferenceSource(source, id, major, minor, RegisteredTypeLibSource.System, ReadSourceIdentity)));
                 }
                 finally { ExcelBridgeSupport.ReleaseComObject(reference); }
             }
@@ -100,9 +97,23 @@ internal static class TypeLibReferenceSnapshot
         { return new(name, id, major, minor, null, false, "", true, ex.Message); }
     }
 
-    private static (string Path, int LCID) ResolveReferenceSource(string source, string id, int major, int minor, int pid)
+    internal sealed record SourceIdentity(Guid LibID, int Major, int Minor, int LCID);
+
+    internal static (string Path, int LCID) ResolveReferenceSource(string source, string id, int major, int minor,
+        RegisteredTypeLibSource sources, Func<string, SourceIdentity> inspect)
     {
-        source = ResolveSource(ResolveVirtualSource(source, pid), id, major, minor);
+        if (source is null) { throw new InvalidOperationException("Reference source path is unavailable"); }
+        return sources.Use(source, id, major, minor, null, approved =>
+        {
+            var actual = inspect(approved.Path);
+            if (actual.LibID != approved.LibID || actual.Major != major || actual.Minor != minor || actual.LCID != approved.LCID)
+            { throw new InvalidOperationException("Reference and registered source TypeLib identity differ: " + id); }
+            return (approved.Path, actual.LCID);
+        });
+    }
+
+    private static SourceIdentity ReadSourceIdentity(string source)
+    {
         LoadTypeLibEx(source, 2, out var library);
         try
         {
@@ -110,58 +121,11 @@ internal static class TypeLibReferenceSnapshot
             try
             {
                 var attr = Marshal.PtrToStructure<TYPELIBATTR>(ptr);
-                if (attr.guid != Guid.Parse(id) || attr.wMajorVerNum != major || attr.wMinorVerNum != minor)
-                { throw new InvalidOperationException("Reference and source TypeLib identity differ: " + id); }
-                return (source, attr.lcid);
+                return new(attr.guid, attr.wMajorVerNum, attr.wMinorVerNum, attr.lcid);
             }
             finally { library.ReleaseTLibAttr(ptr); }
         }
         finally { ExcelBridgeSupport.ReleaseComObject(library); }
-    }
-
-    // VBIDE FullPath can omit the resource suffix (notably VBE7.DLL\3).
-    // Use only the exact identity/version's registration whose physical file
-    // matches FullPath; never replace the reference with a newer registration.
-    private static string ResolveSource(string source, string id, int major, int minor)
-    {
-        using var version = Registry.ClassesRoot.OpenSubKey($@"TypeLib\{id}\{major:x}.{minor:x}");
-        if (version is null) { return source; }
-        foreach (var locale in version.GetSubKeyNames().Order(StringComparer.Ordinal))
-        {
-            if (!int.TryParse(locale, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _)) { continue; }
-            using var platform = version.OpenSubKey(locale + (Environment.Is64BitProcess ? @"\win64" : @"\win32"));
-            if (platform?.GetValue(null) is not string registered) { continue; }
-            registered = Environment.ExpandEnvironmentVariables(registered);
-            if (string.Equals(registered, source, StringComparison.OrdinalIgnoreCase)) { return registered; }
-            if (registered.StartsWith(source + "\\", StringComparison.OrdinalIgnoreCase) &&
-                int.TryParse(registered[(source.Length + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out _))
-            { return registered; }
-        }
-        return source;
-    }
-
-    private static string ResolveVirtualSource(string source, int pid)
-    {
-        if (File.Exists(source)) { return source; }
-        using var process = Process.GetProcessById(pid);
-        var excelFile = process.MainModule?.FileName;
-        var root = Path.GetDirectoryName(Path.GetDirectoryName(excelFile));
-        var common = Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles);
-        if (root is null) { return source; }
-        string candidate;
-        if (source.StartsWith(common + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-        {
-            candidate = Path.Combine(root, "vfs", Environment.Is64BitProcess ? "ProgramFilesCommonX64" : "ProgramFilesCommonX86", Path.GetRelativePath(common, source));
-        }
-        else
-        {
-            var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
-            if (!source.StartsWith(system + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) { return source; }
-            candidate = Path.Combine(root, "vfs", Environment.Is64BitProcess ? "System" : "SystemX86", Path.GetRelativePath(system, source));
-        }
-        // This is a physical path locator only. TLIBATTR must still match the
-        // original reference GUID/version exactly before any data is trusted.
-        return File.Exists(candidate) ? candidate : source;
     }
 
     [DllImport("oleaut32.dll", PreserveSig = false, CharSet = CharSet.Unicode)]

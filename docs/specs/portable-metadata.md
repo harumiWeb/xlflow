@@ -473,18 +473,38 @@ represent unknown identities must retain overall incompleteness while keeping
 the order and positives for representable references, without reinterpreting
 placeholders as exact identities.
 
-Workbook-source approval remains a separate unresolved boundary. A nonbroken
-saved reference can supply a native source path to the worker's resolver, which
-probes/loads it before checking TLIBATTR identity. The publisher reopens the
-returned source outside the supervised capture phase. Neither the workbook's
-package policy/copy lock nor a post-load identity check establishes approval,
-locality or byte stability of these separate sources. There is currently no
-pre-access source-approval gate in both participants. Source/delegate controls
-establish this reachability only; which sources Office resolves, remote access
-and execution consequences have not been verified. Do not treat workbook
-preflight as a native-source trust boundary. A source restriction or explicit
-approval policy requires a separate compatibility decision; no unsafe fallback
-or implicit approval is introduced here.
+Worker and publisher share a native-source gate, also applied to registry-only
+import. Before file/locator/native access, it requires a syntactically local
+absolute source matching the exact GUID/version registration in this process's
+registry view and platform (`win64` or `win32`); publisher additionally requires
+the selected LCID. Other views/platforms and newer registrations are not tried.
+UNC, device, relative, ambiguous, unregistered and mismatched paths are refused
+without probing those paths. DLL resource suffixes come only from that exact
+registration; an omitted suffix may select its registered resource, while a
+conflicting explicit suffix is refused. The loaded identity/locale must match.
+
+The physical file must be on a fixed local volume, without existing reparse
+ancestors, and its handle's final path must match the registered path. Path
+aliases are not silently canonicalized into approval. A read lease prevents
+ordinary file writes/replacement during load/extraction. Only directly matching
+registered physical C2R paths are supported; virtual-path relocation is not
+guessed. No arbitrary source allowlist or fallback is introduced. This narrows
+compatibility: unregistered native sources (including some implicit VBA library
+versions) and unsupported virtual paths become `source_unavailable`, with null
+LCID and incomplete inventory. Other accepted references retain positives;
+overall incompleteness disables unqualified negative proofs. Publisher rechecks
+registration and propagates failed reloads into unavailable/incomplete inventory.
+
+Registry membership is not signature or content trust. The registration is
+observed afresh in each participant, not pinned across capture/publication;
+same-path content changes can pass if identity still matches. Ordinary read
+leases and ancestor checks do not isolate same-privilege registry/ancestor races
+or bind separate source bytes to the inspected workbook. Publisher reload and
+extraction remain outside the supervised capture deadline and do not gain a
+hard stop guarantee. The gate controls explicit source opens, not OS/COM
+transitive dependency resolution. Package preflight is not a general native-code sandbox.
+No remote/execution consequence or malformed-workbook Excel interpretation is
+claimed as verified by the pure source/delegate controls.
 
 Preserve the manifest and every named output byte-for-byte for Linux use;
 verify their SHA256 values before analysis. No Excel/COM/network is required
