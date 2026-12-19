@@ -4,6 +4,9 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve generated type priority for qualified names and enumerate canonical global members without following unrelated aliases. Retain readable hidden TypeLib members after descriptor failures, zero-extend native version words, and select only current-platform registry locales.
+- Bind capture inspection to the root-selected workbook, reject inconsistent Stored ZIP sizes, translate WSL capture destinations, and retire TypeDB caches without requiring payload-read permission while retaining coordinated generation checks. Tighten fixture eligibility/watchdogs and recovery documentation.
+
 - Keep captured subsets incomplete for flat runtime analysis while preserving scoped snapshot coverage and positives. Inspect opaque-declared workbook bodies, refuse ambiguous registered resource selection, and reject captured major-zero sources consistently with the strict snapshot contract while retaining registry/manual major-zero support.
 
 - Restrict workbook capture and registry TypeLib import to exact same-host registered sources on fixed local volumes before native loading. Reject unsupported aliases and virtual paths, recheck publisher sources, and preserve incomplete inventory when a source becomes unavailable.

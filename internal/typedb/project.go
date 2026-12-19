@@ -368,22 +368,28 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int, preferred
 			index[key] = cloneResolution(resolution)
 		}
 	}
-	typeNames := db.TypeNames()
-	for _, name := range typeNames {
-		typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
-		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
-		put(r.types, typ.Name, resolution)
-	}
-	// Install all literal canonical keys before any synthesized spelling.
-	for _, name := range typeNames {
-		typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
-		resolution := Resolution{State: Resolved, Type: &typ, Library: library}
-		if !strings.Contains(typ.Name, ".") {
-			put(r.types, library+"."+typ.Name, resolution)
+	indexTypes := func(typeNames []string) {
+		for _, name := range typeNames {
+			typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
+			resolution := Resolution{State: Resolved, Type: &typ, Library: library}
+			put(r.types, typ.Name, resolution)
 		}
-		_, short, _ := strings.Cut(typ.Name, ".")
-		put(r.types, short, resolution)
+		// Install all literal canonical keys before any synthesized spelling.
+		for _, name := range typeNames {
+			typ := db.Types[strings.ToLower(strings.TrimSpace(name))]
+			resolution := Resolution{State: Resolved, Type: &typ, Library: library}
+			if !strings.Contains(typ.Name, ".") {
+				put(r.types, library+"."+typ.Name, resolution)
+			}
+			_, short, _ := strings.Cut(typ.Name, ".")
+			put(r.types, short, resolution)
+		}
 	}
+	if len(preferred) > 0 && preferred[0] != nil {
+		indexTypes(preferred[0].TypeNames())
+	}
+	typeNames := db.TypeNames()
+	indexTypes(typeNames)
 	// Canonical declarations win over aliases within a reference. Existing
 	// entries from an earlier reference keep their priority in every phase.
 	for _, name := range typeNames {
@@ -402,7 +408,7 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int, preferred
 		for _, name := range values.TypeNames() {
 			typ := values.Types[strings.ToLower(strings.TrimSpace(name))]
 			if typ.GlobalNamespace {
-				for _, member := range values.Members(typ.Name) {
+				for _, member := range typ.Members() {
 					resolution := Resolution{State: Resolved, Global: &member, Library: library}
 					put(r.values, member.Name, resolution)
 					put(r.values, library+"."+member.Name, resolution)

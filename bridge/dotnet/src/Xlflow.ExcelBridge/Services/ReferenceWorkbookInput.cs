@@ -103,6 +103,12 @@ internal sealed class ReferenceWorkbookInput : IDisposable
             {
                 XNamespace rel = "http://schemas.openxmlformats.org/package/2006/relationships";
                 if (document.Root?.Name != rel + "Relationships") { throw new InvalidOperationException("Invalid package relationships"); }
+                if (entry.FullName.Equals("_rels/.rels", StringComparison.OrdinalIgnoreCase))
+                {
+                    var workbooks = document.Root.Elements(rel + "Relationship").Where(e => (string?)e.Attribute("Type") == "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument").ToArray();
+                    if (workbooks.Length != 1 || !ResolveTarget(entry.FullName, (string?)workbooks[0].Attribute("Target") ?? "").Equals("xl/workbook.xml", StringComparison.OrdinalIgnoreCase))
+                    { throw new InvalidOperationException("Reference capture root must select the inspected xl/workbook.xml"); }
+                }
                 foreach (var relationship in document.Root.Elements(rel + "Relationship"))
                 {
                     if ((string?)relationship.Attribute("TargetMode") is string mode && !string.Equals(mode, "Internal", StringComparison.OrdinalIgnoreCase) || !AllowedRelationships.Contains((string?)relationship.Attribute("Type") ?? ""))
@@ -166,6 +172,8 @@ internal sealed class ReferenceWorkbookInput : IDisposable
             {
                 if (stream.Position + header.Length > directoryEnd) { throw new InvalidDataException("Truncated ZIP central directory"); }
                 stream.ReadExactly(header);
+                if (BinaryPrimitives.ReadUInt16LittleEndian(header[10..]) == 0 && BinaryPrimitives.ReadUInt32LittleEndian(header[20..]) != BinaryPrimitives.ReadUInt32LittleEndian(header[24..]))
+                { throw new InvalidOperationException("Stored ZIP entry compressed and uncompressed sizes differ"); }
                 if (BinaryPrimitives.ReadUInt32LittleEndian(header) != 0x02014b50 ||
                     BinaryPrimitives.ReadUInt32LittleEndian(header[20..]) == uint.MaxValue ||
                     BinaryPrimitives.ReadUInt32LittleEndian(header[24..]) == uint.MaxValue ||

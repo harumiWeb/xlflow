@@ -589,6 +589,11 @@ func (db *DB) Members(receiverType string) []MemberInfo {
 	if !ok {
 		return nil
 	}
+	return typ.Members()
+}
+
+// Members enumerates this canonical record without resolving its name again.
+func (typ TypeInfo) Members() []MemberInfo {
 	seen := map[string]bool{}
 	var out []MemberInfo
 	add := func(m MemberInfo) {

@@ -283,22 +283,28 @@ public sealed class TypeLibImporterService
         {
             return null;
         }
-        var version = root.GetSubKeyNames()
-            .Select(ParseVersion)
-            .Where(item => item is not null)
-            .Select(item => item!.Value)
-            .OrderByDescending(item => item.Major)
-            .ThenByDescending(item => item.Minor)
-            .FirstOrDefault();
-        if (version == default) { return null; }
-        using var versionKey = root.OpenSubKey($"{version.Major:x}.{version.Minor:x}");
-        var locale = SelectRegisteredLocale(versionKey?.GetSubKeyNames() ?? []);
-        return locale is null ? null : new TypeLibRegistration(libID, version.Major, version.Minor, locale.Value);
+        var version = SelectRegisteredVersion(root.GetSubKeyNames());
+        if (version is null) { return null; }
+        using var versionKey = root.OpenSubKey($"{version.Value.Major:x}.{version.Value.Minor:x}");
+        var locale = SelectRegisteredLocale(versionKey?.GetSubKeyNames() ?? [], name =>
+        {
+            using var platform = versionKey?.OpenSubKey(name + (Environment.Is64BitProcess ? @"\win64" : @"\win32"));
+            return platform?.GetValue(null) is string source && !string.IsNullOrWhiteSpace(source);
+        });
+        return locale is null ? null : new TypeLibRegistration(libID, version.Value.Major, version.Value.Minor, locale.Value);
     }
 
-    internal static int? SelectRegisteredLocale(IEnumerable<string> names) => names
-        .Select(name => int.TryParse(name, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var locale) && locale >= 0 ? (int?)locale : null)
-        .Where(locale => locale.HasValue).Order().FirstOrDefault();
+    internal static (int Major, int Minor)? SelectRegisteredVersion(IEnumerable<string> names) => names
+            .Select(ParseVersion)
+            .Where(item => item is not null)
+            .OrderByDescending(item => item!.Value.Major)
+            .ThenByDescending(item => item!.Value.Minor)
+            .FirstOrDefault();
+
+    internal static int? SelectRegisteredLocale(IEnumerable<string> names, Func<string, bool>? currentPlatform = null) => names
+        .Select(name => (Name: name, Locale: int.TryParse(name, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var locale) && locale >= 0 ? (int?)locale : null))
+        .Where(entry => entry.Locale.HasValue && (currentPlatform?.Invoke(entry.Name) ?? true))
+        .Select(entry => entry.Locale).Order().FirstOrDefault();
 
     internal static (T Result, TypeLibRegistration Registration) ImportFirstAvailable<T>(
         LibraryTarget target,
@@ -358,8 +364,8 @@ public sealed class TypeLibImporterService
             typeLib.GetLibAttr(out var libAttrPtr);
             try
             {
-                var actual = Marshal.PtrToStructure<TYPELIBATTR>(libAttrPtr);
-                if (actual.guid != guid || actual.wMajorVerNum != registration.Major || actual.wMinorVerNum != registration.Minor || actual.lcid != registration.LCID)
+                var actual = TypeLibReferenceSnapshot.AttributeIdentity(Marshal.PtrToStructure<TYPELIBATTR>(libAttrPtr));
+                if (actual.LibID != guid || actual.Major != registration.Major || actual.Minor != registration.Minor || actual.LCID != registration.LCID)
                 { throw new InvalidOperationException("Loaded TypeLib identity does not match the selected reference"); }
             }
             finally { typeLib.ReleaseTLibAttr(libAttrPtr); }
@@ -421,6 +427,7 @@ public sealed class TypeLibImporterService
                         ["source"] = "typelib",
                     };
                     var members = ImportMembers(typeInfo, attr, target.Name);
+                    foreach (var failure in members.Failures) { audit.RecordFailure(failure); }
                     if (members.DefaultMember is not null)
                     {
                         type["default_member"] = members.DefaultMember.Name;
@@ -555,11 +562,13 @@ public sealed class TypeLibImporterService
         var propertiesWithGetter = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var methods = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
         var defaultMemberCandidates = new List<DefaultMemberCandidate>();
+        var failures = new List<string>();
         for (var i = 0; i < attr.cFuncs; i++)
         {
-            typeInfo.GetFuncDesc(i, out var funcDescPtr);
+            var funcDescPtr = IntPtr.Zero;
             try
             {
+                typeInfo.GetFuncDesc(i, out funcDescPtr);
                 var desc = Marshal.PtrToStructure<FUNCDESC>(funcDescPtr);
                 if ((desc.wFuncFlags & FuncFlagRestricted) != 0)
                 {
@@ -614,15 +623,16 @@ public sealed class TypeLibImporterService
                 }
                 methods[memberName] = member;
             }
+            catch (Exception ex) { failures.Add(library + " member " + i + ": " + ex.Message); }
             finally
             {
-                typeInfo.ReleaseFuncDesc(funcDescPtr);
+                if (funcDescPtr != IntPtr.Zero) { typeInfo.ReleaseFuncDesc(funcDescPtr); }
             }
         }
         return new ImportedMembers(
             properties.Values.ToList(),
             methods.Values.ToList(),
-            ResolveDefaultMember(defaultMemberCandidates));
+            ResolveDefaultMember(defaultMemberCandidates), failures);
     }
 
     internal static DefaultMemberMetadata? ResolveDefaultMember(IEnumerable<DefaultMemberCandidate> candidates)
@@ -867,7 +877,8 @@ public sealed class TypeLibImporterService
     private sealed record ImportedMembers(
         List<Dictionary<string, object?>> Properties,
         List<Dictionary<string, object?>> Methods,
-        DefaultMemberMetadata? DefaultMember);
+        DefaultMemberMetadata? DefaultMember,
+        IReadOnlyList<string> Failures);
 }
 
 public sealed record TypeDbImportArguments(string OutputDir, string GeneratorVersion, int CatalogRevision, string Libraries, string ReferenceWorkbook = "");

@@ -110,12 +110,25 @@ an uncooperative same-privilege actor changing the filesystem tree.
 
 `CleanContext` observes the intended directory generation before acquisition,
 then revalidates identity and safe ownership under the lease before deleting.
+The observation binds manifest bytes (the immutable generation commit point),
+entry names and regular-file metadata. Clean does not read output/inventory
+payload bodies, so a delete-capable operator need not read those payloads.
+Listing/traversal, reading the manifest, deletion and access to the shared
+coordination namespace remain required. This is a cooperating-generation check,
+not byte-for-byte attestation of uncooperative same-generation payload edits.
 Any successor, including missing-manifest to committed-manifest transition, is
 rejected as generation-changed. `Clean` remains a compatible wrapper. Pre-cancel,
 failed acquisition and changed identity do not delete files. Cooperative protocol
 participants are required: unsupported old binaries are rejected by v2 command
 selection; an independently invoked old executable that bypasses this protocol is
 not made safe by a new marker. Do not run those binaries concurrently.
+
+If the manifest or coordination namespace is inaccessible, clean remains fail
+closed. An operator must restore the required access, or stop all participants
+and follow an explicit offline removal/recovery procedure. Do not infer that a
+destination-only delete permission authorizes a new lock root or deletion of a
+foreign/quarantined marker. Provisioning the shared namespace is an operational
+prerequisite, not an automatic privilege-elevation step.
 
 ## Required controls
 

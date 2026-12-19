@@ -1659,3 +1659,9 @@ CI or publication is claimed.
 - [x] Independently reproduce flat captured completeness, opaque workbook preflight, major-zero publication mismatch and synthetic resource ambiguity; keep VBIDE trigger unverified.
 - [x] Apply scoped flat/preflight/ambiguity corrections; apply the coordinator-approved captured-only major-zero refusal and preserve strict snapshot policy.
 - [x] Verify required Windows/Linux pure regressions and old private bytes/source bindings, then ordinary hooks/push and English body/reply readback with exact coverage limits.
+
+## Owner-approved full-base review 6421805041
+
+- [x] Classify and independently contrast all nine inline, seven additional and two continuing permission observations from the 84-file full review.
+- [x] Correct valid producer metadata/preflight/canonicalization/WSL/test-fixture/documentation issues, retaining strict capture identity, tri-state and shared coordination boundaries.
+- [x] Verify Windows/Linux regressions, test-owned cleanup, successor rejection and private checkpoint/source binding; use normal hooks/push and grounded English body/reply readback.

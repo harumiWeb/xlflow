@@ -121,7 +121,58 @@ public sealed class ReferenceCaptureSupervisorTests
             Assert.Contains("actual owned cleanup confirmed: True", error, StringComparison.Ordinal);
             Assert.Contains("fixture owned cleanup unconfirmed", error, StringComparison.Ordinal);
         }
-        finally { Assert.True(fixture.StopAndConfirm()); }
+        finally { StopFixtureTree(fixture); }
+    }
+
+    private static void StopFixtureTree(CaptureOwnedProcess fixture)
+    {
+        // Only the known synthetic fixture tree. Production Excel termination
+        // continues to use exact parent-created handles without tree killing.
+        if (!fixture.Exited) { fixture.Process.Kill(entireProcessTree: true); }
+        Assert.True(fixture.StopAndConfirm());
+    }
+
+    [Fact]
+    public async Task AuthorityFixtureTimeoutRetiresItsTestOwnedDescendant()
+    {
+        using var fixture = CaptureOwnedProcess.Start(Fixture("authority-supervisor", "", "force-authority-hang"));
+        System.Diagnostics.Process? child = null;
+        try
+        {
+            var line = await fixture.Process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(10));
+            using var recorded = System.Text.Json.JsonDocument.Parse(line!);
+            var identity = System.Text.Json.JsonSerializer.Deserialize<CaptureProcessIdentity>(recorded.RootElement.GetProperty("Identity").GetRawText())!;
+            child = System.Diagnostics.Process.GetProcessById(identity.Pid);
+            _ = child.SafeHandle;
+            if (OperatingSystem.IsLinux())
+            {
+                var stat = File.ReadAllText($"/proc/{child.Id}/stat");
+                var fields = stat[(stat.LastIndexOf(')') + 2)..].Split(' ');
+                Assert.Equal(recorded.RootElement.GetProperty("StartToken").GetString(), fields[19]);
+                Assert.Equal(fixture.Identity.Pid, int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture));
+            }
+            else
+            {
+                Assert.Equal(identity.StartTicks, child.StartTime.ToUniversalTime().Ticks);
+                if (OperatingSystem.IsWindows()) { Assert.Equal(fixture.Identity.Pid, ExcelBridgeSupport.TryGetParentProcessId(child.Id)); }
+            }
+            Assert.False(fixture.Wait(100));
+        }
+        finally
+        {
+            StopFixtureTree(fixture);
+            if (child is not null)
+            {
+                using (child)
+                {
+                    var exited = child.WaitForExit(5000);
+                    // Safety backstop also makes an isolated old-scope control
+                    // fail without leaving its deliberately sleeping child.
+                    if (!exited) { child.Kill(); Assert.True(child.WaitForExit(5000)); }
+                    Assert.True(exited, "Fixture scope did not retire its test-owned descendant");
+                }
+            }
+        }
     }
 
     [Fact]
@@ -196,12 +247,14 @@ public sealed class ReferenceCaptureSupervisorTests
     [InlineData(true)]
     public void DeadlineAfterOwnerExitCannotPublishResult(bool expire)
     {
+        using var watchdog = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var elapsed = TimeSpan.Zero;
         var reachedWait = false;
         var failure = Record.Exception(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(60),
             () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("success"),
             ownerWaitCompleted: () => { reachedWait = true; if (expire) { elapsed = TimeSpan.FromSeconds(60); } },
-            elapsed: () => elapsed));
+            elapsed: () => elapsed, cancellationToken: watchdog.Token));
+        Assert.False(watchdog.IsCancellationRequested, "Independent wall-clock watchdog fired");
         Assert.True(reachedWait);
         if (!expire) { Assert.Null(failure); }
         else
@@ -211,6 +264,16 @@ public sealed class ReferenceCaptureSupervisorTests
             Assert.True(timeout.CleanupConfirmed);
             AssertExited(timeout.Owner!.Pid);
         }
+    }
+
+    [Fact]
+    public void FrozenSimulatedClockStillHonorsIndependentWatchdog()
+    {
+        using var watchdog = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+        var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.Run("fixture", TimeSpan.FromSeconds(60),
+            () => CaptureOwnedProcess.Start(Fixture("owned")), _ => Fixture("pre-owner-hang"), elapsed: () => TimeSpan.Zero, cancellationToken: watchdog.Token));
+        Assert.Equal("type_db_capture_canceled", failure.Code);
+        Assert.True(failure.CleanupConfirmed);
     }
 
     [Theory]

@@ -106,6 +106,7 @@ const excludedErrorInventoryLiterals = new Set([
   "reference_inventory", // Manifest field, not an error.
   "reference_inventory_sha256", // Capture receipt digest field.
   "source_unavailable", // Reference inventory availability flag.
+  "type_db_generation_changed", // Clean sentinel text; public envelope uses type_db_clean_failed.
   "type_db_directory", // Coordination resource scope, not an error code.
   "output_digest_invalid", // TypeDB freshness reason, not an operation error code.
   "output_unreadable", // TypeDB freshness reason, not an operation error code.

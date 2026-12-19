@@ -89,14 +89,23 @@ func cleanIdentity(dir string) ([]byte, error) {
 		if !entry.Type().IsRegular() {
 			return nil, fmt.Errorf("refusing nonregular TypeDB clean member %s", entry.Name())
 		}
-		body, e := os.ReadFile(filepath.Join(dir, entry.Name()))
+		hash.Write([]byte(entry.Name()))
+		hash.Write([]byte{0})
+		info, e := entry.Info()
 		if e != nil {
 			return nil, e
 		}
-		digest := sha256.Sum256(body)
-		hash.Write([]byte(entry.Name()))
-		hash.Write([]byte{0})
-		hash.Write(digest[:])
+		_, _ = fmt.Fprintf(hash, "%d/%d/%d\x00", info.Size(), info.ModTime().UnixNano(), info.Mode())
+		// The immutable generation's manifest is its commit point. Payload bytes
+		// are not an additional read-permission prerequisite for retirement.
+		if entry.Name() == "manifest.json" {
+			body, e := os.ReadFile(filepath.Join(dir, entry.Name()))
+			if e != nil {
+				return nil, e
+			}
+			digest := sha256.Sum256(body)
+			hash.Write(digest[:])
+		}
 	}
 	return hash.Sum(nil), nil
 }

@@ -110,16 +110,16 @@ public sealed class ReferenceWorkbookInputTests
     }
 
     [Theory]
-    [InlineData("encrypted")]
-    [InlineData("xlm")]
-    [InlineData("names")]
-    [InlineData("formula")]
-    [InlineData("external")]
-    [InlineData("connection")]
-    [InlineData("dtd")]
-    [InlineData("duplicate")]
-    [InlineData("opaque-rels")]
-    public void UnsafePackageContentIsRejectedWithoutOpeningExcel(string kind)
+    [InlineData("encrypted", typeof(InvalidDataException), "ZIP")]
+    [InlineData("xlm", typeof(InvalidOperationException), "XLM")]
+    [InlineData("names", typeof(InvalidOperationException), "defined names")]
+    [InlineData("formula", typeof(InvalidOperationException), "formulas")]
+    [InlineData("external", typeof(InvalidOperationException), "external")]
+    [InlineData("connection", typeof(InvalidOperationException), "connections")]
+    [InlineData("dtd", typeof(System.Xml.XmlException), "DTD")]
+    [InlineData("duplicate", typeof(InvalidOperationException), "ambiguous part names")]
+    [InlineData("opaque-rels", typeof(InvalidOperationException), "external")]
+    public void UnsafePackageContentIsRejectedWithoutOpeningExcel(string kind, Type expected, string reason)
     {
         var source = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid() + ".xlsm");
         try
@@ -127,8 +127,19 @@ public sealed class ReferenceWorkbookInputTests
             if (kind == "encrypted") { File.WriteAllBytes(source, [0xD0, 0xCF, 0x11, 0xE0]); }
             else { File.WriteAllBytes(source, Package(kind)); }
             var failure = Record.Exception(() => { using var rejected = ReferenceWorkbookInput.Prepare(source); });
-            Assert.NotNull(failure);
+            Assert.IsType(expected, failure);
+            Assert.Contains(reason, failure!.Message, StringComparison.OrdinalIgnoreCase);
         }
+        finally { File.Delete(source); }
+    }
+
+    [Theory]
+    [InlineData(".xlsx")]
+    [InlineData(".xlsm")]
+    public void AcceptedExtensionsReachPackageInspection(string extension)
+    {
+        var source = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid() + extension);
+        try { File.WriteAllBytes(source, Package("")); using var inspected = ReferenceWorkbookInput.Prepare(source); Assert.True(File.Exists(inspected.Path)); }
         finally { File.Delete(source); }
     }
 
