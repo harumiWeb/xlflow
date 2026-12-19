@@ -16,13 +16,16 @@ public sealed class TypeLibImporterService
 {
     private readonly Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> _capture;
     private readonly Action<string, string>? _publicationFault;
+    private readonly Func<LibraryTarget, TypeLibRegistration, Dictionary<string, object?>> _import;
     public TypeLibImporterService() : this((path, token) =>
     {
         var result = ReferenceCaptureSupervisor.Capture(path, token, out var hash);
         return (result, hash);
     })
     { }
-    internal TypeLibImporterService(Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> capture, Action<string, string>? publicationFault = null) { _capture = capture; _publicationFault = publicationFault; }
+    internal TypeLibImporterService(Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> capture, Action<string, string>? publicationFault = null,
+        Func<LibraryTarget, TypeLibRegistration, Dictionary<string, object?>>? import = null)
+    { _capture = capture; _publicationFault = publicationFault; _import = import ?? ImportLibrary; }
     private const int TypeDbCatalogRevision = 6;
     private const int MemberIDNil = -1;
     private const int DispIDValue = 0;
@@ -89,12 +92,12 @@ public sealed class TypeLibImporterService
                 (capture, inputSHA256) = _capture(args.ReferenceWorkbook, cancellationToken);
                 snapshotPid = capture.OwnedPid;
             }
-            var references = capture?.References;
+            var references = capture?.References.ToList();
             var libraries = references is null ? ResolveLibraries(args.Libraries) : new ResolvedLibraries([], true);
             if (references is not null)
             {
                 libraries = new ResolvedLibraries(references.Select((reference, index) => (reference, index)).Where(item => item.reference.CanImport)
-                    .Select(item => new LibraryTarget(item.reference.Name, [item.reference.LibID], $"reference-{item.index}.generated.json", new(item.reference.LibID, item.reference.Major, item.reference.Minor, item.reference.LCID!.Value, item.reference.Path))).ToList(), true);
+                    .Select(item => new LibraryTarget(item.reference.Name, [item.reference.LibID], $"reference-{item.index}.generated.json", new(item.reference.LibID, item.reference.Major, item.reference.Minor, item.reference.LCID!.Value, item.reference.Path), item.index)).ToList(), true);
             }
             cancellationToken.ThrowIfCancellationRequested();
             using var staged = new TypeDbGeneration(outputDir, cancellationToken, _publicationFault);
@@ -114,19 +117,23 @@ public sealed class TypeLibImporterService
                     if (target.Registration is not null)
                     {
                         registration = target.Registration;
-                        db = ImportLibrary(target, registration);
+                        db = _import(target, registration);
                     }
                     else
                     {
                         (db, registration) = ImportFirstAvailable(
                         target,
                         ResolveRegisteredTypeLib,
-                        candidate => ImportLibrary(target, candidate));
+                        candidate => _import(target, candidate));
                     }
                 }
                 catch (Exception ex) when (libraries.BestEffort)
                 {
                     logs.Add($"skipped {target.Name}: {ex.Message}");
+                    if (target.ReferenceIndex is int referenceIndex && references is not null)
+                    {
+                        references[referenceIndex] = references[referenceIndex] with { Path = "", LCID = null, SourceUnavailable = true, SourceError = ex.Message };
+                    }
                     continue;
                 }
                 var outputName = GenerationOutputName(target.Output, generation);
@@ -336,12 +343,16 @@ public sealed class TypeLibImporterService
         return (major, minor);
     }
 
-    private static Dictionary<string, object?> ImportLibrary(LibraryTarget target, TypeLibRegistration registration)
+    internal static T WithRegisteredSource<T>(TypeLibRegistration registration, RegisteredTypeLibSource sources, Func<string, T> import) =>
+        sources.Use(registration.Path, registration.LibID, registration.Major, registration.Minor, registration.LCID, approved => import(approved.Path));
+
+    private static Dictionary<string, object?> ImportLibrary(LibraryTarget target, TypeLibRegistration registration) =>
+        WithRegisteredSource(registration, RegisteredTypeLibSource.System, source => ImportApprovedLibrary(target, registration, source));
+
+    private static Dictionary<string, object?> ImportApprovedLibrary(LibraryTarget target, TypeLibRegistration registration, string source)
     {
         var guid = Guid.Parse(registration.LibID);
-        ITypeLib typeLib;
-        if (registration.Path is not null) { TypeLibReferenceSnapshot.LoadTypeLibEx(registration.Path, 2, out typeLib); }
-        else { LoadRegTypeLib(ref guid, (ushort)registration.Major, (ushort)registration.Minor, registration.LCID, out typeLib); }
+        TypeLibReferenceSnapshot.LoadTypeLibEx(source, 2, out var typeLib);
         try
         {
             typeLib.GetLibAttr(out var libAttrPtr);
@@ -839,10 +850,7 @@ public sealed class TypeLibImporterService
         }
     }
 
-    [DllImport("oleaut32.dll", PreserveSig = false)]
-    private static extern void LoadRegTypeLib(ref Guid rguid, ushort wVerMajor, ushort wVerMinor, int lcid, out ITypeLib typeLib);
-
-    internal sealed record LibraryTarget(string Name, IReadOnlyList<string> LibIDs, string Output, TypeLibRegistration? Registration = null)
+    internal sealed record LibraryTarget(string Name, IReadOnlyList<string> LibIDs, string Output, TypeLibRegistration? Registration = null, int? ReferenceIndex = null)
     {
         internal string LibID => LibIDs[0];
     }
