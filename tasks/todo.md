@@ -1,3 +1,38 @@
+# Captured inventory adapter correction
+
+## PR 1038 project-ready retry notification review
+
+- [x] Reproduce a close or reopen between an incomplete project observation and the retry collecting a dependent refresh.
+- [x] Verify receiver notification ownership, acknowledgment and lifecycle guards with focused Windows/Linux race and Full LSP checks. Each OS passed 140 focused tests/subtests and six unchanged-document Full publications.
+
+## Optional catalog, dependent lifecycle and coclass controls (e6260 attempt 2 of 2)
+
+- [x] Save review 6421286315 (actual run f13043df) and all threads/outside evidence; separately reproduce missing-home batch lint abortion, closed/reopened-target stale publications, and generated coclass absence without default-interface evidence. Confirm and correct the dependency-scope documentation contradiction.
+- [x] Continue local lint with a catalog warning and no external absence; serialize dependent-refresh admission with target lifecycle and require its exact current open snapshot. Keep current scoped siblings active with VBA237 off, and withhold coclass absence without adding an interface interpreter or changing catalog compatibility.
+- [x] Windows/Linux eight-package focused race (770 test/subtest passes per OS), 12 lint/analyze/stdio surfaces, four checks and two missing-home CLI controls passed. Preserve interface VBA249, VBA252/VBA261, known defaults, unknown/ambiguity, major-zero and incomplete-value contracts. Windows originals/binaries and actual four hashes/54 states are intact; record lost Linux temporary input/raw separately and use an exact private native-home transport copy with persistent raw. Normal hooks/push and English body/reply readback accompany this correction; newest-head CI and external/independent review remain separate gates.
+
+## Scoped default-member evidence and legacy digest documentation (e6260 attempt 1 of 2)
+
+- [x] Save review 6421167375 and full outside/thread evidence; independently reproduce exact merge-base 6f63 versus 092b with the same actual metadata, preserving VBA252/VBA261 while isolating the missing VBA249 branch.
+- [x] Keep aggregate VB029 completeness unchanged; use selected generated receiver evidence only for default-member absence, preserve scoped ambiguity/unknown and legacy gates, and document that legacy digest-less outputs remain accepted.
+- [x] Windows/Linux eight-package focused race (366 test/subtest passes per OS), nine real lint/analyze/stdio surfaces and three checks passed. Restore only the initialized generated receiver's VBA249 branch; preserve VBA252/VBA261, scoped external incompleteness, known default positives, ambiguous/unknown and legacy controls. Actual four hashes/54-query probe and prior originals/binaries remain unchanged. Normal hooks/push and English body/reply readback accompany the correction; newest-head CI and external/independent review remain separate gates.
+
+## Scoped Excel inspection dependency isolation (e6221 consumer attempt 2 of 2)
+
+- [x] Save review 6420856368 and all outside/thread evidence; reproduce the actual two-reference profile against exact merge-base 6f63 and the preserved 8f consumer binary. Both existing Excel inspections ran at the merge base and were lost at 8f; preserve distinct VB029 behavior.
+- [x] Use the selected generated WorksheetFunction dependency only for VBA252/VBA261, retain legacy artifact-health and missing/invalid/curated/incomplete Excel controls, and pass the existing immutable scoped resolver through batch/realtime/LSP without changing VB029 completeness.
+- [x] Windows/Linux eight-package focused race (321 test/subtest passes per OS), nine real lint/analyze/stdio surfaces and three checks passed. Healthy selected Excel restores VBA252/VBA261; valid and unavailable-Excel controls retain none, while scoped missing/guard names remain inconclusive. Preserve actual four hashes/54-state probe and all prior originals/binaries, classify private fixture/driver errors separately, and accompany normal hooks/push with English body/reply readback; exact-head CI and external/independent review remain separate gates.
+
+## Registered local source policy integration (e6221 attempt 1 of 2)
+
+- [x] Ordinarily integrate producer 6f63b12c into consumer 406388c8, preserve both lanes and all captured/authored major-zero, scoped Check and incomplete-coverage boundaries; producer-owned source/spec/help paths match exactly.
+- [x] Reaccept the actual two-reference profile on Windows/Linux: Excel/stdole retained, VBA/Office/MSForms unavailable with null LCID and incomplete inventory. Each OS passed nine lint/analyze/stdio surfaces, three pre-launch checks and a matching 54-query full probe with no Absent. This differs from the prior complete profile and does not establish four-reference capture acceptance or the original three-read diagnostic result.
+- [x] Keep complete synthetic evidence separate: each OS passed seven-package focused race (264 test/subtest passes), 12 adapter surfaces, four checks and 18 generation controls. Preserve old generations/binaries and classify the capture/final source binding as 124 of 126 exact plus two later null/DOS guards. Normal hooks/push and English body/readback accompany this integration; exact-head CI and substantive external/independent review remain separate gates.
+
+- [x] Reproduce review 6420445919 / inline 4985255878: captured major zero survived conversion as complete and could prove absence even though the validated snapshot rejected its identity.
+- [x] Restrict the captured JSON adapter to positive major versions with an exclusion warning and incomplete coverage; preserve authored TOML major zero, minor/LCID zero and healthy reference order. Windows/Linux focused race controls pass.
+- [x] Integrate committed producer d126ced1 while preserving both lanes and matching producer-owned paths. Windows/Linux seven-package focused race (260 tests per OS), 12 adapter surfaces, four pre-launch checks, 18 actual-profile surfaces and 18 generation controls per OS passed. Preserve the recorded Linux DrvFS log-read failure and complete only the four pending surfaces on the native filesystem. Normal hooks/push and English body/reply readback accompany this checkpoint; latest-head CI and external/independent review remain separate gates. The newly approved registered-source policy is still producer work and this retained-profile acceptance does not validate it.
+
 # Homebrew PR #1026 validation follow-up
 
 - [x] Confirm HOMEBREW_TAP_GITHUB_TOKEN registration by name metadata only; keep real permissions unverified until official post-release publication.
@@ -1641,12 +1676,33 @@ CI or publication is claimed.
 - [x] Document catalog identities, source/license evidence, version limits and update workflow without distributing proprietary payloads or declaring curated catalogs exhaustive.
 - [x] Run bounded pure-Go tests and formatting, commit/push metadata lane, create and read back validated English PR; report exact SHA and remaining limits.
 
+# Issue #1022 semantic value-reference integration
+
+- [x] Preserve e01d6733 baseline and actual VBE expression/MSForms controls; keep raw evidence separate from synthetic exhaustive tests.
+- [x] Integrate tested #1023 commits ae919439 and fd247a7b by ordinary cherry-pick; retain later correction dependencies explicitly.
+- [x] Add explicit reference inventory configuration and shared lint/analyze/LSP value resolution with incomplete states, exact read ranges and unsaved sibling/cache regressions.
+- [x] Finish scoped corpus/performance verification and dependent Draft PR #1038 with validated English read-back; original portable unqualified-negative coverage remains open. Detailed lane plan: `tasks/issue1022-plan.md`.
+- [ ] PR #1038 external review remediation attempt 1/2: six inline findings reproduced and corrected, both outside observations investigated (inventory literals corrected; request-cache replay reproduced without asserting historical editor ordering). Fail-before overlay, exact CLI/LSP parity, Windows/Linux race count3, owning-package tests, Excel-free oracle neighbors, VB029 std-vba corpus and corrected synthetic edit sampling passed. Preserve default-instance Set assignment, immutable caches and prior evidence limits; exact-head external/independent correction review and CI remain pending after ordinary push. Producer files and private Office evidence stay untouched.
+
 # PR1037 external review attempt 1 (Item436)
 
 - Validate latest f9c52d3e inline, architecture and additional observations with safe controls; preserve actual incremental coverage and skipped files.
 - Add fail-before regressions and minimally fix bounded ZIP inspection, restricted-parent positives, launcher parsing, capture cleanup/deadline/pipe lifetime and lease probing.
 - Keep unverified Office/locale/network observations separate and escalate any broader worker-authority design choice.
 - Verify focused .NET and affected Windows/Linux Go race checks, preserve private hashes, update English spec/changelog/PR body and grounded replies, and report fixed SHA without merging.
+
+- [x] Consumer integration of producer fff383c7 after 5d443e86: preserve both review fixes by ordinary merge; unchanged reader/API/schema/catalog revision and five payload/coverage identities verified, both old/new seven-file snapshots intact, all 54 reader states equal and generation cache keys intentionally different. New-generation Windows/Linux CLI lint/analyze/stdio LSP passed 27 surfaces per OS (exact, missing-LCID and unknown-broken adapter controls); original/valid/guard-only source bytes match the prior checkpoint. Final shared consumer focused tests and docs passed; exact pushed integration SHA, external/independent integration review and CI remain separate gates. No consumer COM/capture, performance repetition, paid fallback or GitHub PR merge/tag/release.
+- [x] CI attempt 2: isolate the two builtin/qualified constant-assignment tests with explicit builtin declaration/value snapshots and give the missing-config LSP check a dedicated current fixture. Original expectations and product semantics remain unchanged. Synthetic-collision and safe shared-runtime controls fail without isolation and pass after it; pinned Go 1.26.12 focused lint (20 counts), full lint and focused CLI (3 counts) race checks passed without COM. Normal hooks and PR body/readback accompany the test-only push. The hosted CI cause remains unproved; a default-runtime full-suite baseline timed out before the target tests, and new exact-head CI/external/independent review remain separate pending gates.
+
+- [x] Integrate committed producer 2ab2c5b2 into consumer 540f770f by ordinary merge, retaining both lanes. Add explicit snapshot/adapter parity and generation-rejection consumer tests; Windows/Linux focused race, 27 CLI/analyze/stdio LSP surfaces and 18 generation controls per OS passed. Independently retain both old v5 seven-file snapshots, verify the new v6 seven hashes, five payload/coverage identities, 54 reader states and 124 capture-source blobs. New-head CI, substantive external review and independent correction review remain pending; no consumer COM/capture, performance rerun or merge/tag/release.
+
+- [x] Integrate producer correction 180dca1f into consumer 7385e1df, preserving both lanes and the shared metadata-literal exclusion union. Snapshot API/schema and retained v6 payloads are unchanged; focused snapshot/publication/adapter race and representative exact-profile CLI/analyze/stdio LSP passed on Windows/Linux. The broader 7385 acceptance and its successful CI remain earlier checkpoints; new-head CI/external/independent review are separate pending gates. No new capture/performance measurement or GitHub merge/tag/release.
+
+- [x] Integrate producer 43ecf11a into consumer 959ae807. Preserve explicit declaration/value isolation, add ambient nonmutation assertions, and adopt the prechecked current CLI fixture without duplicate child isolation. Windows/Linux focused race and representative exact CLI/analyze/stdio LSP each nine surfaces passed; retained v6 seven hashes, 54 states and CacheKey match. Producer initial private registry-bootstrap controls and Windows full-race timeout remain explicit limitations; broader prior acceptance/CI is not relabeled. Latest-head CI/external/independent review remain pending, with no new capture/performance measurement or GitHub merge/tag/release.
+
+- [x] Reaccept consumer review 6412934686: reproduce explicit-major-zero matching and scoped pre-launch mismatch with exact ac4f product overlays. Integrate producer 25103d6a without editing shared TypeDB source, preserve strict captured-snapshot validation, and pass truthful scope/completeness into the existing LSP health check while retaining nil-DB/parser/unscoped-builtin guards. Windows/Linux seven-package focused race and three real check plus nine CLI/analyze/stdio surfaces per OS passed; retained v6 probe/hash identity unchanged. Latest-head CI/external/independent correction review remain pending; old Windows full-race timeout and three producer bootstrap controls remain qualified.
+
+- [x] Integrate producer 577f7732 into consumer 1c47594b while preserving scoped Check and major-zero/capture-policy boundaries. Independently match 125 recorded capture source/build blobs, apphost/input hashes, new seven files and preserved old v6/v5 data. Windows/Linux focused race and bounded 36 captured-profile plus nine scope surfaces, three checks and 18 generation controls per OS passed. New/old 54 states, five payloads and inventory digest agree; generation CacheKeys differ while each generation is equal across OS. Producer .NET/capture observations are quoted separately and four unverified risks remain unverified; latest-head CI/external/independent integration review are pending, with no consumer capture/performance rerun or GitHub merge/tag/release.
 
 ## Approved registered local TypeLib source restriction (e6221 attempt 1 of 2)
 
@@ -1660,11 +1716,21 @@ CI or publication is claimed.
 - [x] Apply scoped flat/preflight/ambiguity corrections; apply the coordinator-approved captured-only major-zero refusal and preserve strict snapshot policy.
 - [x] Verify required Windows/Linux pure regressions and old private bytes/source bindings, then ordinary hooks/push and English body/reply readback with exact coverage limits.
 
+- [x] Normally integrate producer b5113c18 into consumer 9af8c695 without changing producer-owned paths or consumer diagnostic/lifecycle fixes. Pinned Go 1.26.12 eight-package race controls passed with 774 test/subtest passes per OS; each OS passed 15 lint/analyze/stdio surfaces, five checks and two missing-home cases. Captured flat metadata retains known positives but cannot authorize absence; scoped healthy-interface diagnostics, strict captured major zero and authored exact zero remain distinct. Actual restricted-profile 54-query snapshot/CacheKey and retained original hashes are unchanged; capture/current source binding is 123/126 with three guard/preflight differences, not new COM acceptance. New-head CI/external/independent review remain separate pending gates, with no consumer capture/performance run or GitHub merge/tag/release.
+
 ## Owner-approved full-base review 6421805041
 
 - [x] Classify and independently contrast all nine inline, seven additional and two continuing permission observations from the 84-file full review.
 - [x] Correct valid producer metadata/preflight/canonicalization/WSL/test-fixture/documentation issues, retaining strict capture identity, tri-state and shared coordination boundaries.
 - [x] Verify Windows/Linux regressions, test-owned cleanup, successor rejection and private checkpoint/source binding; use normal hooks/push and grounded English body/reply readback.
+
+## Continued Option Explicit review verification (owner-authorized new scope)
+
+- [x] Save review 6422016864/run d3585460 and all outside/thread context; distinguish pinned parser acceptance from unexecuted VBE semantics.
+- [x] Reproduce continued Option Explicit IR/read-diagnostic loss, add positive/negative continuation and incomplete-evidence regressions, and apply only the validated consumer correction.
+- [x] Preserve a consumer-only source/hash checkpoint and defer integration/push until the confirmed producer handoff.
+
+- [x] Integrate confirmed producer 9efabb67 with the preserved Option continuation correction, retain both lanes and the error-inventory exclusion union, and verify producer-owned paths exactly. Final-source Windows/Linux focused race covers 13 packages (883/914 test/subtest passes with explicit platform skips); 30 Option and 15 profile diagnostic surfaces, five checks and two missing-home cases pass per OS. Preserve all original hashes/binaries and three v6 54-query probes; actual restricted inventory stays incomplete. Capture/current C# binding is 121/126 with five changed guard/export files, not current-SHA Office capture. Record the unrelated Windows push selection rejected by the intentionally invalid bridge mode separately from the passing relevant CLI selection. Latest-head CI/external/independent integration review remain pending; no new COM/capture/performance or GitHub merge/tag/release.
 
 ## Independent partial-type confidence correction F1
 
@@ -1672,17 +1738,33 @@ CI or publication is claimed.
 - [x] Mark only member-failed types incomplete and audit the shared exception path; preserve namespace audit and healthy type confidence.
 - [x] Verify affected Windows/Linux .NET and Go consumer classification, retaining readable/default positives, healthy absence and old private checkpoints; record source binding and delivery evidence privately.
 
+- [x] Integrate producer f9109870 into consumer 9102d384 without consumer feature changes, retaining both lanes and the shared exclusion union. Final-source focused race and real lint/analyze/Full LSP/check controls on Windows/Linux retain readable/default positives while withholding partial-type absence and preserving healthy-type absence. Old three-generation probes, actual hashes, checkpoint/capture binaries and source-binding differences remain explicit; latest-head CI/independent/external review are separate pending gates, with no new COM/capture/performance or GitHub merge/tag/release.
+
 ## External review 6422886517
 
 - [x] Reproduce final symlink/junction target deletion and portable alias precedence independently, distinguishing the full-base history from the incremental review span.
 - [x] Refuse final alias clean before and under the common lease; index generated explicit aliases after canonical passes and before portable aliases.
 - [x] Verify Windows/Linux clean, priority, F1 and private-checkpoint boundaries; retain normal delivery and review-coverage evidence privately.
 
+## Project revision to diagnostic handoff review
+
+- [x] Save review 6422888920/run 53930bc9 and fresh outside/thread context; audit consumers that discard project-change paths.
+- [x] Reproduce dependent VB029 delivery loss with a deterministic publish/interleaving barrier, then preserve batches until scheduler handoff without weakening lifecycle or completeness guards.
+- [x] Verify observer/acknowledgment interleavings and existing ready/scoped/lifecycle controls; retain a consumer-only checkpoint until producer handoff.
+
+- [x] Integrate producer de1bca1a while retaining the verified consumer handoff correction and both lane histories. Windows/Linux final-source focused race passes nine packages with 827 test/subtest passes per OS; each OS passes 57 CLI/analyze/Full LSP surfaces, nine checks and two missing-home controls. Original hashes, three-generation full probes, capture/checkpoint binaries and source binding remain unchanged. Additional full LSP race runs time out at five minutes in the existing 1199-procedure artifact-reuse diagnostic test; preserve stacks and leave its cause/baseline comparison unresolved rather than claiming full-suite success or changing performance semantics. Latest-head CI/independent/external review remain separate gates; no COM/capture/performance measurement or GitHub merge/tag/release.
+
 ## External review 6423156073 alias provenance
 
 - [x] Reproduce inherited portable aliases entering the preferred pass through alias-free generated Global; contrast explicit-generated ties and inherited fallback.
 - [x] Use generated-source alias names with merged canonical resolution targets, after all canonical passes; audit bare/qualified, explicit/synthesized and inherited spellings.
 - [x] Verify Windows/Linux race, prior clean/F1/guard boundaries and private checkpoints; retain normal delivery and body/reply evidence privately.
+
+## PR 1038 scoped default-member review and producer alias integration
+
+- [x] Compare the generated interface and alias under legacy, complete and incomplete scoped references. Keep ambiguous candidates inconclusive where they cannot establish a deterministic runtime failure.
+- [x] Cover the selected interface, preserve the existing coclass and value-name guards, and integrate the producer alias correction with both lane histories.
+- [x] Verify focused Windows/Linux regressions, analyze and Full LSP projections, and the producer ownership boundary. Each OS passed 868 focused tests/subtests, 57 existing surfaces and 14 additional default-member projections. The earlier five-minute large LSP timeout also reproduced on the previous baseline. Its cause remains unresolved.
 
 ## Acceptance review 6423454759
 

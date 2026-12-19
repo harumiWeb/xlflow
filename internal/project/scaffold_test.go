@@ -855,7 +855,7 @@ func TestNewScaffoldUIHelperLintsCleanly(t *testing.T) {
 	}
 }
 
-func TestNewScaffoldLintsWithoutIssuesOrWarnings(t *testing.T) {
+func TestNewScaffoldLintsWithoutIssuesOrUnexpectedWarnings(t *testing.T) {
 	dir := t.TempDir()
 	if _, err := New(dir, "Book", fakeWorkbookCreator); err != nil {
 		t.Fatal(err)
@@ -870,9 +870,7 @@ func TestNewScaffoldLintsWithoutIssuesOrWarnings(t *testing.T) {
 	if len(result.Issues) != 0 {
 		t.Fatalf("new scaffold should have no lint issues: %+v", result.Issues)
 	}
-	if len(result.Warnings) != 0 {
-		t.Fatalf("new scaffold should have no lint warnings: %+v", result.Warnings)
-	}
+	assertOnlyReferenceCoverageWarnings(t, result.Warnings)
 }
 
 func TestNewScaffoldFormattedSourcesLintAndAnalyzeCleanly(t *testing.T) {
@@ -904,9 +902,7 @@ func TestNewScaffoldFormattedSourcesLintAndAnalyzeCleanly(t *testing.T) {
 	if len(lintResult.Issues) != 0 {
 		t.Fatalf("formatted scaffold should have no lint issues: %+v", lintResult.Issues)
 	}
-	if len(lintResult.Warnings) != 0 {
-		t.Fatalf("formatted scaffold should have no lint warnings: %+v", lintResult.Warnings)
-	}
+	assertOnlyReferenceCoverageWarnings(t, lintResult.Warnings)
 	analyzeResult, err := (analyze.Analyzer{
 		RootDir: dir,
 		Config:  config.Default(),

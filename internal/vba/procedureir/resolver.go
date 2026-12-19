@@ -172,10 +172,12 @@ type resolverEntry struct {
 
 // SymbolResolver is a deterministic protocol-neutral project resolver.
 type SymbolResolver struct {
-	byName      map[string][]resolverEntry
-	modules     map[string]struct{}
-	moduleKinds map[string]string
-	complete    bool
+	valueReference   bool
+	defaultInstances map[string]bool
+	byName           map[string][]resolverEntry
+	modules          map[string]struct{}
+	moduleKinds      map[string]string
+	complete         bool
 	// procedureOnly is a view flag over the canonical byName index. The legacy
 	// procedure resolver deliberately sees only procedure symbols, but those
 	// entries are no longer copied into a second map. The module maps below are
@@ -197,6 +199,7 @@ func NewSymbolResolver(symbols []ResolverSymbol) SymbolResolver {
 // proven compile error.
 func NewSymbolResolverWithCompleteness(symbols []ResolverSymbol, complete bool) SymbolResolver {
 	out := SymbolResolver{
+		defaultInstances:     map[string]bool{},
 		byName:               map[string][]resolverEntry{},
 		modules:              map[string]struct{}{},
 		moduleKinds:          map[string]string{},
@@ -205,6 +208,9 @@ func NewSymbolResolverWithCompleteness(symbols []ResolverSymbol, complete bool) 
 		procedureModuleKinds: map[string]string{},
 	}
 	for _, symbol := range symbols {
+		if symbol.DefaultInstance {
+			out.defaultInstances[strings.ToLower(cleanIdentifier(symbol.Name))] = true
+		}
 		if strings.TrimSpace(symbol.Name) == "" {
 			continue
 		}
@@ -1016,6 +1022,9 @@ func isEventSymbolKind(kind string) bool {
 func (r SymbolResolver) visibleForCaller(entries []resolverEntry, callerModule, callerProcedure string) []resolverEntry {
 	out := make([]resolverEntry, 0, len(entries))
 	for _, entry := range entries {
+		if r.valueReference && entry.moduleKind != "" && !strings.EqualFold(entry.moduleKind, "standard") && !strings.EqualFold(entry.moduleKind, "external") && !strings.EqualFold(entry.module, callerModule) && !strings.EqualFold(entry.Kind, "predeclared_instance") && !strings.EqualFold(entry.Kind, "module") {
+			continue
+		}
 		if r.procedureOnly {
 			if !isLegacyProjectProcedureKind(entry.Kind) {
 				continue

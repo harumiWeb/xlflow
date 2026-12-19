@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "issue1022-msforms-typo",
+  "description": "Observe rejection of the original fmShowDropButtonAlways typo with MSForms explicitly referenced.",
+  "references": [
+    {
+      "name": "MSForms",
+      "libid": "{0D452EE1-E08F-101A-852E-02608C4D0BB4}",
+      "major": 2,
+      "minor": 0
+    }
+  ],
+  "modules": [
+    {
+      "name": "Main",
+      "kind": "standard",
+      "path": "Main.bas",
+      "entry": true
+    }
+  ],
+  "probe": {
+    "mode": "compile"
+  },
+  "vbe": {
+    "expected": "rejected",
+    "evidence_phase": "compile",
+    "diagnostic_meaning": "compile-error"
+  },
+  "analysis": {
+    "binding_status": "unbound",
+    "evidence_role": "compile-equivalent",
+    "rule_codes": ["VB029"],
+    "binding_note": "VBE rejects the typo with MSForms 2.0 referenced. The portable MSForms catalog is partial and cannot prove this unqualified miss; Issues #1022/#1023 remain open. issue1022-msforms-valid is the accepted neighboring control."
+  },
+  "provenance": {
+    "status": "asserted",
+    "verified_on": [
+      {
+        "excel_version": "16.0",
+        "excel_build": "17932",
+        "bitness": "x64",
+        "locale": "ja-JP",
+        "verified_at": "2026-12-17T13:13:35Z"
+      }
+    ]
+  }
+}

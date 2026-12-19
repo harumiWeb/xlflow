@@ -196,16 +196,13 @@ End Sub
 
 func TestLintConstantAssignmentRecognizesBuiltinConstants(t *testing.T) {
 	t.Parallel()
-	if runIsolatedBuiltinAssignmentFixture(t) {
-		return
-	}
 	dir := t.TempDir()
 	writeLintModule(t, dir, "Main.bas", `Option Explicit
 Public Sub Run()
   vbCrLf = "x"
 End Sub
 `)
-	issues, err := (Linter{RootDir: dir, Config: config.Default()}).Run()
+	issues, err := builtinConstantAssignmentLinter(t, dir).Run()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -216,9 +213,6 @@ End Sub
 
 func TestLintConstantAssignmentRecognizesQualifiedConstants(t *testing.T) {
 	t.Parallel()
-	if runIsolatedBuiltinAssignmentFixture(t) {
-		return
-	}
 	dir := t.TempDir()
 	writeLintModule(t, dir, "Main.bas", `Option Explicit
 Public Const Limit As Long = 2
@@ -231,7 +225,7 @@ Public Sub Run()
   VBA.vbCrLf = "x"
 End Sub
 `)
-	issues, err := (Linter{RootDir: dir, Config: config.Default()}).Run()
+	issues, err := builtinConstantAssignmentLinter(t, dir).Run()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,35 +234,19 @@ End Sub
 	}
 }
 
-// runIsolatedBuiltinAssignmentFixture reruns the original parallel fixture with
-// an empty private runtime directory. Environment changes stay in the child;
-// neither shared defaults nor production resolver inputs are modified.
-func runIsolatedBuiltinAssignmentFixture(t *testing.T) bool {
+func builtinConstantAssignmentLinter(t testing.TB, root string) Linter {
 	t.Helper()
-	const isolated = "XLFLOW_TEST_BUILTIN_ASSIGNMENT_ISOLATED"
-	if os.Getenv(isolated) == t.Name() {
-		return false
-	}
-	executable, err := os.Executable()
+	// These tests assert the embedded builtin declaration, not whatever a user
+	// or another package has generated in the shared runtime directory. Keep
+	// parallel execution and supply both declaration and constant-value inputs.
+	references, err := typedb.LoadForRuntime(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
-	command := exec.CommandContext(t.Context(), executable, "-test.run=^"+t.Name()+"$", "-test.count=1", "-test.v")
-	for _, entry := range os.Environ() {
-		key, _, _ := strings.Cut(entry, "=")
-		if !strings.EqualFold(key, typedb.EnvDir) && !strings.EqualFold(key, isolated) {
-			command.Env = append(command.Env, entry)
-		}
+	return Linter{
+		RootDir: root, Config: config.Default(), referenceMetadata: &references,
+		ConstantValues: ProjectConstantValues(nil, references.DB),
 	}
-	command.Env = append(command.Env, typedb.EnvDir+"="+t.TempDir(), isolated+"="+t.Name())
-	output, err := command.CombinedOutput()
-	if err != nil {
-		t.Fatalf("isolated builtin fixture failed: %v\n%s", err, output)
-	}
-	if !strings.Contains(string(output), "--- PASS: "+t.Name()) {
-		t.Fatalf("child did not execute fixture:\n%s", output)
-	}
-	return true
 }
 
 func TestBuiltinConstantAssignmentFixturesIgnoreAmbientCollision(t *testing.T) {

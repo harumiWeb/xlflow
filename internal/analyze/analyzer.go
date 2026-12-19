@@ -20,6 +20,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/gui"
 	"github.com/harumiWeb/xlflow/internal/lint"
+	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	staticpreflight "github.com/harumiWeb/xlflow/internal/staticanalysis/preflight"
 	staticrules "github.com/harumiWeb/xlflow/internal/staticanalysis/rules"
 	"github.com/harumiWeb/xlflow/internal/suppression"
@@ -132,6 +133,8 @@ type Analyzer struct {
 	arrayStrategy              arrayCFGStrategy
 	PathFilter                 func(string) bool
 	typeDB                     *vbadb.DB
+	valueSymbols               *typedb.SymbolResolver
+	valueResolver              procedureir.Resolver
 	typeDBResolutionIncomplete bool
 	visibleConstants           map[string]bool
 	visibleConstantValues      map[string]constexpr.Value
@@ -171,6 +174,7 @@ type Analyzer struct {
 type TypeDatabase struct {
 	DB       *vbadb.DB
 	Complete bool
+	Symbols  *typedb.SymbolResolver
 }
 
 // procedureParallelThreshold is deliberately high enough that the ordinary
@@ -1013,7 +1017,7 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 	needsByRefAnalysis := true
 	needsTypedExcelAnalysis := a.Config.Analyze.DetectRangeFindNothingCheck || a.Config.Analyze.DetectStatefulExcelCallArguments || a.Config.Analyze.DetectExcelAPIFailureContracts || a.Config.Analyze.DetectImplicitApproximateLookups || a.Config.Analyze.DetectUnavailableWorksheetFunctionMembers || a.Config.Analyze.DetectApplicationWorksheetFunction || a.Config.Analyze.DetectImplicitDefaultMemberAccess || a.Config.Analyze.DetectUnboundDefaultMemberAccess || a.Config.Analyze.DetectBangNotation || a.Config.Analyze.DetectUnsafeSelectOperations || needsByRefAnalysis || a.Config.Analyze.DetectExcelCellAccessInLoops || a.Config.Analyze.DetectLoopInvariantExcelObjectResolution || a.Config.Analyze.DetectExpensiveFullRangeOperations || a.Config.Analyze.DetectValue2PerformanceOpportunities
 	needsDataFlowInputs := dataFlowInputsEnabled(a.Config.Analyze)
-	needsTypeDB := needsTypedExcelAnalysis || a.Config.Analyze.DetectPublicAPITypeSafety || needsDataFlowInputs
+	needsTypeDB := needsTypedExcelAnalysis || a.Config.Analyze.DetectPublicAPITypeSafety || needsDataFlowInputs || len(a.Config.Semantic.References) > 0 || a.Config.Semantic.ReferencesComplete
 	parsedFiles := make([]parsedFile, 0, len(project.Files))
 	var finishStage func(int, error)
 	for _, sourceFile := range project.Files {
@@ -1138,6 +1142,7 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 				break
 			}
 			analysis.typeDB = a.TypeDB.DB
+			analysis.valueSymbols = a.TypeDB.Symbols
 			analysis.typeDBResolutionIncomplete = !a.TypeDB.Complete
 		case a.sourceProject:
 			// In-memory projects must not consult XLFLOW_TYPE_DB_DIR or the
@@ -1147,9 +1152,10 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 			analysis.typeDBResolutionIncomplete = true
 		default:
 			var loaded typedb.LoadResult
-			loaded, loadErr = typedb.LoadForRuntime("")
+			loaded, loadErr = semanticrefs.Load("", a.Config.Semantic)
 			if loadErr == nil {
 				analysis.typeDB = loaded.DB
+				analysis.valueSymbols = loaded.Symbols
 				analysis.typeDBResolutionIncomplete = !loaded.Complete
 				for _, warning := range loaded.Warnings {
 					warnings = append(warnings, map[string]any{
@@ -1162,6 +1168,26 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 		finishStage(1, loadErr)
 		if loadErr != nil {
 			return Result{}, loadErr
+		}
+	}
+	if analysis.valueSymbols == nil {
+		hasExplicit := false
+		for _, file := range parsedFiles {
+			hasExplicit = hasExplicit || file.IR.OptionExplicit
+		}
+		warned := false
+		for _, warning := range warnings {
+			message, _ := warning["message"].(string)
+			warned = warned || strings.Contains(message, "expression-reference VB029")
+		}
+		if hasExplicit && !warned {
+			warnings = append(warnings, map[string]any{"code": "analysis_capability_unavailable", "capability": "external_value_references", "rules": []string{"VB029"}, "message": "external value-reference metadata is unavailable; expression-reference VB029 coverage is incomplete"})
+		}
+	}
+	for _, file := range parsedFiles {
+		if file.IR.OptionExplicit && !strings.EqualFold(file.IR.ModuleKind, "standard") {
+			warnings = append(warnings, map[string]any{"code": "analysis_capability_unavailable", "capability": "implicit_value_references", "rules": []string{"VB029"}, "message": "expression-reference VB029 coverage is incomplete for implicit class, document and UserForm members"})
+			break
 		}
 	}
 
@@ -1178,6 +1204,16 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 	finishStage = analysisstats.Measure(ctx, "project_resolution")
 	finishCapability := beginProjectCapabilityBuild(ctx, projectCapabilityResolution)
 	resolutionResolver := buildProjectResolution(parsedFiles, resolutionComplete, analysis.typeDB)
+	projectComplete := analysis.PathFilter == nil
+	for _, file := range parsedFiles {
+		if file.IR.Parse.HasError || file.IR.Parse.HasMissing {
+			projectComplete = false
+			break
+		}
+	}
+	if canonical, ok := resolutionResolver.(procedureir.SymbolResolver); ok {
+		analysis.valueResolver = semanticrefs.Resolver(canonical.WithCompleteness(projectComplete), analysis.valueSymbols)
+	}
 	finishCapability(nil)
 	finishStage(1, nil)
 
@@ -1695,6 +1731,7 @@ func (a Analyzer) compileEquivalentFindingsContext(ctx context.Context, file par
 		WorkspaceUserDefinedTypesComplete: a.byRefUserDefinedTypes != nil,
 		VisibleConstants:                  a.visibleConstants,
 		ConstantValues:                    a.visibleConstantValues,
+		ValueResolver:                     a.valueResolver,
 	}
 	var diagnostics []intel.Diagnostic
 	if byRefDiagnostics.computed {
@@ -1729,6 +1766,16 @@ func (a Analyzer) compileEquivalentFindingsContext(ctx context.Context, file par
 		finding.EndLine = diagnostic.Range.End.Line + 1
 		finding.EndColumn = diagnostic.Range.End.Character + 1
 		if hasRuleSurface(metadata, staticrules.SurfaceAnalyze) {
+			if diagnostic.Code == "VB029" {
+				// CLI VB029 uses one-based UTF-8 byte columns. The shared
+				// compile-equivalent projection supplied UTF-16 positions.
+				if line >= 1 && line <= len(file.Lines) {
+					finding.Column = intel.ByteColumnForUTF16Character(file.Lines[line-1], diagnostic.Range.Start.Character)
+				}
+				if finding.EndLine >= 1 && finding.EndLine <= len(file.Lines) {
+					finding.EndColumn = intel.ByteColumnForUTF16Character(file.Lines[finding.EndLine-1], diagnostic.Range.End.Character)
+				}
+			}
 			out = append(out, finding)
 		}
 		if metadata.Family == staticrules.FamilyLint && metadata.CompileEquivalent && metadata.PreflightBlocking {
@@ -2563,12 +2610,14 @@ func sourceRealtimeFindingsParsedIRCFGWithResolutionContext(ctx context.Context,
 		return nil, nil
 	}
 	var db *vbadb.DB
+	var valueSymbols *typedb.SymbolResolver
 	typeDBResolutionIncomplete := false
 	if typeDB != nil {
 		if typeDB.DB == nil {
 			return nil, fmt.Errorf("analyze: supplied TypeDB is nil")
 		}
 		db = typeDB.DB
+		valueSymbols = typeDB.Symbols
 		typeDBResolutionIncomplete = !typeDB.Complete
 	}
 	if (cfg.Analyze.DetectRangeFindNothingCheck || cfg.Analyze.DetectStatefulExcelCallArguments || cfg.Analyze.DetectExcelAPIFailureContracts || cfg.Analyze.DetectImplicitApproximateLookups || cfg.Analyze.DetectUnavailableWorksheetFunctionMembers || cfg.Analyze.DetectApplicationWorksheetFunction || cfg.Analyze.DetectImplicitDefaultMemberAccess || cfg.Analyze.DetectUnboundDefaultMemberAccess || cfg.Analyze.DetectBangNotation || cfg.Analyze.DetectUnsafeSelectOperations || cfg.Analyze.DetectExcelCellAccessInLoops || cfg.Analyze.DetectLoopInvariantExcelObjectResolution || cfg.Analyze.DetectExpensiveFullRangeOperations || cfg.Analyze.DetectValue2PerformanceOpportunities || cfg.Analyze.DetectUntrustedDataFlow || cfg.Analyze.DetectUnsafeCommandConstruction || cfg.Analyze.DetectUnsafeSQLConstruction || cfg.Analyze.DetectUnsafeFilePath) && db == nil {
@@ -2676,6 +2725,7 @@ func sourceRealtimeFindingsParsedIRCFGWithResolutionContext(ctx context.Context,
 		analyzer := Analyzer{
 			RootDir: rootDir, Config: cfg, typeDB: db,
 			typeDBResolutionIncomplete: typeDBResolutionIncomplete,
+			valueSymbols:               valueSymbols,
 			visibleConstantValues:      projectConstants, excelRootBindings: excelRootBindings,
 			workspaceDocuments: workspaceDocuments, workspaceSymbolsSnapshot: workspaceSymbolsSnapshot,
 		}

@@ -63,18 +63,15 @@ func TestNewPlainScaffold(t *testing.T) {
 				t.Fatalf("unexpected persisted policy: %s", body)
 			}
 			linted, err := (lint.Linter{RootDir: dir, Config: cfg}).RunResult()
-			if err != nil || len(linted.Issues) != 0 || len(linted.Warnings) != 0 {
+			if err != nil || len(linted.Issues) != 0 {
 				t.Fatalf("lint: %+v %v", linted, err)
 			}
+			assertOnlyReferenceCoverageWarnings(t, linted.Warnings)
 			analyzed, err := (analyze.Analyzer{RootDir: dir, Config: cfg}).RunResult()
 			if err != nil || len(analyzed.Findings) != 0 {
 				t.Fatalf("analysis: %+v %v", analyzed, err)
 			}
-			for _, warning := range analyzed.Warnings {
-				if warning["code"] != "type_db_load_warning" {
-					t.Fatalf("unexpected analysis warning: %+v", warning)
-				}
-			}
+			assertOnlyReferenceCoverageWarnings(t, analyzed.Warnings)
 			installed, err := InstallHelperModules(dir, cfg.Src)
 			if err != nil || len(installed.Created) != 4 {
 				t.Fatalf("explicit install: %+v %v", installed, err)

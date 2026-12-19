@@ -34,5 +34,11 @@ func BuildProjectResolver(documents []DocumentIR, externalSymbols []ResolverSymb
 		}
 	}
 	resolverSymbols = append(resolverSymbols, externalSymbols...)
-	return NewResolverWithCompleteness(resolverSymbols, complete)
+	resolver := NewResolverWithCompleteness(resolverSymbols, complete)
+	for _, document := range documents {
+		if HasDefaultInstance(document) {
+			resolver.defaultInstances[strings.ToLower(cleanIdentifier(document.ModuleName))] = true
+		}
+	}
+	return resolver
 }

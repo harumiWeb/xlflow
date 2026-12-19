@@ -1178,7 +1178,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `read_write`
 - `reader_count`
 - `reason_not_runnable`
-- `receiver_diagnostics`
 - `recorded_at`
 - `recover_workbook`
 - `recovered_argument`
