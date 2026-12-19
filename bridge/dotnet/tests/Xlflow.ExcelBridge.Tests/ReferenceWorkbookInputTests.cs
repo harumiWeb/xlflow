@@ -8,6 +8,53 @@ namespace Xlflow.ExcelBridge.Tests;
 
 public sealed class ReferenceWorkbookInputTests
 {
+    [Fact]
+    public void OrdinaryZipCommentRetainsTheBoundedDirectory()
+    {
+        var original = Package("");
+        var comment = Encoding.UTF8.GetBytes("ordinary ZIP comment");
+        var bytes = new byte[original.Length + comment.Length];
+        original.CopyTo(bytes, 0); comment.CopyTo(bytes, original.Length);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(original.Length - 2), (ushort)comment.Length);
+        using var stream = new MemoryStream(bytes);
+        ReferenceWorkbookInput.Validate(stream);
+    }
+    [Fact]
+    public void NonAlignedEndRecordIsRejectedBeforeArchiveSelectsAnotherDirectory()
+    {
+        var original = Package("");
+        var bytes = new byte[original.Length + 23];
+        original.CopyTo(bytes, 0);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan((int)original.Length - 2), 23);
+        var fake = bytes.AsSpan((int)original.Length, 22);
+        BinaryPrimitives.WriteUInt32LittleEndian(fake, 0x06054b50);
+        BinaryPrimitives.WriteUInt32LittleEndian(fake[16..], (uint)original.Length);
+        using (var direct = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read))
+        { Assert.Empty(direct.Entries); } // .NET selects the non-EOF-aligned record
+        using var inspected = new MemoryStream(bytes);
+        var failure = Assert.Throws<InvalidDataException>(() => ReferenceWorkbookInput.Validate(inspected));
+        Assert.Contains("Ambiguous ZIP end records", failure.Message);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CancellationDuringInspectedCopyDisposalPreservesPrimaryFailure(bool primaryFailure)
+    {
+        var source = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid() + ".xlsx");
+        using var cancel = new CancellationTokenSource();
+        try
+        {
+            File.WriteAllBytes(source, Package(""));
+            var input = ReferenceWorkbookInput.Prepare(source);
+            var failure = Assert.Throws<ReferenceCaptureException>(() => ReferenceCaptureSupervisor.CapturePrepared(input,
+                _ => primaryFailure ? throw new ReferenceCaptureException("type_db_capture_timeout", "original timeout", true) : new ReferenceCaptureResult([], 0, false), cancel.Cancel, cancel.Token));
+            Assert.Equal(primaryFailure ? "type_db_capture_timeout" : "type_db_capture_canceled", failure.Code);
+            Assert.True(failure.CleanupConfirmed);
+            Assert.False(Directory.Exists(System.IO.Path.GetDirectoryName(input.Path)));
+        }
+        finally { File.Delete(source); }
+    }
     [Theory]
     [InlineData(".xls")]
     [InlineData(".xlsb")]

@@ -137,8 +137,9 @@ internal sealed class ReferenceWorkbookInput : IDisposable
         for (var i = tail.Length - 22; i >= 0; i--)
         {
             var candidate = tail.AsSpan(i);
-            if (BinaryPrimitives.ReadUInt32LittleEndian(candidate) == 0x06054b50 &&
-                i + 22 + BinaryPrimitives.ReadUInt16LittleEndian(candidate[20..]) == tail.Length && ++endRecords > 1)
+            // .NET also considers non-EOF-aligned signatures. Reject ambiguity
+            // before Entries can select a directory different from preflight.
+            if (BinaryPrimitives.ReadUInt32LittleEndian(candidate) == 0x06054b50 && ++endRecords > 1)
             { throw new InvalidDataException("Ambiguous ZIP end records"); }
         }
         for (var i = tail.Length - 22; i >= 0; i--)

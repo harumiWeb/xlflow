@@ -102,7 +102,7 @@ func cleanIdentity(dir string) ([]byte, error) {
 }
 
 func ownedPublicationFile(name string) bool {
-	if name == "reference-inventory.json" || strings.HasSuffix(name, ".generated.json") {
+	if name == "reference-inventory.json" || strings.HasSuffix(strings.ToLower(name), ".generated.json") {
 		return true
 	}
 	if strings.HasPrefix(name, "reference-inventory.") && strings.HasSuffix(name, ".json") {

@@ -215,6 +215,7 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 			}
 		}
 		local := false
+		var preferredConstants *vbadb.DB
 		if compatible {
 			for _, entry := range manifest.Libraries {
 				if !sameReference(ref, Reference{Name: entry.Name, LibID: entry.LibID, Major: entry.Major, Minor: entry.Minor, LCID: entry.LCID}) {
@@ -231,8 +232,8 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 					break
 				}
 				digest := sha256.Sum256(body)
-				if c := entry.NamespaceCoverage; c != nil && strings.TrimSpace(c.SHA256) != "" && !strings.EqualFold(c.SHA256, hex.EncodeToString(digest[:])) {
-					result.Warnings = append(result.Warnings, "generated TypeLib output digest does not match its manifest: "+entry.Output)
+				if integrityErr := validateOutputDigest(manifest, entry, body); integrityErr != nil {
+					result.Warnings = append(result.Warnings, integrityErr.Error())
 					break
 				}
 				generated := vbadb.New()
@@ -241,6 +242,7 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 					break
 				}
 				generated = generated.LibraryOutput(ref.Name)
+				preferredConstants = generated
 				// Replace matching entries while retaining portable positives omitted
 				// by older exporters. A complete namespace assertion cannot be mixed
 				// with portable additions, so explicit covered outputs stand alone.
@@ -284,7 +286,7 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 				}
 			}
 		}
-		r.index(library, ref.Name, rank)
+		r.index(library, ref.Name, rank, preferredConstants)
 		// Keep first-reference precedence in the compatibility DB as well.
 		combined := vbadb.New()
 		combined.Merge(library)
@@ -320,7 +322,7 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 func sameReference(a, b Reference) bool {
 	return !a.Broken && !b.Broken && strings.EqualFold(strings.TrimSpace(a.Name), strings.TrimSpace(b.Name)) &&
 		strings.Trim(strings.ToLower(strings.TrimSpace(a.LibID)), "{}") == strings.Trim(strings.ToLower(strings.TrimSpace(b.LibID)), "{}") &&
-		strings.TrimSpace(a.LibID) != "" && a.Major >= 0 && a.Major == b.Major && a.Minor == b.Minor && a.LCID == b.LCID
+		validReferenceGUID(a.LibID) && validReferenceGUID(b.LibID) && a.Major >= 0 && a.Major == b.Major && a.Minor == b.Minor && a.LCID == b.LCID
 }
 
 func projectOutputPath(dir, output string) (string, bool) {
@@ -349,7 +351,7 @@ func isGenerationOutput(path string) bool {
 	return err == nil
 }
 
-func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
+func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int, preferred ...*vbadb.DB) {
 	for _, guard := range db.ValueNameGuards {
 		key := strings.ToLower(strings.TrimSpace(guard.Name))
 		r.valueGuards[key] = true
@@ -400,7 +402,13 @@ func (r *SymbolResolver) index(db *vbadb.DB, library string, rank int) {
 			}
 		}
 	}
-	for _, constant := range db.AllConstantsList() {
+	constants := db.AllConstantsList()
+	if len(preferred) > 0 && preferred[0] != nil {
+		// Prefer applicable generated bare/library spellings without discarding
+		// separate curated enum-qualified entries or changing candidate sorting.
+		constants = append(preferred[0].AllConstantsList(), constants...)
+	}
+	for _, constant := range constants {
 		resolution := Resolution{State: Resolved, Constant: &constant, Library: library}
 		put(r.values, constant.Name, resolution)
 		put(r.values, library+"."+constant.Name, resolution)

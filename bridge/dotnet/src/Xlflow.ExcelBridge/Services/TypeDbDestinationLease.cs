@@ -5,7 +5,9 @@ internal sealed class TypeDbDestinationLease : IDisposable
     private CommonFileLease? _common;
     private TypeLibPublicationLease? _named;
     internal List<string> Warnings { get; } = [];
-    private TypeDbDestinationLease(CommonFileLease common) { _common = common; }
+    internal string CanonicalDirectory { get; }
+    private TypeDbDestinationLease(CommonFileLease common, string path)
+    { _common = common; CanonicalDirectory = string.IsNullOrEmpty(common.CanonicalResourcePath) ? Path.GetFullPath(path) : common.CanonicalResourcePath; }
 
     internal static CommonFileLease Common(string path, CancellationToken cancellationToken)
     {
@@ -24,15 +26,24 @@ internal sealed class TypeDbDestinationLease : IDisposable
         path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
         for (var part = path; !string.IsNullOrEmpty(part); part = Path.GetDirectoryName(part))
         { if (new DirectoryInfo(part).LinkTarget is not null) { throw new IOException("Unsupported TypeDB symlink alias"); } }
-        return CommonFileLease.AcquireAt(Path.Combine(Path.GetDirectoryName(path)!, ".xlflow-typedb-coordination-v1"),
+        var lease = CommonFileLease.AcquireAt(Path.Combine(Path.GetDirectoryName(path)!, ".xlflow-typedb-coordination-v1"),
             CommonFileLease.ResourceKey("type_db_directory", path.TrimStart('/')), false);
+        lease.CanonicalResourcePath = path;
+        return lease;
     }
 
-    internal static TypeDbDestinationLease Acquire(string path, CancellationToken cancellationToken)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The destination lease owns both resources and rolls back acquisition failures, including cleanup recovery details.")]
+    internal static TypeDbDestinationLease Acquire(string path, CancellationToken cancellationToken,
+        Func<CommonFileLease>? acquireCommon = null, Func<TypeLibPublicationLease>? acquireNamed = null)
     {
-        var lease = new TypeDbDestinationLease(Common(path, cancellationToken));
-        try { lease._named = TypeLibPublicationLease.Acquire(path, cancellationToken); return lease; }
-        catch { lease.Dispose(); throw; }
+        var lease = new TypeDbDestinationLease(acquireCommon?.Invoke() ?? Common(path, cancellationToken), path);
+        try { lease._named = acquireNamed?.Invoke() ?? TypeLibPublicationLease.Acquire(lease.CanonicalDirectory, cancellationToken); return lease; }
+        catch (Exception primary)
+        {
+            lease.Dispose();
+            if (lease.Warnings.Count != 0) { throw new IOException(primary.Message + "; " + string.Join("; ", lease.Warnings), primary); }
+            throw;
+        }
     }
 
     public void Dispose()
@@ -42,7 +53,7 @@ internal sealed class TypeDbDestinationLease : IDisposable
         finally { _named = null; }
         try { _common?.Dispose(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
-        { Warnings.Add("publication common marker retained for offline recovery: " + ex.Message); }
+        { Warnings.Add("publication common marker retained for offline recovery: " + _common?.Marker + ": " + ex.Message); }
         finally { _common = null; }
     }
 }

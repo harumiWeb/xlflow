@@ -6,6 +6,16 @@ Excel, COM, network, registration, paid service or account dependency.
 
 ## Loading and compatibility
 
+Applicable generated constants win bare and library-qualified spellings over
+curated constants within the same reference, including when enum groups differ.
+Enum-qualified entries remain distinct, and an earlier project reference still
+wins over every later reference. Candidate inventory sorting is unchanged.
+
+Unreadable module-variable/constant type entries are contained individually.
+Readable declarations remain exported, while the recorded audit failure disables
+the library's values-coverage proof. Restricted parents/names remain guards and
+never become positive declarations as a consequence of this recovery.
+
 `typedb.LoadForProject(dir, ReferenceInventory)` returns a library-scoped `DB`
 and an immutable `Symbols` index. Reference order is project reference priority;
 the first applicable reference providing a name wins across types and values
@@ -21,7 +31,7 @@ document-module members, `Me`, or arbitrary late-bound member expressions.
 Each `Reference` supplies `Name`, `LibID`, `Major`, `Minor`, optional `LCID`
 (default 0) and optional `Broken`.
 Matching is case-insensitive, accepts GUIDs with or without braces, and requires
-the exact library identity/version/LCID. Broken references and unknown versions are
+valid GUIDs on both sides and the exact library identity/version/LCID. Broken references and unknown versions are
 unavailable, even when their names match familiar libraries. An explicit project
 reference with major zero can match an exact major-zero manifest; missing
 versions must remain incomplete at the input
@@ -389,6 +399,22 @@ targets. The normal result channel is bounded, and a result alone is insufficien
 the child must exit successfully and the actual parent-owned Excel must exit.
 
 The post-validation supervised operation has a fixed 60-second deadline.
+Worker and owned-owner standard streams are explicitly isolated from the CLI;
+output/error drains use bounded buffers and are canceled/disposed during owned
+cleanup. Console cancellation remains active through inspected-copy disposal,
+and is checked before accepting success without replacing an earlier failure.
+Process fixtures use an independent watchdog for protocol controls. Their logical
+hang clock advances only after an atomic fixture phase signal, so startup delay
+cannot satisfy a hang assertion or turn a nonce error into an expected timeout.
+
+ZIP preflight rejects multiple end-record signatures in the scan window, including
+non-EOF-aligned records that .NET 8 can select instead of the bounded directory.
+Ordinary comments without an alternate signature remain supported. Opaque allowed
+image parts are not XML-inspected: the effect in Excel of a worksheet relationship
+targeting such a part remains unverified. Synthetic declaration-policy controls
+are not evidence of Excel's interpretation, and no dangerous workbook is opened
+to establish it. NativeOM-before-first-workbook availability on other Office builds
+and Click-to-Run/resource-suffix behavior also remain explicit runtime limits.
 The deadline and linked cancellation are checked again after owned Excel exit,
 before a result is accepted. Parent-accessed pipe streams are explicitly closed;
 failure cleanup cancels pending I/O and aborts the pipe before disposing a writer

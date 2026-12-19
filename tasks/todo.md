@@ -1543,6 +1543,13 @@ CI or publication is claimed.
 - [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
 - [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
 
+## Approved full producer review remediation (new attempt 1 of 2)
+
+- [x] Validate every review6413141257 architecture/inline/outside/additional/security hypothesis against contract, source and pure fixture evidence; keep unverified runtime risks separate.
+- [x] Add controlled fail-before cases and minimally correct confirmed identity/digest/priority/clean/publication and process/cleanup boundaries without weakening fail-closed coordination.
+- [x] Verify Windows/Linux affected Go and C# regressions, retained private v6 and capture-source binding differences; update precise compatibility and operational prerequisites.
+- [ ] Complete normal hooks/push, English body/reply readback and the full findings matrix; hand off the exact SHA for consumer integration and independent/external acceptance.
+
 ## Approved producer major-zero correction (attempt 2 of 2)
 
 - [x] Independently reproduce matching major-zero project positives being lost while version/locale/broken/unknown boundaries remain conservative.
@@ -1652,3 +1659,5 @@ CI or publication is claimed.
 - [x] Integrate producer 43ecf11a into consumer 959ae807. Preserve explicit declaration/value isolation, add ambient nonmutation assertions, and adopt the prechecked current CLI fixture without duplicate child isolation. Windows/Linux focused race and representative exact CLI/analyze/stdio LSP each nine surfaces passed; retained v6 seven hashes, 54 states and CacheKey match. Producer initial private registry-bootstrap controls and Windows full-race timeout remain explicit limitations; broader prior acceptance/CI is not relabeled. Latest-head CI/external/independent review remain pending, with no new capture/performance measurement or GitHub merge/tag/release.
 
 - [x] Reaccept consumer review 6412934686: reproduce explicit-major-zero matching and scoped pre-launch mismatch with exact ac4f product overlays. Integrate producer 25103d6a without editing shared TypeDB source, preserve strict captured-snapshot validation, and pass truthful scope/completeness into the existing LSP health check while retaining nil-DB/parser/unscoped-builtin guards. Windows/Linux seven-package focused race and three real check plus nine CLI/analyze/stdio surfaces per OS passed; retained v6 probe/hash identity unchanged. Latest-head CI/external/independent correction review remain pending; old Windows full-race timeout and three producer bootstrap controls remain qualified.
+
+- [x] Integrate producer 577f7732 into consumer 1c47594b while preserving scoped Check and major-zero/capture-policy boundaries. Independently match 125 recorded capture source/build blobs, apphost/input hashes, new seven files and preserved old v6/v5 data. Windows/Linux focused race and bounded 36 captured-profile plus nine scope surfaces, three checks and 18 generation controls per OS passed. New/old 54 states, five payloads and inventory digest agree; generation CacheKeys differ while each generation is equal across OS. Producer .NET/capture observations are quoted separately and four unverified risks remain unverified; latest-head CI/external/independent integration review are pending, with no consumer capture/performance rerun or GitHub merge/tag/release.

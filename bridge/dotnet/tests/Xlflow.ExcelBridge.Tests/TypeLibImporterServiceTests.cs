@@ -11,6 +11,8 @@ public sealed class TypeLibImporterServiceTests
     [InlineData("TYPE-DB-IMPORT-V2", 5, false)]
     [InlineData("type-db-import-v2", 5, false)]
     [InlineData("type-db-import-v2", 6, true)]
+    [InlineData("type-db-import", 4, false)]
+    [InlineData("TYPE-DB-IMPORT", 4, false)]
     public void LegacyRevisionGateUsesCaseInsensitiveCommandIdentity(string command, int revision, bool accepted)
     {
         var directory = Path.Combine(Path.GetTempPath(), "xlflow-revision-case-" + Guid.NewGuid().ToString("N"));
@@ -20,7 +22,7 @@ public sealed class TypeLibImporterServiceTests
                 new TypeDbImportArguments(directory, "fixture", revision, "unknown-library"), CancellationToken.None);
             Assert.NotNull(response.Error);
             if (accepted) { Assert.DoesNotContain("requires catalog revision", response.Error.Message, StringComparison.Ordinal); Assert.Contains("unknown-library", response.Error.Message, StringComparison.Ordinal); }
-            else { Assert.Contains("requires catalog revision 6", response.Error.Message, StringComparison.Ordinal); }
+            else { Assert.Contains("requires catalog revision 6", response.Error.Message, StringComparison.Ordinal); Assert.False(Directory.Exists(directory)); }
         }
         finally { if (Directory.Exists(directory)) { Directory.Delete(directory, true); } }
     }

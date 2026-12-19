@@ -8,14 +8,14 @@ import (
 
 func TestAttempt2DeclarationsOutrankNamespaces(t *testing.T) {
 	dir := t.TempDir()
-	refs := []Reference{{Name: "First", LibID: "{first}", Major: 1}, {Name: "Second", LibID: "{second}", Major: 1}}
+	refs := []Reference{{Name: "First", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}, {Name: "Second", LibID: "{22222222-2222-2222-2222-222222222222}", Major: 1}}
 	if err := os.WriteFile(filepath.Join(dir, "first.json"), []byte(`{"types":[{"name":"First.Widget","library":"First"}]}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "second.json"), []byte(`{"constants":[{"name":"First","library":"Second","value":"1"}]}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := WriteManifest(dir, Manifest{Libraries: []ManifestLibrary{{Name: "First", LibID: "{first}", Major: 1, Output: "first.json"}, {Name: "Second", LibID: "{second}", Major: 1, Output: "second.json"}}}); err != nil {
+	if err := WriteManifest(dir, Manifest{Libraries: []ManifestLibrary{{Name: "First", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1, Output: "first.json"}, {Name: "Second", LibID: "{22222222-2222-2222-2222-222222222222}", Major: 1, Output: "second.json"}}}); err != nil {
 		t.Fatal(err)
 	}
 	r, err := LoadForProject(dir, ReferenceInventory{References: refs, Complete: true})
@@ -34,7 +34,7 @@ func TestAttempt2BareTypesHaveQualifiedIndex(t *testing.T) {
 	for _, name := range []string{"Widget", "TestLib.Widget"} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
-			ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+			ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 			writeProjectMetadata(t, dir, ref, `{"types":[{"name":"`+name+`","library":"TestLib"}]}`, &NamespaceCoverage{Types: true, Values: true, Evidence: "fixture:all"})
 			r, err := LoadForProject(dir, ReferenceInventory{References: []Reference{ref}, Complete: true})
 			if err != nil {
@@ -59,7 +59,7 @@ func TestAttempt2BareTypesHaveQualifiedIndex(t *testing.T) {
 // A output1 -> B cleanup/output2 -> A manifest1. Both reads see manifest1.
 func TestAttempt2OldTwoWriterScheduleControl(t *testing.T) {
 	dir := t.TempDir()
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	writeProjectMetadata(t, dir, ref, `{"constants":[{"name":"VersionOne","library":"TestLib"}]}`, nil)
 	if err := os.Remove(ManifestPath(dir)); err != nil {
 		t.Fatal(err)
@@ -84,7 +84,7 @@ func TestAttempt2OldTwoWriterScheduleControl(t *testing.T) {
 
 func TestAttempt2OldManifestCannotReadNewGeneration(t *testing.T) {
 	dir := t.TempDir()
-	ref := Reference{Name: "TestLib", LibID: "{test}", Major: 1}
+	ref := Reference{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1}
 	writeProjectMetadata(t, dir, ref, `{"constants":[{"name":"VersionOne","library":"TestLib"}]}`, nil)
 	manifest, err := ReadManifest(dir)
 	if err != nil {

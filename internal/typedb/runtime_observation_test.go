@@ -37,7 +37,7 @@ func TestRuntimeMissingObservationRemainsIncompleteAfterPublication(t *testing.T
 				if !errors.Is(err, os.ErrNotExist) {
 					t.Fatalf("missing control: %v", err)
 				}
-				if writeErr := WriteManifest(path, Manifest{Libraries: []ManifestLibrary{{Name: "TestLib", LibID: "{test}", Major: 1, Output: output}}}); writeErr != nil {
+				if writeErr := WriteManifest(path, Manifest{Libraries: []ManifestLibrary{{Name: "TestLib", LibID: "{11111111-1111-1111-1111-111111111111}", Major: 1, Output: output}}}); writeErr != nil {
 					t.Fatal(writeErr)
 				}
 				return missing, err
