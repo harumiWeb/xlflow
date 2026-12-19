@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve default-member runtime-error classification for a healthy selected generated receiver under incomplete scoped references, and document the legacy no-digest metadata exception without changing loading compatibility.
+
 - Keep WorksheetFunction member and Application dispatch inspections active for healthy selected Excel metadata when unrelated project references or namespaces are incomplete, while retaining conservative external-name absence checks.
 
 - Exclude captured major-zero reference identities with warnings and incomplete coverage, including legacy JSON capture shapes, while preserving explicitly authored major-zero project references.

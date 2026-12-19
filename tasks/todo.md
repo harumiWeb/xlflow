@@ -1,5 +1,11 @@
 # Captured inventory adapter correction
 
+## Scoped default-member evidence and legacy digest documentation (e6260 attempt 1 of 2)
+
+- [x] Save review 6421167375 and full outside/thread evidence; independently reproduce exact merge-base 6f63 versus 092b with the same actual metadata, preserving VBA252/VBA261 while isolating the missing VBA249 branch.
+- [x] Keep aggregate VB029 completeness unchanged; use selected generated receiver evidence only for default-member absence, preserve scoped ambiguity/unknown and legacy gates, and document that legacy digest-less outputs remain accepted.
+- [x] Windows/Linux eight-package focused race (366 test/subtest passes per OS), nine real lint/analyze/stdio surfaces and three checks passed. Restore only the initialized generated receiver's VBA249 branch; preserve VBA252/VBA261, scoped external incompleteness, known default positives, ambiguous/unknown and legacy controls. Actual four hashes/54-query probe and prior originals/binaries remain unchanged. Normal hooks/push and English body/reply readback accompany the correction; newest-head CI and external/independent review remain separate gates.
+
 ## Scoped Excel inspection dependency isolation (e6221 consumer attempt 2 of 2)
 
 - [x] Save review 6420856368 and all outside/thread evidence; reproduce the actual two-reference profile against exact merge-base 6f63 and the preserved 8f consumer binary. Both existing Excel inspections ran at the merge base and were lost at 8f; preserve distinct VB029 behavior.

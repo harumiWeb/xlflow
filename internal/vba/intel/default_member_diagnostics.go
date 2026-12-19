@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vbadb"
 )
 
@@ -324,9 +325,9 @@ func (a Analyzer) resolveDefaultMemberValueChain(typeName string, initialArgumen
 			}
 			return member, depth, current, defaultMemberKnown
 		}
-		candidate, ok := uniqueDefaultMember(typ)
+		candidate, ok, ambiguous := uniqueDefaultMember(typ)
 		if !ok {
-			if strings.EqualFold(typ.Source, "typelib") && strings.EqualFold(typ.Confidence, "generated") && !a.TypeDBResolutionIncomplete {
+			if a.defaultMemberTypeHasAbsenceEvidence(typ, ambiguous) {
 				return member, depth, current, defaultMemberInvalid
 			}
 			return member, depth, current, defaultMemberUnknown
@@ -365,7 +366,25 @@ func defaultMemberAcceptsArguments(member vbadb.MemberInfo, argumentCount int) b
 	return argumentCount >= minimum && (maximum < 0 || argumentCount <= maximum)
 }
 
-func uniqueDefaultMember(typ vbadb.TypeInfo) (vbadb.MemberInfo, bool) {
+// Scoped namespace incompleteness does not invalidate an already selected
+// generated receiver's member metadata. Preserve legacy artifact-health gating
+// and never relax scoped ambiguity into a proof that no default exists.
+func (a Analyzer) defaultMemberTypeHasAbsenceEvidence(typ vbadb.TypeInfo, ambiguous bool) bool {
+	if !strings.EqualFold(typ.Source, "typelib") || !strings.EqualFold(typ.Confidence, "generated") {
+		return false
+	}
+	if !a.TypeDBResolutionIncomplete {
+		return true
+	}
+	if ambiguous || a.ValueSymbols == nil {
+		return false
+	}
+	selected := a.ValueSymbols.Resolve(typ.Name, typedb.SymbolType)
+	return selected.State == typedb.Resolved && selected.Type != nil && strings.EqualFold(selected.Type.Name, typ.Name) &&
+		strings.EqualFold(selected.Type.Source, "typelib") && strings.EqualFold(selected.Type.Confidence, "generated")
+}
+
+func uniqueDefaultMember(typ vbadb.TypeInfo) (vbadb.MemberInfo, bool, bool) {
 	var candidates []vbadb.MemberInfo
 	for _, candidate := range append(append([]vbadb.MemberInfo{}, typ.Properties...), typ.Methods...) {
 		if candidate.Default || typ.DefaultMember != "" && strings.EqualFold(candidate.Name, typ.DefaultMember) {
@@ -373,12 +392,12 @@ func uniqueDefaultMember(typ vbadb.TypeInfo) (vbadb.MemberInfo, bool) {
 		}
 	}
 	if len(candidates) == 0 && typ.DefaultMember != "" {
-		return vbadb.MemberInfo{Name: typ.DefaultMember, ReturnType: typ.DefaultMemberType, Default: true}, true
+		return vbadb.MemberInfo{Name: typ.DefaultMember, ReturnType: typ.DefaultMemberType, Default: true}, true, false
 	}
 	if len(candidates) != 1 {
-		return vbadb.MemberInfo{}, false
+		return vbadb.MemberInfo{}, false, len(candidates) > 1
 	}
-	return candidates[0], true
+	return candidates[0], true, false
 }
 
 func valueDefaultMemberType(typeName string) bool {

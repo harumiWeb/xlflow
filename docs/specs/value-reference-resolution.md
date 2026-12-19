@@ -83,7 +83,7 @@ With explicit references, only applicable libraries are loaded.
 
 Aggregate reference/namespace completeness controls external value absence, not
 the health of every loaded type. The existing WorksheetFunction member and
-Application dispatch inspections may use a selected, digest-validated
+Application dispatch inspections may use a selected
 `Excel.WorksheetFunction` type whose source/confidence are `typelib/generated`,
 even when another reference is unavailable or namespace coverage is partial.
 Only those inspections use this dependency-specific decision. Missing,
@@ -91,6 +91,19 @@ rejected, curated or incomplete Excel member metadata still fails open; legacy
 callers without the scoped resolver retain their artifact-health gate. Batch
 analysis and LSP share the same immutable resolver and member metadata, without
 changing aggregate completeness or the VB029 negative-proof contract.
+
+Generation publications require valid matching output digests, and a supplied
+legacy digest is also validated. Legacy outputs without a digest remain
+accepted; the inspection gate checks the selected type's source/confidence,
+not digest presence. This does not add a digest requirement to legacy loading.
+
+The opt-in default-member inspection likewise evaluates a resolved generated
+receiver's own metadata when scoped namespace coverage is incomplete. A
+selected type without a default may retain the existing initialized-receiver
+VBA249 classification. Unknown receivers, curated/incomplete metadata and
+ambiguous scoped default candidates remain inconclusive; known default-member
+positives and legacy artifact-health gating are preserved. Aggregate coverage
+and the external-value negative-proof contract remain unchanged.
 
 LSP pre-launch checks use the same reference scope as server startup. A loaded
 project-scoped database need not contain an unreferenced `Excel.Application`;
