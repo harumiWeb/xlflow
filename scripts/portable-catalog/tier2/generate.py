@@ -3,7 +3,6 @@
 
 import argparse
 import importlib.util
-import json
 from pathlib import Path
 import re
 import urllib.request
@@ -18,31 +17,14 @@ PROVENANCE_NAME = "portable-tier2-provenance.json"
 
 
 def load_lock(root):
-    lock = json.loads((root / "sources.lock.json").read_bytes())
-    if lock.get("schema_version") != 1 or lock.get("generator_version") != 1:
-        raise InvalidInput("unsupported source lock/generator version")
-    if lock.get("repository") != base.REPOSITORY or lock.get("revision") != base.REVISION:
-        raise InvalidInput("unreviewed upstream source")
-    if lock.get("license") != "CC-BY-4.0" or not lock.get("attribution"):
-        raise InvalidInput("missing attribution/license")
-    if {x["source_path"] for x in lock.get("licenses", [])} != base.LICENSES:
-        raise InvalidInput("missing license evidence")
-    paths = set()
+    # Use the producer's validated lock and digest from the same byte snapshot.
+    lock, lock_sha256 = base.load_lock(root)
     for item in lock["licenses"] + lock["inputs"]:
-        for field in ("aliases", "assignable_to", "namespace_coverage", "value_name_guards", "default_member", "collection"):
+        for field in ("default_member", "collection", "global_namespace"):
             if field in item:
-                raise InvalidInput("unsupported alias/default/completeness assertion")
-        for field in ("source_sha256", "sha256"):
-            if not re.fullmatch(r"[0-9a-f]{64}", item.get(field, "")):
-                raise InvalidInput("missing digest: " + field)
-        if item["path"] in paths:
-            raise InvalidInput("duplicate input path")
-        paths.add(item["path"])
-        base.confined(root, item["path"])
+                raise InvalidInput("unsupported default/collection/global assertion")
         base.confined(root, item["source_path"])
-        if item["selection"] not in ("constants-v1", "signature-v1", "license-v1"):
-            raise InvalidInput("unsupported selection")
-    return lock
+    return lock, lock_sha256
 
 
 def validate_signature(item, text):
@@ -77,7 +59,7 @@ def validate_signature(item, text):
 
 
 def generate(root):
-    lock = load_lock(root)
+    lock, lock_sha256 = load_lock(root)
     texts = base.verify_bundle(root, lock)
     types, constants, spellings = {}, {}, {}
     facts, retained = [], []
@@ -123,7 +105,7 @@ def generate(root):
                 raise InvalidInput("conflicting type kind")
             # Fold receiver names and check both member categories, as in 538eeaf3.
             prior = next(((category, m) for category in ("methods", "properties") for m in typ.get(category, []) if m["name"].casefold() == member["name"].casefold()), None)
-            if prior and (prior[0] != item["member_kind"] or prior[1] != member):
+            if prior and (prior[0] != item["member_kind"] or prior[1] != {**member, "name": prior[1]["name"]}):
                 raise InvalidInput("conflicting member signature")
             if not prior:
                 typ.setdefault(item["member_kind"], []).append(member)
@@ -135,7 +117,7 @@ def generate(root):
             if category in typ:
                 typ[category].sort(key=lambda m: m["name"].casefold())
     body = base.encode({"types": sorted(types.values(), key=lambda t: t["name"].casefold()), "constants": [constants[k] for k in sorted(constants)]})
-    provenance = {"catalog_revision": "portable-tier2-1", "generator": "scripts/portable-catalog/tier2/generate.py", "generator_sha256": base.sha(Path(__file__).read_bytes()), "shared_generator_sha256": base.sha((ROOT.parent / "generate.py").read_bytes()), "generator_version": 1, "coverage": "partial-positive-only", "source_lock_sha256": base.sha((root / "sources.lock.json").read_bytes()), "output": {"path": DATA_NAME, "sha256": base.sha(body), "types": len(types), "constants": len(constants), "members": sum(len(t.get("methods", [])) + len(t.get("properties", [])) for t in types.values())}, "facts": facts, "retained_constants": retained, "legacy_provenance": "catalog-provenance.json and portable-tier1-provenance.json unchanged", "changes": "Bounded documentation sections selected and projected to identifiers, numeric values and signatures; prose and examples omitted from generated metadata. No endorsement implied."}
+    provenance = {"catalog_revision": "portable-tier2-1", "generator": "scripts/portable-catalog/tier2/generate.py", "generator_sha256": base.sha(Path(__file__).read_bytes()), "shared_generator_sha256": base.sha((ROOT.parent / "generate.py").read_bytes()), "generator_version": 1, "coverage": "partial-positive-only", "source_lock_sha256": lock_sha256, "output": {"path": DATA_NAME, "sha256": base.sha(body), "types": len(types), "constants": len(constants), "members": sum(len(t.get("methods", [])) + len(t.get("properties", [])) for t in types.values())}, "facts": facts, "retained_constants": retained, "legacy_provenance": "catalog-provenance.json and portable-tier1-provenance.json unchanged", "changes": "Bounded documentation sections selected and projected to identifiers, numeric values and signatures; prose and examples omitted from generated metadata. No endorsement implied."}
     provenance["license_url"] = "https://creativecommons.org/licenses/by/4.0/"
     provenance["inputs"] = [
         {key: item[key] for key in ("path", "source_path", "source_sha256", "sha256", "selection", "library", "kind", "receiver", "disposition", "reason", "exclude") if key in item}
@@ -147,7 +129,7 @@ def generate(root):
 
 
 def fetch(root):
-    lock = load_lock(root)
+    lock, _ = load_lock(root)
     staged = []
     for item in lock["licenses"] + lock["inputs"]:
         url = "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/" + base.REVISION + "/" + item["source_path"]

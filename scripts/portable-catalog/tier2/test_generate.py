@@ -149,6 +149,49 @@ class Tier2Contract(unittest.TestCase):
         with self.assertRaisesRegex(g.InvalidInput, "source parts"):
             g.generate(self.root)
 
+    def test_case_only_member_duplicate_keeps_first_spelling(self):
+        expected = g.generate(self.root)[g.DATA_NAME]
+        duplicate = copy.deepcopy(self.signature())
+        duplicate["path"] = "inputs/case-only-member.txt"
+        original = self.signature()
+        (self.root / duplicate["path"]).write_bytes((self.root / original["path"]).read_bytes())
+        duplicate["receiver"] = duplicate["receiver"].lower()
+        duplicate["signature"]["name"] = "aDD"
+        self.lock["inputs"].append(duplicate)
+        self.write_lock()
+        self.assertEqual(g.generate(self.root)[g.DATA_NAME], expected)
+
+    def test_receiver_kind_conflict_and_unsupported_global_profile_rejected(self):
+        saved = copy.deepcopy(self.lock)
+        for field, value in (("type_kind", "interface"), ("global_namespace", True)):
+            with self.subTest(field=field):
+                self.lock = copy.deepcopy(saved)
+                duplicate = copy.deepcopy(self.signature())
+                duplicate["path"] = "inputs/profile-conflict.txt"
+                (self.root / duplicate["path"]).write_bytes((self.root / self.signature()["path"]).read_bytes())
+                duplicate[field] = value
+                self.lock["inputs"].append(duplicate)
+                self.write_lock()
+                with self.assertRaises(g.InvalidInput):
+                    g.generate(self.root)
+
+    def test_manifest_binds_lock_snapshot_used_by_shared_loader(self):
+        before = (self.root / "sources.lock.json").read_bytes()
+        expected = g.generate(self.root)[g.DATA_NAME]
+        verify = g.base.verify_bundle
+
+        def replace_after_parse(root, lock):
+            self.lock["limits"][0] += " Changed after parse."
+            self.write_lock()
+            return verify(root, lock)
+
+        with patch.object(g.base, "verify_bundle", side_effect=replace_after_parse):
+            outputs = g.generate(self.root)
+        provenance = json.loads(outputs[g.PROVENANCE_NAME])
+        self.assertEqual(outputs[g.DATA_NAME], expected)
+        self.assertNotEqual((self.root / "sources.lock.json").read_bytes(), before)
+        self.assertEqual(provenance["source_lock_sha256"], g.base.sha(before))
+
     def test_known_conflicts_and_non_scripting_column_not_emitted(self):
         data = json.loads(g.generate(self.root)[g.DATA_NAME])
         self.assertFalse(any(c["name"] in ("SoftEdgeTypeMixed", "msoSoftEdgeTypeMixed", "msoIgxGraphic", "msoSmartArt", "xlThin") for c in data["constants"]))

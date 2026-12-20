@@ -16,6 +16,12 @@ commit the data and provenance together. Only the explicit `fetch` subcommand
 accesses the network. It stages the entire download, verifies upstream and
 selected hashes, and uses the immutable VBA-Docs revision below.
 
+Tier 2 reuses the producer's validated lock and digest from the exact bytes
+parsed, so an intervening lock edit cannot relabel earlier source facts with a
+later lock hash. Equal member signatures that differ only in name casing keep
+the first spelling. Conflicting receiver kinds and unsupported global-namespace
+assertions are rejected; method/property category conflicts remain fail-closed.
+
 ## Source contract and attribution
 
 Microsoft Corporation and contributors' documentation at

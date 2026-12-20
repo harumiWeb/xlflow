@@ -29,6 +29,13 @@ Scripting part tables establish parameter order and optionality; precise types
 not stated by the documentation remain Variant. New Item methods alone do not
 establish default-member status.
 
+Use the shared producer loader's digest of the exact parsed lock snapshot,
+rather than reopening the lock for provenance after projection. Case-only equal
+member duplicates retain the first spelling; incompatible kinds remain errors.
+Tier 2 does not support global-namespace receiver assertions and rejects them
+instead of silently ignoring a conflicting profile. Member category validation
+and cross-category conflict rejection remain in place before publication.
+
 The source conflict `SoftEdgeTypeMixed` versus `msoSoftEdgeTypeMixed` is recorded
 and omitted, rather than silently rewriting either spelling. The `msoIgxGraphic` versus
 NetOffice `msoSmartArt` discrepancy at value 24 is also omitted without inventing
