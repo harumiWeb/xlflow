@@ -689,6 +689,83 @@ func TestCompletionReturnsTypeCandidates(t *testing.T) {
 	}
 }
 
+func startStdioTest(t *testing.T, ctx context.Context, s *Server, recorder *rpcRecorder) (*jsonrpc2.Conn, <-chan error) {
+	t.Helper()
+	serverSide, clientSide := net.Pipe()
+	deadline, _ := ctx.Deadline()
+	if err := clientSide.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- s.serveStdio(serverSide) }()
+	client := jsonrpc2.NewConn(ctx, jsonrpc2.NewBufferedStream(clientSide, jsonrpc2.VSCodeObjectCodec{}), recorder)
+	t.Cleanup(func() { _ = client.Close() })
+	return client, done
+}
+
+func waitStdioExit(t *testing.T, ctx context.Context, done <-chan error, want error) {
+	t.Helper()
+	select {
+	case err := <-done:
+		if !errors.Is(err, want) {
+			t.Fatalf("stdio exit = %v, want %v", err, want)
+		}
+	case <-ctx.Done():
+		t.Fatal("timed out waiting for stdio exit")
+	}
+}
+
+func TestStdioLifecycle(t *testing.T) {
+	for _, tc := range []struct {
+		name                       string
+		initialize, shutdown, exit bool
+		want                       error
+	}{
+		{"before initialize", false, false, true, ErrExitWithoutShutdown},
+		{"before shutdown", true, false, true, ErrExitWithoutShutdown},
+		{"unexpected EOF", true, false, false, jsonrpc2.ErrClosed},
+		{"EOF after shutdown", true, true, false, jsonrpc2.ErrClosed},
+		{"exit after shutdown", true, true, true, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), jsonrpcIntegrationTimeout)
+			defer cancel()
+			s, cleanup, err := New(Options{RootDir: t.TempDir(), Config: config.Default()})
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(cleanup)
+			client, done := startStdioTest(t, ctx, s, &rpcRecorder{})
+			if tc.initialize {
+				if err := client.Call(ctx, "initialize", protocol.InitializeParams{}, nil); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tc.shutdown {
+				var result any
+				if err := client.Call(ctx, "shutdown", nil, &result); err != nil || result != nil {
+					t.Fatalf("shutdown = %v, %v", result, err)
+				}
+				for _, method := range []string{"initialize", "exit", "textDocument/hover"} {
+					err := client.Call(ctx, method, struct{}{}, nil)
+					var rpcErr *jsonrpc2.Error
+					if !errors.As(err, &rpcErr) || rpcErr.Code != jsonrpc2.CodeInvalidRequest {
+						t.Fatalf("%s after shutdown = %v, want InvalidRequest", method, err)
+					}
+				}
+			}
+			if tc.exit {
+				if err := client.Notify(ctx, "exit", nil); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				_ = client.Close()
+			}
+			waitStdioExit(t, ctx, done, tc.want)
+		})
+	}
+}
+
 func TestJSONRPCIntegrationInitializeOpenCompletionAndExit(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), jsonrpcIntegrationTimeout)
 	defer cancel()
@@ -699,11 +776,8 @@ func TestJSONRPCIntegrationInitializeOpenCompletionAndExit(t *testing.T) {
 	}
 	defer cleanup()
 
-	serverSide, clientSide := net.Pipe()
-	serverConn := jsonrpc2.NewConn(ctx, jsonrpc2.NewBufferedStream(serverSide, jsonrpc2.VSCodeObjectCodec{}), rpcHandler{handler: &s.handler})
 	recorder := &rpcRecorder{}
-	clientConn := jsonrpc2.NewConn(ctx, jsonrpc2.NewBufferedStream(clientSide, jsonrpc2.VSCodeObjectCodec{}), recorder)
-	defer func() { _ = clientConn.Close() }()
+	clientConn, done := startStdioTest(t, ctx, s, recorder)
 
 	var initResult protocol.InitializeResult
 	if err := clientConn.Call(ctx, string(protocol.MethodInitialize), protocol.InitializeParams{}, &initResult); err != nil {
@@ -870,7 +944,7 @@ func TestJSONRPCIntegrationInitializeOpenCompletionAndExit(t *testing.T) {
 	if err := clientConn.Notify(ctx, string(protocol.MethodExit), nil); err != nil {
 		t.Fatal(err)
 	}
-	_ = serverConn.Close()
+	waitStdioExit(t, ctx, done, nil)
 	if !published {
 		t.Fatalf("expected publishDiagnostics notification, got %v", recorder.methods())
 	}
