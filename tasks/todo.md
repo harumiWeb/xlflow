@@ -1,5 +1,12 @@
 # Captured inventory adapter correction
 
+## PR 1061 Darwin structural expectation correction
+
+- [x] Read independent P2 and all currently available native CI raw; reproduce the export-policy composition failure without weakening the production refusal. Native 886c raw confirms the same three leaves/parent fail while normal/ACL focused controls pass.
+- [x] Verify structural invalid/true-empty evidence through stdout on every OS, then separately assert supported export/empty apply or exact unsupported export/apply, no review/sibling and original-file preservation. Audit all saved-reference tests and native events for analogous OS assumptions without skips.
+- [x] Windows/Linux focused suites pass 26/14 test/subtests without skips; the private identical guard control changes from four failures to four passes. This composition check is separate from native execution.
+- [ ] Retain normal hooks/commit/push and English full readback; hand off new-head native/full hashed acceptance CI and independent review separately.
+
 ## PR 1061 approved Darwin refusal boundary
 
 - [x] Implement the approved Pure Go Darwin-only refusal for saved-reference apply and review-file output, before confidential writes; retain stdout inventory/preview and explicit private/manual guidance. Preserve Windows/Linux security and state other-platform limits precisely.

@@ -86,22 +86,46 @@ func TestSavedReferencesCLIStructuralFailureIsNotEmptyEvidence(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			out, err := savedReferenceCommand(t, dir, "inspect", "references", "--path", bookPath, "--out", "review.json", "--json")
-			if !tc.valid {
-				if err == nil || !strings.Contains(out, "saved_references_invalid") || !strings.Contains(out, "PROJECTMODULES") {
-					t.Fatalf("malformed discovery produced empty success: %s %v", out, err)
-				}
-				if _, err := os.Stat(filepath.Join(dir, "review.json")); !os.IsNotExist(err) {
-					t.Fatal("failed structural discovery published review evidence")
-				}
-			} else {
-				if err != nil || !strings.Contains(out, `"references_raw": ""`) {
+			assertStructure := func(out string, err error) {
+				t.Helper()
+				if !tc.valid {
+					if err == nil || !strings.Contains(out, "saved_references_invalid") || !strings.Contains(out, "PROJECTMODULES") {
+						t.Fatalf("malformed discovery produced empty success: %s %v", out, err)
+					}
+				} else if err != nil || !strings.Contains(out, `"references_raw": ""`) {
 					t.Fatalf("valid empty rejected: %s %v", out, err)
 				}
+			}
+			// Structure is observable through stdout on every OS, independently
+			// of whether that OS can safely publish a private review file.
+			out, err := savedReferenceCommand(t, dir, "inspect", "references", "--path", bookPath, "--json")
+			assertStructure(out, err)
+			out, err = savedReferenceCommand(t, dir, "inspect", "references", "--path", bookPath, "--out", "review.json", "--json")
+			unsupported := checkReferenceFileWrites() != nil
+			if unsupported {
+				if err == nil || !strings.Contains(out, "saved_references_output_unsupported") || !strings.Contains(out, "stdout") {
+					t.Fatalf("unsupported export did not retain its exact boundary: %s %v", out, err)
+				}
+			} else {
+				assertStructure(out, err)
+			}
+			if unsupported || !tc.valid {
+				if _, err := os.Lstat(filepath.Join(dir, "review.json")); !os.IsNotExist(err) {
+					t.Fatal("rejected export published review evidence")
+				}
+			}
+			if tc.valid {
 				out, err = savedReferenceCommand(t, dir, "type", "db", "apply-references", "--inventory", "review.json", "--json")
-				if err == nil || !strings.Contains(out, "no usable exact registered references") {
+				if unsupported {
+					if err == nil || !strings.Contains(out, "saved_references_apply_unsupported") {
+						t.Fatalf("unsupported apply did not retain its exact boundary: %s %v", out, err)
+					}
+				} else if err == nil || !strings.Contains(out, "no usable exact registered references") {
 					t.Fatalf("empty inventory applied: %s %v", out, err)
 				}
+			}
+			if matches, err := filepath.Glob(filepath.Join(dir, ".xlflow-references-*.tmp")); err != nil || len(matches) != 0 {
+				t.Fatal("rejected operation created a config sibling")
 			}
 			after, err := os.ReadFile(filepath.Join(dir, config.FileName))
 			if err != nil {
