@@ -49,6 +49,8 @@ expression have separate identities and denominators.
 Use a native Linux checkout (a Windows worktree `.git` file may contain Windows
 paths). Keep the same collector files on both runtime revisions. The collector
 rejects differences between `--source-sha` and runtime/catalog/corpus files.
+Build from a clean pinned Git commit. Embedded-catalog build provenance is also
+checked, so switching `--root` to a target cannot relabel a stale executable.
 It allocates a new workspace parent and empty generated-cache directory per run,
 never reads the ambient Windows cache and never invokes Excel, COM or network.
 Output directories must not already exist. All repository shell commands use RTK.
@@ -68,7 +70,7 @@ rtk go run ./scripts/dev/catalogmetrics --root . --source-sha TARGET_SHA --gold 
 rtk python3 scripts/dev/catalogmetrics/aggregate.py /tmp/metrics-before-a --after /tmp/metrics-after --out /tmp/changed-sites.json
 ```
 
-The seal retains exact runtime SHA, collector HEAD and tree digest, Go/OS/arch,
+The seal retains exact runtime SHA, compiled Git revision, collector HEAD and tree digest, Go/OS/arch,
 parser tags, source SHAs and module sums, manifest/corpus/metadata digests, profile
 inventory including identity/version/LCID/order, project completeness, and raw
 digest. Output contains no timestamps, absolute temporary paths or timings.

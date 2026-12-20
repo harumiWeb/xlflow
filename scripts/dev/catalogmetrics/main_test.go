@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -43,6 +44,46 @@ func TestCanonicalCollectorPreservesShadowingAndMissingInventory(t *testing.T) {
 				t.Fatalf("explicit profile positive missing: %+v", r)
 			}
 		})
+	}
+}
+
+func TestRejectStaleExecutableAfterCatalogSwitch(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "internal"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	command := func(args ...string) string {
+		t.Helper()
+		out, err := git(root, args...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	command("init", "--quiet")
+	command("config", "user.name", "Catalog metrics test")
+	command("config", "user.email", "metrics@example.invalid")
+	path := filepath.Join(root, "internal", "catalog.json")
+	if err := os.WriteFile(path, []byte("baseline"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	command("add", ".")
+	command("commit", "--quiet", "-m", "baseline")
+	baseline := command("rev-parse", "HEAD")
+	if err := verifyCompiledRevision(root, baseline, baseline, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("target"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	command("add", ".")
+	command("commit", "--quiet", "-m", "catalog target")
+	target := command("rev-parse", "HEAD")
+	if err := verifyCompiledRevision(root, target, baseline, false); err == nil {
+		t.Fatal("stale embedded catalog executable accepted for target worktree")
+	}
+	if err := verifyCompiledRevision(root, target, target, true); err == nil {
+		t.Fatal("uncommitted compiled provenance accepted")
 	}
 }
 

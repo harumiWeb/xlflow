@@ -142,6 +142,10 @@ func run() (resultErr error) {
 	if delta != "" {
 		return fmt.Errorf("runtime/corpus differs from --source-sha: %s", delta)
 	}
+	compiledSHA, err := compiledRevision(*root, sha)
+	if err != nil {
+		return err
+	}
 	chosen := []profile{}
 	seenProfiles := map[string]bool{}
 	for _, name := range strings.Split(*selected, ",") {
@@ -334,7 +338,8 @@ func run() (resultErr error) {
 	}
 	seal := map[string]any{
 		"source_sha": sha, "collector_head_sha": head, "collector_tree_sha256": collectorDigest,
-		"go_version": runtime.Version(), "goos": runtime.GOOS, "goarch": runtime.GOARCH, "parser": build,
+		"compiled_revision": compiledSHA,
+		"go_version":        runtime.Version(), "goos": runtime.GOOS, "goarch": runtime.GOARCH, "parser": build,
 		"python_version":  strings.TrimSpace(string(pythonVersion)),
 		"manifest_sha256": digest(manifestBody), "corpus_tree_sha256": corpusDigest, "metadata_tree_sha256": metadataDigest,
 		"binding_implementation_sha256": bindingDigest,
@@ -649,4 +654,48 @@ func parserIdentity() (map[string]map[string]string, error) {
 		}
 	}
 	return result, nil
+}
+
+// The source worktree alone cannot identify compiled embedded catalogs. Refuse
+// an old executable even if its --root was switched to the requested target.
+func compiledRevision(root, claimed string) (string, error) {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "", fmt.Errorf("compiled build provenance unavailable")
+	}
+	revision := ""
+	modified := true
+	for _, s := range info.Settings {
+		switch s.Key {
+		case "vcs.revision":
+			revision = s.Value
+		case "vcs.modified":
+			modified = s.Value != "false"
+		}
+	}
+	if err := verifyCompiledRevision(root, claimed, revision, modified); err != nil {
+		return "", err
+	}
+	return revision, nil
+}
+
+func verifyCompiledRevision(root, claimed, compiled string, modified bool) error {
+	if compiled == "" || modified {
+		return fmt.Errorf("collector must be built from a clean pinned Git revision with VCS build information")
+	}
+	delta, err := git(root, "diff", "--name-only", compiled, claimed, "--", "internal", "cmd", "go.mod", "go.sum", "testdata/static-analysis-corpus")
+	if err != nil {
+		return err
+	}
+	if delta != "" {
+		return fmt.Errorf("executable runtime/catalog differs from --source-sha; rebuild at the requested revision: %s", delta)
+	}
+	delta, err = git(root, "diff", "--name-only", compiled, "--", "scripts/dev/catalogmetrics")
+	if err != nil {
+		return err
+	}
+	if delta != "" {
+		return fmt.Errorf("collector source differs from executable: %s", delta)
+	}
+	return nil
 }

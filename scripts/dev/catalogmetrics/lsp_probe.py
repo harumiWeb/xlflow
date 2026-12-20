@@ -28,12 +28,18 @@ class Client:
         self.semantic_ready = False
         threading.Thread(target=self.read_stdout, daemon=True).start()
         threading.Thread(target=self.read_stderr, daemon=True).start()
-        root_uri = Path(request["workspace"]).as_uri()
-        self.call("initialize", {"processId": None, "rootUri": root_uri,
-                                 "capabilities": {"textDocument": {"publishDiagnostics": {"versionSupport": True}}}})
-        self.send("initialized", {})
-        if not self.semantic_ready:
-            self.until(lambda kind, value: kind == "log" and self.initial_index_finished(value))
+        try:
+            root_uri = Path(request["workspace"]).as_uri()
+            self.call("initialize", {"processId": None, "rootUri": root_uri,
+                                     "capabilities": {"textDocument": {"publishDiagnostics": {"versionSupport": True}}}})
+            self.send("initialized", {})
+            if not self.semantic_ready:
+                self.until(lambda kind, value: kind == "log" and self.initial_index_finished(value))
+        except BaseException:
+            if self.process.poll() is None:
+                self.process.kill()
+            self.process.wait(timeout=15)
+            raise
 
     @staticmethod
     def initial_index_finished(line):
