@@ -4,6 +4,8 @@
 
 collector の固定 commit は `bdae5411c608e628ca3d04f1f88b44b4f0eaa54f`。変更は専用 developer collector、ledger、tests、測定 docs のみ。catalog outputs、generator、licenses、runtime binder、共有仕様、元 corpus、既存 snapshots は編集していない。通常 pre-commit hooks を保持して commit し、`lefthook.yml` の Git blob hash は実行前後とも `d1bc03f661a56888b7f05df34b8555ddd8fc8d95`。
 
+P2 correction: 当初の external call placeholder 10,932行の分類は [訂正 report](portable-catalog-metrics-external-call-correction-20261220.md) を参照。旧 raw / seal は不変で、現行集計の派生訂正は新しい実測ではない。
+
 ## 測定境界
 
 既存 corpus workspace/host-profile adapter と canonical `ProcedureIR` / `BuildProjectResolver` / `ResolveView` / `semanticrefs.Resolver` を使う。独立した一時 workspace と空の generated cache を各 run に生成し、ambient Windows metadata を読まない。古い executable を別の target checkout に向けても再ラベルできないよう、コンパイル済み Git revision と runtime/catalog bytes の一致も確認する。
@@ -54,13 +56,13 @@ manifest digest は `d1ac34598928f0a0ea71160132e03a53be1bf1abc08ed4fa7e49c95202f
 
 2回の独立 run は raw digest **`6a93d007f13f707d286b586fbe05ee88fb9566e813abc21ff96b430af68f2750`** が一致し、aggregation の paired rows は 1,341,480、changed IR rows 0、changed gold rows 0。これは同じ baseline SHA の repeatability check であり、catalog の before/after ではない。
 
-Windows 側の保持先:
+保持先（repository 相対 path）:
 
-`C:/Users/HARUMI/orca/workspaces/xlflow/portable-catalog-semantic-metrics/tmp_workspaces/catalog-metrics-20261220`
+`tmp_workspaces/catalog-metrics-20261220`
 
 `before-a.tar.gz` / `before-b.tar.gz` は `run/` 以下の raw、seal、inventory、gold-results、lexical-results を保持する。SHA-256 はそれぞれ `676e4913ab40524822b66c8f2ac16d29632b2cd5972d6fa5626b42e1ed0f8779` / `676e4913ab40524822b66c8f2ac16d29632b2cd5972d6fa5626b42e1ed0f8779`。`summary.json`、`determinism.json`、`corpus-pass1.log`、`corpus-pass2.log` も同じディレクトリに置く。private Office bytes や private-derived catalog は含まない。
 
-Linux 側の使用 workspace は `/tmp/xlflow-metrics1044-evidence`、独立 raw roots は `/tmp/metrics1044-bdae5411-before-a` と `/tmp/metrics1044-bdae5411-before-b`。corpus snapshot 検証の workspace は `/tmp/xlflow-metrics1044-linux`。Windows の作業 root は `C:/Users/HARUMI/orca/workspaces/xlflow/portable-catalog-semantic-metrics`。
+Linux 側の使用 workspace は `/tmp/xlflow-metrics1044-evidence`、独立 raw roots は `/tmp/metrics1044-bdae5411-before-a` と `/tmp/metrics1044-bdae5411-before-b`。corpus snapshot 検証の workspace は `/tmp/xlflow-metrics1044-linux`。Windows の作業 root は `<REPO_ROOT>`。
 
 ## 実行と検証
 

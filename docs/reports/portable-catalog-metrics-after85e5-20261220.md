@@ -4,6 +4,8 @@
 
 後続の補正 head `538eeaf302f67c08d63ccd7ef6c54efd22160bec` は別途 Git blob で確認し、測定対象の runtime/catalog 入力が同一であることを実証した。538 自体を実行したとは記録しない。generator の修正内容・検証結果は catalog lane の別成果である。
 
+P2 correction: external call placeholder の分類に対する [派生訂正](portable-catalog-metrics-external-call-correction-20261220.md) を追加した。旧 raw の30行差分、gold144、538の入力同値性は維持する。
+
 ## 固定条件と provenance
 
 collector / ledger / lexical workload は `bdae5411c608e628ca3d04f1f88b44b4f0eaa54f` のまま。collector tree digest は before/after とも `93a4e6d646007f12a6bb8e5ccf1c9a436b572579daf680b019a1f151475eeaee`。baseline の既固定 raw を再利用し、baseline 全再実行は行わず、target の完全収集を1回実行した。target 内の LSP probe は既定どおり ranged incremental overlay と fresh server を比較する。
@@ -109,6 +111,6 @@ rtk python3 scripts/dev/catalogmetrics/aggregate.py /tmp/metrics1044-bdae5411-be
 rtk env XLFLOW_RUN_REALWORLD_CORPUS=1 XLFLOW_UPDATE_CORPUS_SNAPSHOTS=0 go test ./internal/staticanalysis/corpus -run '^TestRealWorldCorpusSnapshots$' -count=1 -timeout=20m -v
 ```
 
-保持先は `C:/Users/HARUMI/orca/workspaces/xlflow/portable-catalog-semantic-metrics/tmp_workspaces/catalog-metrics-after85e5-20261220`。`after85e5.tar.gz` (SHA-256 `9e9d07a98b816beb273bb5e2f131d77265c68972ec8b9da979d2d2782430fd7c`) に raw / seal / inventory / lexical / gold を保持し、after-summary.json、comparison.json、changed-sites-explained.json、runtime-provenance-audit.json、corrected-head-reuse.json、target-corpus.log、stale-negative.log を併置した。巨大 raw は公開しない。公開範囲はこの概要、再現手順、provenance のみ。
+保持先は `tmp_workspaces/catalog-metrics-after85e5-20261220`。`after85e5.tar.gz` (SHA-256 `9e9d07a98b816beb273bb5e2f131d77265c68972ec8b9da979d2d2782430fd7c`) に raw / seal / inventory / lexical / gold を保持し、after-summary.json、comparison.json、changed-sites-explained.json、runtime-provenance-audit.json、corrected-head-reuse.json、target-corpus.log、stale-negative.log を併置した。巨大 raw は公開しない。公開範囲はこの概要、再現手順、provenance のみ。
 
 [baseline report](portable-catalog-metrics-baseline-20261220.md) と [固定 collector 契約](../../scripts/dev/catalogmetrics/README.md) を参照。Issue #1044 の全 gate は未完了であり、authoritative inventory、外部/host/default binding の oracle-backed gold、追加 diagnostic profiles、private-local/macOS/performance は引き続き未検証。parser 0.18 は別比較に維持する。
