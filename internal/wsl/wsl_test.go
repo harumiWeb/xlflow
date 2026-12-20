@@ -136,6 +136,35 @@ func TestToWindowsPathWithRejectsWSLOnlyPath(t *testing.T) {
 	assertWSLErrorCode(t, err, "wsl_project_path_unsupported")
 }
 
+func TestReferenceWorkbookCapturePathTranslation(t *testing.T) {
+	for _, command := range []string{"init", "refresh"} {
+		for _, inline := range []bool{true, false} {
+			args := []string{"type", "db", command}
+			if inline {
+				args = append(args, "--reference-workbook=/mnt/c/project/Book.xlsm")
+			} else {
+				args = append(args, "--reference-workbook", "/mnt/c/project/Book.xlsm")
+			}
+			got, err := TranslateArgsWith(context.Background(), args, func(_ context.Context, path string) (string, error) {
+				if path != "/mnt/c/project/Book.xlsm" {
+					t.Fatalf("unexpected path %s", path)
+				}
+				return `C:\project\Book.xlsm`, nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := `C:\project\Book.xlsm`
+			if inline {
+				want = "--reference-workbook=" + want
+			}
+			if got[len(got)-1] != want {
+				t.Errorf("%s inline=%t got %v", command, inline, got)
+			}
+		}
+	}
+}
+
 func TestTranslateArgsWith(t *testing.T) {
 	translate := func(_ context.Context, path string) (string, error) {
 		return "WIN[" + path + "]", nil

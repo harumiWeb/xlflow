@@ -1,9 +1,15 @@
 package lint
 
 import (
+	"bytes"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/config"
+	"github.com/harumiWeb/xlflow/internal/typedb"
 )
 
 func TestLintConstantAssignmentsAndInvalidArrayBounds(t *testing.T) {
@@ -190,6 +196,9 @@ End Sub
 
 func TestLintConstantAssignmentRecognizesBuiltinConstants(t *testing.T) {
 	t.Parallel()
+	if runIsolatedBuiltinAssignmentFixture(t) {
+		return
+	}
 	dir := t.TempDir()
 	writeLintModule(t, dir, "Main.bas", `Option Explicit
 Public Sub Run()
@@ -207,6 +216,9 @@ End Sub
 
 func TestLintConstantAssignmentRecognizesQualifiedConstants(t *testing.T) {
 	t.Parallel()
+	if runIsolatedBuiltinAssignmentFixture(t) {
+		return
+	}
 	dir := t.TempDir()
 	writeLintModule(t, dir, "Main.bas", `Option Explicit
 Public Const Limit As Long = 2
@@ -225,6 +237,89 @@ End Sub
 	}
 	if got := issuesByCode(issues, "VB060"); len(got) != 3 {
 		t.Fatalf("qualified Const assignments = %#v, want 3", got)
+	}
+}
+
+// runIsolatedBuiltinAssignmentFixture reruns the original parallel fixture with
+// an empty private runtime directory. Environment changes stay in the child;
+// neither shared defaults nor production resolver inputs are modified.
+func runIsolatedBuiltinAssignmentFixture(t *testing.T) bool {
+	t.Helper()
+	const isolated = "XLFLOW_TEST_BUILTIN_ASSIGNMENT_ISOLATED"
+	if os.Getenv(isolated) == t.Name() {
+		return false
+	}
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := exec.CommandContext(t.Context(), executable, "-test.run=^"+t.Name()+"$", "-test.count=1", "-test.v")
+	for _, entry := range os.Environ() {
+		key, _, _ := strings.Cut(entry, "=")
+		if !strings.EqualFold(key, typedb.EnvDir) && !strings.EqualFold(key, isolated) {
+			command.Env = append(command.Env, entry)
+		}
+	}
+	command.Env = append(command.Env, typedb.EnvDir+"="+t.TempDir(), isolated+"="+t.Name())
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("isolated builtin fixture failed: %v\n%s", err, output)
+	}
+	if !strings.Contains(string(output), "--- PASS: "+t.Name()) {
+		t.Fatalf("child did not execute fixture:\n%s", output)
+	}
+	return true
+}
+
+func TestBuiltinConstantAssignmentFixturesIgnoreAmbientCollision(t *testing.T) {
+	dir := t.TempDir()
+	body := []byte(`{"constants":[{"name":"vbCrLf","library":"VBA","enum_group":"SyntheticAlternateGroup","kind":"constant","type":"String","value":"synthetic collision control"}]}`)
+	if err := os.WriteFile(filepath.Join(dir, "synthetic.json"), body, 0600); err != nil {
+		t.Fatal(err)
+	}
+	references, err := typedb.LoadForRuntime(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	candidates := 0
+	for _, constant := range references.DB.AllConstantsList() {
+		if strings.EqualFold(constant.Name, "vbCrLf") {
+			candidates++
+		}
+	}
+	if candidates != 2 {
+		t.Fatalf("collision control has %d candidates, want 2", candidates)
+	}
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Run the original parallel tests unchanged in a child with controlled
+	// ambient data; t.Setenv in an ancestor would forbid their t.Parallel calls.
+	command := exec.CommandContext(t.Context(), executable, "-test.run=^TestLintConstantAssignmentRecognizes(Builtin|Qualified)Constants$", "-test.count=1", "-test.v")
+	for _, entry := range os.Environ() {
+		key, _, _ := strings.Cut(entry, "=")
+		if !strings.EqualFold(key, typedb.EnvDir) {
+			command.Env = append(command.Env, entry)
+		}
+	}
+	command.Env = append(command.Env, typedb.EnvDir+"="+dir)
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("builtin tests depended on ambient collision: %v\n%s", err, output)
+	}
+	for _, name := range []string{"TestLintConstantAssignmentRecognizesBuiltinConstants", "TestLintConstantAssignmentRecognizesQualifiedConstants"} {
+		if !strings.Contains(string(output), "--- PASS: "+name) {
+			t.Fatalf("child did not execute %s:\n%s", name, output)
+		}
+	}
+	after, err := os.ReadFile(filepath.Join(dir, "synthetic.json"))
+	if err != nil || !bytes.Equal(after, body) {
+		t.Fatalf("ambient collision fixture changed: %v", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("ambient collision directory changed: %v, %v", entries, err)
 	}
 }
 

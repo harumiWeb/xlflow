@@ -1533,3 +1533,158 @@ CI or publication is claimed.
 - [x] Preserve PR2 db94647b three-host audit failures: explicit public version is redundant with official release URL; install/test never ran.
 - [x] Omit public version override, retain local candidate override, and validate existing versions from exact complete consistent official URLs including legacy agreement; retain idempotence/downgrade/unknown-URL controls.
 - [ ] Verify v0.40.1 public/accepted samebytes and fixed formula generation, push xlflow correction PR and bounded PR2 update, then require independent review and fresh native public audit/install/test before merge.
+
+# Issue #1023 portable metadata lane
+
+## Approved publication review correction (attempt 2 of 2)
+
+- [x] Validate case-insensitive inventory/legacy dispatch, literal canonical precedence and marker identity with controlled fail-before cases.
+- [x] Apply confirmed fixes, document publisher-owned suffixes/generation inventory names and exclude four non-error fields from the generated error inventory while retaining the actual generation-changed error.
+- [x] Run affected Windows/Linux regression and retained v6 payload/reader comparisons without additional COM.
+- [ ] Confirm new-head CI and correction review after normal publication; retain previous arm64 artifact-upload failure separately.
+
+## Approved incremental producer review correction (attempt 2 of 2)
+
+- [x] Reproduce review6420432243 output-selection/digest, value-priority, invalid-identity and worksheet-policy findings; distinguish normal publication/snapshot from edited caches.
+- [x] Apply validated minimal corrections and verify Windows/Linux regressions plus retained private generation/source-binding limits without dangerous Office/native inputs.
+- [x] Trace native TypeLib source access in worker and publisher, report approval-scope options instead of introducing an unapproved security policy.
+- [x] Complete ordinary hooks/push, English body/reply readback and exact-SHA handoff with unresolved design boundaries explicit.
+
+## Approved full producer review remediation (new attempt 1 of 2)
+
+- [x] Validate every review6413141257 architecture/inline/outside/additional/security hypothesis against contract, source and pure fixture evidence; keep unverified runtime risks separate.
+- [x] Add controlled fail-before cases and minimally correct confirmed identity/digest/priority/clean/publication and process/cleanup boundaries without weakening fail-closed coordination.
+- [x] Verify Windows/Linux affected Go and C# regressions, retained private v6 and capture-source binding differences; update precise compatibility and operational prerequisites.
+- [ ] Complete normal hooks/push, English body/reply readback and the full findings matrix; hand off the exact SHA for consumer integration and independent/external acceptance.
+
+## Approved producer major-zero correction (attempt 2 of 2)
+
+- [x] Independently reproduce matching major-zero project positives being lost while version/locale/broken/unknown boundaries remain conservative.
+- [x] Accept explicit major zero only in exact project matching; preserve captured-snapshot validation and document the distinct input boundary.
+- [ ] Verify Windows/Linux focused race and snapshot/retained-v6 controls, then normal hooks/push and body/reply readback; hand off exact-head CI/review acceptance.
+
+## Approved producer reacceptance (attempt 1 of 2)
+
+- [x] Preserve the failing Windows CI raw log and independently reproduce ambient builtin collisions and overbroad inventory-prefix exclusion.
+- [x] Isolate parallel builtin tests in subprocess runtime directories and provide a current nonempty synthetic CLI manifest without importing consumer product semantics.
+- [x] Restrict inventory exclusion to the legacy fixed filename and exact 32-hex generation pattern; retain inventory-like manual positives and missing-manifest incompleteness.
+- [ ] Verify pinned Go 1.26.12 Windows/Linux regression, unchanged private v6, normal hooks/push, English body/reply readback and hand off exact-head acceptance.
+
+## Approved generation publication follow-up (attempt 1 of 2)
+
+- [x] Specify revision-6 generation/inventory commit-point, v2 capability and validated snapshot API; hand the producer contract to the coordinator for the consumer adapter.
+- [x] Implement staged publication and common publisher/clean exclusion with generation-bound deletion.
+- [x] Verify pure IO faults, cross-language contention, snapshot races and Windows/Linux regressions; safe-owned private v6 capture preserves both old generations and matches Windows/Linux bytes and original reader states.
+- [ ] Confirm exact-head CI and independent/external correction review after normal publication; keep consumer production acceptance separate.
+
+## External review attempt 2
+
+- [x] Preserve producer/consumer Linux CI and full-base review evidence; reproduce the stdin transport failure without COM.
+- [x] Fix ordinary validated capture/reader findings with controlled fail-before/pass-after regressions; retain publication transaction and cleanup coordination as unresolved design boundaries for owner review.
+- [x] Verify Windows/Linux affected regressions and documentation/format checks.
+- [ ] Confirm exact-head CI, independent/external correction review and the remaining publication design boundaries before acceptance.
+
+## PR1037 protocol classification correction
+
+- [x] Verify independent P3 evidence against decode/framing paths and preserve empty-EOF worker-crash classification.
+- [x] Add null/truncated/oversized protocol subprocess controls, demonstrate five classification failures before correction, then normalize only protocol decode/framing errors; 95 focused .NET cases verify cleanup/no-publication/old-generation and actual crash controls.
+- [ ] Run focused regressions, normally push the bounded correction, validate PR readback and hand off exact SHA with pending CI/review distinguished.
+
+## Supervised reference capture
+
+- [x] Confirm the dedicated capture process/ownership handshake and timeout/cancel contract, including unknown ownership before COM and no adoption of user Excel.
+- [x] Implement a bounded capture-only supervisor that requires result plus confirmed owned cleanup before publication and preserves the inspected copy, lease and old generation on failure.
+- [ ] Exercise controlled separate-process success/hang/cancel/crash/protocol/identity controls and safe real capture without dangerous workbooks; preserve private checkpoints and document exact source/evidence/remaining limits.
+- [ ] Push the separate correction to PR1037, validate/read back the English body and review replies, then hand off the tested SHA and pending exact-head gates.
+
+## Revision 5 review attempt 1
+
+- [x] Independently validate all 15 inline findings and the full same-head review; retain valid/invalid/partially addressed decisions and fail-before controls.
+- [x] Apply bounded capture input rejection and byte ownership, explicit destination, broken/unavailable reference fallback, audit/VARFLAGS/locale fixes and transactional envelope validation; preserve registry and consumer checkpoints.
+- [ ] Verify Windows/Linux regression/race, safe capture and separate private generation without replacing the accepted original; push existing PR, validate/read back/reply, and hand off the exact SHA with pending modal/CI/review limits separated.
+- [x] In a separate commit, compare precomputed constant sort identities under identical synthetic/private input and sample counts; preserve ordering, duplicates, caller ownership and tri-state/cache identity without a global cache.
+
+## Private Windows generation and Linux carry-in
+
+- [x] Audit real reference/TypeLib completeness gaps, coordinate COM exclusivity and share a versioned guard-only superset contract with the consumer.
+- [x] Implement bounded reference-workbook inventory capture, exact local import and value-name closure guards; keep unsupported/broken/incomplete cases fail-open and curated catalogs partial.
+- [ ] Verify synthetic format/coverage compatibility, actual private Windows output and identical-byte Linux consumption, sequential oracle controls and focused cases; retain private metadata outside Git and publication artifacts.
+- [ ] Push reviewable source changes, validate PR body/read-back and reviews/checks, and report exact hashes, acceptance evidence and remaining limits separately.
+
+## PR #1037 owner-approved additional correction 1
+
+- [x] Verify review 6393116461 and reproduce missing-then-published manifest selection/completeness disagreement with a deterministic observation control.
+- [x] Share a single manifest observation between legacy generated-file selection and completeness; retain manual fallback, missing warning and incomplete state.
+- [ ] Run Windows/Linux fail-before/pass-after, race and vet checks, normally push the bounded correction, validate/read back PR evidence and share the exact SHA with the consumer and coordinator.
+
+## PR #1037 final automatic correction attempt 2
+
+- [x] Verify review 6392506233 and all threads, reproduce namespace/bare-type failures and the existing two-publisher mixed-version schedule.
+- [x] Keep namespace lookup a declaration fallback and qualify bare types; bound producer publication to canonical-directory serialization plus unique output generations, with cancellation/abandonment/cleanup and reader compatibility controls.
+- [ ] Run Windows/Linux race and targeted .NET controls, validate/read back PR responses/body, normally push exact correction SHA and hand off remaining gates without broadening acceptance.
+
+## PR #1037 CodeRabbit review 6391808226
+
+- [x] Verify all four findings at fd247a7b with focused controls: config documentation, cross-kind priority, output/manifest snapshot identity, returned-metadata ownership.
+- [x] Apply bounded reader/index/copy corrections without bridge publication redesign; coordinate consumer contract and preserve previous P2 controls.
+- [ ] Run Windows/WSL Linux regressions and race checks, push normal correction, validate/read back PR body, reply with evidence and report exact-head unresolved review/check state.
+
+## PR #1037 independent review correction
+
+- [x] Reproduce reference-name normalization and global-declaration ownership failures with complete-coverage controls before modifying production code.
+- [x] Normalize reference names consistently and use per-library manifest output ownership for global values, independently of return types; retain reference isolation.
+- [ ] Verify regression fail-before/pass-after plus Windows/WSL Linux race tests, inspect external review/checks, and push a bounded correction with API/spec evidence for integration.
+
+- [x] Inspect current catalogs, TypeLib loader, reference inventory boundaries and authoritative catalog provenance on baseline e01d6733.
+- [x] Coordinate additive tri-state project resolver API with #1022; keep positive resolution separate from namespace coverage and incomplete project binding.
+- [x] Add reference-scoped portable fallback and applicable local metadata precedence, explicit coverage, deterministic cache identity and compatibility tests.
+- [x] Document catalog identities, source/license evidence, version limits and update workflow without distributing proprietary payloads or declaring curated catalogs exhaustive.
+- [x] Run bounded pure-Go tests and formatting, commit/push metadata lane, create and read back validated English PR; report exact SHA and remaining limits.
+
+# PR1037 external review attempt 1 (Item436)
+
+- Validate latest f9c52d3e inline, architecture and additional observations with safe controls; preserve actual incremental coverage and skipped files.
+- Add fail-before regressions and minimally fix bounded ZIP inspection, restricted-parent positives, launcher parsing, capture cleanup/deadline/pipe lifetime and lease probing.
+- Keep unverified Office/locale/network observations separate and escalate any broader worker-authority design choice.
+- Verify focused .NET and affected Windows/Linux Go race checks, preserve private hashes, update English spec/changelog/PR body and grounded replies, and report fixed SHA without merging.
+
+## Approved registered local TypeLib source restriction (e6221 attempt 1 of 2)
+
+- [x] Specify shared pre-access registry/local gate, same-host view/resource policy and incomplete inventory compatibility; inspect the existing profile before acceptance.
+- [x] Apply worker/publisher gate and publisher failure propagation; exercise pure no-probe, registered positive, changed source, locale/identity, alias and publication controls on Windows/Linux.
+- [x] Preserve old generations/binaries, separate new policy acceptance and source binding, then run normal hooks/push and body/reply readback.
+
+## Registered-source external correction (e6221 attempt 2 of 2)
+
+- [x] Independently reproduce flat captured completeness, opaque workbook preflight, major-zero publication mismatch and synthetic resource ambiguity; keep VBIDE trigger unverified.
+- [x] Apply scoped flat/preflight/ambiguity corrections; apply the coordinator-approved captured-only major-zero refusal and preserve strict snapshot policy.
+- [x] Verify required Windows/Linux pure regressions and old private bytes/source bindings, then ordinary hooks/push and English body/reply readback with exact coverage limits.
+
+## Owner-approved full-base review 6421805041
+
+- [x] Classify and independently contrast all nine inline, seven additional and two continuing permission observations from the 84-file full review.
+- [x] Correct valid producer metadata/preflight/canonicalization/WSL/test-fixture/documentation issues, retaining strict capture identity, tri-state and shared coordination boundaries.
+- [x] Verify Windows/Linux regressions, test-owned cleanup, successor rejection and private checkpoint/source binding; use normal hooks/push and grounded English body/reply readback.
+
+## Independent partial-type confidence correction F1
+
+- [x] Reproduce descriptor/return-type failure confidence and healthy-type contrast without native loading; retain readable member positives.
+- [x] Mark only member-failed types incomplete and audit the shared exception path; preserve namespace audit and healthy type confidence.
+- [x] Verify affected Windows/Linux .NET and Go consumer classification, retaining readable/default positives, healthy absence and old private checkpoints; record source binding and delivery evidence privately.
+
+## External review 6422886517
+
+- [x] Reproduce final symlink/junction target deletion and portable alias precedence independently, distinguishing the full-base history from the incremental review span.
+- [x] Refuse final alias clean before and under the common lease; index generated explicit aliases after canonical passes and before portable aliases.
+- [x] Verify Windows/Linux clean, priority, F1 and private-checkpoint boundaries; retain normal delivery and review-coverage evidence privately.
+
+## External review 6423156073 alias provenance
+
+- [x] Reproduce inherited portable aliases entering the preferred pass through alias-free generated Global; contrast explicit-generated ties and inherited fallback.
+- [x] Use generated-source alias names with merged canonical resolution targets, after all canonical passes; audit bare/qualified, explicit/synthesized and inherited spellings.
+- [x] Verify Windows/Linux race, prior clean/F1/guard boundaries and private checkpoints; retain normal delivery and body/reply evidence privately.
+
+## Acceptance review 6423454759
+
+- [x] Read back the e422 review/summary and all threads; distinguish one new documentation overstatement from accepted namespace and bounded-capture limitations.
+- [x] Qualify portable-member retention by overlay applicability; confirm partial/types-only/values-only alias targets with pure metadata controls and retain prior acceptance evidence without repeating capture or full regressions.

@@ -314,6 +314,18 @@ sum snapshot records as additional work.
 
 ## Deterministic benchmarks
 
+The regression `TestLargeDidOpenFastPublishesBeforeWorkspaceIndexReady` holds
+the existing initial-declaration callback after its background permit is acquired,
+before expensive declaration parsing. It verifies Fast publication and hover,
+definition and completion while that permit remains held and initial semantic
+indexing remains pending. It checks readiness both before and after these
+operations. Waiting for `semantic-start` would also impose a setup latency bound
+on discovery, declaration parsing and `DocumentSymbols`; that is not this
+regression's responsiveness contract. Parser performance is measured separately.
+On failure, test-only observers retain callback stages, paths, returned errors,
+readiness, scheduler state and goroutine stacks before releasing the gate.
+Missing stages do not establish the historical cause of a native CI failure.
+
 Run commands from the repository root. On Windows, use the repository Go
 wrapper so the tree-sitter CGO toolchain is selected:
 
