@@ -31,6 +31,11 @@ func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command
 			if format == "markdown" {
 				return a.writeFailure("inspect references", output.ExitConfig, "inspect_args_invalid", fmt.Errorf("inspect references supports --format text or json"))
 			}
+			if out != "" {
+				if err := checkReferenceFileWrites(); err != nil {
+					return a.writeFailure("inspect references", output.ExitEnvironment, "saved_references_output_unsupported", err)
+				}
+			}
 			if strings.TrimSpace(path) == "" {
 				cfg, err := a.loadConfig("inspect references")
 				if err != nil {
@@ -81,7 +86,7 @@ func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command
 		},
 	}
 	cmd.Flags().StringVar(&path, "path", "", "saved OOXML workbook (defaults to configured workbook); only xl/vbaProject.bin is read")
-	cmd.Flags().StringVar(&out, "out", "", "write reviewable inventory JSON to a new file; existing files are never overwritten")
+	cmd.Flags().StringVar(&out, "out", "", "write reviewable inventory JSON to a new file; unsupported on Darwin (use stdout and manage privately); existing files are never overwritten")
 	return cmd
 }
 
@@ -119,9 +124,13 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 	var inventoryPath, configPath string
 	var replace bool
 	cmd := &cobra.Command{Use: "apply-references", Short: "Explicitly apply reviewed saved references to semantic TOML; no TypeLib import", Args: cobra.NoArgs,
+		Long: "Explicitly apply reviewed saved references to semantic TOML without TypeLib import. On Darwin this operation is unsupported: review inspect references stdout privately and manually edit the existing configuration.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			fail := func(err error) error {
 				return a.writeFailure("type db apply-references", output.ExitConfig, "saved_references_apply_failed", err)
+			}
+			if err := checkReferenceFileWrites(); err != nil {
+				return a.writeFailure("type db apply-references", output.ExitEnvironment, "saved_references_apply_unsupported", err)
 			}
 			if strings.TrimSpace(inventoryPath) == "" {
 				return fail(fmt.Errorf("--inventory requires a reviewed inspect references --out JSON file"))
@@ -328,7 +337,11 @@ func quoteReferenceHintPath(path string) string {
 }
 
 func savedReferencesInspectHint(workbook string) string {
-	return "Review saved references before configuring semantic scope: xlflow inspect references --path " + quoteReferenceHintPath(workbook) + " --out 'references.json'"
+	hint := "Review saved references before configuring semantic scope: xlflow inspect references --path " + quoteReferenceHintPath(workbook)
+	if hostOS() == "darwin" {
+		return hint + " (stdout only; manage output privately and edit configuration manually)"
+	}
+	return hint + " --out 'references.json'"
 }
 
 func readSavedReferenceReview(reader io.Reader, limit int64) ([]byte, error) {

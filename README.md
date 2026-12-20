@@ -45,6 +45,8 @@ On native Linux and macOS, you can work with a supported, saved `.xlsm` without 
 
 Review saved reference identities with `xlflow inspect references --path build/Book.xlsm --out references.json --json`, then explicitly configure their semantic scope with `xlflow type db apply-references --inventory references.json`. This file-only workflow preserves stored versions and keeps coverage incomplete; it does not discover implicit host references or installed libraries. See [reference inspection](https://harumiweb.github.io/xlflow/commands/inspect).
 
+On macOS, omit `--out` to review inventory and the TOML preview on stdout, manage that output privately, and edit the existing configuration manually. Saved-reference file export and automatic application are explicitly unsupported there because their ACL protection cannot be verified with Pure Go.
+
 With Windows desktop Excel, you can also work with live `.xlsm`, `.xlam`, and `.xlsb` files, compile VBA in the VBE, and run and test macros from the command line.
 
 ![Ai-Driven Development](docs/images/ai-drive-develop.gif)

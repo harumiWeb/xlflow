@@ -62,7 +62,11 @@ func TestSavedReferencesCLIDiscoveryApplyConflictAndNoAcquisition(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, err := savedReferenceCommand(t, root, "inspect", "references", "--path", path, "--out", "review.json", "--format", "json")
+	args := []string{"inspect", "references", "--path", path, "--format", "json"}
+	if checkReferenceFileWrites() == nil {
+		args = append(args, "--out", "review.json")
+	}
+	out, err := savedReferenceCommand(t, root, args...)
 	if err != nil {
 		t.Fatalf("inspect: %s %v", out, err)
 	}
@@ -81,6 +85,26 @@ func TestSavedReferencesCLIDiscoveryApplyConflictAndNoAcquisition(t *testing.T) 
 	after, _ := os.ReadFile(filepath.Join(root, config.FileName))
 	if !bytes.Equal(before, after) {
 		t.Fatal("discovery changed config")
+	}
+	if checkReferenceFileWrites() != nil {
+		if out, err := savedReferenceCommand(t, root, "inspect", "references", "--path", path, "--out", "review.json", "--json"); err == nil || !strings.Contains(out, "saved_references_output_unsupported") {
+			t.Fatalf("unsupported review output was not refused: %s %v", out, err)
+		}
+		if out, err := savedReferenceCommand(t, root, "type", "db", "apply-references", "--inventory", "absent.json", "--json"); err == nil || !strings.Contains(out, "saved_references_apply_unsupported") {
+			t.Fatalf("unsupported apply was not refused: %s %v", out, err)
+		}
+		after, _ = os.ReadFile(filepath.Join(root, config.FileName))
+		if !bytes.Equal(before, after) {
+			t.Fatal("unsupported apply changed configuration")
+		}
+		if _, err := os.Lstat(filepath.Join(root, "review.json")); !os.IsNotExist(err) {
+			t.Fatal("unsupported output created a review file")
+		}
+		entries, err := os.ReadDir(home)
+		if err != nil || len(entries) != 0 {
+			t.Fatalf("unexpected home/cache writes: %v %v", entries, err)
+		}
+		return
 	}
 	if out, err := savedReferenceCommand(t, root, "inspect", "references", "--path", path, "--out", "review.json", "--json"); err == nil || !strings.Contains(out, "saved_references_output_failed") {
 		t.Fatal("existing review silently overwritten")

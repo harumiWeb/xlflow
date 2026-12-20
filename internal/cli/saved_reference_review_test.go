@@ -40,7 +40,12 @@ func TestSavedReferencesCancellationDuringFinalRead(t *testing.T) {
 		}
 		err = publishReferenceConfigWithRead(cmd, path, original, updated, info, read)
 		want := updated
-		if cancelRead {
+		if unsupported := checkReferenceFileWrites(); unsupported != nil {
+			want = original
+			if !errors.Is(err, unsupported) {
+				t.Errorf("unsupported publication was not refused: %v", err)
+			}
+		} else if cancelRead {
 			want = original
 			if !errors.Is(err, context.Canceled) {
 				t.Errorf("cancellation during final read was ignored: %v", err)
@@ -76,7 +81,22 @@ func TestSavedReferencesReviewProducerConsumerLimit(t *testing.T) {
 	body = append(body, '\n')
 	limit := int64(len(body))
 	path := filepath.Join(dir, "accepted.json")
-	if err := writeNewReviewFileWithinLimit(path, body, limit); err != nil {
+	if err := writeNewReviewFileWithinLimit(path, body, limit); checkReferenceFileWrites() != nil {
+		if !errors.Is(err, checkReferenceFileWrites()) {
+			t.Fatalf("unsupported output not refused: %v", err)
+		}
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Fatal("unsupported output created a file")
+		}
+		// The consumer bound remains independently testable without publishing.
+		if got, err := readSavedReferenceReview(bytes.NewReader(body), limit); err != nil || !bytes.Equal(got, body) {
+			t.Fatal("exact consumer bound changed")
+		}
+		if _, err := readSavedReferenceReview(bytes.NewReader(body), limit-1); err == nil {
+			t.Fatal("oversized consumer input accepted")
+		}
+		return
+	} else if err != nil {
 		t.Fatal(err)
 	}
 	f, err := os.Open(path)
@@ -116,7 +136,12 @@ func TestSavedReferencesHintLiteralPaths(t *testing.T) {
 		if got := quoteReferenceHintPath(tc.path); got != tc.want {
 			t.Errorf("%s: %q want %q", tc.os, got, tc.want)
 		}
-		if got := savedReferencesInspectHint(tc.path); !strings.Contains(got, "--path "+tc.want+" --out 'references.json'") {
+		got := savedReferencesInspectHint(tc.path)
+		if tc.os == "darwin" {
+			if !strings.Contains(got, "--path "+tc.want) || strings.Contains(got, "--out") || !strings.Contains(got, "privately") {
+				t.Fatal(got)
+			}
+		} else if !strings.Contains(got, "--path "+tc.want+" --out 'references.json'") {
 			t.Fatal(got)
 		}
 	}
@@ -127,6 +152,12 @@ func TestSavedReferencesPrintedInventoryArgument(t *testing.T) {
 	dir := t.TempDir()
 	path := savedReferenceWorkbook(t, dir)
 	out, err := savedReferenceCommand(t, dir, "inspect", "references", "--path", path, "--out", "my refs.json", "--json")
+	if checkReferenceFileWrites() != nil {
+		if err == nil || !strings.Contains(out, "saved_references_output_unsupported") || !strings.Contains(out, "manually") {
+			t.Fatalf("unsupported output guidance missing: %s %v", out, err)
+		}
+		return
+	}
 	if err != nil {
 		t.Fatalf("%s %v", out, err)
 	}

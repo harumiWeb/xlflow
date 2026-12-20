@@ -42,6 +42,11 @@ keeps `references_complete = false`, selects exact supported REGISTERED records,
 and preserves unrelated authored settings. Existing semantic settings require
 `--replace-semantic`; no implicit host reference or effective version is inferred.
 
+On macOS, omit `--out`: stdout inventory/preview remains available, while file
+export and `apply-references` return an unsupported error before writing because
+Pure Go cannot verify ACL protection. Manage the output privately and manually
+edit the existing configuration from the reviewed preview.
+
 The language server reads the reference inventory and catalogs at startup.
 Restart it after changing these files. Reference snapshot cache keys prevent
 reuse across loaded identities; they do not provide disk-config/catalog hot

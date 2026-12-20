@@ -45,6 +45,8 @@
 
 `xlflow inspect references --path build/Book.xlsm --out references.json --json` で保存済みの参照情報を確認し、`xlflow type db apply-references --inventory references.json` で意味解析の参照範囲を明示的に設定できます。このファイルのみの処理は保存されたバージョンを維持し、参照一覧を不完全として扱います。ホストの暗黙参照やインストール済みライブラリの検出は行いません。[参照情報の確認](https://harumiweb.github.io/xlflow/commands/inspect)を参照してください。
 
+macOS では `--out` を省略して標準出力の inventory と TOML preview を確認し、その出力を自分で非公開に管理して既存設定へ手動反映してください。Pure Go では必要な ACL 保護を検証できないため、保存済み参照のファイル出力と自動適用は明示的に非対応です。
+
 Windows デスクトップ版 Excel があれば、Excel 上の `.xlsm`、`.xlam`、`.xlsb` の操作や、VBE での VBA のコンパイル、マクロの実行とテストもコマンドラインから行えます。
 
 ![Ai-Driven Development](docs/images/ai-drive-develop.gif)

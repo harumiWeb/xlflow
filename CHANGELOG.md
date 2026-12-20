@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Refuse saved-reference review-file export and semantic application on macOS before writing because Pure Go cannot verify the required ACL protection; retain stdout inventory/preview with private-output and manual-configuration guidance. Windows/Linux verified security remains supported.
+
 - Preserve unknown leading saved-reference bytes, accept spaced bare semantic TOML headers, and quote PowerShell U+201B path data. Preserve verified Windows/Linux file security during explicit reference application and create Windows review files with a protected current-user DACL; Darwin ACL acceptance remains an unresolved gate.
 
 - Reject saved-reference discovery when the required PROJECTMODULES boundary is missing instead of publishing a misleading empty reference inventory.

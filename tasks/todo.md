@@ -1,5 +1,12 @@
 # Captured inventory adapter correction
 
+## PR 1061 approved Darwin refusal boundary
+
+- [x] Implement the approved Pure Go Darwin-only refusal for saved-reference apply and review-file output, before confidential writes; retain stdout inventory/preview and explicit private/manual guidance. Preserve Windows/Linux security and state other-platform limits precisely.
+- [x] Add native Darwin normal/ACL fixture refusal, original-security/content preservation and stdout controls without skips or parent/user ACL changes; include focused hashed results in existing macOS acceptance and retain both architecture builds. Native execution remains a CI gate, not a local cross-compile claim.
+- [x] Windows/Linux focused regressions and macOS CI contract pass 27/15 test/subtests with no skips; 20 offline verifier controls and 28 isolated Linux CLI commands pass. Offline synthetic evidence is not native Mac acceptance.
+- [ ] Retain normal hooks, commit/push and English GitHub body/reply readback; hand off new-head CI/native evidence and independent acceptance separately.
+
 ## PR 1061 follow-up review 6432191085
 
 - [x] Save review a889ea16, outside summary and all threads; reproduce spaced semantic headers, unsupported prefix/only reference spans and U+201B with normal controls. Preserve quoted/dotted fail-closed behavior and shared parser partial policy.

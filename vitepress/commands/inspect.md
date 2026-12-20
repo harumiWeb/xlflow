@@ -4,6 +4,13 @@ Inspect saved workbook state or UserForm state.
 
 ## Usage
 
+On macOS, saved-reference inventory and TOML preview are available on stdout
+with `xlflow inspect references --path build/Book.xlsm --json`. `--out` and
+`type db apply-references` are explicitly unsupported because Pure Go cannot
+verify their ACL protection. Manage stdout privately and edit the existing
+configuration manually after review. The file-export example below is for
+Windows/Linux.
+
 ```bash
 xlflow inspect workbook
 xlflow inspect references --path build/Book.xlsm --out references.json --json

@@ -54,6 +54,10 @@ def fixture(directory):
             f"{evidence.file_hash(archive)}  {archive.name}\n", encoding="utf-8")
         (directory / f"tests-darwin-{arch}.jsonl").write_text(
             json.dumps({"Action": "pass", "Package": "xlflow/example"}) + "\n", encoding="utf-8")
+        test = "TestSavedReferencesDarwinRefusesWritesAndRetainsStdout"
+        (directory / f"saved-reference-boundary-darwin-{arch}.jsonl").write_text(
+            "".join(json.dumps({"Action": "pass", "Test": name}) + "\n"
+                    for name in (test, test + "/ordinary", test + "/restrictive-ACL")), encoding="utf-8")
         for name in ("vet", "installer", "workflows"):
             (directory / f"{name}-darwin-{arch}.log").write_text("success\n", encoding="utf-8")
         (directory / f"dependencies-darwin-{arch}.txt").write_text("system dylibs\n", encoding="utf-8")
@@ -194,6 +198,18 @@ class EvidenceTests(unittest.TestCase):
         self.change_json("acceptance-darwin-arm64.json", lambda v: v.update(result="incomplete"))
         with self.assertRaises(ValueError):
             self.verify()
+
+    def test_reference_boundary_missing_failed_or_skipped(self):
+        path = self.directory / "saved-reference-boundary-darwin-arm64.jsonl"
+        original = path.read_text(encoding="utf-8")
+        for body in ("", original.replace('"pass"', '"skip"', 1),
+                     original.replace('"pass"', '"fail"', 1),
+                     original.splitlines()[0] + "\n"):
+            with self.subTest(body=body):
+                path.write_text(body, encoding="utf-8")
+                seal(self.directory, "arm64")
+                with self.assertRaisesRegex(ValueError, "saved-reference Darwin"):
+                    self.verify()
 
     def test_host_guard_and_command_failure(self):
         with mock.patch.object(evidence.platform, "system", return_value="Linux"):

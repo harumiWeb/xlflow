@@ -13,6 +13,15 @@ xlflow inspect references --path build/Book.xlsm --out references.json --json
 xlflow type db apply-references --inventory references.json --config xlflow.toml --json
 ```
 
+These file-writing examples are supported on Windows/Linux. On Darwin, use
+`xlflow inspect references --path build/Book.xlsm --json` without `--out` to
+review the inventory and TOML preview on stdout. Manage that output privately
+and manually edit the existing configuration from the reviewed preview.
+Darwin `--out` and `apply-references` return explicit unsupported errors before
+creating review/sibling files or modifying configuration, including ordinary
+ACL-free files. Pure Go cannot establish the required ACL protection there;
+no C/CGO dependency is added. `--replace-semantic` cannot bypass this boundary.
+
 `inspect references` defaults to the configured workbook when `--path` is
 omitted. An explicit path requires no project configuration. It supports text
 and JSON output (`--format json` or `--json`); Markdown is rejected. It reads
@@ -94,10 +103,10 @@ capability/IMA/EVM metadata is not mechanically copied. A failed operation
 leaves the original contents/security unchanged and removes only its owned
 sibling. No privilege escalation or parent-directory ACL changes participate.
 
-**Remaining platform gate:** Darwin and other platforms retain their previous
-mode-only implementation. That is not accepted as ACL preservation or private
-review-file protection. Darwin policy and native validation remain unresolved;
-these Windows/Linux corrections do not establish cross-platform readiness.
+Darwin has a dedicated compile-time refusal boundary for these two file-writing
+operations; read-only stdout discovery remains available. Other platforms
+outside Windows/Linux/Darwin retain legacy mode-only behavior, without a claim
+of verified ACL preservation or private review-file protection.
 
 Printed follow-up commands quote path arguments for PowerShell on Windows and
 POSIX shells elsewhere. Path values remain literal arguments, including spaces,
@@ -214,3 +223,12 @@ review/apply, conflict refusal, malformed review refusal and empty TypeDB cache.
 Build dependencies may be mounted read-only separately; they are not runtime
 TypeDB evidence. No COM, registry, bridge, TypeLib acquisition, production LSP,
 large corpus or 1199-procedure benchmark is part of this verification.
+
+Existing macOS native acceptance runs focused ordinary-file and restrictive
+ACL fixture controls before its complete suite. Both require stdout discovery
+success, unsupported apply/export, no review/sibling output, and unchanged
+original contents, identity, owner/group, mode and ACL. Only the disposable
+fixture file receives a deny-execute ACE; no parent/user ACL or privilege is
+changed. The focused JSONL is hashed in acceptance evidence and missing, skipped
+or failed controls are rejected. PR amd64 native execution and arm64 Apple-SDK
+cross-build remain distinct; cross-compilation does not prove native execution.

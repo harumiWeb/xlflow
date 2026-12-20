@@ -1,4 +1,4 @@
-//go:build !windows && !linux
+//go:build !windows && !linux && !darwin
 
 package cli
 
@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 )
 
-// Preserve the previous path on other OSes pending the owner decision on the
-// Darwin ACL boundary. This mode-only behavior is NOT accepted ACL protection.
+// Other OSes retain legacy mode-only behavior. This is not verified ACL
+// preservation/private output protection; supported security is Windows/Linux.
 type referenceFileSecurity struct{ mode os.FileMode }
 
 func captureReferenceSecurity(f *os.File) (referenceFileSecurity, error) {

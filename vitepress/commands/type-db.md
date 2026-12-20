@@ -15,6 +15,13 @@ xlflow type db apply-references --inventory references.json --config xlflow.toml
 
 ## Apply reviewed saved references
 
+On macOS, `apply-references` is explicitly unsupported, even for ACL-free files:
+Pure Go cannot verify the required file security. Run `xlflow inspect references
+--path build/Book.xlsm --json` without `--out`, manage stdout privately, and
+manually edit the existing configuration from its reviewed TOML preview.
+`--replace-semantic` does not bypass the refusal. The workflow below applies to
+Windows/Linux.
+
 This local, pure-Go operation changes semantic scope without importing TypeLib
 metadata. First run `xlflow inspect references --path build/Book.xlsm --out
 references.json --json` and review the inventory and TOML preview. Then run the
