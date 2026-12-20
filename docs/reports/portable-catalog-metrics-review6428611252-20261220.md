@@ -18,6 +18,10 @@
 
 ## 限定検証と維持される結果
 
+独立 Astra 起動調査で、Windows Go 1.26.12 が VCS root の `.git` に directory を要求し、linked worktree の通常ファイルを認識しないことを確認した。clean linked worktree でも `-buildvcs=true` 付きで VCS settings が欠落し、collector は profile 検査・出力作成より前に provenance guard で拒否する。dirty 検知の証拠ではなく、guard の修正は不要だった。
+
+collector `c38d374c` / source `c766ef18` の両 commit を取得した `.git` directory の独立 native clone では、Windows Go 1.26.12 の wrapper 経由 build/run と WSL Go 1.27.5 の明示 stamping が正しい revision / `modified=false` を保持し、意図的な unknown profile まで到達した。独立 build 済み executable を matching linked root に向ける対照も通過し、unstamped 対照は拒否された。全て意図的な exit 1 で出力未作成。**実収集・seal 作成・LSP は未実行**で、全 Go 版の linked-worktree 対応を証明するものではない。README に独立 clone と両 commit 取得の前提を補足し、本 lane では起動対照を繰り返していない。独立調査の相対 artifact は `tmp_workspaces/guard-a/`（private investigation workspace）に保持する。
+
 変更前の比較へ新regressionを適用し、同一IDの valid→inconclusive、期待count変更、config変更、ledger変更が拒否されないこととlexical availability欠落を再現した。変更後は以下を確認した。
 
 - 期待値/config/ledgerの変更は拒否。期待値を固定した観測増加はnew-FP gateがFAILとなる。

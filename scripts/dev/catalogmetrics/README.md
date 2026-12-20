@@ -51,14 +51,31 @@ expression have separate identities and denominators.
 
 ## Linux baseline and target
 
-Use a native Linux checkout (a Windows worktree `.git` file may contain Windows
-paths). Keep the same collector files on both runtime revisions. The collector
+Use an independent native clone whose `.git` is a **directory**, not a linked
+worktree's `.git` file. Fetch both the pinned collector commit and each requested
+runtime/source commit into that clone before preparing the clean measurement
+checkout; `--source-sha` and the compiled-revision checks require those objects.
+A Windows worktree's `.git` file may also contain paths unusable by Linux.
+Keep the same collector files on both runtime revisions. The collector
 rejects differences between `--source-sha` and runtime/catalog/corpus files.
 Build from a clean pinned Git commit. Embedded-catalog build provenance is also
 checked, so switching `--root` to a target cannot relabel a stale executable.
 It allocates a new workspace parent and empty generated-cache directory per run,
 never reads the ambient Windows cache and never invokes Excel, COM or network.
 Output directories must not already exist. All repository shell commands use RTK.
+
+The independent startup controls used collector `c38d374c` and source `c766ef18`.
+On Windows Go 1.26.12, Go's VCS root discovery requires a `.git` directory: a
+clean linked worktree can omit VCS settings even with `-buildvcs=true`, so the
+guard rejects missing provenance before profile validation or output creation.
+This does not demonstrate a dirty checkout. Independent clones on Windows Go
+1.26.12 (built through `scripts/dev/go.ps1`) and WSL Go 1.27.5 recorded the correct
+revision and `vcs.modified=false` with explicit stamping; unstamped runs were
+rejected. An executable built in the independent clone also passed provenance
+checks against the matching linked root. These controls stopped deliberately at
+an invalid profile: they did **not** collect IR, write a seal, or exercise LSP.
+They do not establish linked-worktree support across Go versions. Keep the guard
+unchanged and build in the independent clone.
 
 ```sh
 rtk go run -buildvcs=true ./scripts/dev/catalogmetrics --root . --source-sha c766ef18 --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-before-a
