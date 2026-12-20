@@ -39,16 +39,31 @@ func WithSemanticReferences(original []byte, cfg SemanticConfig, replace bool) (
 		return nil, fmt.Errorf("authored semantic settings exist; review the preview and use --replace-semantic explicitly")
 	}
 	var kept bytes.Buffer
+	// A trailing comment run can document the next nonsemantic table.
+	var pending bytes.Buffer
 	skipping := false
 	for _, line := range strings.SplitAfter(string(original), "\n") {
 		header := strings.TrimSpace(strings.SplitN(line, "#", 2)[0])
 		if strings.HasPrefix(header, "[") {
-			skipping = header == "[semantic]" || header == "[[semantic.references]]"
+			semantic := header == "[semantic]" || header == "[[semantic.references]]"
+			if skipping && !semantic {
+				kept.Write(pending.Bytes())
+			}
+			pending.Reset()
+			skipping = semantic
 		}
-		if !skipping {
+		if skipping {
+			trimmed := strings.TrimSpace(line)
+			if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+				pending.WriteString(line)
+			} else {
+				pending.Reset()
+			}
+		} else {
 			kept.WriteString(line)
 		}
 	}
+	kept.Write(pending.Bytes())
 	newline := "\n"
 	if bytes.Contains(original, []byte("\r\n")) {
 		newline = "\r\n"

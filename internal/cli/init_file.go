@@ -109,7 +109,7 @@ func (a *app) initSavedWorkbook(ctx context.Context, workbook, codeSource string
 		"copied workbook to " + result.Workbook,
 		"extracted VBA from the saved workbook into source",
 		"Type database: built-in DB ok",
-		"Review saved references before configuring semantic scope: xlflow inspect references --path " + result.Workbook + " --out references.json",
+		savedReferencesInspectHint(result.Workbook),
 	}
 	if withSkill {
 		env.Logs = append(env.Logs, "installed xlflow skill to "+skill.Path)

@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Reject saved-reference discovery when the required PROJECTMODULES boundary is missing instead of publishing a misleading empty reference inventory.
+
+- Preserve comments before following TOML tables and recheck cancellation before reference configuration publication; quote saved-reference command hints, require the selected workbook part, and enforce a shared review JSON size limit.
+
 - Add pure-Go saved-workbook reference inspection and explicit reviewed semantic TOML application; preserve wire identities and raw groups, keep project coverage incomplete, and require explicit replacement of authored reference settings.
 
 - Expand portable Office common enums and FileDialog metadata, plus unscoped Scripting API knowledge, from a separate licensed offline Tier 2 bundle; preserve partial coverage and keep unsupported Scripting profiles incomplete.

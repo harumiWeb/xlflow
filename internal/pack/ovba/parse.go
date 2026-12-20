@@ -91,6 +91,9 @@ type DirInfo struct {
 	RefsRaw        []byte   // verbatim byte span of the references section (first 0x0016 up to 0x000F)
 	ProjectInfoRaw []byte   // verbatim span of PROJECTINFORMATION (start up to PROJECTREFERENCES)
 	Modules        []DirModule
+	// HasProjectModules distinguishes a parsed empty section from an absent
+	// boundary. General ParseDir callers retain their existing acceptance policy.
+	HasProjectModules bool
 }
 
 // ParseDir extracts metadata from the decompressed dir stream (dir.plain).
@@ -175,6 +178,7 @@ func ParseDir(plain []byte) (DirInfo, error) {
 		if err := di.parseModules(recs, moduleStart); err != nil {
 			return di, err
 		}
+		di.HasProjectModules = true
 	}
 	// PROJECTINFORMATION runs from the start to just before PROJECTREFERENCES; with no references, up to just before PROJECTMODULES.
 	infoEnd := refStart

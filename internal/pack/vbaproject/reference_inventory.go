@@ -128,6 +128,11 @@ func ReadReferenceInventory(data []byte) (SavedReferenceInventory, error) {
 	if err != nil {
 		return SavedReferenceInventory{}, err
 	}
+	// ParseDir also supports partial metadata callers. An absent boundary cannot
+	// certify that the saved reference span is empty, even when parsing succeeds.
+	if !di.HasProjectModules {
+		return SavedReferenceInventory{}, fmt.Errorf("saved references: missing PROJECTMODULES boundary")
+	}
 	p := &Project{Props: ProjectProps{CodePage: di.CodePage}, ReferencesRaw: di.RefsRaw}
 	return p.ReferenceInventory(), nil
 }
@@ -188,6 +193,11 @@ func ReadWorkbookReferenceInventory(path string) (SavedReferenceInventory, error
 			return SavedReferenceInventory{}, fmt.Errorf("missing or ambiguous saved workbook relationship in %s", rel.part)
 		}
 	}
+	// Presence/uniqueness only: do not expand this inventory adapter into a
+	// workbook XML validator or load the selected workbook's body.
+	if _, err := savedPart(z, "xl/workbook.xml"); err != nil {
+		return SavedReferenceInventory{}, err
+	}
 	body, err := readSavedPart(z, "xl/vbaProject.bin", MaxSavedProjectBytes)
 	if err != nil {
 		return SavedReferenceInventory{}, err
@@ -196,18 +206,9 @@ func ReadWorkbookReferenceInventory(path string) (SavedReferenceInventory, error
 }
 
 func readSavedPart(z *zip.Reader, name string, limit int64) ([]byte, error) {
-	var part *zip.File
-	for _, entry := range z.File {
-		if entry.Name != name {
-			continue
-		}
-		if part != nil {
-			return nil, fmt.Errorf("duplicate %s", name)
-		}
-		part = entry
-	}
-	if part == nil {
-		return nil, fmt.Errorf("missing %s; no saved VBA reference evidence", name)
+	part, err := savedPart(z, name)
+	if err != nil {
+		return nil, err
 	}
 	if part.UncompressedSize64 > uint64(limit) {
 		return nil, fmt.Errorf("%s exceeds %d bytes", name, limit)
@@ -225,6 +226,23 @@ func readSavedPart(z *zip.Reader, name string, limit int64) ([]byte, error) {
 		return nil, fmt.Errorf("%s exceeds %d bytes", name, limit)
 	}
 	return body, nil
+}
+
+func savedPart(z *zip.Reader, name string) (*zip.File, error) {
+	var part *zip.File
+	for _, entry := range z.File {
+		if entry.Name != name {
+			continue
+		}
+		if part != nil {
+			return nil, fmt.Errorf("duplicate %s", name)
+		}
+		part = entry
+	}
+	if part == nil {
+		return nil, fmt.Errorf("missing %s; no saved VBA reference evidence", name)
+	}
+	return part, nil
 }
 
 // DecodeReviewedInventory accepts only this adapter's deterministic projection.

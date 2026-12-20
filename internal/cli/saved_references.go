@@ -18,6 +18,8 @@ import (
 	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 )
 
+const maxSavedReferenceReviewBytes = 192 << 20
+
 func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command {
 	var path, out string
 	cmd := &cobra.Command{Use: "references", Short: "Review saved VBA references without Excel or library acquisition", Args: cobra.NoArgs,
@@ -71,7 +73,7 @@ func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command
 				env.Warnings = appendObjectMessages(env.Warnings, []map[string]any{{"code": "saved_references_incomplete", "message": warning}})
 			}
 			if out != "" {
-				env.Logs = append(env.Logs, "review inventory written to "+out+"; apply explicitly with type db apply-references --inventory "+out)
+				env.Logs = append(env.Logs, "review inventory written to "+quoteReferenceHintPath(out)+"; apply explicitly with xlflow type db apply-references --inventory "+quoteReferenceHintPath(out))
 			}
 			opts := a.outputOptions()
 			opts.JSON = opts.JSON || format == "json"
@@ -84,6 +86,13 @@ func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command
 }
 
 func writeNewReviewFile(path string, body []byte) error {
+	return writeNewReviewFileWithinLimit(path, body, maxSavedReferenceReviewBytes)
+}
+
+func writeNewReviewFileWithinLimit(path string, body []byte, limit int64) error {
+	if int64(len(body)) > limit {
+		return fmt.Errorf("inventory JSON exceeds %d-byte review limit", limit)
+	}
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return err
@@ -116,17 +125,13 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 			if err != nil {
 				return fail(err)
 			}
-			const maxReviewBytes = 192 << 20
-			body, err := io.ReadAll(io.LimitReader(f, maxReviewBytes+1))
+			body, err := readSavedReferenceReview(f, maxSavedReferenceReviewBytes)
 			closeErr := f.Close()
 			if err != nil {
 				return fail(err)
 			}
 			if closeErr != nil {
 				return fail(closeErr)
-			}
-			if len(body) > maxReviewBytes {
-				return fail(fmt.Errorf("inventory JSON exceeds 192 MiB"))
 			}
 			inventory, err := vbaproject.DecodeReviewedInventory(body)
 			if err != nil {
@@ -193,6 +198,10 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 }
 
 func publishReferenceConfig(cmd *cobra.Command, path string, original, updated []byte, info os.FileInfo) error {
+	return publishReferenceConfigWithRead(cmd, path, original, updated, info, os.ReadFile)
+}
+
+func publishReferenceConfigWithRead(cmd *cobra.Command, path string, original, updated []byte, info os.FileInfo, readFinal func(string) ([]byte, error)) error {
 	f, err := os.CreateTemp(filepath.Dir(path), ".xlflow-references-*.tmp")
 	if err != nil {
 		return err
@@ -220,12 +229,41 @@ func publishReferenceConfig(cmd *cobra.Command, path string, original, updated [
 	if err != nil {
 		return err
 	}
-	body, err := os.ReadFile(path)
+	body, err := readFinal(path)
 	if err != nil {
 		return err
 	}
 	if !current.Mode().IsRegular() || !os.SameFile(info, current) || current.Mode() != info.Mode() || !bytes.Equal(body, original) {
 		return fmt.Errorf("config changed during review/application; retry after reviewing current settings")
 	}
+	if err := cmd.Context().Err(); err != nil {
+		return err
+	}
 	return os.Rename(f.Name(), path)
+}
+
+// Printed hints target PowerShell on Windows and POSIX shells elsewhere.
+// Keep every supplied path in one literal argument without expansion.
+func quoteReferenceHintPath(path string) string {
+	if hostOS() == "windows" {
+		path = strings.NewReplacer("'", "''", "\u2018", "\u2018\u2018", "\u2019", "\u2019\u2019").Replace(path)
+	} else {
+		path = strings.ReplaceAll(path, "'", "'\"'\"'")
+	}
+	return "'" + path + "'"
+}
+
+func savedReferencesInspectHint(workbook string) string {
+	return "Review saved references before configuring semantic scope: xlflow inspect references --path " + quoteReferenceHintPath(workbook) + " --out 'references.json'"
+}
+
+func readSavedReferenceReview(reader io.Reader, limit int64) ([]byte, error) {
+	body, err := io.ReadAll(io.LimitReader(reader, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(body)) > limit {
+		return nil, fmt.Errorf("inventory JSON exceeds %d-byte review limit", limit)
+	}
+	return body, nil
 }

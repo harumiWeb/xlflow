@@ -1,5 +1,13 @@
 # Captured inventory adapter correction
 
+## PR 1061 missing PROJECTMODULES correction
+
+- [x] Save formal review 6430372059/run 85037870 and all five threads/outside findings; reproduce and minimally correct comments preceding nonsemantic tables, final-read cancellation, quoted command hints, relative workflow paths, selected-workbook part presence and shared review JSON size bounds.
+
+- [x] Reproduce the independent P2 at e5f63d1c with preserved references, missing PROJECTMODULES and codepage-only inputs, retaining a valid empty-inventory control.
+- [x] Expose only record-boundary presence metadata from the existing dir parser and reject an absent PROJECTMODULES at the saved-inventory boundary; keep general parser acceptance and raw-reference handling unchanged.
+- [x] Windows/Linux six-package suites each pass 646 tests/subtests and focused CLI each passes 11; actual Linux normal and legacy-relative-path controls each pass 28 commands, and the independent malformed workbook is rejected without review publication while its normal two-reference control remains valid. Keep new-head CI and independent correction review separate from these implementation checks.
+
 ## PR 1038 project-ready retry notification review
 
 - [x] Reproduce a close or reopen between an incomplete project observation and the retry collecting a dependent refresh.

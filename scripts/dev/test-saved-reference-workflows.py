@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import shlex
 import subprocess
 import tempfile
 
@@ -26,7 +27,7 @@ def main():
         raise SystemExit("Run this file-only acceptance script on Linux")
     binary = args.binary.resolve(strict=True)
     args.work_dir.mkdir(parents=True, exist_ok=True)
-    root = Path(tempfile.mkdtemp(prefix="saved-references-", dir=args.work_dir))
+    root = Path(tempfile.mkdtemp(prefix="saved-references-", dir=args.work_dir)).resolve()
     args.evidence_dir.mkdir(parents=True, exist_ok=True)
     home = root / "home"
     home.mkdir()
@@ -52,6 +53,9 @@ def main():
         assert (result.returncode == 0) == ok, records[-1]
         payload = json.loads(result.stdout)
         assert payload["status"] == ("ok" if ok else "failed"), payload
+        if ok and command[0] in ("new", "init"):
+            hint = next(line.split("scope: ", 1)[1] for line in payload["logs"] if line.startswith("Review saved references before configuring semantic scope: "))
+            assert shlex.split(hint) == ["xlflow", "inspect", "references", "--path", payload["workbook"], "--out", "references.json"], hint
         return payload
 
     def inspect(cwd, workbook, filename):
@@ -65,6 +69,8 @@ def main():
         assert [ref["name"] for ref in inventory["references"]] == ["stdole", "Office"], inventory
         assert inventory["references"][1]["stored"]["minor"] == 0, inventory
         assert "references_complete = false" in payload["inspect"]["semantic_toml"]
+        hint = next(line.split("; apply explicitly with ", 1)[1] for line in payload["logs"] if "; apply explicitly with " in line)
+        assert shlex.split(hint) == ["xlflow", "type", "db", "apply-references", "--inventory", filename], hint
         return inventory
 
     for plain in (False, True):
@@ -74,17 +80,18 @@ def main():
         run(project, "new", "Book", "--code-page", "932", "--no-update-check", *flags)
         config = project / "xlflow.toml"
         original = config.read_bytes()
-        inventory = inspect(project, "build/Book.xlsm", "review.json")
+        review = "review with 'quote' $HOME;[x].json" if plain else "review.json"
+        inventory = inspect(project, "build/Book.xlsm", review)
         assert inventory["code_page"] == 932
         assert config.read_bytes() == original
-        run(project, "inspect", "references", "--path", "build/Book.xlsm", "--out", "review.json", ok=False)
-        run(project, "type", "db", "apply-references", "--inventory", "review.json")
+        run(project, "inspect", "references", "--path", "build/Book.xlsm", "--out", review, ok=False)
+        run(project, "type", "db", "apply-references", "--inventory", review)
         applied = config.read_bytes()
         assert applied.startswith(original)
         assert b"references_complete = false" in applied and b"minor = 8" not in applied
-        run(project, "type", "db", "apply-references", "--inventory", "review.json", ok=False)
+        run(project, "type", "db", "apply-references", "--inventory", review, ok=False)
         assert config.read_bytes() == applied
-        run(project, "type", "db", "apply-references", "--inventory", "review.json", "--replace-semantic")
+        run(project, "type", "db", "apply-references", "--inventory", review, "--replace-semantic")
         tampered = dict(inventory, complete=True)
         (project / "tampered.json").write_text(json.dumps(tampered), encoding="utf-8")
         current = config.read_bytes()

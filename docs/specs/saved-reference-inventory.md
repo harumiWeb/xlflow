@@ -23,11 +23,16 @@ The package must have exactly one conventional internal root relationship to
 `xl/workbook.xml` and one conventional internal VBA relationship to
 `vbaProject.bin`; alternate roots/targets and orphan conventional-named VBA
 parts are refused. Each relationship XML part is bounded to 1 MiB.
+The selected `xl/workbook.xml` entry must exist exactly once. This checks part
+presence, without opening its body or adding a general workbook XML validator.
 The existing OVBA decompressor separately bounds decompressed dir data to
 64 MiB. It does not parse module sources, protection or Designer streams.
 
 Discovery does not change TOML or acquire metadata. `--out` creates a new
 private-mode JSON file and refuses an existing destination, including a link.
+The exact serialized bytes, including indentation and trailing newline, must
+fit the same 192 MiB limit used by application; oversized output is rejected
+before a review file or successful handoff hint is published.
 Choose a new filename to refresh evidence. The JSON retains raw path strings
 as evidence; treat it as potentially private and review before sharing.
 
@@ -58,6 +63,13 @@ replacement; cancellation or an observed concurrent edit prevents publication.
 This is not protection against an uncooperative edit after that final check.
 Restart an existing language server after applying reference configuration.
 
+Printed follow-up commands quote path arguments for PowerShell on Windows and
+POSIX shells elsewhere. Path values remain literal arguments, including spaces,
+apostrophes and expansion/metacharacter spellings. File new/init and discovery
+share this rule. The Linux workflow runner resolves its temporary root before
+deriving HOME/cache and subprocess paths, including on Python versions that
+return relative `mkdtemp` paths for a relative work directory.
+
 ## Wire and uncertainty contract
 
 The primary wire authority is [MS-OVBA LibidReference, section 2.1.1.8](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/3737ef6e-d819-4186-a5f2-6e258ddf66a5).
@@ -84,6 +96,15 @@ Unsupported or malformed reference groups produce an incomplete inventory with
 the full raw span and a warning. This slice withholds the entire decoded list
 when the strict group parser fails, rather than publishing a misleading valid
 prefix. Structural CFB/dir failures are errors, not successful empty evidence.
+
+Saved-inventory discovery requires a present PROJECTMODULES boundary that passes
+the existing section parser. The shared dir parser exposes boundary-presence
+metadata without changing its existing partial-metadata acceptance policy.
+A missing boundary (including codepage-only dir input) is a discovery error,
+never an empty raw-reference snapshot. Failed discovery publishes no review
+JSON. A genuinely empty reference span with a valid PROJECTMODULES section
+remains inspectable, and its empty semantic candidate remains ineligible for
+application.
 
 Every saved inventory has `complete=false`, nullable `effective` identity and
 nullable `broken` status, with explicit reasons. It cannot establish implicit

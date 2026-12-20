@@ -239,6 +239,7 @@ func TestSavedReferenceWorkbookPackageBounds(t *testing.T) {
 			var buf bytes.Buffer
 			z := zip.NewWriter(&buf)
 			for name, body := range map[string]string{
+				"xl/workbook.xml":            `<workbook/>`,
 				"_rels/.rels":                `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
 				"xl/_rels/workbook.xml.rels": `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>`,
 			} {

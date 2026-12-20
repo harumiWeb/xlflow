@@ -49,3 +49,21 @@ func TestWithSemanticReferencesRejectsUnsafeLayoutsAndProtectsMultilineStrings(t
 		t.Fatalf("replacement damage: %s", got)
 	}
 }
+
+func TestWithSemanticReferencesPreservesFollowingTableComments(t *testing.T) {
+	cfg := SemanticConfig{References: []SemanticReference{{Name: "Synthetic", LibID: "{11111111-2222-3333-4444-555555555555}", Major: 2}}}
+	for _, nl := range []string{"\n", "\r\n"} {
+		tail := strings.ReplaceAll("\n# Lint budget rationale\n# Preserve these exact bytes\n[lint]\nmax_procedure_lines = 37\n", "\n", nl)
+		original := []byte(strings.ReplaceAll("[semantic]\nreferences_complete = true\n", "\n", nl) + tail)
+		got, err := WithSemanticReferences(original, cfg, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Contains(got, []byte(tail)) {
+			t.Errorf("following-table comment bytes lost: %q", got)
+		}
+		if _, err := WithSemanticReferences(original, cfg, false); err == nil {
+			t.Fatal("replacement approval bypassed")
+		}
+	}
+}

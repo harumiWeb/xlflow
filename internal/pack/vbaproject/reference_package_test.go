@@ -45,7 +45,7 @@ func TestSavedReferenceRequiresSelectedConventionalRoot(t *testing.T) {
 			for _, part := range []struct {
 				name string
 				body []byte
-			}{{"_rels/.rels", []byte(tc.root)}, {"xl/_rels/workbook.xml.rels", []byte(tc.workbook)}, {"xl/vbaProject.bin", bin}} {
+			}{{"_rels/.rels", []byte(tc.root)}, {"xl/_rels/workbook.xml.rels", []byte(tc.workbook)}, {"xl/workbook.xml", []byte(`<workbook/>`)}, {"xl/vbaProject.bin", bin}} {
 				if len(part.body) == 0 {
 					continue
 				}
