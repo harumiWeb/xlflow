@@ -1,0 +1,30 @@
+---
+title: Range.Value property (Excel)
+keywords: vbaxl10.chm144216
+f1_keywords:
+- vbaxl10.chm144216
+api_name:
+- Excel.Range.Value
+ms.assetid: 23f28b24-430a-6ea4-4895-0afff8dff218
+ms.date: 05/11/2019
+ms.localizationpriority: medium
+---
+
+
+# Range.Value property (Excel)
+
+Returns or sets a **Variant** value that represents the value of the specified range.
+
+
+## Syntax
+
+_expression_.**Value** (_RangeValueDataType_)
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.
+
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _RangeValueDataType_|Optional| **Variant**|The range value data type. Can be an **[XlRangeValueDataType](Excel.XlRangeValueDataType.md)** constant.|

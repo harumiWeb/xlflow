@@ -1,0 +1,7 @@
+|Name|Value|
+|:-----|:-----|
+| **xlSrcExternal**|0|
+| **xlSrcModel**|4|
+| **xlSrcQuery**|3|
+| **xlSrcRange**|1|
+| **xlSrcXml**|2|

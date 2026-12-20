@@ -1,0 +1,11 @@
+|Name|Value|
+|:-----|:-----|
+| **xlConditionValueAutomaticMax**|7|
+| **xlConditionValueAutomaticMin**|6|
+| **xlConditionValueFormula**|4|
+| **xlConditionValueHighestValue**|2|
+| **xlConditionValueLowestValue**|1|
+| **xlConditionValueNone**|-1|
+| **xlConditionValueNumber**|0|
+| **xlConditionValuePercent**|3|
+| **xlConditionValuePercentile**|5|

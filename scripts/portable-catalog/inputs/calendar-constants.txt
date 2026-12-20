@@ -1,0 +1,4 @@
+|Constant|Value|
+|:-----|:-----|
+|**vbCalGreg**|0|
+|**vbCalHijri**|1|

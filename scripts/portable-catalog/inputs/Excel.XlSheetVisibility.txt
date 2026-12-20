@@ -1,0 +1,5 @@
+|Name|Value|
+|:-----|:-----|
+| **xlSheetHidden**|0|
+| **xlSheetVeryHidden**|2|
+| **xlSheetVisible**|-1|
