@@ -140,7 +140,7 @@ func withPropertyEditors(contract Contract) Contract {
 		}
 		if control.Type == "TextBox" {
 			control.Properties["multiLine"] = property(ValueTypeBoolean, false, SupportLevelSupported, "Allow multiple lines of text. Omission preserves the existing native default.", true)
-			control.Properties["enterKeyBehavior"] = property(ValueTypeBoolean, false, SupportLevelSupported, "Enter creates a new line when MultiLine is true; otherwise Enter moves focus.", true)
+			control.Properties["enterKeyBehavior"] = property(ValueTypeBoolean, false, SupportLevelSupported, "Enter creates a new line when MultiLine is true and EnterKeyBehavior is true; otherwise Enter moves focus.", true)
 			control.Properties["wordWrap"] = property(ValueTypeBoolean, false, SupportLevelSupported, "Wrap text at the end of a line; ignored by a single-line TextBox.", true)
 			bars := propertyWithAllowed(ValueTypeInteger, false, SupportLevelSupported, "TextBox scroll bars: 0 None, 1 Horizontal, 2 Vertical, 3 Both. Runtime visibility depends on content and MultiLine/WordWrap.", true, "0", "1", "2", "3")
 			bars.Editor = "enum"
@@ -200,7 +200,7 @@ func validateTypedForm(form FormSpecForm) []ValidationIssue {
 
 func validateTypedControl(control FormSpecControl, path string) []ValidationIssue {
 	issues := validateFont(control.Font, path+".font")
-	fields := map[string]any{"font": control.Font, "foreColor": control.ForeColor, "backColor": control.BackColor, "textAlign": control.TextAlign, "borderStyle": control.BorderStyle, "pictureAlignment": control.PictureAlignment, "pictureSizeMode": control.PictureSizeMode, "multiLine": control.MultiLine, "enterKeyBehavior": control.EnterKeyBehavior, "scrollBars": control.ScrollBars, "wordWrap": control.WordWrap, "showDropButtonWhen": control.ShowDropButtonWhen}
+	fields := typedControlProperties(control)
 	for _, name := range sortedMapKeys(fields) {
 		value := fields[name]
 		if reflect.ValueOf(value).IsNil() {
@@ -227,6 +227,10 @@ func validateTypedControl(control FormSpecControl, path string) []ValidationIssu
 		}
 	}
 	return issues
+}
+
+func typedControlProperties(control FormSpecControl) map[string]any {
+	return map[string]any{"font": control.Font, "foreColor": control.ForeColor, "backColor": control.BackColor, "textAlign": control.TextAlign, "borderStyle": control.BorderStyle, "pictureAlignment": control.PictureAlignment, "pictureSizeMode": control.PictureSizeMode, "multiLine": control.MultiLine, "enterKeyBehavior": control.EnterKeyBehavior, "scrollBars": control.ScrollBars, "wordWrap": control.WordWrap, "showDropButtonWhen": control.ShowDropButtonWhen}
 }
 
 func legacyAppearanceEqual(name string, typed, legacy any) bool {

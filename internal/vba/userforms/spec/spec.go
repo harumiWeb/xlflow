@@ -147,29 +147,50 @@ type FormSpecTab struct {
 }
 
 type FormSpecObservedControl struct {
-	Caption        *string        `json:"caption,omitempty" yaml:"caption,omitempty"`
-	Tag            *string        `json:"tag,omitempty" yaml:"tag,omitempty"`
-	ControlTipText *string        `json:"controlTipText,omitempty" yaml:"controlTipText,omitempty"`
-	Accelerator    *string        `json:"accelerator,omitempty" yaml:"accelerator,omitempty"`
-	Text           *string        `json:"text,omitempty" yaml:"text,omitempty"`
-	Value          any            `json:"value,omitempty" yaml:"value,omitempty"`
-	Left           *float64       `json:"left,omitempty" yaml:"left,omitempty"`
-	Top            *float64       `json:"top,omitempty" yaml:"top,omitempty"`
-	Width          *float64       `json:"width,omitempty" yaml:"width,omitempty"`
-	Height         *float64       `json:"height,omitempty" yaml:"height,omitempty"`
-	TabIndex       *int           `json:"tabIndex,omitempty" yaml:"tabIndex,omitempty"`
-	SelectedIndex  *int           `json:"selectedIndex,omitempty" yaml:"selectedIndex,omitempty"`
-	Enabled        *bool          `json:"enabled,omitempty" yaml:"enabled,omitempty"`
-	Visible        *bool          `json:"visible,omitempty" yaml:"visible,omitempty"`
-	List           []string       `json:"list,omitempty" yaml:"list,omitempty"`
-	Tabs           []FormSpecTab  `json:"tabs" yaml:"tabs"`
-	Unsupported    []string       `json:"unsupported,omitempty" yaml:"unsupported,omitempty"`
-	Properties     map[string]any `json:"properties,omitempty" yaml:"properties,omitempty"`
+	TextAlign          *int  `json:"textAlign,omitempty" yaml:"textAlign,omitempty"`
+	MultiLine          *bool `json:"multiLine,omitempty" yaml:"multiLine,omitempty"`
+	EnterKeyBehavior   *bool `json:"enterKeyBehavior,omitempty" yaml:"enterKeyBehavior,omitempty"`
+	ScrollBars         *int  `json:"scrollBars,omitempty" yaml:"scrollBars,omitempty"`
+	WordWrap           *bool `json:"wordWrap,omitempty" yaml:"wordWrap,omitempty"`
+	ShowDropButtonWhen *int  `json:"showDropButtonWhen,omitempty" yaml:"showDropButtonWhen,omitempty"`
+	nullProperties     map[string]bool
+	Caption            *string        `json:"caption,omitempty" yaml:"caption,omitempty"`
+	Tag                *string        `json:"tag,omitempty" yaml:"tag,omitempty"`
+	ControlTipText     *string        `json:"controlTipText,omitempty" yaml:"controlTipText,omitempty"`
+	Accelerator        *string        `json:"accelerator,omitempty" yaml:"accelerator,omitempty"`
+	Text               *string        `json:"text,omitempty" yaml:"text,omitempty"`
+	Value              any            `json:"value,omitempty" yaml:"value,omitempty"`
+	Left               *float64       `json:"left,omitempty" yaml:"left,omitempty"`
+	Top                *float64       `json:"top,omitempty" yaml:"top,omitempty"`
+	Width              *float64       `json:"width,omitempty" yaml:"width,omitempty"`
+	Height             *float64       `json:"height,omitempty" yaml:"height,omitempty"`
+	TabIndex           *int           `json:"tabIndex,omitempty" yaml:"tabIndex,omitempty"`
+	SelectedIndex      *int           `json:"selectedIndex,omitempty" yaml:"selectedIndex,omitempty"`
+	Enabled            *bool          `json:"enabled,omitempty" yaml:"enabled,omitempty"`
+	Visible            *bool          `json:"visible,omitempty" yaml:"visible,omitempty"`
+	List               []string       `json:"list,omitempty" yaml:"list,omitempty"`
+	Tabs               []FormSpecTab  `json:"tabs" yaml:"tabs"`
+	Unsupported        []string       `json:"unsupported,omitempty" yaml:"unsupported,omitempty"`
+	Properties         map[string]any `json:"properties,omitempty" yaml:"properties,omitempty"`
 }
 
 func (control FormSpecObservedControl) MarshalYAML() (any, error) {
 	type formSpecObservedControlAlias FormSpecObservedControl
-	return marshalYAMLWithTabs(formSpecObservedControlAlias(control), control.Tabs)
+	value, err := marshalYAMLWithTabs(formSpecObservedControlAlias(control), control.Tabs)
+	if err != nil {
+		return nil, err
+	}
+	root := value.(*yaml.Node)
+	for _, name := range sortedMapKeys(control.nullProperties) {
+		present := false
+		for index := 0; index+1 < len(root.Content); index += 2 {
+			present = present || root.Content[index].Value == name
+		}
+		if !present {
+			root.Content = append(root.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: name}, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!null", Value: "null"})
+		}
+	}
+	return root, nil
 }
 
 func (control FormSpecObservedControl) MarshalJSON() ([]byte, error) {
@@ -186,7 +207,20 @@ func (control FormSpecObservedControl) MarshalJSON() ([]byte, error) {
 		formSpecObservedControlAlias
 		Tabs json.RawMessage `json:"tabs,omitempty"`
 	}{formSpecObservedControlAlias: formSpecObservedControlAlias(control), Tabs: tabs}
-	return json.Marshal(wire)
+	body, err := json.Marshal(wire)
+	if err != nil || len(control.nullProperties) == 0 {
+		return body, err
+	}
+	var properties map[string]json.RawMessage
+	if err := json.Unmarshal(body, &properties); err != nil {
+		return nil, err
+	}
+	for name := range control.nullProperties {
+		if _, present := properties[name]; !present {
+			properties[name] = json.RawMessage("null")
+		}
+	}
+	return json.Marshal(properties)
 }
 
 func marshalYAMLWithTabs(value any, tabs []FormSpecTab) (any, error) {
@@ -565,6 +599,14 @@ func ValidateFormSpecControl(control FormSpecControl, path string) error {
 func ValidateFormSpecControlIssues(control FormSpecControl, path string) []ValidationIssue {
 	issues := make([]ValidationIssue, 0)
 	issues = append(issues, validateTypedControl(control, path)...)
+	if observed := control.Observed; observed != nil {
+		issues = append(issues, validateTypedControl(FormSpecControl{
+			Type: control.Type, TextAlign: observed.TextAlign,
+			MultiLine: observed.MultiLine, EnterKeyBehavior: observed.EnterKeyBehavior,
+			ScrollBars: observed.ScrollBars, WordWrap: observed.WordWrap,
+			ShowDropButtonWhen: observed.ShowDropButtonWhen,
+		}, path+".observed")...)
+	}
 	if strings.TrimSpace(control.ID) == "" {
 		issues = append(issues, requiredFieldIssue(path+".id"))
 	}
@@ -892,6 +934,15 @@ func validateRawControlProperties(controlMap map[string]any, controlType, progID
 		addGenericCustomControlProperties(allowed, SupportLevelCustomUnchecked)
 	}
 	issues := validateObjectProperties(controlMap, allowed, path, nil)
+	if builtInType && strings.TrimSpace(progID) != "" && !ProgIDMatchesControlType(controlType, progID) {
+		for _, name := range sortedMapKeys(typedControlProperties(FormSpecControl{})) {
+			if value, present := lookupRawField(controlMap, name); present && value != nil {
+				if _, applicable := lookupProperty(allowed, name); applicable {
+					issues = append(issues, invalidControlPropertyIssue(path+"."+name, controlType))
+				}
+			}
+		}
+	}
 	if value, ok := lookupRawField(controlMap, "picture"); ok {
 		issues = append(issues, validateRawPicture(value, controlType, path+".picture")...)
 	}
@@ -2153,6 +2204,13 @@ func observedFormClientHeight(observed *FormSpecObservedForm) *float64 {
 func hasObservedControlValues(observed *FormSpecObservedControl) bool {
 	return observed != nil &&
 		(observed.Caption != nil ||
+			observed.TextAlign != nil ||
+			observed.MultiLine != nil ||
+			observed.EnterKeyBehavior != nil ||
+			observed.ScrollBars != nil ||
+			observed.WordWrap != nil ||
+			observed.ShowDropButtonWhen != nil ||
+			len(observed.nullProperties) > 0 ||
 			observed.Tag != nil ||
 			observed.ControlTipText != nil ||
 			observed.Accelerator != nil ||

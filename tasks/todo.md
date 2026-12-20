@@ -1,3 +1,9 @@
+## PR 1059 formal review 6430356892
+
+- [x] Save the full review, outside finding and four threads; verify all five findings against code/spec and pre-fix reproductions.
+- [x] Correct the descriptor, source/typed validation, six-field observed retention (five new fields and existing textAlign), compile-path and site-link issues without adding native/runtime scope.
+- [x] Focused negative/positive controls and the real docs build passed. Preserve normal hook logs and English delivery readbacks with the private handoff; fresh Excel acceptance and newest-head review/CI remain separate gates.
+
 # Captured inventory adapter correction
 
 ## PR 1038 project-ready retry notification review

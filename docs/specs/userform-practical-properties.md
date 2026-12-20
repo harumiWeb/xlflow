@@ -30,6 +30,15 @@ authoring override. It is not deletion or a request to restore defaults. Explici
 empty text/value and false/zero stay concrete. UI display defaults never enter
 the source. Removal/reset of persisted properties is not introduced.
 
+Legacy `observed` copies of these five fields and `textAlign` are retained as
+snapshot-only values, including false, zero and explicit null, across YAML/JSON
+parse/serialize cycles. They never populate authoring fields or Property Grid
+values. Their existing per-control type/enum rules remain enforced. A built-in
+type overridden by a custom ProgID does not gain typed authoring properties;
+raw source diagnostics and typed compiler validation reject the same concrete
+fields. Validation errors retain `SpecError.Field` on new, template, topology
+and property-edit compiler paths instead of replacing it with a generic phase.
+
 ## Wire defaults and existing creation behavior
 
 MS-OFORMS specifies the MorphData omission default of VariousPropertyBits as

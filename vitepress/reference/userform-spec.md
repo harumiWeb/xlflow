@@ -150,7 +150,7 @@ Existing-template edits preserve their saved placement. CommandButton has no
 supported `textAlign` or vertical-caption field; its centered
 Designer preview does not prove Excel rendering. No initialization VBA is generated.
 Linux file round trips are verified; fresh Excel acceptance remains pending.
-See the [native evidence and boundaries](../../docs/specs/userform-practical-properties.md).
+See the [native evidence and boundaries](https://github.com/harumiWeb/xlflow/blob/main/docs/specs/userform-practical-properties.md).
 
 ### Font, colors and appearance
 
