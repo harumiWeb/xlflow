@@ -247,6 +247,7 @@ async function assertSaveParticipantPublication(extensionUri: vscode.Uri): Promi
       assert.strictEqual(customDocument.state.text, yamlSource + "\n");
       customDocument.redo(frame);
       assert.strictEqual(customDocument.state.text, expected);
+      await waitForDocument(environment.panel, customDocument.document, "the preview after redo");
       await sendCaptionEdit(environment, 2, "Second save");
       await provider.publishCustomDocument(customDocument, cancellation.token);
       assert.strictEqual(customDocument.state.conflicted, false);

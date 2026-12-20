@@ -122,6 +122,8 @@ func TestDefaultMemberDiagnosticsPreserveColonSetObjectContext(t *testing.T) {
 		{"case", "    Select Case 1\n", "    End Select\n", []string{"Case 1:", "Case 2:", "Case 3:", "Case 4:"}},
 		{"labels", "", "", []string{"objectKnown:", "objectLate:", "valueKnown:", "valueLate:"}},
 		{"quoted colon", "", "", []string{`Debug.Print "colon:inside":`, `Debug.Print "colon:inside":`, `Debug.Print "colon:inside":`, `Debug.Print "colon:inside":`}},
+		{"single-line If", "", "", []string{"If True Then", "If True Then", "If True Then", "If True Then"}},
+		{"single-line Else", "", "", []string{"If False Then Debug.Print 0 Else", "If False Then Debug.Print 0 Else", "If False Then Debug.Print 0 Else", "If False Then Debug.Print 0 Else"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal item As Widget, ByVal late As Object)\n" +

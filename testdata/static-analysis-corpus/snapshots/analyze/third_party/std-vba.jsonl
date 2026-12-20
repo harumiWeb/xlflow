@@ -2147,7 +2147,6 @@
 {"project":"third_party/std-vba","file":"src/stdJSON.cls","surface":"analyze","code":"VBA254","severity":"information","line":270,"column":13}
 {"project":"third_party/std-vba","file":"src/stdJSON.cls","surface":"analyze","code":"VBA254","severity":"information","line":271,"column":30}
 {"project":"third_party/std-vba","file":"src/stdJSON.cls","surface":"analyze","code":"VBA254","severity":"information","line":274,"column":30}
-{"project":"third_party/std-vba","file":"src/stdJSON.cls","surface":"analyze","code":"VBA254","severity":"information","line":279,"column":46}
 {"project":"third_party/std-vba","file":"src/stdJSON.cls","surface":"analyze","code":"VBA282","severity":"warning","line":294,"column":16}
 {"project":"third_party/std-vba","file":"src/stdJSON.cls","surface":"analyze","code":"VBA282","severity":"warning","line":296,"column":16}
 {"project":"third_party/std-vba","file":"src/stdJSON.cls","surface":"analyze","code":"VBA257","severity":"warning","line":302,"column":7}
