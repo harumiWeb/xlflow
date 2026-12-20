@@ -226,13 +226,15 @@ def compare(before, after):
                 gold_changes.append({"id": key, "before": gold_before[key], "after": gold_after[key]})
             if gold_after[key]["fp"] > gold_before[key]["fp"]:
                 new_fp.append(key)
+    evaluated_gold = any(r["verdict"] in ("valid", "invalid") for r in gold_before.values())
     return {"baseline_sha": b["source_sha"], "target_sha": a["source_sha"],
             "comparison_kind": "repeatability-only" if b["source_sha"] == a["source_sha"] else "before-after",
             "paired_site_rows": len(seen), "changed_rows": changes,
             "gold_input_pairing": "ledger-digest-and-result-inputs" if "gold_ledger_sha256" in b else "historical-result-inputs-only; ledger identity unavailable",
             "gold_changes": gold_changes, "new_false_positives": new_fp,
-            "new_false_positive_gate": ("unavailable: no evaluated gold results" if not gold_before else
-                                        "FAIL" if new_fp else "no new FP within evaluated gold scope; inconclusive sites remain unevaluated")}
+            "new_false_positive_gate": ("FAIL" if new_fp else
+                                        "unavailable: no evaluated gold results" if not evaluated_gold else
+                                        "no new FP within evaluated gold scope; inconclusive sites remain unevaluated")}
 
 
 def main():

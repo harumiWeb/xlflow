@@ -148,6 +148,9 @@ missing historical streams are explicitly `unavailable`, with null groups/counts
 rather than zero demand. Historical comparisons validate saved per-site result
 inputs but report ledger identity as unavailable. They cannot be paired with a
 current ledger-sealed run. Empty gold results yield an unavailable FP gate.
+The gate also stays unavailable when every gold verdict is inconclusive;
+`valid` or `invalid` rows establish evaluated scope. An observed FP increase
+always retains the FAIL gate.
 
 The original `bdae5411` producer incorrectly labeled canonical `external` calls
 as `resolved/project`. Preserve those raw files and seals unchanged. Current

@@ -7,6 +7,32 @@ import aggregate
 
 
 class EvidenceComparisonTest(unittest.TestCase):
+    def test_fp_gate_requires_evaluated_gold_and_preserves_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            common = {"id": "site", "profile": "portable-only", "surface": "lint",
+                      "config_sha256": "config", "fp": 0}
+            cases = [("empty", None, 0, "unavailable"),
+                     ("all-inconclusive", "inconclusive", 0, "unavailable"),
+                     ("valid", "valid", 0, "no new FP"),
+                     ("invalid", "invalid", 0, "no new FP"),
+                     ("observed-fp-increase", "valid", 1, "FAIL"),
+                     ("failure-precedes-unavailable", "inconclusive", 1, "FAIL")]
+            for name, verdict, new_fp, expected_gate in cases:
+                before, after = root / (name + "-before"), root / (name + "-after")
+                self.run_fixture(before, [])
+                self.run_fixture(after, [])
+                records = [] if verdict is None else [dict(common, verdict=verdict, expected={"verdict": verdict})]
+                self.write_gold(before, records)
+                self.write_gold(after, [dict(r, fp=new_fp) for r in records])
+                original = (before / "gold-results.json").read_bytes(), (after / "gold-results.json").read_bytes()
+                with self.subTest(case=name):
+                    result = aggregate.compare(before, after)
+                    self.assertTrue(result["new_false_positive_gate"].startswith(expected_gate), result)
+                    self.assertEqual(len(result["new_false_positives"]), new_fp)
+                    self.assertEqual(original, ((before / "gold-results.json").read_bytes(),
+                                                (after / "gold-results.json").read_bytes()))
+
     def write_gold(self, root, records):
         path = root / "gold-results.json"
         path.write_text(json.dumps(records), encoding="utf-8")
