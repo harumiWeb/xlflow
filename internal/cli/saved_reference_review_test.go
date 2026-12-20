@@ -138,7 +138,7 @@ func TestSavedReferencesHintLiteralPaths(t *testing.T) {
 		}
 		got := savedReferencesInspectHint(tc.path)
 		if tc.os == "darwin" {
-			if !strings.Contains(got, "--path "+tc.want) || strings.Contains(got, "--out") || !strings.Contains(got, "privately") {
+			if !strings.Contains(got, "--path "+tc.want+" --json") || strings.Contains(got, "--out") || !strings.Contains(got, "privately") {
 				t.Fatal(got)
 			}
 		} else if !strings.Contains(got, "--path "+tc.want+" --out 'references.json'") {

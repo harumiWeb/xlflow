@@ -17,6 +17,9 @@ These file-writing examples are supported on Windows/Linux. On Darwin, use
 `xlflow inspect references --path build/Book.xlsm --json` without `--out` to
 review the inventory and TOML preview on stdout. Manage that output privately
 and manually edit the existing configuration from the reviewed preview.
+Use `--json` for the full inventory, including retained raw bytes and parse
+warnings: default text output is a summary and omits that evidence, including
+the distinction between unsupported-only records and a truly empty span.
 Darwin `--out` and `apply-references` return explicit unsupported errors before
 creating review/sibling files or modifying configuration, including ordinary
 ACL-free files. Pure Go cannot establish the required ACL protection there;
@@ -103,6 +106,24 @@ capability/IMA/EVM metadata is not mechanically copied. A failed operation
 leaves the original contents/security unchanged and removes only its owned
 sibling. No privilege escalation or parent-directory ACL changes participate.
 
+The creation-time same-handle identity registers sibling cleanup before a later
+publication Stat. The later Stat still supplies the final mode/security checks;
+the initial Linux identity may precede chmod. Cleanup only attempts removal
+when the path still matches the owned identity. An initial identity-read failure
+closes the handle before any configuration body is written, but can leave an
+empty file: an unproven path is never deleted by name alone. Lstat/Remove errors,
+renamed files and uncooperative changes after the identity check are not a
+guarantee of residue-free cleanup.
+
+A hard kill bypasses deferred cleanup and may leave a partial or full settings
+copy in `.xlflow-references-*.tmp`. On Windows/Linux it retains the supported
+security established before writing; later restrictions/deletion of the main
+config do not affect that separate copy. After confirming no operation is
+active, privately inspect the exact candidate's identity, contents and security
+and remove only a confirmed residual file. Its name alone is not ownership
+proof; do not bulk-delete unknown files. There is no automatic reclamation or
+recovery redesign in this slice.
+
 Darwin has a dedicated compile-time refusal boundary for these two file-writing
 operations; read-only stdout discovery remains available. Other platforms
 outside Windows/Linux/Darwin retain legacy mode-only behavior, without a claim
@@ -110,11 +131,16 @@ of verified ACL preservation or private review-file protection.
 
 Printed follow-up commands quote path arguments for PowerShell on Windows and
 POSIX shells elsewhere. Path values remain literal arguments, including spaces,
-apostrophes (including PowerShell U+2018/U+2019/U+201B quote forms) and
+apostrophes (including PowerShell U+2018/U+2019/U+201A/U+201B quote forms) and
 expansion/metacharacter spellings. File new/init and discovery
 share this rule. The Linux workflow runner resolves its temporary root before
 deriving HOME/cache and subprocess paths, including on Python versions that
 return relative `mkdtemp` paths for a relative work directory.
+
+The complete single-quote set is defined by PowerShell's
+[CharTraits.IsSingleQuote](https://github.com/PowerShell/PowerShell/blob/v7.6.0/src/System.Management.Automation/engine/parser/CharTraits.cs).
+Parser-only AST controls cover each of its five characters and mixed literal
+data without invoking a generated command or evaluating supplied path text.
 
 ## Wire and uncertainty contract
 

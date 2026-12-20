@@ -12,7 +12,9 @@ import (
 func TestSavedReferencesPowerShellLiteralAST(t *testing.T) {
 	dir := t.TempDir()
 	var rows []map[string]string
-	for _, path := range []string{"My Book.xlsm", "a'b.xlsm", "a\u2018b.xlsm", "a\u2019b.xlsm", "a\u201Bb.xlsm"} {
+	// PowerShell CharTraits.IsSingleQuote recognizes precisely ASCII apostrophe
+	// and U+2018/U+2019/U+201A/U+201B. Exercise each and their mixed literal data.
+	for _, path := range []string{"My Book.xlsm", "a'b.xlsm", "a\u2018b.xlsm", "a\u2019b.xlsm", "a\u201Ab.xlsm", "a\u201Bb.xlsm", "a'\u2018\u2019\u201A\u201Bb.xlsm"} {
 		rows = append(rows, map[string]string{"path": path, "command": strings.TrimPrefix(savedReferencesInspectHint(path), "Review saved references before configuring semantic scope: ")})
 	}
 	body, err := json.Marshal(rows)

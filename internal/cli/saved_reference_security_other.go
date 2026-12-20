@@ -22,15 +22,20 @@ func (s referenceFileSecurity) equal(other referenceFileSecurity) bool { return 
 func createPrivateReferenceReview(path string) (*os.File, error) {
 	return os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 }
-func (s referenceFileSecurity) newSibling(path string) (*os.File, error) {
+func (s referenceFileSecurity) newSibling(path string) (*referenceOwnedFile, error) {
 	f, err := os.CreateTemp(filepath.Dir(path), ".xlflow-references-*.tmp")
 	if err != nil {
 		return nil, err
 	}
-	if err := f.Chmod(s.mode.Perm()); err != nil {
+	info, err := f.Stat()
+	if err != nil {
 		_ = f.Close()
-		_ = os.Remove(f.Name())
 		return nil, err
 	}
-	return f, nil
+	if err := f.Chmod(s.mode.Perm()); err != nil {
+		_ = f.Close()
+		removeOwnedReferenceFile(f.Name(), info)
+		return nil, err
+	}
+	return &referenceOwnedFile{File: f, owned: info}, nil
 }

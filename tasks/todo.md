@@ -1,5 +1,12 @@
 # Captured inventory adapter correction
 
+## PR 1061 remaining formal inline/outside findings
+
+- [x] Save and read reviews 6432948907/6433099068, current summary/outside/all threads; verify U+201A against the primary lexer and parser-only exact-argument controls, plus unknown-only text/JSON output and unchanged normal controls.
+- [x] Adopt the separately confirmed Astra creation-identity/immediate-cleanup design while retaining publication Stat after permissions. Preserve initial-identity safe refusal, ownership checks and all security guards; document hard-kill residuals without reclaiming unknown files. Apply bounded quote/JSON guidance fixes.
+- [x] Windows/Linux focused controls pass 33/22 tests/subtests without skips, plus private closed-transfer, initial-identity and permission-fault controls. Final isolated Linux binary passes four empty/unknown format commands and the existing 28-command workflow with empty runtime TypeDB.
+- [ ] Retain normal hooks, new-head push and English disposition/body validation/readback. Completed 416375 native evidence remains separate from new-runtime CI/independent gates.
+
 ## PR 1061 Darwin structural expectation correction
 
 - [x] Read independent P2 and all currently available native CI raw; reproduce the export-policy composition failure without weakening the production refusal. Native 886c raw confirms the same three leaves/parent fail while normal/ACL focused controls pass.

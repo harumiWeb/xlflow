@@ -20,6 +20,13 @@ import (
 
 const maxSavedReferenceReviewBytes = 192 << 20
 
+// Creation-time identity is retained for cleanup even if a later handle Stat
+// fails. Its mode may precede permission restoration; publication stats again.
+type referenceOwnedFile struct {
+	*os.File
+	owned os.FileInfo
+}
+
 func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command {
 	var path, out string
 	cmd := &cobra.Command{Use: "references", Short: "Review saved VBA references without Excel or library acquisition", Args: cobra.NoArgs,
@@ -86,7 +93,7 @@ func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command
 		},
 	}
 	cmd.Flags().StringVar(&path, "path", "", "saved OOXML workbook (defaults to configured workbook); only xl/vbaProject.bin is read")
-	cmd.Flags().StringVar(&out, "out", "", "write reviewable inventory JSON to a new file; unsupported on Darwin (use stdout and manage privately); existing files are never overwritten")
+	cmd.Flags().StringVar(&out, "out", "", "write reviewable inventory JSON to a new file; unsupported on Darwin (use --json stdout and manage privately); existing files are never overwritten")
 	return cmd
 }
 
@@ -124,7 +131,7 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 	var inventoryPath, configPath string
 	var replace bool
 	cmd := &cobra.Command{Use: "apply-references", Short: "Explicitly apply reviewed saved references to semantic TOML; no TypeLib import", Args: cobra.NoArgs,
-		Long: "Explicitly apply reviewed saved references to semantic TOML without TypeLib import. On Darwin this operation is unsupported: review inspect references stdout privately and manually edit the existing configuration.",
+		Long: "Explicitly apply reviewed saved references to semantic TOML without TypeLib import. On Darwin this operation is unsupported: review inspect references --json stdout privately and manually edit the existing configuration.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			fail := func(err error) error {
 				return a.writeFailure("type db apply-references", output.ExitConfig, "saved_references_apply_failed", err)
@@ -227,16 +234,29 @@ func publishReferenceConfigWithRead(cmd *cobra.Command, path string, original, u
 }
 
 func publishReferenceConfigWithSecurity(cmd *cobra.Command, path string, original, updated []byte, info os.FileInfo, security referenceFileSecurity, readFinal func(*os.File) ([]byte, error)) error {
+	return publishReferenceConfigWithPublicationStat(cmd, path, original, updated, info, security, readFinal, (*os.File).Stat)
+}
+
+func publishReferenceConfigWithPublicationStat(cmd *cobra.Command, path string, original, updated []byte, info os.FileInfo, security referenceFileSecurity, readFinal func(*os.File) ([]byte, error), stat func(*os.File) (os.FileInfo, error)) error {
 	f, err := security.newSibling(path)
 	if err != nil {
 		return err
 	}
-	tempInfo, err := f.Stat()
+	published := false
+	defer func() {
+		if !published {
+			removeOwnedReferenceFile(f.Name(), f.owned)
+		}
+	}()
+	tempInfo, err := stat(f.File)
 	if err != nil {
 		_ = f.Close()
 		return err
 	}
-	defer removeOwnedReferenceFile(f.Name(), tempInfo)
+	if !os.SameFile(f.owned, tempInfo) {
+		_ = f.Close()
+		return fmt.Errorf("configuration sibling identity changed")
+	}
 	// Recheck original security before any confidential configuration is copied.
 	if err := verifyReferenceConfig(path, info, original, security, readReferenceFile); err != nil {
 		_ = f.Close()
@@ -267,7 +287,9 @@ func publishReferenceConfigWithSecurity(cmd *cobra.Command, path string, origina
 	if err := cmd.Context().Err(); err != nil {
 		return err
 	}
-	return os.Rename(f.Name(), path)
+	err = os.Rename(f.Name(), path)
+	published = err == nil
+	return err
 }
 
 func readReferenceConfig(path string, expected os.FileInfo, read func(*os.File) ([]byte, error)) ([]byte, referenceFileSecurity, error) {
@@ -329,7 +351,7 @@ func removeOwnedReferenceFile(path string, info os.FileInfo) {
 // Keep every supplied path in one literal argument without expansion.
 func quoteReferenceHintPath(path string) string {
 	if hostOS() == "windows" {
-		path = strings.NewReplacer("'", "''", "\u2018", "\u2018\u2018", "\u2019", "\u2019\u2019", "\u201B", "\u201B\u201B").Replace(path)
+		path = strings.NewReplacer("'", "''", "\u2018", "\u2018\u2018", "\u2019", "\u2019\u2019", "\u201A", "\u201A\u201A", "\u201B", "\u201B\u201B").Replace(path)
 	} else {
 		path = strings.ReplaceAll(path, "'", "'\"'\"'")
 	}
@@ -339,7 +361,7 @@ func quoteReferenceHintPath(path string) string {
 func savedReferencesInspectHint(workbook string) string {
 	hint := "Review saved references before configuring semantic scope: xlflow inspect references --path " + quoteReferenceHintPath(workbook)
 	if hostOS() == "darwin" {
-		return hint + " (stdout only; manage output privately and edit configuration manually)"
+		return hint + " --json (stdout only; manage output privately and edit configuration manually)"
 	}
 	return hint + " --out 'references.json'"
 }

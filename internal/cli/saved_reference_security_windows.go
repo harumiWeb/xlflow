@@ -188,7 +188,7 @@ func createPrivateReferenceReview(path string) (*os.File, error) {
 	return f, nil
 }
 
-func (s referenceFileSecurity) newSibling(path string) (*os.File, error) {
+func (s referenceFileSecurity) newSibling(path string) (*referenceOwnedFile, error) {
 	var last referenceFileSecurity
 	descriptors := []*windows.SECURITY_DESCRIPTOR{s.sd}
 	if s.control&windows.SE_DACL_PROTECTED == 0 {
@@ -249,7 +249,7 @@ func (s referenceFileSecurity) newSibling(path string) (*os.File, error) {
 				})
 			}
 			if err == nil && s.equal(actual) {
-				return f, nil
+				return &referenceOwnedFile{File: f, owned: info}, nil
 			}
 			_ = f.Close()
 			removeOwnedReferenceFile(target, info)

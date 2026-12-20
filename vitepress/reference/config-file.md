@@ -42,7 +42,10 @@ keeps `references_complete = false`, selects exact supported REGISTERED records,
 and preserves unrelated authored settings. Existing semantic settings require
 `--replace-semantic`; no implicit host reference or effective version is inferred.
 
-On macOS, omit `--out`: stdout inventory/preview remains available, while file
+On macOS, use `xlflow inspect references --path build/Book.xlsm --json` without
+`--out`: JSON stdout retains the full inventory, raw bytes, parse warnings and
+TOML preview. Default text output is a summary that omits raw/parse-warning
+evidence, so use JSON before manually selecting references. File
 export and `apply-references` return an unsupported error before writing because
 Pure Go cannot verify ACL protection. Manage the output privately and manually
 edit the existing configuration from the reviewed preview.

@@ -117,7 +117,7 @@ func createPrivateReferenceReview(path string) (*os.File, error) {
 	return f, nil
 }
 
-func (s referenceFileSecurity) newSibling(path string) (*os.File, error) {
+func (s referenceFileSecurity) newSibling(path string) (*referenceOwnedFile, error) {
 	f, err := os.CreateTemp(filepath.Dir(path), ".xlflow-references-*.tmp")
 	if err != nil {
 		return nil, err
@@ -164,5 +164,5 @@ func (s referenceFileSecurity) newSibling(path string) (*os.File, error) {
 		removeOwnedReferenceFile(f.Name(), info)
 		return nil, err
 	}
-	return f, nil
+	return &referenceOwnedFile{File: f, owned: info}, nil
 }
