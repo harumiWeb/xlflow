@@ -36,7 +36,16 @@ class EvidenceComparisonTest(unittest.TestCase):
                       "fact": "member-expression", "state": "incomplete", "reason": "late-binding",
                       "project": "example", "file": "Main.bas", "name": "obj.Value"}
             self.run_fixture(root, [dict(common, id="1"), dict(common, id="2")])
+            # Real runs include both auxiliary streams. Their last row must not
+            # overwrite the IR coverage group list during aggregation.
+            (root / "gold-results.json").write_text(json.dumps([{
+                "profile": "no-reference", "surface": "lsp", "tp": 0, "fp": 0, "fn": 0,
+                "inconclusive": 1, "range_or_multiplicity_mismatch": False}]), encoding="utf-8")
+            (root / "lexical-results.json").write_text(json.dumps({"rows": [{
+                "library": "Office", "kind": "constant", "name": "Office.msoTrue", "occurrences": 1,
+                "catalog_positive": False, "query_state": "incomplete"}]}), encoding="utf-8")
             result = aggregate.aggregate(root)
+            self.assertIsInstance(result["groups"], list)
             self.assertEqual(result["groups"][0]["occurrence_denominator"], 2)
             self.assertEqual(result["groups"][0]["occurrences"], {"incomplete": 2})
             self.assertEqual(result["groups"][0]["unique_denominator"], 1)

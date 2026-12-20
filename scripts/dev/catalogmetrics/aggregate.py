@@ -56,10 +56,10 @@ def aggregate(root):
             reasons[(r["profile"], r["reason"])] += 1
     if count != seal["site_rows"]:
         raise ValueError("site row count mismatch")
-    result = []
+    coverage_groups = []
     for key, g in sorted(groups.items()):
         all_symbols = set().union(*g["unique"].values())
-        result.append({
+        coverage_groups.append({
             "profile": key[0], "demand_library": key[1], "kind": key[2], "fact": key[3], "measurement": key[4],
             "occurrence_denominator": sum(g["occurrences"].values()),
             "occurrences": dict(sorted(g["occurrences"].items())),
@@ -95,7 +95,7 @@ def aggregate(root):
                 group["present_occurrences"] += result["occurrences"]
     return {
         "source_sha": seal["source_sha"], "raw_sha256": seal["raw_sha256"],
-        "site_rows": count, "groups": result,
+        "site_rows": count, "groups": coverage_groups,
         "unresolved_reasons": [{"profile": p, "reason": r, "occurrences": n}
                                for (p, r), n in sorted(reasons.items())],
         "authoritative_corpus_reference_profiles": 0,
