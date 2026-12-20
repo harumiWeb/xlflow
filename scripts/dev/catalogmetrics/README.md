@@ -61,8 +61,8 @@ never reads the ambient Windows cache and never invokes Excel, COM or network.
 Output directories must not already exist. All repository shell commands use RTK.
 
 ```sh
-rtk go run ./scripts/dev/catalogmetrics --root . --source-sha c766ef18 --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-before-a
-rtk go run ./scripts/dev/catalogmetrics --root . --source-sha c766ef18 --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-before-b
+rtk go run -buildvcs=true ./scripts/dev/catalogmetrics --root . --source-sha c766ef18 --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-before-a
+rtk go run -buildvcs=true ./scripts/dev/catalogmetrics --root . --source-sha c766ef18 --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-before-b
 rtk python3 scripts/dev/catalogmetrics/aggregate.py /tmp/metrics-before-a --out /tmp/before-summary.json
 rtk python3 scripts/dev/catalogmetrics/aggregate.py /tmp/metrics-before-a --after /tmp/metrics-before-b --out /tmp/determinism.json
 ```
@@ -71,7 +71,7 @@ After the catalog lane supplies its exact target SHA, replay with that runtime
 and the **same** collector, toolchain, parser, corpus and reference profiles:
 
 ```sh
-rtk go run ./scripts/dev/catalogmetrics --root . --source-sha TARGET_SHA --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-after
+rtk go run -buildvcs=true ./scripts/dev/catalogmetrics --root . --source-sha TARGET_SHA --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-after
 rtk python3 scripts/dev/catalogmetrics/aggregate.py /tmp/metrics-before-a --after /tmp/metrics-after --out /tmp/changed-sites.json
 ```
 
@@ -116,6 +116,21 @@ exercised here. No corpus exact-reference inventory has yet been demonstrated;
 the reference-profile count remains zero rather than being fabricated.
 
 ## Derived correction of earlier evidence
+
+Current producers write `evidence_contract: 1` seals with the supplied ledger's
+`gold_ledger_sha256` (or explicit `no-ledger` identity) and a
+`lexical_results_sha256`. The ledger digest covers the exact bytes parsed.
+Current artifacts require these fields and both result streams; a missing or
+digest-mismatched lexical stream is rejected. Comparisons require equal ledger
+identities and equal per-site `expected`, `verdict`, and `config_sha256` before
+evaluating changed observations or the new-FP gate.
+
+Historical seals, including the fixed `bdae5411` runs, are intentionally not
+rewritten. Their available lexical streams are labeled `historical-unsealed`;
+missing historical streams are explicitly `unavailable`, with null groups/counts
+rather than zero demand. Historical comparisons validate saved per-site result
+inputs but report ledger identity as unavailable. They cannot be paired with a
+current ledger-sealed run. Empty gold results yield an unavailable FP gate.
 
 The original `bdae5411` producer incorrectly labeled canonical `external` calls
 as `resolved/project`. Preserve those raw files and seals unchanged. Current

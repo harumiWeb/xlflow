@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -72,17 +71,12 @@ type goldResult struct {
 	RangeOrMultiplicityMismatch bool                 `json:"range_or_multiplicity_mismatch"`
 }
 
-func loadGold(root, path string) (sites []goldSite, resultErr error) {
-	if path == "" {
+func loadGold(root string, ledger []byte) (sites []goldSite, resultErr error) {
+	if ledger == nil {
 		return nil, nil
 	}
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { resultErr = errors.Join(resultErr, f.Close()) }()
 	seen := map[string]bool{}
-	scanner := bufio.NewScanner(f)
+	scanner := bufio.NewScanner(bytes.NewReader(ledger))
 	for scanner.Scan() {
 		var s goldSite
 		d := json.NewDecoder(bytes.NewReader(scanner.Bytes()))

@@ -28,10 +28,21 @@ def file_digest(path):
 
 def verify_run(root):
     seal = read_json(root / "seal.json")
+    if "evidence_contract" in seal:
+        if seal["evidence_contract"] != 1:
+            raise ValueError("unsupported evidence contract")
+        for field in ("lexical_results_sha256", "gold_ledger_sha256", "gold_results_sha256"):
+            if not seal.get(field):
+                raise ValueError(f"current evidence contract missing {field}")
     if file_digest(root / "sites.jsonl") != seal["raw_sha256"]:
         raise ValueError("raw digest mismatch")
     if "gold_results_sha256" in seal and file_digest(root / "gold-results.json") != seal["gold_results_sha256"]:
         raise ValueError("gold results digest mismatch")
+    if "lexical_results_sha256" in seal:
+        if not (root / "lexical-results.json").is_file():
+            raise ValueError("lexical stream missing")
+        if file_digest(root / "lexical-results.json") != seal["lexical_results_sha256"]:
+            raise ValueError("lexical results digest mismatch")
     return seal
 
 
@@ -106,7 +117,8 @@ def aggregate(root):
     lexical_groups = defaultdict(lambda: {"states": Counter(), "symbols": set(), "queries": 0,
                                          "occurrences": 0, "present_occurrences": 0, "present_symbols": set()})
     lexical_states = Counter()
-    if (root / "lexical-results.json").exists():
+    lexical_available = (root / "lexical-results.json").is_file()
+    if lexical_available:
         for result in read_json(root / "lexical-results.json")["rows"]:
             lexical_states[result["query_state"]] += 1
             key = (result["library"].casefold(), result["kind"])
@@ -133,14 +145,17 @@ def aggregate(root):
                                for (p, r), n in sorted(reasons.items())],
         "authoritative_corpus_reference_profiles": 0,
         "gold": [{"profile": p, "surface": s, **dict(counts)} for (p, s), counts in sorted(gold_groups.items())],
-        "lexical_only": {"query_states": dict(sorted(lexical_states.items())), "groups": [
+        "lexical_only": {"availability": "available" if lexical_available else "unavailable",
+                         "integrity": ("producer-digest-verified" if "lexical_results_sha256" in seal else
+                                       "historical-unsealed" if lexical_available else "not-available"),
+                         "query_states": dict(sorted(lexical_states.items())) if lexical_available else None, "groups": [
             {"library": library, "kind": kind, "queries": g["queries"], "unique_denominator": len(g["symbols"]),
              "catalog_positive_unique": len(g["present_symbols"]), "occurrence_denominator": g["occurrences"],
              "catalog_positive_occurrences": g["present_occurrences"], "query_states": dict(sorted(g["states"].items()))}
-            for (library, kind), g in sorted(lexical_groups.items())]},
+            for (library, kind), g in sorted(lexical_groups.items())] if lexical_available else None},
         "declared_library_strata": [
-            {"library": library, "lexical_queries": sum(g["queries"] for (name, _), g in lexical_groups.items() if name == library.casefold()),
-             "note": "zero is unsampled demand, never proof of namespace absence"}
+            {"library": library, "lexical_queries": sum(g["queries"] for (name, _), g in lexical_groups.items() if name == library.casefold()) if lexical_available else None,
+             "note": "zero is unsampled demand, never proof of namespace absence" if lexical_available else "lexical evidence unavailable"}
             for library in ("VBA", "Excel", "MSForms", "Office", "Scripting", "VBIDE", "ADODB", "MSXML2", "unknown")],
         "warning": "Counterfactual queries, project bindings, unsupported sites and catalog presence are separate observations; no overall semantic accuracy or performance score.",
     }
@@ -148,6 +163,28 @@ def aggregate(root):
 
 def compare(before, after):
     b, a = verify_run(before), verify_run(after)
+    if b.get("gold_ledger_sha256") != a.get("gold_ledger_sha256"):
+        raise ValueError("unpaired gold ledger input")
+    gold_before, gold_after = [], []
+    gold_available = (before / "gold-results.json").is_file()
+    if gold_available != (after / "gold-results.json").is_file():
+        raise ValueError("unpaired gold results input availability")
+    if gold_available:
+        gold_before = read_json(before / "gold-results.json")
+        gold_after = read_json(after / "gold-results.json")
+    def index_gold(results):
+        indexed = {(r["id"], r["profile"], r["surface"]): r for r in results}
+        if len(indexed) != len(results):
+            raise ValueError("duplicate gold input IDs")
+        return indexed
+    gold_before, gold_after = index_gold(gold_before), index_gold(gold_after)
+    if gold_before.keys() != gold_after.keys():
+        raise ValueError("changed gold denominator")
+    # Validate every site's evaluation inputs before considering observations/FP.
+    for key in gold_before:
+        for field in ("expected", "verdict", "config_sha256"):
+            if gold_before[key][field] != gold_after[key][field]:
+                raise ValueError(f"unpaired gold input: {key}/{field}")
     for field in ("manifest_sha256", "corpus_tree_sha256", "profiles", "parser",
                   "go_version", "goos", "goarch", "collector_tree_sha256"):
         if b[field] != a[field]:
@@ -183,11 +220,7 @@ def compare(before, after):
         raise ValueError("site row count mismatch")
     gold_changes = []
     new_fp = []
-    if (before / "gold-results.json").exists() and (after / "gold-results.json").exists():
-        gold_before = {(r["id"], r["profile"], r["surface"]): r for r in read_json(before / "gold-results.json")}
-        gold_after = {(r["id"], r["profile"], r["surface"]): r for r in read_json(after / "gold-results.json")}
-        if gold_before.keys() != gold_after.keys():
-            raise ValueError("changed gold denominator")
+    if gold_available:
         for key in sorted(gold_before):
             if gold_before[key] != gold_after[key]:
                 gold_changes.append({"id": key, "before": gold_before[key], "after": gold_after[key]})
@@ -196,8 +229,10 @@ def compare(before, after):
     return {"baseline_sha": b["source_sha"], "target_sha": a["source_sha"],
             "comparison_kind": "repeatability-only" if b["source_sha"] == a["source_sha"] else "before-after",
             "paired_site_rows": len(seen), "changed_rows": changes,
+            "gold_input_pairing": "ledger-digest-and-result-inputs" if "gold_ledger_sha256" in b else "historical-result-inputs-only; ledger identity unavailable",
             "gold_changes": gold_changes, "new_false_positives": new_fp,
-            "new_false_positive_gate": "FAIL" if new_fp else "no new FP within evaluated gold scope; inconclusive sites remain unevaluated"}
+            "new_false_positive_gate": ("unavailable: no evaluated gold results" if not gold_before else
+                                        "FAIL" if new_fp else "no new FP within evaluated gold scope; inconclusive sites remain unevaluated")}
 
 
 def main():

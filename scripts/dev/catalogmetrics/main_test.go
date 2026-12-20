@@ -92,7 +92,11 @@ func TestCommittedGoldSourceRangesAndDigests(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sites, err := loadGold(root, "gold.jsonl")
+	ledger, err := os.ReadFile("gold.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sites, err := loadGold(root, ledger)
 	if err != nil {
 		t.Fatal(err)
 	}

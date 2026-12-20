@@ -168,7 +168,16 @@ func run() (resultErr error) {
 	if err := os.Mkdir(*out, 0o755); err != nil {
 		return err
 	}
-	gold, err := loadGold(*root, *goldPath)
+	var goldInput []byte
+	goldIdentity := "no-ledger"
+	if *goldPath != "" {
+		goldInput, err = os.ReadFile(*goldPath)
+		if err != nil {
+			return err
+		}
+		goldIdentity = digest(goldInput)
+	}
+	gold, err := loadGold(*root, goldInput)
 	if err != nil {
 		return err
 	}
@@ -336,7 +345,12 @@ func run() (resultErr error) {
 	if err != nil {
 		return err
 	}
+	lexicalBody, err := os.ReadFile(filepath.Join(*out, "lexical-results.json"))
+	if err != nil {
+		return err
+	}
 	seal := map[string]any{
+		"evidence_contract": 1, "gold_ledger_sha256": goldIdentity, "lexical_results_sha256": digest(lexicalBody),
 		"source_sha": sha, "collector_head_sha": head, "collector_tree_sha256": collectorDigest,
 		"compiled_revision": compiledSHA,
 		"go_version":        runtime.Version(), "goos": runtime.GOOS, "goarch": runtime.GOARCH, "parser": build,

@@ -7,6 +7,85 @@ import aggregate
 
 
 class EvidenceComparisonTest(unittest.TestCase):
+    def write_gold(self, root, records):
+        path = root / "gold-results.json"
+        path.write_text(json.dumps(records), encoding="utf-8")
+        seal = aggregate.read_json(root / "seal.json")
+        seal["gold_results_sha256"] = aggregate.file_digest(path)
+        (root / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+
+    def test_gold_inputs_are_paired_before_fp_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gold = {"id": "site", "profile": "portable-only", "surface": "lint", "fp": 1,
+                    "config_sha256": "config", "verdict": "valid",
+                    "expected": {"verdict": "valid", "code": "VB029", "severity": "warning", "count": 0,
+                                 "range": {"start_line": 1}}}
+            self.run_fixture(root / "before", [])
+            self.write_gold(root / "before", [gold])
+            mutations = [{"verdict": "inconclusive", "expected": dict(gold["expected"], verdict="inconclusive"), "fp": 0},
+                         {"config_sha256": "changed"},
+                         {"expected": dict(gold["expected"], count=2)}]
+            for i, mutation in enumerate(mutations):
+                after = root / str(i)
+                self.run_fixture(after, [])
+                self.write_gold(after, [dict(gold, **mutation)])
+                with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, "gold.*input"):
+                    aggregate.compare(root / "before", after)
+            self.run_fixture(root / "observation", [])
+            self.write_gold(root / "observation", [dict(gold, fp=2, observed=[{"code": "VB029"}])])
+            result = aggregate.compare(root / "before", root / "observation")
+            self.assertEqual(result["new_false_positive_gate"], "FAIL")
+            self.assertEqual(len(result["gold_changes"]), 1)
+
+    def test_ledger_identity_and_explicit_no_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.run_fixture(root / "before", [], gold_ledger_sha256="ledger-a")
+            for i, identity in enumerate(("ledger-b", "no-ledger", None)):
+                after = root / str(i)
+                self.run_fixture(after, [], **({} if identity is None else {"gold_ledger_sha256": identity}))
+                with self.subTest(identity=identity), self.assertRaisesRegex(ValueError, "gold.*input"):
+                    aggregate.compare(root / "before", after)
+            self.run_fixture(root / "none-a", [], gold_ledger_sha256="no-ledger")
+            self.run_fixture(root / "none-b", [], gold_ledger_sha256="no-ledger")
+            self.assertEqual(aggregate.compare(root / "none-a", root / "none-b")["paired_site_rows"], 0)
+
+    def test_lexical_missing_zero_and_tampering_are_distinct(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.run_fixture(root / "historical", [])
+            result = aggregate.aggregate(root / "historical")
+            self.assertEqual(result["lexical_only"]["availability"], "unavailable")
+            self.assertIsNone(result["declared_library_strata"][0]["lexical_queries"])
+            (root / "historical" / "lexical-results.json").write_text('{"rows": []}', encoding="utf-8")
+            self.assertEqual(aggregate.aggregate(root / "historical")["lexical_only"]["integrity"], "historical-unsealed")
+            zero = root / "zero"
+            self.run_fixture(zero, [])
+            stream = zero / "lexical-results.json"
+            stream.write_text('{"rows": []}', encoding="utf-8")
+            seal = aggregate.read_json(zero / "seal.json")
+            (zero / "gold-results.json").write_text('[]', encoding="utf-8")
+            seal.update(evidence_contract=1, gold_ledger_sha256="no-ledger",
+                        gold_results_sha256=aggregate.file_digest(zero / "gold-results.json"),
+                        lexical_results_sha256=aggregate.file_digest(stream))
+            (zero / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+            result = aggregate.aggregate(zero)
+            self.assertEqual(result["lexical_only"]["availability"], "available")
+            self.assertEqual(result["declared_library_strata"][0]["lexical_queries"], 0)
+            incomplete_seal = dict(seal)
+            del incomplete_seal["lexical_results_sha256"]
+            (zero / "seal.json").write_text(json.dumps(incomplete_seal), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "contract missing lexical"):
+                aggregate.aggregate(zero)
+            (zero / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+            stream.write_text('{"rows": [], "tampered": true}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "lexical.*digest"):
+                aggregate.aggregate(zero)
+            stream.unlink()
+            with self.assertRaisesRegex(ValueError, "lexical.*missing"):
+                aggregate.aggregate(zero)
+
     def run_fixture(self, root, records, **changes):
         root.mkdir()
         raw = root / "sites.jsonl"
