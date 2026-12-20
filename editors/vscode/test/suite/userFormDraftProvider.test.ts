@@ -692,6 +692,7 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
   const fixture = await createWorkspaceFixture("yaml");
   const { directory, uri } = fixture;
   const designerUri = designerResourceUri(uri);
+  const decoySourceUri = vscode.Uri.file(path.join(directory, "save-routing-decoy.yaml"));
   const viewType = "xlflow.userFormDraftProviderTest";
   const cancellation = new vscode.CancellationTokenSource();
   const client = createTestClient();
@@ -734,6 +735,10 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
 
     const resolve = provider.resolveCustomEditor.bind(provider);
     provider.resolveCustomEditor = async (document, panel, token) => {
+      if (document.sourceUri.toString() === decoySourceUri.toString()) {
+        await resolve(document, panel, token);
+        return;
+      }
       resolvedEditorUris.push(document.uri.toString());
       if (document.uri.scheme === "file") {
         placeholderSubscriptions.push(panel.onDidDispose(() => (placeholderDisposed = true)));
@@ -975,8 +980,57 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
     nativePanel!.reveal(nativePanel!.viewColumn);
     await waitFor(() => nativePanel!.active, "restore Designer focus before toolbar Undo");
 
-    await vscode.commands.executeCommand("workbench.action.files.save");
+    const genericSave = observeNativeSave(provider, customDocument, nativePanel!, () =>
+      findCustomTab(viewType, designerUri),
+    );
     try {
+      await writeFile(decoySourceUri.fsPath, yamlSource, "utf8");
+      const decoyUri = designerResourceUri(decoySourceUri);
+      await vscode.commands.executeCommand("vscode.openWith", decoySourceUri, viewType, {
+        viewColumn: vscode.ViewColumn.Beside,
+      });
+      await waitFor(
+        () =>
+          findCustomTab(viewType, decoyUri)?.isActive &&
+          vscode.window.tabGroups.activeTabGroup.activeTab === findCustomTab(viewType, decoyUri) &&
+          !nativePanel!.active &&
+          !genericSave.routingState().targetSelected,
+        "a decoy Designer active in another group before generic native Save",
+      );
+      genericSave.record("decoy-selected");
+      assert.throws(
+        () => genericSave.completion(),
+        /target native Save callback must be observed/,
+        "an automatic checkpoint is not native Save callback completion",
+      );
+      assert.throws(
+        () => genericSave.assertReady(),
+        /exact target custom tab, group and Webview/,
+        "a locally selected target tab in an inactive group is not ready",
+      );
+      nativePanel!.reveal(nativePanel!.viewColumn);
+      await waitFor(
+        () => genericSave.routingState().targetSelected,
+        "the exact target custom tab, group and Webview before generic native Save",
+      );
+      genericSave.assertReady();
+      assert.strictEqual(findCustomTab(viewType, designerUri)?.isDirty, true);
+      genericSave.record("native-save-dispatched");
+      await vscode.commands.executeCommand("workbench.action.files.save");
+      await waitFor(
+        () => genericSave.started(),
+        "the generic native Save target callback to start",
+      );
+      await waitFor(
+        () => genericSave.completed(),
+        "the generic native Save target callback to complete",
+      );
+      await genericSave.completion();
+      assert.strictEqual(
+        genericSave.nativeCheckpoint()?.state.text,
+        firstExpected,
+        "generic native Save's own checkpoint contains the pending draft at callback completion",
+      );
       await waitForAsync(
         async () =>
           sourceDocument.getText() === yamlSource &&
@@ -985,9 +1039,14 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
           findCustomTab(viewType, designerUri)?.isDirty === false,
         "generic native Save to checkpoint the draft and clear only the custom-tab dirty state",
       );
+      console.info("Generic native Save routing and callback:", JSON.stringify(genericSave.stages));
     } catch (error) {
       await captureNativeSaveFailure(vscode.workspace.workspaceFolders![0].uri.fsPath, {
         error: String(error),
+        stages: genericSave.stages,
+        nativeCallbackObserved: genericSave.started(),
+        nativeCallbackCompleted: genericSave.completed(),
+        nativeAtCompletion: genericSave.nativeCheckpoint(),
         panelActive: nativePanel!.active,
         panelVisible: nativePanel!.visible,
         conditions: {
@@ -999,6 +1058,10 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
         ...(await nativeSaveObservation(customDocument, sourceDocument, checkpointRoot)),
       });
       throw error;
+    } finally {
+      genericSave.dispose();
+      const decoyTab = findCustomTab(viewType, designerResourceUri(decoySourceUri));
+      if (decoyTab) await vscode.window.tabGroups.close(decoyTab, true);
     }
     assert.strictEqual(
       (await new DraftCheckpointStore(checkpointRoot).read(uri))?.state.text,
@@ -1538,6 +1601,80 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
     await rm(uri.fsPath, { force: true, maxRetries: 5, retryDelay: 100 });
     await rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+}
+
+function observeNativeSave(
+  provider: UserFormEditorProvider,
+  document: UserFormCustomDocument,
+  panel: vscode.WebviewPanel,
+  tab: () => vscode.Tab | undefined,
+) {
+  const internal = provider as unknown as { checkpoints: DraftCheckpointStore };
+  const save = provider.saveCustomDocument;
+  const write = internal.checkpoints.write;
+  const operation = new AsyncLocalStorage<UserFormCustomDocument>();
+  type Checkpoint = Awaited<ReturnType<DraftCheckpointStore["write"]>>;
+  const stages: unknown[] = [];
+  let nativeWrite: Checkpoint | undefined;
+  let nativeAtCompletion: Checkpoint | undefined;
+  let completion: Promise<void> | undefined;
+  let completed = false;
+  const routingState = () => {
+    const activeTab = vscode.window.tabGroups.activeTabGroup.activeTab;
+    const input = activeTab?.input;
+    return {
+      panelActive: panel.active,
+      panelVisible: panel.visible,
+      activeColumn: vscode.window.tabGroups.activeTabGroup.viewColumn,
+      activeUri: input instanceof vscode.TabInputCustom ? input.uri.toString() : undefined,
+      activeViewType: input instanceof vscode.TabInputCustom ? input.viewType : undefined,
+      targetUri: document.uri.toString(),
+      targetSelected: panel.active && panel.visible && !!tab()?.isActive && activeTab === tab(),
+    };
+  };
+  const record = (stage: string) => stages.push({ stage, ...routingState() });
+  internal.checkpoints.write = async (...args) => {
+    const checkpoint = await write.apply(internal.checkpoints, args);
+    if (operation.getStore() === document && args[0].toString() === document.sourceUri.toString())
+      nativeWrite = checkpoint;
+    return checkpoint;
+  };
+  provider.saveCustomDocument = (...args) => {
+    const savingDocument = operation.run(args[0], () => save.apply(provider, args));
+    if (args[0] === document && !completion) {
+      record("save-callback-started");
+      completion = savingDocument.then(() => {
+        nativeAtCompletion = nativeWrite;
+        completed = true;
+        record("save-callback-completed");
+      });
+      // Keep rejection observed even if command dispatch itself rejects first.
+      void completion.catch(() => {});
+    }
+    return savingDocument;
+  };
+  return {
+    routingState,
+    record,
+    stages,
+    assertReady: () =>
+      assert.ok(
+        routingState().targetSelected,
+        "exact target custom tab, group and Webview required",
+      ),
+    started: () => completion !== undefined,
+    completed: () => completed,
+    completion: () => {
+      assert.ok(completion, "the target native Save callback must be observed");
+      return completion;
+    },
+    nativeCheckpoint: () => nativeAtCompletion,
+    dispose: () => {
+      provider.saveCustomDocument = save;
+      internal.checkpoints.write = write;
+      operation.disable();
+    },
+  };
 }
 
 async function assertNativeSaveIncludesQueuedEdit(

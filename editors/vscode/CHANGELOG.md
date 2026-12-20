@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Synchronize the generic native Save regression with its exact Designer tab and group, and observe its own Save callback/checkpoint with a decoy Designer focus control.
+
 - Fix VB029 read/write and label handling, whitespace gating and sibling procedure scope isolation; prevent Fast previews from replaying cached project-dependent VB029 errors.
 
 - With a compatible xlflow CLI, use the shared VB029 expression/reference diagnostics and reference coverage state; incomplete external metadata no longer produces the separate unresolved-receiver warning. Reload the language server after changing semantic references or metadata.
