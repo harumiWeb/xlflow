@@ -272,6 +272,41 @@ func TestDefaultMemberDiagnosticsCommentAndConditionalContext(t *testing.T) {
 	}
 }
 
+func TestDefaultMemberDiagnosticsSpacedReservedMember(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, whitespace := range []string{"", " ", "\t", " \t", "\t "} {
+		for _, member := range []string{"Else", "Then", "eLsE", "tHeN"} {
+			t.Run(member+whitespace, func(t *testing.T) {
+				for _, expression := range []string{"late", "item"} {
+					for _, prefix := range []string{"Set ", "Set\t", "If True Then Set ", "If False Then Set result = late Else Set "} {
+						code := "    " + prefix + "holder." + whitespace + member + " = " + expression
+						doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal late As Object, ByVal item As Widget, ByVal holder As Object)\n    Dim result As Object\n" + code + "\nEnd Sub\n"}
+						diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+						if err != nil || len(diagnostics) != 0 {
+							t.Fatalf("member Set classified as value: %q: %+v, %v", code, diagnostics, err)
+						}
+					}
+					code := "    holder." + whitespace + member + " = " + expression
+					doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal late As Object, ByVal item As Widget, ByVal holder As Object)\n" + code + "\nEnd Sub\n"}
+					diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+					start := strings.LastIndex(code, expression)
+					wantRange := Range{Start: Position{Line: 1, Character: start}, End: Position{Line: 1, Character: start + len(expression)}}
+					wantCode := "VBA254"
+					if expression == "item" {
+						wantCode = "VBA253"
+					}
+					if err != nil || len(diagnostics) != 1 || diagnostics[0].Code != wantCode || diagnostics[0].Range != wantRange {
+						t.Fatalf("member value diagnostic changed: %q: %+v, %v; want %s at %+v", code, diagnostics, err, wantCode, wantRange)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestDefaultMemberDiagnosticsSetWhitespace(t *testing.T) {
 	cfg := config.Default()
 	cfg.Analyze.DetectImplicitDefaultMemberAccess = true

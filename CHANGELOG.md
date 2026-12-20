@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve explicit Set context for Then/Else member names separated from their dot by spaces or tabs.
+
 - Recognize tab-separated Set keywords in the local default-member object-context check.
 
 - Exclude Rem comment equations and preserve single-line conditional Set context in default-member diagnostics.

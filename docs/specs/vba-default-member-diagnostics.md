@@ -92,6 +92,11 @@ statement boundary and retain real code preceding it. Match complete keyword
 tokens rather than identifiers or member/bracketed names. `Then` and `Else`
 introduce assignment contexts within single-line conditionals; their quoted,
 date-literal and parenthesized occurrences do not establish a boundary.
+The same keywords used as member names after a dot do not establish a boundary,
+including an ASCII space or horizontal tab between the dot and the member.
+This local exclusion follows the MS-VBAL lexical-token, unrestricted-name and
+member-access grammar; focused analyzer controls do not constitute a VBE
+compilation observation or complete parser acceptance evidence.
 The local `Set` gate accepts a complete keyword followed by an ASCII space or
 horizontal tab, including mixed whitespace. Identifiers such as `SetValue`
 remain value-assignment candidates. Other LHS diagnostic helpers are unchanged.

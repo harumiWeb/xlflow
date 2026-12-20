@@ -206,6 +206,15 @@ func defaultMemberStatementBounds(text string) (int, int) {
 					return start, i
 				}
 			case "then", "else":
+				previous := i - 1
+				for previous >= 0 && (text[previous] == ' ' || text[previous] == '\t') {
+					previous--
+				}
+				if previous >= 0 && text[previous] == '.' {
+					// A reserved member name may follow a dot across whitespace.
+					// It does not begin a conditional statement's next branch.
+					break
+				}
 				start = end
 			}
 			i = end - 1

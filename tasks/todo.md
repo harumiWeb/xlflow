@@ -1784,3 +1784,9 @@ CI or publication is claimed.
 
 - [x] Read back the e422 review/summary and all threads; distinguish one new documentation overstatement from accepted namespace and bounded-capture limitations.
 - [x] Qualify portable-member retention by overlay applicability; confirm partial/types-only/values-only alias targets with pure metadata controls and retain prior acceptance evidence without repeating capture or full regressions.
+
+## PR1060 spaced reserved-member correction (before 5437a7c)
+
+- [x] Preserve the actual-rule c57/5437 evidence and add focused failing controls for space/tab before Then/Else members, known/late Set and full-range value positives.
+- [x] Protect only a dot across local horizontal whitespace in the default-member statement scanner; retain conditional/comment/literal/file-number boundaries and leave shared helpers, indexed access and multi-statement enumeration unchanged.
+- [ ] Verify focused consumers, 264 protected catalog paths and exact-head isolated Linux production smoke; deliver through normal hooks and preserve scope-warning/manual-unlink gates for coordinator acceptance.
