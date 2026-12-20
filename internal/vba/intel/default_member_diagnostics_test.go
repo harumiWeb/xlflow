@@ -272,6 +272,37 @@ func TestDefaultMemberDiagnosticsCommentAndConditionalContext(t *testing.T) {
 	}
 }
 
+func TestDefaultMemberDiagnosticsSetWhitespace(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, whitespace := range []string{"\t", " \t", "\t ", "\t\t", " "} {
+		for _, prefix := range []string{"Set result = late: ", "If True Then ", "If False Then Set result = late Else "} {
+			t.Run(prefix+whitespace, func(t *testing.T) {
+				doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal item As Widget, ByVal late As Object)\n    Dim result As Object, value As Variant, SetValue As Variant, Set_result As Variant\n" +
+					"    " + prefix + "sEt" + whitespace + "result = late\n" +
+					"    " + prefix + "sEt" + whitespace + "result = item\n" +
+					"    value = late\n    value = item\n    SetValue = late\n    Set_result = late\nEnd Sub\n"}
+				diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := map[int]string{4: "VBA254", 5: "VBA253", 6: "VBA254", 7: "VBA254"}
+				for _, diagnostic := range diagnostics {
+					if want[diagnostic.Range.Start.Line] != diagnostic.Code {
+						t.Errorf("Set whitespace or identifier context changed: %+v", diagnostic)
+					}
+					delete(want, diagnostic.Range.Start.Line)
+				}
+				if len(want) != 0 {
+					t.Fatalf("missing value controls: %v", want)
+				}
+			})
+		}
+	}
+}
+
 func TestDefaultMemberDiagnosticsReportInitializedDefaultMemberCycle(t *testing.T) {
 	db := defaultMemberTestDB(t)
 	cfg := config.Default()

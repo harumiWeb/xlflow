@@ -1,3 +1,10 @@
+# PR 1060 Set whitespace review
+
+- [x] Preserve review 6432523381 and full scope warning; compare c57 and 493 with actual rule ranges for literal-tab Set and keyword/value controls.
+- [x] Audit the shared LHS helper's callers and correct only the default-member keyword gate; retain previous context controls and catalog bytes.
+- [x] Verify focused controls and prepare normal delivery with bounded final-head Linux production smoke. Preserve scope-warning evidence and split options for coordinator decision without reorganizing the branch.
+- [ ] Coordinator acceptance remains separate: new-head CI/review, scope-warning disposition and the owner-only Issue 1044 Development unlink.
+
 # PR 1060 comment and conditional assignment review
 
 - [x] Save review 6432297934, summary, outside comments and all threads; reproduce both observations on the previous baseline and aeb5 with actual diagnostic ranges and positive/negative controls.

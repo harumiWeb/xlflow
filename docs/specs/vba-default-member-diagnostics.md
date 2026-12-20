@@ -92,6 +92,9 @@ statement boundary and retain real code preceding it. Match complete keyword
 tokens rather than identifiers or member/bracketed names. `Then` and `Else`
 introduce assignment contexts within single-line conditionals; their quoted,
 date-literal and parenthesized occurrences do not establish a boundary.
+The local `Set` gate accepts a complete keyword followed by an ASCII space or
+horizontal tab, including mixed whitespace. Identifiers such as `SetValue`
+remain value-assignment candidates. Other LHS diagnostic helpers are unchanged.
 `member` is the resolved default member when one is known, and `depth` is the
 number of default-member hops in the resolved chain. The context is additive
 to batch and internal realtime findings; the stable rule ID, severity, source

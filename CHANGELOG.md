@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Recognize tab-separated Set keywords in the local default-member object-context check.
+
 - Exclude Rem comment equations and preserve single-line conditional Set context in default-member diagnostics.
 
 - Keep default-member value diagnostics active after file-number output statements containing quoted markers.

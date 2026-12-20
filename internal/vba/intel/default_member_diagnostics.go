@@ -117,7 +117,9 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 		// A Case clause, label or preceding statement may share this line.
 		// Only statement separators end the prefix; argument and literal
 		// colons inside an array target must not hide its explicit Set.
-		setUsed, _ := assignmentLHSExpression(defaultMemberAssignmentPrefix(code[:assignment]))
+		lhs := strings.TrimSpace(defaultMemberAssignmentPrefix(code[:assignment]))
+		setUsed := len(lhs) > 3 && strings.EqualFold(lhs[:3], "set") &&
+			(lhs[3] == ' ' || lhs[3] == '\t')
 		if setUsed {
 			continue
 		}
