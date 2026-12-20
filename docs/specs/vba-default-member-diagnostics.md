@@ -94,6 +94,11 @@ introduce assignment contexts within single-line conditionals; their quoted,
 date-literal and parenthesized occurrences do not establish a boundary.
 The same keywords used as member names after a dot do not establish a boundary,
 including an ASCII space or horizontal tab between the dot and the member.
+That member-dot exclusion does not apply to a trailing decimal point such as
+`1. Else`. Check only immediately adjacent ASCII digits and their identifier
+boundary, preserving possible Unicode identifiers conservatively; never skip
+whitespace before the dot to reinterpret a receiver as a number. This local
+check is not a complete numeric lexer or a change to exponent/type-suffix rules.
 This local exclusion follows the MS-VBAL lexical-token, unrestricted-name and
 member-access grammar; focused analyzer controls do not constitute a VBE
 compilation observation or complete parser acceptance evidence.

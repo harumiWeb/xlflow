@@ -307,6 +307,41 @@ func TestDefaultMemberDiagnosticsSpacedReservedMember(t *testing.T) {
 	}
 }
 
+func TestDefaultMemberDiagnosticsTrailingDecimal(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, target := range []string{"holder1. Else", "obj(1).\tThen", "対象1. Else"} {
+		doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal late As Object)\n    Dim holder1 As Object, obj() As Object, 対象1 As Object\n    Set " + target + " = late\nEnd Sub\n"}
+		if ds, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc); err != nil || len(ds) != 0 {
+			t.Fatalf("%q: unexpected diagnostics %+v, %v", target, ds, err)
+		}
+	}
+	for _, prefix := range []string{
+		"Set result = late: If False Then Debug.Print 1. Else ",
+		"If 12.\tThen ",
+	} {
+		for _, lhs := range []string{"Set result", "value"} {
+			line := "    " + prefix + lhs + " = late"
+			doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal late As Object)\n    Dim result As Object, value As Variant\n" + line + "\nEnd Sub\n"}
+			ds, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if lhs == "value" {
+				start := strings.LastIndex(line, "late")
+				want := Range{Start: Position{Line: 2, Character: start}, End: Position{Line: 2, Character: start + 4}}
+				if len(ds) != 1 || ds[0].Code != "VBA254" || ds[0].Range != want {
+					t.Fatalf("%q: got %+v, want VBA254 at %+v", line, ds, want)
+				}
+			} else if len(ds) != 0 {
+				t.Fatalf("%q: unexpected diagnostics %+v", line, ds)
+			}
+		}
+	}
+}
+
 func TestDefaultMemberDiagnosticsSetWhitespace(t *testing.T) {
 	cfg := config.Default()
 	cfg.Analyze.DetectImplicitDefaultMemberAccess = true

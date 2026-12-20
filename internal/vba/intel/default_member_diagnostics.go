@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vbadb"
@@ -210,7 +211,7 @@ func defaultMemberStatementBounds(text string) (int, int) {
 				for previous >= 0 && (text[previous] == ' ' || text[previous] == '\t') {
 					previous--
 				}
-				if previous >= 0 && text[previous] == '.' {
+				if previous >= 0 && text[previous] == '.' && !defaultMemberDecimalPoint(text[:previous]) {
 					// A reserved member name may follow a dot across whitespace.
 					// It does not begin a conditional statement's next branch.
 					break
@@ -221,6 +222,18 @@ func defaultMemberStatementBounds(text string) (int, int) {
 		}
 	}
 	return start, len(text)
+}
+
+// In "1. Else" the dot belongs to a floating-point literal. Only
+// inspect adjacent decimal digits, preserving names such as holder1.
+func defaultMemberDecimalPoint(prefix string) bool {
+	before := strings.TrimRight(prefix, "0123456789")
+	if len(before) == len(prefix) {
+		return false
+	}
+	r, _ := lastRune(before)
+	// Preserve possible non-ASCII identifiers conservatively.
+	return before == "" || (r < utf8.RuneSelf && !isIdentStartRune(r))
 }
 
 func defaultMemberDateDelimiter(afterHash string) bool {

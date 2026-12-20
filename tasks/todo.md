@@ -1790,3 +1790,9 @@ CI or publication is claimed.
 - [x] Preserve the actual-rule c57/5437 evidence and add focused failing controls for space/tab before Then/Else members, known/late Set and full-range value positives.
 - [x] Protect only a dot across local horizontal whitespace in the default-member statement scanner; retain conditional/comment/literal/file-number boundaries and leave shared helpers, indexed access and multi-statement enumeration unchanged.
 - [ ] Verify focused consumers, 264 protected catalog paths and exact-head isolated Linux production smoke; deliver through normal hooks and preserve scope-warning/manual-unlink gates for coordinator acceptance.
+
+## PR1060 trailing decimal dot correction (before d0f711f)
+
+- [x] Verify Astra's patch against MS-VBAL number tokens and local identifier/UTF-8 helpers; preserve its fixed-version raw evidence and reproduce focused failure before applying the runtime correction.
+- [x] Exclude only adjacent decimal digits from the local member-dot guard; verify decimal/operator, Unicode/receiver, exponent/type-suffix and existing conditional/member boundaries without broad lexer or all-statement changes.
+- [ ] Deliver with normal hooks and exact-head isolated Linux production checks; preserve 264 protected catalog paths, scope warning and the automatic closing-reference recheck gate after the normal main retarget.
