@@ -128,6 +128,15 @@ class CatalogContract(unittest.TestCase):
         self.write_lock()
         self.assert_rejected_before_publication()
 
+    def test_type_evidence_requires_nonempty_list_of_nonempty_strings(self):
+        item = next(i for i in self.lock["inputs"] if i.get("receiver") == "MSForms.Frame" and i["kind"] == "type")
+        item["type_metadata"] = {"default_member": "Invented", "default_member_type": "String"}
+        for evidence in ([""], "-", [], None, [None], [1], [" ", ""], {}):
+            with self.subTest(evidence=evidence):
+                item["evidence"] = evidence
+                self.write_lock()
+                self.assert_rejected_before_publication()
+
     def test_reference_selection_retains_remarks_but_excludes_examples(self):
         body = b"---\ntitle: reviewed\n---\n# Reviewed object\n## Remarks\nread-only\n## Example\n```vb\nunreviewed example\n```\n"
         selected = generator.select_source(body, "reference-v1")

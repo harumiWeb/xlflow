@@ -79,7 +79,10 @@ by focused VBE evidence.
 The non-indexed RHS coercion check preserves explicit `Set` object context when
 a `Case` clause, label, or preceding statement shares the logical line. Determine
 `Set` from that assignment's statement rather than the physical-line prefix;
-quoted colons do not split statements. This exclusion does not suppress genuine
+quoted/date-literal colons, named-argument colons, and colons within balanced
+target parentheses do not split statements. This boundary scan is local to the
+RHS coercion check; it does not alter recovery splitting on other surfaces.
+This exclusion does not suppress genuine
 value assignments on comparable colon-prefixed lines.
 `member` is the resolved default member when one is known, and `depth` is the
 number of default-member hops in the resolved chain. The context is additive

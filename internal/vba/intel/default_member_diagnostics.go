@@ -113,9 +113,9 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 			continue
 		}
 		// A Case clause, label or preceding statement may share this line.
-		// Inspect the assignment's statement, preserving quoted colons.
-		statements := splitRecoveryStatements(logicalLine.Text[:assignment])
-		setUsed, _ := assignmentLHSExpression(statements[len(statements)-1])
+		// Only statement separators end the prefix; argument and literal
+		// colons inside an array target must not hide its explicit Set.
+		setUsed, _ := assignmentLHSExpression(defaultMemberAssignmentPrefix(logicalLine.Text[:assignment]))
 		if setUsed {
 			continue
 		}
@@ -144,6 +144,47 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 		}
 	}
 	return out, ctx.Err()
+}
+
+func defaultMemberAssignmentPrefix(text string) string {
+	start, depth := 0, 0
+	inString, inDate := false, false
+	for i := 0; i < len(text); i++ {
+		ch := text[i]
+		if ch == '"' && !inDate {
+			if inString && i+1 < len(text) && text[i+1] == '"' {
+				i++
+				continue
+			}
+			inString = !inString
+			continue
+		}
+		if inString {
+			continue
+		}
+		// A trailing # on a numeric literal or identifier is a type
+		// character, not the start of a date/time literal.
+		if ch == '#' && (inDate || i == 0 || !isIdentRune(rune(text[i-1]))) {
+			inDate = !inDate
+			continue
+		}
+		if inDate {
+			continue
+		}
+		switch ch {
+		case '(':
+			depth++
+		case ')':
+			if depth > 0 {
+				depth--
+			}
+		case ':':
+			if depth == 0 && (i+1 == len(text) || text[i+1] != '=') {
+				start = i + 1
+			}
+		}
+	}
+	return text[start:]
 }
 
 func (a Analyzer) visibleCallableSymbolAtContext(doc Document, name string, offset int, ctx *documentTypeContext) bool {

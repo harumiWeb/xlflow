@@ -394,7 +394,10 @@ Issue #1058 extends this pipeline with explicit reviewed type facts and 90 Forms
 initialization members. Ten standard control types, ComboBox/ListBox Value
 defaults, and the Controls collection/element hint reuse schema-v1 fields.
 The `reference-v1` source selection retains object/property remarks but excludes
-examples and rejects fenced code/comments. Type facts require source evidence;
+examples and rejects fenced code/comments. Type facts require source evidence
+as a nonempty list of nonempty, non-whitespace strings, each present in the
+pinned selected text; scalar strings and malformed elements are rejected before
+either existing output is replaced. The normal source selection stays unchanged;
 unknown metadata keys, conflicting hints and malformed default/collection
 combinations fail before output replacement. No inheritance or COM identity is
 inferred. Unspecified scalar types stay Variant, and ambiguous List arity,

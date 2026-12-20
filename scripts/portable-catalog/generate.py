@@ -250,7 +250,7 @@ def receiver_type(types, item):
 
 def type_fact(item, text, typ):
     evidence = item.get("evidence", [])
-    if not evidence or any(fragment not in text for fragment in evidence):
+    if not isinstance(evidence, list) or not evidence or any(not isinstance(fragment, str) or not fragment.strip() or fragment not in text for fragment in evidence):
         raise InvalidInput("reviewed type evidence missing")
     metadata = item.get("type_metadata", {})
     allowed = {"default_member", "default_member_type", "element_type", "collection"}

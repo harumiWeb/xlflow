@@ -155,6 +155,43 @@ func TestDefaultMemberDiagnosticsPreserveColonSetObjectContext(t *testing.T) {
 	}
 }
 
+func TestDefaultMemberDiagnosticsPreserveTargetColons(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, tc := range []struct{ name, prefix, target string }{
+		{"named argument", "", `targets(GetIndex(key:="x"))`},
+		{"time argument", "", `targets(Hour(#12:00:00#))`},
+		{"quoted argument", "", `targets(GetIndex(key:="a""b:c"))`},
+		{"time statement", "Debug.Print #12:00:00#: ", "result"},
+		{"numeric type character", "Debug.Print 1#: ", "result"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal item As Widget, ByVal late As Object)\n" +
+				"    Dim targets(0 To 23) As Object, result As Object\n    Dim value As Variant\n" +
+				"    " + tc.prefix + "Set " + tc.target + " = item\n" +
+				"    " + tc.prefix + "Set " + tc.target + " = late\n" +
+				"    value = item\n    value = late\nEnd Sub\n" +
+				"Private Function GetIndex(ByVal key As String) As Long\n    GetIndex = 0\nEnd Function\n"}
+			diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := map[int]string{5: "VBA253", 6: "VBA254"}
+			for _, diagnostic := range diagnostics {
+				if want[diagnostic.Range.Start.Line] != diagnostic.Code {
+					t.Errorf("object Set misclassified or value control changed: %+v", diagnostic)
+				}
+				delete(want, diagnostic.Range.Start.Line)
+			}
+			if len(want) != 0 {
+				t.Fatalf("missing actual value-coercion controls: %v", want)
+			}
+		})
+	}
+}
+
 func TestDefaultMemberDiagnosticsReportInitializedDefaultMemberCycle(t *testing.T) {
 	db := defaultMemberTestDB(t)
 	cfg := config.Default()
