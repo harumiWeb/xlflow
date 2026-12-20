@@ -22,6 +22,7 @@ func TestSavedReferenceRequiresProjectModulesBoundary(t *testing.T) {
 		}
 		prefix := append(bytes.Clone(p.ProjectInfoRaw), p.ReferencesRaw...)
 		unknownRaw := append(bytes.Clone(p.ReferencesRaw), inventoryRecord(0x7FFF, []byte("unsupported"))...)
+		unknownPrefix := append(inventoryRecord(0x7FFF, []byte("unsupported")), p.ReferencesRaw...)
 		for _, tc := range []struct {
 			name  string
 			plain []byte
@@ -34,6 +35,8 @@ func TestSavedReferenceRequiresProjectModulesBoundary(t *testing.T) {
 			{"codepage only", inventoryRecord(3, []byte{byte(cp), byte(cp >> 8)}), false, 0, nil},
 			{"valid empty inventory", append(bytes.Clone(p.ProjectInfoRaw), modules...), true, 0, nil},
 			{"unsupported group keeps raw", append(append(bytes.Clone(p.ProjectInfoRaw), unknownRaw...), modules...), true, 0, unknownRaw},
+			{"unsupported prefix keeps raw", append(append(bytes.Clone(p.ProjectInfoRaw), unknownPrefix...), modules...), true, 0, unknownPrefix},
+			{"unsupported only keeps raw", append(append(bytes.Clone(p.ProjectInfoRaw), inventoryRecord(0x7FFF, []byte("unsupported"))...), modules...), true, 0, inventoryRecord(0x7FFF, []byte("unsupported"))},
 		} {
 			t.Run(fmt.Sprintf("%s/%d", tc.name, cp), func(t *testing.T) {
 				before := bytes.Clone(tc.plain)

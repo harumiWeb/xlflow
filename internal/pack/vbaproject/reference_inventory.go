@@ -133,7 +133,11 @@ func ReadReferenceInventory(data []byte) (SavedReferenceInventory, error) {
 	if !di.HasProjectModules {
 		return SavedReferenceInventory{}, fmt.Errorf("saved references: missing PROJECTMODULES boundary")
 	}
-	p := &Project{Props: ProjectProps{CodePage: di.CodePage}, ReferencesRaw: di.RefsRaw}
+	references, err := ovba.SavedProjectReferences(plain)
+	if err != nil {
+		return SavedReferenceInventory{}, err
+	}
+	p := &Project{Props: ProjectProps{CodePage: di.CodePage}, ReferencesRaw: references}
 	return p.ReferenceInventory(), nil
 }
 

@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve unknown leading saved-reference bytes, accept spaced bare semantic TOML headers, and quote PowerShell U+201B path data. Preserve verified Windows/Linux file security during explicit reference application and create Windows review files with a protected current-user DACL; Darwin ACL acceptance remains an unresolved gate.
+
 - Reject saved-reference discovery when the required PROJECTMODULES boundary is missing instead of publishing a misleading empty reference inventory.
 
 - Preserve comments before following TOML tables and recheck cancellation before reference configuration publication; quote saved-reference command hints, require the selected workbook part, and enforce a shared review JSON size limit.

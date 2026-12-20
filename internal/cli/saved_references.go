@@ -93,18 +93,23 @@ func writeNewReviewFileWithinLimit(path string, body []byte, limit int64) error 
 	if int64(len(body)) > limit {
 		return fmt.Errorf("inventory JSON exceeds %d-byte review limit", limit)
 	}
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	f, err := createPrivateReferenceReview(path)
 	if err != nil {
+		return err
+	}
+	info, err := f.Stat()
+	if err != nil {
+		_ = f.Close()
 		return err
 	}
 	_, writeErr := f.Write(body)
 	closeErr := f.Close()
 	if writeErr != nil {
-		_ = os.Remove(path)
+		removeOwnedReferenceFile(path, info)
 		return writeErr
 	}
 	if closeErr != nil {
-		_ = os.Remove(path)
+		removeOwnedReferenceFile(path, info)
 		return closeErr
 	}
 	return nil
@@ -169,7 +174,7 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 			if !info.Mode().IsRegular() {
 				return fail(fmt.Errorf("config must be a regular file, not a link"))
 			}
-			original, err := os.ReadFile(target)
+			original, security, err := readReferenceConfig(target, info, readReferenceFile)
 			if err != nil {
 				return fail(err)
 			}
@@ -180,7 +185,7 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 			if err != nil {
 				return fail(err)
 			}
-			if err := publishReferenceConfig(cmd, target, original, updated, info); err != nil {
+			if err := publishReferenceConfigWithSecurity(cmd, target, original, updated, info, security, readReferenceFile); err != nil {
 				return fail(err)
 			}
 			env := output.New("type db apply-references")
@@ -198,16 +203,33 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 }
 
 func publishReferenceConfig(cmd *cobra.Command, path string, original, updated []byte, info os.FileInfo) error {
-	return publishReferenceConfigWithRead(cmd, path, original, updated, info, os.ReadFile)
+	return publishReferenceConfigWithRead(cmd, path, original, updated, info, readReferenceFile)
 }
 
-func publishReferenceConfigWithRead(cmd *cobra.Command, path string, original, updated []byte, info os.FileInfo, readFinal func(string) ([]byte, error)) error {
-	f, err := os.CreateTemp(filepath.Dir(path), ".xlflow-references-*.tmp")
+func publishReferenceConfigWithRead(cmd *cobra.Command, path string, original, updated []byte, info os.FileInfo, readFinal func(*os.File) ([]byte, error)) error {
+	body, security, err := readReferenceConfig(path, info, readReferenceFile)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = os.Remove(f.Name()) }()
-	if err := f.Chmod(info.Mode().Perm()); err != nil {
+	if !bytes.Equal(body, original) {
+		return fmt.Errorf("config changed before publication")
+	}
+	return publishReferenceConfigWithSecurity(cmd, path, original, updated, info, security, readFinal)
+}
+
+func publishReferenceConfigWithSecurity(cmd *cobra.Command, path string, original, updated []byte, info os.FileInfo, security referenceFileSecurity, readFinal func(*os.File) ([]byte, error)) error {
+	f, err := security.newSibling(path)
+	if err != nil {
+		return err
+	}
+	tempInfo, err := f.Stat()
+	if err != nil {
+		_ = f.Close()
+		return err
+	}
+	defer removeOwnedReferenceFile(f.Name(), tempInfo)
+	// Recheck original security before any confidential configuration is copied.
+	if err := verifyReferenceConfig(path, info, original, security, readReferenceFile); err != nil {
 		_ = f.Close()
 		return err
 	}
@@ -225,16 +247,13 @@ func publishReferenceConfigWithRead(cmd *cobra.Command, path string, original, u
 	if err := cmd.Context().Err(); err != nil {
 		return err
 	}
-	current, err := os.Lstat(path)
-	if err != nil {
+	// An original shared ACL can permit another writer; validate sibling bytes
+	// and security too, without repairing security after publication.
+	if err := verifyReferenceConfig(f.Name(), tempInfo, updated, security, readReferenceFile); err != nil {
 		return err
 	}
-	body, err := readFinal(path)
-	if err != nil {
+	if err := verifyReferenceConfig(path, info, original, security, readFinal); err != nil {
 		return err
-	}
-	if !current.Mode().IsRegular() || !os.SameFile(info, current) || current.Mode() != info.Mode() || !bytes.Equal(body, original) {
-		return fmt.Errorf("config changed during review/application; retry after reviewing current settings")
 	}
 	if err := cmd.Context().Err(); err != nil {
 		return err
@@ -242,11 +261,66 @@ func publishReferenceConfigWithRead(cmd *cobra.Command, path string, original, u
 	return os.Rename(f.Name(), path)
 }
 
+func readReferenceConfig(path string, expected os.FileInfo, read func(*os.File) ([]byte, error)) ([]byte, referenceFileSecurity, error) {
+	var empty referenceFileSecurity
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, empty, err
+	}
+	defer func() { _ = f.Close() }()
+	info, err := f.Stat()
+	if err != nil {
+		return nil, empty, err
+	}
+	if !info.Mode().IsRegular() || !os.SameFile(expected, info) || expected.Mode() != info.Mode() {
+		return nil, empty, fmt.Errorf("config identity or mode changed")
+	}
+	security, err := captureReferenceSecurity(f)
+	if err != nil {
+		return nil, empty, err
+	}
+	body, err := read(f)
+	if err != nil {
+		return nil, empty, err
+	}
+	after, err := captureReferenceSecurity(f)
+	if err != nil {
+		return nil, empty, err
+	}
+	current, err := os.Lstat(path)
+	if err != nil {
+		return nil, empty, err
+	}
+	if !os.SameFile(info, current) || info.Mode() != current.Mode() || !security.equal(after) {
+		return nil, empty, fmt.Errorf("config security or identity changed during read")
+	}
+	return body, security, nil
+}
+
+func readReferenceFile(file *os.File) ([]byte, error) { return io.ReadAll(file) }
+
+func verifyReferenceConfig(path string, info os.FileInfo, expected []byte, security referenceFileSecurity, read func(*os.File) ([]byte, error)) error {
+	body, current, err := readReferenceConfig(path, info, read)
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(body, expected) || !security.equal(current) {
+		return fmt.Errorf("config contents or security changed; retry after review")
+	}
+	return nil
+}
+
+func removeOwnedReferenceFile(path string, info os.FileInfo) {
+	if current, err := os.Lstat(path); err == nil && os.SameFile(info, current) {
+		_ = os.Remove(path)
+	}
+}
+
 // Printed hints target PowerShell on Windows and POSIX shells elsewhere.
 // Keep every supplied path in one literal argument without expansion.
 func quoteReferenceHintPath(path string) string {
 	if hostOS() == "windows" {
-		path = strings.NewReplacer("'", "''", "\u2018", "\u2018\u2018", "\u2019", "\u2019\u2019").Replace(path)
+		path = strings.NewReplacer("'", "''", "\u2018", "\u2018\u2018", "\u2019", "\u2019\u2019", "\u201B", "\u201B\u201B").Replace(path)
 	} else {
 		path = strings.ReplaceAll(path, "'", "'\"'\"'")
 	}

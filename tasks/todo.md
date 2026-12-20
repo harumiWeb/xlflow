@@ -1,5 +1,13 @@
 # Captured inventory adapter correction
 
+## PR 1061 follow-up review 6432191085
+
+- [x] Save review a889ea16, outside summary and all threads; reproduce spaced semantic headers, unsupported prefix/only reference spans and U+201B with normal controls. Preserve quoted/dotted fail-closed behavior and shared parser partial policy.
+- [x] Apply the three bounded corrections and rerun prior seven regressions. Validate PowerShell hints through parser AST only, without executing supplied path strings.
+- [x] Adopt the separately commissioned Astra Windows/Linux security design and narrowly approved protected-AI normalization; validate only disposable fixture files without widening access or altering parent/user ACLs. Retain Darwin mode-only behavior as explicitly unaccepted pending an owner decision.
+- [x] Windows/Linux six-package suites each pass 656 tests/subtests; focused CLI passes 26 on Windows and 14 on Linux without selected skips. The network-disabled Linux workflow passes 28 commands with an empty runtime TypeDB cache.
+- [ ] Retain normal commit hooks/raw logs and English PR/reply readback; new-head CI, independent correction acceptance and the Darwin security-policy/native-validation decision remain separate gates.
+
 ## PR 1061 missing PROJECTMODULES correction
 
 - [x] Save formal review 6430372059/run 85037870 and all five threads/outside findings; reproduce and minimally correct comments preceding nonsemantic tables, final-read cancellation, quoted command hints, relative workflow paths, selected-workbook part presence and shared review JSON size bounds.

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -30,8 +31,8 @@ func TestSavedReferencesCancellationDuringFinalRead(t *testing.T) {
 		defer cancel()
 		cmd := &cobra.Command{}
 		cmd.SetContext(ctx)
-		read := func(path string) ([]byte, error) {
-			body, err := os.ReadFile(path)
+		read := func(file *os.File) ([]byte, error) {
+			body, err := io.ReadAll(file)
 			if cancelRead {
 				cancel()
 			}

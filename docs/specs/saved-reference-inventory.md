@@ -50,22 +50,59 @@ Application requires an existing regular `xlflow.toml`, validates the current
 configuration and refuses existing authored semantic settings by default.
 `--replace-semantic` explicitly replaces the whole semantic selection with the
 reviewed candidate. It supports standalone `[semantic]` and
-`[[semantic.references]]` tables. Unrelated authored bytes, comments and line
+`[[semantic.references]]` tables, including spaces/tabs inside their bare
+headers (for example `[ semantic ]`). Quoted/dotted alternate layouts remain
+unsupported. Unrelated authored bytes, comments and line
 endings remain unchanged; parsed nonsemantic maps and the intended semantic
 map are compared before publication. Unsupported alternate layouts fail closed
 and require manual editing from the preview. It never rewrites other settings
 with the general configuration renderer. An empty usable candidate is refused.
 
 A source-tree lease protects cooperating project mutations. Publication uses
-a flushed sibling temporary file and rename, preserving permissions. The
-original file identity, mode and contents are checked immediately before
-replacement; cancellation or an observed concurrent edit prevents publication.
+a flushed sibling temporary file and rename. On Windows and Linux it reads
+original contents and security from the same handle, creates an empty sibling
+with equivalent security, and verifies that security before writing any
+configuration data. It rechecks original security before writing, then sibling
+contents/security and original identity/contents/security before replacement.
+Cancellation or an observed concurrent edit prevents publication.
 This is not protection against an uncooperative edit after that final check.
 Restart an existing language server after applying reference configuration.
 
+Windows compares owner/group SIDs, non-null DACL ACE bytes in order, DACL
+presence/default/protection/inheritance control flags, mandatory label and file
+mode. Review output is created with a protected current-user-only DACL and
+verified before writing, rather than relying on Unix mode 0600. A wholly
+inherited configuration DACL may use normal sibling creation only when the
+creation-time security matches exactly. The sole normalization exception is
+an otherwise identical protected descriptor whose masked control changed from
+0x1404 to 0x1004: the same empty handle restores the same non-null DACL with
+SetSecurityInfo and must pass strict recapture before any body is written.
+Other differences or failures reject the operation. No source/parent ACL is
+modified and no security repair occurs after rename. Encrypted/read-only files
+and filesystems without persistent ACLs are refused. This does not claim full
+audit SACL, central policy, alternate-stream or encryption preservation. See
+[Windows file security](https://learn.microsoft.com/en-us/windows/win32/fileio/file-security-and-access-rights)
+and [SetSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setsecurityinfo).
+
+Linux preserves uid/gid, ordinary mode, POSIX access ACL and observed SELinux/
+SMACK labels. Inherited masked ACL entries are removed before restoring mode,
+so chmod cannot expose a named-user grant. Attribute listing/reads are bounded
+to 64 KiB and errors are not treated as absence. Unknown security/system
+attributes, special mode bits, failed restoration or unequal recapture reject
+before confidential data is copied. Arbitrary user xattrs are not preserved;
+capability/IMA/EVM metadata is not mechanically copied. A failed operation
+leaves the original contents/security unchanged and removes only its owned
+sibling. No privilege escalation or parent-directory ACL changes participate.
+
+**Remaining platform gate:** Darwin and other platforms retain their previous
+mode-only implementation. That is not accepted as ACL preservation or private
+review-file protection. Darwin policy and native validation remain unresolved;
+these Windows/Linux corrections do not establish cross-platform readiness.
+
 Printed follow-up commands quote path arguments for PowerShell on Windows and
 POSIX shells elsewhere. Path values remain literal arguments, including spaces,
-apostrophes and expansion/metacharacter spellings. File new/init and discovery
+apostrophes (including PowerShell U+2018/U+2019/U+201B quote forms) and
+expansion/metacharacter spellings. File new/init and discovery
 share this rule. The Linux workflow runner resolves its temporary root before
 deriving HOME/cache and subprocess paths, including on Python versions that
 return relative `mkdtemp` paths for a relative work directory.
@@ -96,6 +133,14 @@ Unsupported or malformed reference groups produce an incomplete inventory with
 the full raw span and a warning. This slice withholds the entire decoded list
 when the strict group parser fails, rather than publishing a misleading valid
 prefix. Structural CFB/dir failures are errors, not successful empty evidence.
+Saved discovery locates the entire reference span after the documented
+[PROJECTINFORMATION](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/5abef063-3661-46dd-ba80-8cb507afdb1d)
+prefix, including optional compatibility/version constants fields. Unknown
+leading or unknown-only reference records remain in raw evidence and produce
+an unsupported/incomplete inventory. They cannot be absorbed into project
+information by the shared parser's intentionally permissive metadata policy.
+An indeterminate information boundary is a discovery error. This adapter does
+not tighten the general dir parser or validate unrelated module records.
 
 Saved-inventory discovery requires a present PROJECTMODULES boundary that passes
 the existing section parser. The shared dir parser exposes boundary-presence

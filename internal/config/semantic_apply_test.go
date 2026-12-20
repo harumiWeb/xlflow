@@ -67,3 +67,24 @@ func TestWithSemanticReferencesPreservesFollowingTableComments(t *testing.T) {
 		}
 	}
 }
+
+func TestWithSemanticReferencesSpacedBareHeaders(t *testing.T) {
+	cfg := SemanticConfig{References: []SemanticReference{{Name: "New", LibID: "{11111111-2222-3333-4444-555555555555}", Major: 2}}}
+	for _, nl := range []string{"\n", "\r\n"} {
+		for _, header := range []string{"[ semantic ]", "[\tsemantic\t]"} {
+			original := strings.ReplaceAll(header+"\nreferences_complete=true\n[[ semantic.references ]]\nname='Old'\nlibid='{99999999-8888-7777-6666-555555555555}'\nmajor=1\nminor=0\n# retained rationale\n[lint]\nmax_procedure_lines=37\n", "\n", nl)
+			got, err := WithSemanticReferences([]byte(original), cfg, true)
+			if err != nil || bytes.Contains(got, []byte("name='Old'")) || !bytes.Contains(got, []byte("# retained rationale"+nl+"[lint]")) {
+				t.Errorf("spaced header replacement: %q %v", got, err)
+			}
+			if _, err := WithSemanticReferences([]byte(original), cfg, false); err == nil {
+				t.Fatal("explicit replacement guard lost")
+			}
+		}
+	}
+	for _, original := range []string{`["semantic"]` + "\nreferences_complete=true\n", `['semantic']` + "\nreferences_complete=true\n", "semantic.references_complete=true\n", "[ semantic ]\nreferences_complete=true\n[semantic.extra]\nvalue=1\n"} {
+		if _, err := WithSemanticReferences([]byte(original), cfg, true); err == nil {
+			t.Errorf("unsupported quoted/dotted layout accepted: %s", original)
+		}
+	}
+}

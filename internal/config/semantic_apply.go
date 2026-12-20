@@ -4,10 +4,13 @@ import (
 	"bytes"
 	"fmt"
 	"reflect"
+	"regexp"
 	"strings"
 
 	"github.com/BurntSushi/toml"
 )
+
+var semanticTableHeader = regexp.MustCompile(`^\[[ \t]*semantic[ \t]*\]$|^\[\[[ \t]*semantic[ \t]*\.[ \t]*references[ \t]*\]\]$`)
 
 // RenderSemanticReferences produces reviewable TOML with the existing schema.
 func RenderSemanticReferences(cfg SemanticConfig) (string, error) {
@@ -45,7 +48,7 @@ func WithSemanticReferences(original []byte, cfg SemanticConfig, replace bool) (
 	for _, line := range strings.SplitAfter(string(original), "\n") {
 		header := strings.TrimSpace(strings.SplitN(line, "#", 2)[0])
 		if strings.HasPrefix(header, "[") {
-			semantic := header == "[semantic]" || header == "[[semantic.references]]"
+			semantic := semanticTableHeader.MatchString(header)
 			if skipping && !semantic {
 				kept.Write(pending.Bytes())
 			}
