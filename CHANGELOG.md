@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Exclude Rem comment equations and preserve single-line conditional Set context in default-member diagnostics.
+
 - Keep default-member value diagnostics active after file-number output statements containing quoted markers.
 
 - Preserve object context for colon-prefixed `Set` assignments and array targets containing named arguments or time literals in default-member diagnostics, preventing spurious implicit or unbound default-member findings.

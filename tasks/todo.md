@@ -1,3 +1,10 @@
+# PR 1060 comment and conditional assignment review
+
+- [x] Save review 6432297934, summary, outside comments and all threads; reproduce both observations on the previous baseline and aeb5 with actual diagnostic ranges and positive/negative controls.
+- [x] Correct only the local RHS comment/conditional context; preserve file-number controls and keep indexed-access Issue 1063 separate. Reuse the existing boundary scan rather than changing shared recovery consumers.
+- [x] Verify focused/shared consumers and define the bounded final-head public-archive Linux smoke and unchanged-catalog checks. Retain normal hooks and private delivery evidence; do not relabel historical measurements.
+- [ ] Coordinator acceptance gates remain separate: final CI/review and the owner-only Issue 1044 Development unlink.
+
 # Captured inventory adapter correction
 
 ## PR 1038 project-ready retry notification review

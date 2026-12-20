@@ -108,22 +108,24 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 			}
 		}
 
-		assignment := assignmentOperatorIndex(logicalLine.Text)
+		_, codeEnd := defaultMemberStatementBounds(logicalLine.Text)
+		code := strings.TrimRight(logicalLine.Text[:codeEnd], " \t:")
+		assignment := assignmentOperatorIndex(code)
 		if assignment < 0 {
 			continue
 		}
 		// A Case clause, label or preceding statement may share this line.
 		// Only statement separators end the prefix; argument and literal
 		// colons inside an array target must not hide its explicit Set.
-		setUsed, _ := assignmentLHSExpression(defaultMemberAssignmentPrefix(logicalLine.Text[:assignment]))
+		setUsed, _ := assignmentLHSExpression(defaultMemberAssignmentPrefix(code[:assignment]))
 		if setUsed {
 			continue
 		}
-		rhs := strings.TrimSpace(logicalLine.Text[assignment+1:])
+		rhs := strings.TrimSpace(code[assignment+1:])
 		if !implicitValueCandidate(rhs) {
 			continue
 		}
-		rhsStart := strings.Index(logicalLine.Text[assignment+1:], rhs)
+		rhsStart := strings.Index(code[assignment+1:], rhs)
 		if rhsStart < 0 {
 			continue
 		}
@@ -147,6 +149,11 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 }
 
 func defaultMemberAssignmentPrefix(text string) string {
+	start, _ := defaultMemberStatementBounds(text)
+	return text[start:]
+}
+
+func defaultMemberStatementBounds(text string) (int, int) {
 	start, depth := 0, 0
 	inString, inDate := false, false
 	for i := 0; i < len(text); i++ {
@@ -183,9 +190,26 @@ func defaultMemberAssignmentPrefix(text string) string {
 			if depth == 0 && (i+1 == len(text) || text[i+1] != '=') {
 				start = i + 1
 			}
+		default:
+			if depth != 0 || !isIdentStartRune(rune(ch)) || i > 0 && (isIdentRune(rune(text[i-1])) || text[i-1] == '.' || text[i-1] == '[') {
+				continue
+			}
+			end := i + 1
+			for end < len(text) && isIdentRune(rune(text[end])) {
+				end++
+			}
+			switch strings.ToLower(text[i:end]) {
+			case "rem":
+				if strings.TrimSpace(text[start:i]) == "" {
+					return start, i
+				}
+			case "then", "else":
+				start = end
+			}
+			i = end - 1
 		}
 	}
-	return text[start:]
+	return start, len(text)
 }
 
 func defaultMemberDateDelimiter(afterHash string) bool {

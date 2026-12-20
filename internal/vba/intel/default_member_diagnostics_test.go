@@ -229,6 +229,47 @@ func TestDefaultMemberDiagnosticsFileNumberPrefixKeepsValueContext(t *testing.T)
 	}
 }
 
+func TestDefaultMemberDiagnosticsCommentAndConditionalContext(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, tc := range []struct{ name, code, valuePrefix string }{
+		{"Rem after Set", "Set result = late: Rem value = late", ""},
+		{"Rem only", "rEm value = late", ""},
+		{"value before Rem", "value = late: Rem ignored = late", "value = "},
+		{"Rem identifier", "Remember = late", "Remember = "},
+		{"Rem member", "holder.Rem = late", "holder.Rem = "},
+		{"bracketed Rem", "[Rem] = late", "[Rem] = "},
+		{"Then Set", "Set result = late: If True Then Set result = late", ""},
+		{"Then value", "Set result = late: If True Then value = late", "value = "},
+		{"Else Set", "Set result = late: If True Then Set result = late Else Set result = late", ""},
+		{"Else value", "Set result = late: If True Then Set result = late Else value = late", "value = "},
+		{"quoted keywords", `Debug.Print "Rem: Then Else Set": value = late`, "value = "},
+		{"quoted condition", `If "Then Rem" = "Else" Then Set result = late`, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			line := "    " + tc.code
+			doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal late As Object, ByVal holder As Object)\n    Dim result As Object, value As Variant, Remember As Variant, [Rem] As Variant\n" + line + "\nEnd Sub\n"}
+			diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.valuePrefix == "" {
+				if len(diagnostics) != 0 {
+					t.Fatalf("object assignment or comment classified as a value: %+v", diagnostics)
+				}
+				return
+			}
+			start := strings.Index(line, tc.valuePrefix) + len(tc.valuePrefix)
+			want := Range{Start: Position{Line: 2, Character: start}, End: Position{Line: 2, Character: start + len("late")}}
+			if len(diagnostics) != 1 || diagnostics[0].Code != "VBA254" || diagnostics[0].Range != want {
+				t.Fatalf("actual value diagnostic changed: %+v, want VBA254 at %+v", diagnostics, want)
+			}
+		})
+	}
+}
+
 func TestDefaultMemberDiagnosticsReportInitializedDefaultMemberCycle(t *testing.T) {
 	db := defaultMemberTestDB(t)
 	cfg := config.Default()
