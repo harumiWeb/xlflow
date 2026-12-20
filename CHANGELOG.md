@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Align Designer insertion and reparenting with trimmed built-in ProgIDs while retaining custom-control restrictions and separate native generation limits.
+
 - Retain typed UserForm Property Grid descriptors and source editing for whitespace-only ProgIDs, consistently with validation; keep concrete custom ProgID restrictions.
 
 - Treat whitespace-only ProgIDs as omitted consistently, reject noncanonical observed containers before nested lookup, preserve canonical-key diagnostics and retain legacy observed alignment under custom ProgIDs without relaxing new-property or native authoring gates.

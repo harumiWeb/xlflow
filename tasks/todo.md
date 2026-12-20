@@ -1,3 +1,9 @@
+## PR 1059 structural ProgID review 6432818224
+
+- [x] Save the formal review, summary and all threads; inspect the insertion/reparent guards and prior actual documentation-build evidence.
+- [x] Align both Designer guards with trimmed ProgID semantics, retaining custom/wrong-kind restrictions and independent native compiler limits.
+- [x] Compare source semantic edits with actual Linux JSON-RPC add/reparent controls, retain metadata/observed regressions, and run scoped documentation checks/build before ordinary hook-preserving delivery. Newest-head CI/independent acceptance and actual Excel remain separate gates.
+
 ## PR 1059 metadata consumer review 6432001924
 
 - [x] Save the complete formal review, summaries and all threads; verify the whitespace-only ProgID discrepancy in Property Grid descriptors, independently of the previous observed correction.

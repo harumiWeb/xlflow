@@ -35,6 +35,11 @@ the source string is retained. Concrete custom ProgIDs do not gain typed
 built-in editors. Descriptor presence and absent authored values must survive
 the LSP wire boundary without materializing defaults in Designer.
 
+Designer insertion and reparenting use the same trimmed built-in ProgID
+classification, including the moved control and its source/destination
+containers. These are source-edit guarantees; native compiler/generator checks
+remain separate and may reject literal ProgID spellings retained by an edit.
+
 The Designer offers concrete values only, with no value-type or explicit-null
 selector in scalar rows or object editors. Existing source nulls and absent
 fields remain unchanged until the user confirms a concrete value for that

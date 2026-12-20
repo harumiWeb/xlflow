@@ -213,3 +213,4 @@
 ## UserForm ProgID consumers
 
 - When aligning omitted and whitespace-only ProgIDs, audit the metadata and edit consumers as well as raw/typed validation. Assert actual delivered descriptors, source-state defaults and editability; preview success alone does not prove a usable Property Grid.
+- Include structural operation guards and their subject/source/destination classifiers in that audit. Compare semantic source edits with actual JSON-RPC requests, and retain independent native compiler limits rather than inferring native support from an accepted source edit.
