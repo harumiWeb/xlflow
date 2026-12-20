@@ -1,0 +1,6376 @@
+{
+  "catalog_revision": "portable-tier2-1",
+  "generator": "scripts/portable-catalog/tier2/generate.py",
+  "generator_sha256": "9188d3cdfe6e60fdffce0dd2e6996d53f51fb7cdb9ef610a65247708532f01a4",
+  "shared_generator_sha256": "e10f2b860983f93d5391277f37ea3bb2cd99e7de9aeeac0d960bbb243a1658b4",
+  "generator_version": 1,
+  "coverage": "partial-positive-only",
+  "source_lock_sha256": "052796667e40cb44127bfce85cd1cf769c936b8230290194214fedbc454024a2",
+  "output": {
+    "path": "zz-portable-tier2.json",
+    "sha256": "cac1cb581667a80a545523d68eac89ec1b347256de02b7ca1799ccd9f5ff1b1b",
+    "types": 7,
+    "constants": 398,
+    "members": 47
+  },
+  "facts": [
+    {
+      "source": "inputs/Office.MsoAutomationSecurity.txt",
+      "constant": {
+        "name": "msoAutomationSecurityByUI",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoAutomationSecurity"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutomationSecurity.txt",
+      "constant": {
+        "name": "msoAutomationSecurityForceDisable",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoAutomationSecurity"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutomationSecurity.txt",
+      "constant": {
+        "name": "msoAutomationSecurityLow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoAutomationSecurity"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape10pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "149",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape12pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "150",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape16pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "94",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape24pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "95",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape32pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "96",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape4pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "91",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape5pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "92",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape6pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "147",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape7pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "148",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShape8pointStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "93",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonBackorPrevious",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "129",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonBeginning",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "131",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonCustom",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "125",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonDocument",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "134",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonEnd",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "132",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonForwardorNext",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "130",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonHelp",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "127",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonHome",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "126",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonInformation",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "128",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonMovie",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "136",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonReturn",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "133",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeActionButtonSound",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "135",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeArc",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "25",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeBalloon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "137",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeBentArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "41",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeBentUpArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "44",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeBevel",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "15",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeBlockArc",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "20",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCan",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeChartPlus",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "182",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeChartStar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "181",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeChartX",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "180",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeChevron",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "52",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeChord",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "161",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCircularArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "60",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCloud",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "179",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCloudCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "108",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCorner",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "162",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCornerTabs",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "169",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCross",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCube",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "14",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCurvedDownArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "48",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCurvedDownRibbon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "100",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCurvedLeftArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "46",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCurvedRightArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "45",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCurvedUpArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "47",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeCurvedUpRibbon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "99",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDecagon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "144",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDiagonalStripe",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "141",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDiamond",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDodecagon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "146",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDonut",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "18",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDoubleBrace",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "27",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDoubleBracket",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "26",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDoubleWave",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "104",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDownArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "36",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDownArrowCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "56",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeDownRibbon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "98",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeExplosion1",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "89",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeExplosion2",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "90",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartAlternateProcess",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "62",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartCard",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "75",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartCollate",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "79",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartConnector",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "73",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartData",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "64",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartDecision",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "63",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartDelay",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "84",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartDirectAccessStorage",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "87",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartDisplay",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "88",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartDocument",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "67",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartExtract",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "81",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartInternalStorage",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "66",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartMagneticDisk",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "86",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartManualInput",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "71",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartManualOperation",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "72",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartMerge",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "82",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartMultidocument",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "68",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartOfflineStorage",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "139",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartOffpageConnector",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "74",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartOr",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "78",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartPredefinedProcess",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "65",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartPreparation",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "70",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartProcess",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "61",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartPunchedTape",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "76",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartSequentialAccessStorage",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "85",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartSort",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "80",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartStoredData",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "83",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartSummingJunction",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "77",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFlowchartTerminator",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "69",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFoldedCorner",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "16",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFrame",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "158",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeFunnel",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "174",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeGear6",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "172",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeGear9",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "173",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeHalfFrame",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "159",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeHeart",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "21",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeHeptagon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "145",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeHexagon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeHorizontalScroll",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "102",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeIsoscelesTriangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "34",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftArrowCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "54",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftBrace",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "31",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftBracket",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "29",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftCircularArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "176",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftRightArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "37",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftRightArrowCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "57",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftRightCircularArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "177",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftRightRibbon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "140",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftRightUpArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "40",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLeftUpArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "43",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLightningBolt",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "22",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout1",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "109",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout1AccentBar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "113",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout1BorderandAccentBar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "121",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout1NoBorder",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "117",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout2",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "110",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout2AccentBar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "114",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout2BorderandAccentBar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "122",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout2NoBorder",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "118",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout3",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "111",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout3AccentBar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "115",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout3BorderandAccentBar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "123",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout3NoBorder",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "119",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout4",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "112",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout4AccentBar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "116",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout4BorderandAccentBar",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "124",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineCallout4NoBorder",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "120",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeLineInverse",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "183",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeMathDivide",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "166",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeMathEqual",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "167",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeMathMinus",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "164",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeMathMultiply",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "165",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeMathNotEqual",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "168",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeMathPlus",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "163",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeMixed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-2",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeMoon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "24",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeNonIsoscelesTrapezoid",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "143",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeNoSymbol",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "19",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeNotchedRightArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "50",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeNotPrimitive",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "138",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeOctagon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeOval",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeOvalCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "107",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeParallelogram",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapePentagon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "51",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapePie",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "142",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapePieWedge",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "175",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapePlaque",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "28",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapePlaqueTabs",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "171",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeQuadArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "39",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeQuadArrowCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "59",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRectangularCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "105",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRegularPentagon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRightArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "33",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRightArrowCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "53",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRightBrace",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "32",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRightBracket",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "30",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRightTriangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRound1Rectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "151",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRound2DiagRectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "153",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRound2SameRectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "152",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRoundedRectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeRoundedRectangularCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "106",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeSmileyFace",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "17",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeSnip1Rectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "155",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeSnip2DiagRectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "157",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeSnip2SameRectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "156",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeSnipRoundRectangle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "154",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeSquareTabs",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "170",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeStripedRightArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "49",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeSun",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "23",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeSwooshArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "178",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeTear",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "160",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeTrapezoid",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeUpArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "35",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeUpArrowCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "55",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeUpDownArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "38",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeUpDownArrowCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "58",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeUpRibbon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "97",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeUTurnArrow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "42",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeVerticalScroll",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "101",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoAutoShapeType.txt",
+      "constant": {
+        "name": "msoShapeWave",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "103",
+        "enum_group": "MsoAutoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoButtonStyle.txt",
+      "constant": {
+        "name": "msoButtonAutomatic",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "MsoButtonStyle"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoButtonStyle.txt",
+      "constant": {
+        "name": "msoButtonCaption",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoButtonStyle"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoButtonStyle.txt",
+      "constant": {
+        "name": "msoButtonIcon",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoButtonStyle"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoButtonStyle.txt",
+      "constant": {
+        "name": "msoButtonIconAndCaption",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoButtonStyle"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoButtonStyle.txt",
+      "constant": {
+        "name": "msoButtonIconAndCaptionBelow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "MsoButtonStyle"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoButtonStyle.txt",
+      "constant": {
+        "name": "msoButtonIconAndWrapCaption",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoButtonStyle"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoButtonStyle.txt",
+      "constant": {
+        "name": "msoButtonIconAndWrapCaptionBelow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "15",
+        "enum_group": "MsoButtonStyle"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoButtonStyle.txt",
+      "constant": {
+        "name": "msoButtonWrapCaption",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "14",
+        "enum_group": "MsoButtonStyle"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlActiveX",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "22",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlAutoCompleteCombo",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "26",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlButton",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlButtonDropdown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlButtonPopup",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlComboBox",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlCustom",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlDropdown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlEdit",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlExpandingGrid",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "16",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlGauge",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "19",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlGenericDropdown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlGraphicCombo",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "20",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlGraphicDropdown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlGraphicPopup",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlGrid",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "18",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlLabel",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "15",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlLabelEx",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "24",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlOCXDropdown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlPane",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "21",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlPopup",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlSpinner",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "23",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlSplitButtonMRUPopup",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "14",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlSplitButtonPopup",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlSplitDropdown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlSplitExpandingGrid",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "17",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoControlType.txt",
+      "constant": {
+        "name": "msoControlWorkPane",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "25",
+        "enum_group": "MsoControlType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoEditingType.txt",
+      "constant": {
+        "name": "msoEditingAuto",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "MsoEditingType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoEditingType.txt",
+      "constant": {
+        "name": "msoEditingCorner",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoEditingType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoEditingType.txt",
+      "constant": {
+        "name": "msoEditingSmooth",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoEditingType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoEditingType.txt",
+      "constant": {
+        "name": "msoEditingSymmetric",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoEditingType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogType.txt",
+      "constant": {
+        "name": "msoFileDialogFilePicker",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoFileDialogType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogType.txt",
+      "constant": {
+        "name": "msoFileDialogFolderPicker",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoFileDialogType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogType.txt",
+      "constant": {
+        "name": "msoFileDialogOpen",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoFileDialogType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogType.txt",
+      "constant": {
+        "name": "msoFileDialogSaveAs",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoFileDialogType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewDetails",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewLargeIcons",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewList",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewPreview",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewProperties",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewSmallIcons",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewThumbnail",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewTiles",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoFileDialogView.txt",
+      "constant": {
+        "name": "msoFileDialogViewWebView",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricBottomDown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "23",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricBottomUp",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "22",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricLeftDown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "25",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricLeftUp",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "24",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis1Left",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "28",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis1Right",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "29",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis1Top",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "30",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis2Left",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "31",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis2Right",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "32",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis2Top",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "33",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis3Bottom",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "36",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis3Left",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "34",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis3Right",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "35",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis4Bottom",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "39",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis4Left",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "37",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricOffAxis4Right",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "38",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricRightDown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "27",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricRightUp",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "26",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricTopDown",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "21",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraIsometricTopUp",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "20",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueBottom",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueBottomLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueBottomRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueFront",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueTop",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueTopLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyObliqueTopRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveBottom",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "17",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveBottomLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "16",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveBottomRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "18",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveFront",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "14",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "15",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveTop",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveTopLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraLegacyPerspectiveTopRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraObliqueBottom",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "46",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraObliqueBottomLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "45",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraObliqueBottomRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "47",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraObliqueLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "43",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraObliqueRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "44",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraObliqueTop",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "41",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraObliqueTopLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "40",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraObliqueTopRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "42",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraOrthographicFront",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "19",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveAbove",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "51",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveAboveLeftFacing",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "53",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveAboveRightFacing",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "54",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveBelow",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "52",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveContrastingLeftFacing",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "55",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveContrastingRightFacing",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "56",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveFront",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "48",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveHeroicExtremeLeftFacing",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "59",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveHeroicExtremeRightFacing",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "60",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveHeroicLeftFacing",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "57",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveHeroicRightFacing",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "58",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "49",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveRelaxed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "61",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveRelaxedModerately",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "62",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoCameraPerspectiveRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "50",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetCamera.txt",
+      "constant": {
+        "name": "msoPresetCameraMixed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-2",
+        "enum_group": "MsoPresetCamera"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingBottom",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingBottomLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingBottomRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingNone",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingTop",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingTopLeft",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoLightingTopRight",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingDirection.txt",
+      "constant": {
+        "name": "msoPresetLightingDirectionMixed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-2",
+        "enum_group": "MsoPresetLightingDirection"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingSoftness.txt",
+      "constant": {
+        "name": "msoLightingBright",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoPresetLightingSoftness"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingSoftness.txt",
+      "constant": {
+        "name": "msoLightingDim",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoPresetLightingSoftness"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingSoftness.txt",
+      "constant": {
+        "name": "msoLightingNormal",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoPresetLightingSoftness"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetLightingSoftness.txt",
+      "constant": {
+        "name": "msoPresetLightingSoftnessMixed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-2",
+        "enum_group": "MsoPresetLightingSoftness"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialClear",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialDarkEdge",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialFlat",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "14",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialMatte",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialMatte2",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialMetal",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialMetal2",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialPlastic",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialPlastic2",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialPowder",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialSoftEdge",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialSoftMetal",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "15",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialTranslucentPowder",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialWarmMatte",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoMaterialWireFrame",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoPresetMaterial.txt",
+      "constant": {
+        "name": "msoPresetMaterialMixed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-2",
+        "enum_group": "MsoPresetMaterial"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType1",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType2",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType3",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType4",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType5",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType6",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType7",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType8",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionType9",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionTypeMixed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-2",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoReflectionType.txt",
+      "constant": {
+        "name": "msoReflectionTypeNone",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "MsoReflectionType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSegmentType.txt",
+      "constant": {
+        "name": "msoSegmentCurve",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoSegmentType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSegmentType.txt",
+      "constant": {
+        "name": "msoSegmentLine",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "MsoSegmentType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "mso3DModel",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "30",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoAutoShape",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoCallout",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoCanvas",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "20",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoChart",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoComment",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoContentApp",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "27",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoDiagram",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "21",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoEmbeddedOLEObject",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoFormControl",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoFreeform",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoGraphic",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "28",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoGroup",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoInk",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "22",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoInkComment",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "23",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoLine",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoLinked3DModel",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "31",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoLinkedGraphic",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "29",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoLinkedOLEObject",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoLinkedPicture",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoMedia",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "16",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoOLEControlObject",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoPicture",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoPlaceholder",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "14",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoScriptAnchor",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "18",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoShapeTypeMixed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-2",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoSlicer",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "25",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoTable",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "19",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoTextBox",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "17",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoTextEffect",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "15",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoShapeType.txt",
+      "constant": {
+        "name": "msoWebVideo",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "26",
+        "enum_group": "MsoShapeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSoftEdgeType.txt",
+      "constant": {
+        "name": "msoSoftEdgeType1",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoSoftEdgeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSoftEdgeType.txt",
+      "constant": {
+        "name": "msoSoftEdgeType2",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoSoftEdgeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSoftEdgeType.txt",
+      "constant": {
+        "name": "msoSoftEdgeType3",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoSoftEdgeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSoftEdgeType.txt",
+      "constant": {
+        "name": "msoSoftEdgeType4",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoSoftEdgeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSoftEdgeType.txt",
+      "constant": {
+        "name": "msoSoftEdgeType5",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoSoftEdgeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSoftEdgeType.txt",
+      "constant": {
+        "name": "msoSoftEdgeType6",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "MsoSoftEdgeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoSoftEdgeType.txt",
+      "constant": {
+        "name": "msoSoftEdgeTypeNone",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "MsoSoftEdgeType"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoZOrderCmd.txt",
+      "constant": {
+        "name": "msoBringForward",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "MsoZOrderCmd"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoZOrderCmd.txt",
+      "constant": {
+        "name": "msoBringInFrontOfText",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "MsoZOrderCmd"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoZOrderCmd.txt",
+      "constant": {
+        "name": "msoBringToFront",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "MsoZOrderCmd"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoZOrderCmd.txt",
+      "constant": {
+        "name": "msoSendBackward",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "MsoZOrderCmd"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoZOrderCmd.txt",
+      "constant": {
+        "name": "msoSendBehindText",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "MsoZOrderCmd"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoZOrderCmd.txt",
+      "constant": {
+        "name": "msoSendToBack",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoZOrderCmd"
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialog.AllowMultiSelect.txt",
+      "receiver": "Office.FileDialog",
+      "member": {
+        "name": "AllowMultiSelect",
+        "return_type": "Boolean"
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source": "inputs/Office.FileDialog.Application.txt",
+      "receiver": "Office.FileDialog",
+      "member_kind": "properties",
+      "member": {
+        "name": "Application",
+        "return_type": "Object",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialog.ButtonName.txt",
+      "receiver": "Office.FileDialog",
+      "member": {
+        "name": "ButtonName",
+        "return_type": "String"
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source": "inputs/Office.FileDialog.Creator.txt",
+      "receiver": "Office.FileDialog",
+      "member_kind": "properties",
+      "member": {
+        "name": "Creator",
+        "return_type": "Long",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialog.DialogType.txt",
+      "receiver": "Office.FileDialog",
+      "member_kind": "properties",
+      "member": {
+        "name": "DialogType",
+        "return_type": "Office.MsoFileDialogType",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialog.Execute.txt",
+      "receiver": "Office.FileDialog",
+      "member_kind": "methods",
+      "member": {
+        "name": "Execute",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialog.FilterIndex.txt",
+      "receiver": "Office.FileDialog",
+      "member_kind": "properties",
+      "member": {
+        "name": "FilterIndex",
+        "return_type": "Long"
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialog.Filters.txt",
+      "receiver": "Office.FileDialog",
+      "member_kind": "properties",
+      "member": {
+        "name": "Filters",
+        "return_type": "Office.FileDialogFilters",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialog.InitialFileName.txt",
+      "receiver": "Office.FileDialog",
+      "member": {
+        "name": "InitialFileName",
+        "return_type": "String"
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source": "inputs/Office.FileDialog.InitialView.txt",
+      "receiver": "Office.FileDialog",
+      "member_kind": "properties",
+      "member": {
+        "name": "InitialView",
+        "return_type": "Office.MsoFileDialogView"
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialog.SelectedItems.txt",
+      "receiver": "Office.FileDialog",
+      "member": {
+        "name": "SelectedItems",
+        "return_type": "Office.FileDialogSelectedItems",
+        "read_only": true
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source": "inputs/Office.FileDialog.Show.txt",
+      "receiver": "Office.FileDialog",
+      "member": {
+        "name": "Show",
+        "return_type": "Long"
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source": "inputs/Office.FileDialog.Title.txt",
+      "receiver": "Office.FileDialog",
+      "member": {
+        "name": "Title",
+        "return_type": "String"
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source": "inputs/Office.FileDialogFilter.Application.txt",
+      "receiver": "Office.FileDialogFilter",
+      "member_kind": "properties",
+      "member": {
+        "name": "Application",
+        "return_type": "Object",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilter.Creator.txt",
+      "receiver": "Office.FileDialogFilter",
+      "member_kind": "properties",
+      "member": {
+        "name": "Creator",
+        "return_type": "Long",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilter.Description.txt",
+      "receiver": "Office.FileDialogFilter",
+      "member_kind": "properties",
+      "member": {
+        "name": "Description",
+        "return_type": "String",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilter.Extensions.txt",
+      "receiver": "Office.FileDialogFilter",
+      "member_kind": "properties",
+      "member": {
+        "name": "Extensions",
+        "return_type": "String",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilters.Add.txt",
+      "receiver": "Office.FileDialogFilters",
+      "member_kind": "methods",
+      "member": {
+        "name": "Add",
+        "return_type": "Office.FileDialogFilter",
+        "parameters": [
+          {
+            "name": "Description",
+            "type": "String"
+          },
+          {
+            "name": "Extensions",
+            "type": "String"
+          },
+          {
+            "name": "Position",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilters.Application.txt",
+      "receiver": "Office.FileDialogFilters",
+      "member_kind": "properties",
+      "member": {
+        "name": "Application",
+        "return_type": "Object",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilters.Clear.txt",
+      "receiver": "Office.FileDialogFilters",
+      "member_kind": "methods",
+      "member": {
+        "name": "Clear",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilters.Count.txt",
+      "receiver": "Office.FileDialogFilters",
+      "member_kind": "properties",
+      "member": {
+        "name": "Count",
+        "return_type": "Long",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilters.Creator.txt",
+      "receiver": "Office.FileDialogFilters",
+      "member_kind": "properties",
+      "member": {
+        "name": "Creator",
+        "return_type": "Long",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilters.Delete.txt",
+      "receiver": "Office.FileDialogFilters",
+      "member_kind": "methods",
+      "member": {
+        "name": "Delete",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "filter",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogFilters.Item.txt",
+      "receiver": "Office.FileDialogFilters",
+      "member_kind": "methods",
+      "member": {
+        "name": "Item",
+        "return_type": "Office.FileDialogFilter",
+        "parameters": [
+          {
+            "name": "Index",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogSelectedItems.Application.txt",
+      "receiver": "Office.FileDialogSelectedItems",
+      "member_kind": "properties",
+      "member": {
+        "name": "Application",
+        "return_type": "Object",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogSelectedItems.Count.txt",
+      "receiver": "Office.FileDialogSelectedItems",
+      "member": {
+        "name": "Count",
+        "return_type": "Long",
+        "read_only": true
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source": "inputs/Office.FileDialogSelectedItems.Creator.txt",
+      "receiver": "Office.FileDialogSelectedItems",
+      "member_kind": "properties",
+      "member": {
+        "name": "Creator",
+        "return_type": "Long",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Office.FileDialogSelectedItems.Item.txt",
+      "receiver": "Office.FileDialogSelectedItems",
+      "member": {
+        "name": "Item",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "Index",
+            "type": "Variant"
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source": "inputs/atendofline-property.txt",
+      "receiver": "Scripting.TextStream",
+      "member_kind": "properties",
+      "member": {
+        "name": "AtEndOfLine",
+        "return_type": "Boolean",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/atendofstream-property.txt",
+      "receiver": "Scripting.TextStream",
+      "member_kind": "properties",
+      "member": {
+        "name": "AtEndOfStream",
+        "return_type": "Boolean",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/buildpath-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "BuildPath",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          },
+          {
+            "name": "name",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/close-method-textstream-object.txt",
+      "receiver": "Scripting.TextStream",
+      "member": {
+        "name": "Close",
+        "return_type": ""
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/copyfile-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "CopyFile",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "source",
+            "type": "String"
+          },
+          {
+            "name": "destination",
+            "type": "String"
+          },
+          {
+            "name": "overwrite",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/copyfolder-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "CopyFolder",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "source",
+            "type": "String"
+          },
+          {
+            "name": "destination",
+            "type": "String"
+          },
+          {
+            "name": "overwrite",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/createfolder-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "CreateFolder",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "foldername",
+            "type": "String"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/createtextfile-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member": {
+        "name": "CreateTextFile",
+        "return_type": "Scripting.TextStream",
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          },
+          {
+            "name": "overwrite",
+            "type": "Boolean",
+            "optional": true
+          },
+          {
+            "name": "unicode",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/deletefile-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "DeleteFile",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "filespec",
+            "type": "Variant"
+          },
+          {
+            "name": "force",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/deletefolder-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "DeleteFolder",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "folderspec",
+            "type": "Variant"
+          },
+          {
+            "name": "force",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/driveexists-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "DriveExists",
+        "return_type": "Boolean",
+        "parameters": [
+          {
+            "name": "drivespec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/fileexists-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member": {
+        "name": "FileExists",
+        "return_type": "Boolean",
+        "parameters": [
+          {
+            "name": "filespec",
+            "type": "Variant"
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/folderexists-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member": {
+        "name": "FolderExists",
+        "return_type": "Boolean",
+        "parameters": [
+          {
+            "name": "folderspec",
+            "type": "Variant"
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/getabsolutepathname-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetAbsolutePathName",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "pathspec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/getbasename-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetBaseName",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/getdrive-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetDrive",
+        "return_type": "Scripting.Drive",
+        "parameters": [
+          {
+            "name": "drivespec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/getdrivename-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetDriveName",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/getextensionname-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetExtensionName",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/getfile-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetFile",
+        "return_type": "Scripting.File",
+        "parameters": [
+          {
+            "name": "filespec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/getfolder-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetFolder",
+        "return_type": "Scripting.Folder",
+        "parameters": [
+          {
+            "name": "folderspec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/getparentfoldername-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetParentFolderName",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/getspecialfolder-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetSpecialFolder",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "folderspec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/gettempname-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "GetTempName",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/key-property.txt",
+      "receiver": "Scripting.Dictionary",
+      "member_kind": "properties",
+      "member": {
+        "name": "Key",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "key",
+            "type": "Variant"
+          }
+        ],
+        "write_only": true
+      }
+    },
+    {
+      "source": "inputs/line-property.txt",
+      "receiver": "Scripting.TextStream",
+      "member_kind": "properties",
+      "member": {
+        "name": "Line",
+        "return_type": "Variant",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/movefile-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "MoveFile",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "source",
+            "type": "Variant"
+          },
+          {
+            "name": "destination",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/movefolder-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member_kind": "methods",
+      "member": {
+        "name": "MoveFolder",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "source",
+            "type": "Variant"
+          },
+          {
+            "name": "destination",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/opentextfile-method.txt",
+      "receiver": "Scripting.FileSystemObject",
+      "member": {
+        "name": "OpenTextFile",
+        "return_type": "Scripting.TextStream",
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          },
+          {
+            "name": "iomode",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "create",
+            "type": "Boolean",
+            "optional": true
+          },
+          {
+            "name": "format",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/read-method.txt",
+      "receiver": "Scripting.TextStream",
+      "member_kind": "methods",
+      "member": {
+        "name": "Read",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "characters",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/readall-method.txt",
+      "receiver": "Scripting.TextStream",
+      "member": {
+        "name": "ReadAll",
+        "return_type": "String"
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/readline-method.txt",
+      "receiver": "Scripting.TextStream",
+      "member": {
+        "name": "ReadLine",
+        "return_type": "String"
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/skip-method.txt",
+      "receiver": "Scripting.TextStream",
+      "member_kind": "methods",
+      "member": {
+        "name": "Skip",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "characters",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/skipline-method.txt",
+      "receiver": "Scripting.TextStream",
+      "member_kind": "methods",
+      "member": {
+        "name": "SkipLine",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/write-method.txt",
+      "receiver": "Scripting.TextStream",
+      "member": {
+        "name": "Write",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "string",
+            "type": "Variant"
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/writeblanklines-method.txt",
+      "receiver": "Scripting.TextStream",
+      "member_kind": "methods",
+      "member": {
+        "name": "WriteBlankLines",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "lines",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/writeline-method.txt",
+      "receiver": "Scripting.TextStream",
+      "member": {
+        "name": "WriteLine",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "string",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source": "inputs/opentextfile-method-constants.txt",
+      "constant": {
+        "name": "ForReading",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/opentextfile-method-constants.txt",
+      "constant": {
+        "name": "ForWriting",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/opentextfile-method-constants.txt",
+      "constant": {
+        "name": "ForAppending",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "8"
+      }
+    },
+    {
+      "source": "inputs/opentextfile-method-constants.txt",
+      "constant": {
+        "name": "TristateUseDefault",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "-2"
+      }
+    },
+    {
+      "source": "inputs/opentextfile-method-constants.txt",
+      "constant": {
+        "name": "TristateTrue",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "-1"
+      }
+    },
+    {
+      "source": "inputs/opentextfile-method-constants.txt",
+      "constant": {
+        "name": "TristateFalse",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/getspecialfolder-method-constants.txt",
+      "constant": {
+        "name": "WindowsFolder",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/getspecialfolder-method-constants.txt",
+      "constant": {
+        "name": "SystemFolder",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/getspecialfolder-method-constants.txt",
+      "constant": {
+        "name": "TemporaryFolder",
+        "library": "Scripting",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    }
+  ],
+  "retained_constants": [
+    {
+      "source": "inputs/Office.MsoTriState.txt",
+      "constant": {
+        "name": "msoCTrue",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "MsoTriState"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoTriState.txt",
+      "constant": {
+        "name": "msoFalse",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "MsoTriState"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoTriState.txt",
+      "constant": {
+        "name": "msoTriStateMixed",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-2",
+        "enum_group": "MsoTriState"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoTriState.txt",
+      "constant": {
+        "name": "msoTriStateToggle",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-3",
+        "enum_group": "MsoTriState"
+      }
+    },
+    {
+      "source": "inputs/Office.MsoTriState.txt",
+      "constant": {
+        "name": "msoTrue",
+        "library": "Office",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-1",
+        "enum_group": "MsoTriState"
+      }
+    }
+  ],
+  "legacy_provenance": "catalog-provenance.json and portable-tier1-provenance.json unchanged",
+  "changes": "Bounded documentation sections selected and projected to identifiers, numeric values and signatures; prose and examples omitted from generated metadata. No endorsement implied.",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "inputs": [
+    {
+      "path": "inputs/Office.MsoAutomationSecurity.txt",
+      "source_path": "api/Office.MsoAutomationSecurity.md",
+      "source_sha256": "a4ceef0d5fb8a8b23332465dc76168196c3c1c6d4deadd0a46a790f80f1747b0",
+      "sha256": "0c16ce9a05668c0e01994fc03011f3a6c1befac98f57c336ff025631cffa9787",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoAutoShapeType.txt",
+      "source_path": "api/Office.MsoAutoShapeType.md",
+      "source_sha256": "dd64eb35bbf1cf210c8530eb20fc3cfc1dfefd16b4110a84079a5997e30ed353",
+      "sha256": "448fba5afbf14bac2cddf547ce1eaa68ddd5724f134b30013d1d8882b0469e70",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoButtonStyle.txt",
+      "source_path": "api/Office.MsoButtonStyle.md",
+      "source_sha256": "728d264b97dc71b9652b64db59d2d584483f083a070cf43b2d71221faa877ee6",
+      "sha256": "1ac64a9f607e08e87dd55dc21fbe3452633da01d7dd841243c465ae0593546db",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoControlType.txt",
+      "source_path": "api/Office.MsoControlType.md",
+      "source_sha256": "5473b28f958ca1b419b899394c44b4d8654e017f31f05962a057249903217536",
+      "sha256": "91768941b77701f283528b3304130e19ce75d75272b826b9ece0d28248cf55b0",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoEditingType.txt",
+      "source_path": "api/Office.MsoEditingType.md",
+      "source_sha256": "ad31db7466d54a1e8e784679dbc603ba64e438c850a9b2c5e5e66b3a3e376491",
+      "sha256": "70483cd17a233fa6505ec7cd5d27206b4986a54f23e424244ef4784f5bcbd501",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoFileDialogType.txt",
+      "source_path": "api/Office.MsoFileDialogType.md",
+      "source_sha256": "9f796a333c87b41d4bbade964c663a341f70e467ab31b20751c5caf8fc348c3b",
+      "sha256": "52eb4701b62d320275f212a8bc3e4394b599e35bf80373cf859a21e3713c3f4e",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoFileDialogView.txt",
+      "source_path": "api/Office.MsoFileDialogView.md",
+      "source_sha256": "6aa14ecb5e93781681427bb76730b20d951a09a604484ef05562171fe3d7f6e6",
+      "sha256": "e9f6c0a3bca2367f64a3f1a2c6a223646afd9fc9c796b88b78014b72a62b9ab8",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoPresetCamera.txt",
+      "source_path": "api/Office.MsoPresetCamera.md",
+      "source_sha256": "88bdc6e35d43ea42ce0aa734ee5de75a37a5545d1eec5bb87dbc27ca5f9e3fd5",
+      "sha256": "715fe5c44a5e2658e49981ff7add1e835172c18742eaac693caa1fee7af9b017",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoPresetLightingDirection.txt",
+      "source_path": "api/Office.MsoPresetLightingDirection.md",
+      "source_sha256": "e1d11a086aeac52ca66e99ce9d2023ee685e72f93b7316bb77f97a79a608bb86",
+      "sha256": "b0e07207a66a66d3ad72588661510f20e05b96c499aff2580ee04d37509a3ed4",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoPresetLightingSoftness.txt",
+      "source_path": "api/Office.MsoPresetLightingSoftness.md",
+      "source_sha256": "b6c97b45a3880ef49412d727f9b089d76bca2ba0891c17fe49e1041b0158478a",
+      "sha256": "9eca0e7b813ebfdb33f56d19270625889bd86cd954e1d1ff340bbc70b858fac5",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoPresetMaterial.txt",
+      "source_path": "api/Office.MsoPresetMaterial.md",
+      "source_sha256": "38a543705211fc1305508b8c4bbb07f7d9762b0ec943cdc86b0fc0c77ee82510",
+      "sha256": "25f5dad70fd6827198e113052966e4a1b0b445c283e956d7bfd4f458e0ab315d",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoReflectionType.txt",
+      "source_path": "api/Office.MsoReflectionType.md",
+      "source_sha256": "c977d5411128e4068b1abee46fef647cfa1a6581ce113b675dba29226aaacc09",
+      "sha256": "9a717c889836121c32f21a3a16bf8512b5d68ecf47470a740c784b36f6dfcfda",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoSegmentType.txt",
+      "source_path": "api/Office.MsoSegmentType.md",
+      "source_sha256": "7732052cd64eee29f6f925d6f81ce39d4dc044fe3616fa7dfaa564f33053dd7a",
+      "sha256": "6da66b6038902b7c123baa4471d28dc7f7c29645dae46dd688894b239ff71741",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoShapeType.txt",
+      "source_path": "api/Office.MsoShapeType.md",
+      "source_sha256": "1603607d99edaba0eed6be30a50e8b4d79095e30c0f6d053623dda70524a3f1a",
+      "sha256": "45766e25d536bf843ef2b99e3bd9aeec8cdc8c5dd33562d90a07382b57156eca",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants",
+      "exclude": {
+        "msoIgxGraphic": "Pinned VBA-Docs msoIgxGraphic=24 differs from NetOffice msoSmartArt=24; neither spelling is newly projected as an alias without independent confirmation."
+      }
+    },
+    {
+      "path": "inputs/Office.MsoSoftEdgeType.txt",
+      "source_path": "api/Office.MsoSoftEdgeType.md",
+      "source_sha256": "80dd5b6f10b8797c4fa754fe4d2f58195ef61b9c93c31664ba78743b3ba16871",
+      "sha256": "75d51c3663891aa12203d412347604403231eb0cd4e15def7b68e429572bdc28",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants",
+      "exclude": {
+        "SoftEdgeTypeMixed": "Pinned VBA-Docs spelling disagrees with NetOffice msoSoftEdgeTypeMixed; neither spelling is newly projected without independent confirmation."
+      }
+    },
+    {
+      "path": "inputs/Office.MsoTriState.txt",
+      "source_path": "api/Office.MsoTriState.md",
+      "source_sha256": "3fa6c6094a3acba0710160479c4a5b641137dc05acd1ed11e3f3a17b632ce0de",
+      "sha256": "925ffdef2915b23980b18725523d100f739e00660afe3313e7fbf5cd0922c624",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.MsoZOrderCmd.txt",
+      "source_path": "api/Office.MsoZOrderCmd.md",
+      "source_sha256": "e199adcae36d831f6325b9d4c20a1fcd7eb49f48e759f85f07344072166ad2c3",
+      "sha256": "93f8beffa58f50b1d78a942c76be558a16b97829e51429cd9b7aee823e8fd5a4",
+      "selection": "constants-v1",
+      "library": "Office",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Office.FileDialog.AllowMultiSelect.txt",
+      "source_path": "api/Office.FileDialog.AllowMultiSelect.md",
+      "source_sha256": "f11ad29e04a718735d4d7e3ac807650d7ecf0c4b1c088a4f521e646ac02648eb",
+      "sha256": "98963348dd3ee3ff3c49484a27763a35d2645b9674fd6548ee087c4f6cfa55ca",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "path": "inputs/Office.FileDialog.Application.txt",
+      "source_path": "api/Office.FileDialog.Application.md",
+      "source_sha256": "58e76b4e5988765d427858fdd8e444c72e182aa8be002ee3bb1b1fd8964c2173",
+      "sha256": "bd44ed9b91bf80f23dd103af8e790d5c5dba3908786d9a0e57fc439404aa4724",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog"
+    },
+    {
+      "path": "inputs/Office.FileDialog.ButtonName.txt",
+      "source_path": "api/Office.FileDialog.ButtonName.md",
+      "source_sha256": "f0c5afea6840438b0f9ee9e18bf8f37168bcbe064adca749374e819ccd707f31",
+      "sha256": "80729e81e12c96b47a9a9a51ea8b30d84277920c31953841902f90880561015b",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "path": "inputs/Office.FileDialog.Creator.txt",
+      "source_path": "api/Office.FileDialog.Creator.md",
+      "source_sha256": "0472dfd224dce64abfd594270a2753900fb229164b92794caeb033cc14ba65a4",
+      "sha256": "2736c5c39c2b99dc753d292a606b380b7e9fc321799f78e648c112795563115e",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog"
+    },
+    {
+      "path": "inputs/Office.FileDialog.DialogType.txt",
+      "source_path": "api/Office.FileDialog.DialogType.md",
+      "source_sha256": "821f2a06a22e58895ce77a9b882a6bca8f7a58e534a3d3ed3968453a63db9fa9",
+      "sha256": "a47065afafe4b9804a0a142b18a66a6331c09cbe7dda5ed246fb956d3dc98ca1",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog"
+    },
+    {
+      "path": "inputs/Office.FileDialog.Execute.txt",
+      "source_path": "api/Office.FileDialog.Execute.md",
+      "source_sha256": "66fb41b4fed4d9a530e17497820ee97a21c89bf14d4383bf6c48faaba31e2af7",
+      "sha256": "17bcd1573e0cc18fac2c03525e171f43eea977f7385d7ac7d9ded11a0e64d0c8",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog"
+    },
+    {
+      "path": "inputs/Office.FileDialog.FilterIndex.txt",
+      "source_path": "api/Office.FileDialog.FilterIndex.md",
+      "source_sha256": "6df873131639731bc4ac1d01d64ac5415f2b5febc06d4e23d0b32114ade110e6",
+      "sha256": "8d16679f54d8570335a8bdfce65f35341037707e62fa95fd21b9c41d03e49ed6",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog"
+    },
+    {
+      "path": "inputs/Office.FileDialog.Filters.txt",
+      "source_path": "api/Office.FileDialog.Filters.md",
+      "source_sha256": "4265887eaab6dfccc6a8b6ec73ac9c93999a83b6c5a2a93ee6567b7a8ec14254",
+      "sha256": "65c3f9c84dec9abf4760d84228d0d358e4fdc6d89f65eecefd7c03ca708f60f1",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog"
+    },
+    {
+      "path": "inputs/Office.FileDialog.InitialFileName.txt",
+      "source_path": "api/Office.FileDialog.InitialFileName.md",
+      "source_sha256": "3d3665508caa72970c29a3e47552f23f0b4e90ff52f960b82c2c8e12c41fbc77",
+      "sha256": "f85a1efc8485455fa84b53a1509cc52168092c24fe5ec60510d53e953e5d3579",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "path": "inputs/Office.FileDialog.InitialView.txt",
+      "source_path": "api/Office.FileDialog.InitialView.md",
+      "source_sha256": "a9cb1c4e1b33bb3e3dadccab5243a85a6814952e14b0523edefbf7be6d2ef61e",
+      "sha256": "0c89e2234363e3835ea774209ca27e1c95a754d631085739fe2c7dae51b3fa54",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog"
+    },
+    {
+      "path": "inputs/Office.FileDialog.SelectedItems.txt",
+      "source_path": "api/Office.FileDialog.SelectedItems.md",
+      "source_sha256": "bfeec82f12ebb90d5c878dedd5ba199f3a49795f3d350406b9baa3ac359f8291",
+      "sha256": "212873766765e2b2af5f37c3a3fa27df605a62bd2142e8c96421d94132eb01af",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "path": "inputs/Office.FileDialog.Show.txt",
+      "source_path": "api/Office.FileDialog.Show.md",
+      "source_sha256": "816357c92c79908bd7f5fb7db0f08ae71755d20495928d8dbd2e68b5a9a6a1b0",
+      "sha256": "b239a022bdbb0cd638af3db01bf4ac93848ea6ddb39bd3e243f456d518dc6186",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "path": "inputs/Office.FileDialog.Title.txt",
+      "source_path": "api/Office.FileDialog.Title.md",
+      "source_sha256": "593c0413ca14d30d33a469027c4748352de93743a43433a1f8ee6f8cd4324f75",
+      "sha256": "26ebb19c3758b68da323eecb341a7dfb1348aaeea0b3bac314ef7737501fdd0d",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "path": "inputs/Office.FileDialogFilter.Application.txt",
+      "source_path": "api/Office.FileDialogFilter.Application.md",
+      "source_sha256": "ad4075b2ce582d2a692605c0e48acdd0d979a5cd47751d4c2e2a5b1e42619c0d",
+      "sha256": "640af24b578e223368bfbb92b7c43e45f0a74f83d8f6641a2e1e781f15161b95",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilter"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilter.Creator.txt",
+      "source_path": "api/Office.FileDialogFilter.Creator.md",
+      "source_sha256": "11aa925a34b5b26856a145eda1d1eb0d250038de642a8e2bef2345440e57dc52",
+      "sha256": "b615f4e64038b3dda42ff52c6e91dce8a4e1d100412757d9b09cab35905ea8e4",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilter"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilter.Description.txt",
+      "source_path": "api/Office.FileDialogFilter.Description.md",
+      "source_sha256": "f184eaff501f1bc416301f4fb8bbf77184eb3b9e2b385d568eef7174b3cc31c6",
+      "sha256": "f8443fd09746e412757be9bc9ecaca39833942a25719c426386b097df325cd98",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilter"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilter.Extensions.txt",
+      "source_path": "api/Office.FileDialogFilter.Extensions.md",
+      "source_sha256": "9c9177a7a45d7cb997c45caece17571dd9bda1662e13ac8bced046f70b8aceec",
+      "sha256": "e6b0aa127db1a0631f5dd2c57a9e89163629c1e1782ebd1adabd9151f9864f42",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilter"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilters.Add.txt",
+      "source_path": "api/Office.FileDialogFilters.Add.md",
+      "source_sha256": "b1c98a41f34d5df2ad3d7f95a23243f5b2d6ad01a5c14e688f400c90d742e197",
+      "sha256": "be8a8a5facc4573eb0078ef914b0efd1ca54f178c3155fcac2e1447a21d63e60",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilters.Application.txt",
+      "source_path": "api/Office.FileDialogFilters.Application.md",
+      "source_sha256": "0e4a82632e4d3750aa66f714bd08cae6db0358dcb8b4102bbffc41eeb58c1fa4",
+      "sha256": "c1ab03ceef0b71d4af3423de6b89e9b76cff874c995a4f8e91a6edcad1b234dd",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilters.Clear.txt",
+      "source_path": "api/Office.FileDialogFilters.Clear.md",
+      "source_sha256": "35ea6eb25e8835641cead44b700f34cf20919e4bc2bea8a2b926a1dd9ac3317c",
+      "sha256": "1afe2aba83b791cff47fa4776d53eaeb3f26a757c86041a07fd0132db3ef946a",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilters.Count.txt",
+      "source_path": "api/Office.FileDialogFilters.Count.md",
+      "source_sha256": "fc9cd8773e9afeec8e76fb33bac3d0cf41b17ec1d72d8af9cc96a72a185d64bc",
+      "sha256": "67e9c5dcbd66fb680896cbe3fec7675034caed3479443e971b0dce202cf148b6",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilters.Creator.txt",
+      "source_path": "api/Office.FileDialogFilters.Creator.md",
+      "source_sha256": "ae5a5e6d4fc635869d039777051041597b80becaf2ef6aa870b5e3ee3cc942e0",
+      "sha256": "7b4402621a957d59e06e756a79326178e6cd4af2ae17caac4b836105e17c46c0",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilters.Delete.txt",
+      "source_path": "api/Office.FileDialogFilters.Delete.md",
+      "source_sha256": "efc161b05b81034b6c3fb9e17f49694057657eb3a41f4b300afa5a13c945f68f",
+      "sha256": "301be46336111a836247143891ecfbf70c91c9e41dcfe293d848a76394c25649",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters"
+    },
+    {
+      "path": "inputs/Office.FileDialogFilters.Item.txt",
+      "source_path": "api/Office.FileDialogFilters.Item.md",
+      "source_sha256": "5421d53eab2c16cec792bf07dccddf35f71e4928cd755213e2f96962aaf21985",
+      "sha256": "d66bf25af85f78a56f8380290fd8ee9564bde5a8b4b0435b94ca99dd61494e9b",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters"
+    },
+    {
+      "path": "inputs/Office.FileDialogSelectedItems.Application.txt",
+      "source_path": "api/Office.FileDialogSelectedItems.Application.md",
+      "source_sha256": "05cbd4befe9d3367b1b4988b59f42c7ec101e4bd246fe8531993cb3dbf64f528",
+      "sha256": "5125353e9f6d1921ecef50503ca6d4df48d4e34c8e3fa4b9696233eb0790d3a9",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogSelectedItems"
+    },
+    {
+      "path": "inputs/Office.FileDialogSelectedItems.Count.txt",
+      "source_path": "api/Office.FileDialogSelectedItems.Count.md",
+      "source_sha256": "f62e31a3c93b1ba65e79fff2217da71bbe3849aa5dd8fe2f5755037df2929055",
+      "sha256": "b9a4602915fba33d9a4a838886de91220ecececada733c9383bc5d548880411c",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogSelectedItems",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "path": "inputs/Office.FileDialogSelectedItems.Creator.txt",
+      "source_path": "api/Office.FileDialogSelectedItems.Creator.md",
+      "source_sha256": "7bc07bca9baad4b49a0e5b6ef189eb1a33ad0527eb0646145b39052cc667d061",
+      "sha256": "f90f32cd32745df86aa514700a094abb9ab93a846584cb324b503859a71ebc1f",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogSelectedItems"
+    },
+    {
+      "path": "inputs/Office.FileDialogSelectedItems.Item.txt",
+      "source_path": "api/Office.FileDialogSelectedItems.Item.md",
+      "source_sha256": "772e40d86f3ac6b89bf1ede7a6c6f3c8746c0bb0dac5badbff829cf03ad95cba",
+      "sha256": "fd7792eb926954eab19d17c9cd896fa9179a8fd5b58a1f366ff12406253bbae1",
+      "selection": "signature-v1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogSelectedItems",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "path": "inputs/atendofline-property.txt",
+      "source_path": "Language/Reference/User-Interface-Help/atendofline-property.md",
+      "source_sha256": "11acc3c85f3d21f0b56f6f023b6d2d55af8378609905f98b9bccf15b006bd98b",
+      "sha256": "fe09aa90905acb9708fa09090100a8ced2859b8fe50b96a63924319e673e9423",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream"
+    },
+    {
+      "path": "inputs/atendofstream-property.txt",
+      "source_path": "Language/Reference/User-Interface-Help/atendofstream-property.md",
+      "source_sha256": "552307f048eba1d8cc4344392cff763893465d55703d89792dd3087496cfa0ef",
+      "sha256": "e1d992c6c3c226a1e0a6d3967aff4228c329c622d622cab869d2b96936b9312f",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream"
+    },
+    {
+      "path": "inputs/buildpath-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/buildpath-method.md",
+      "source_sha256": "ce56a518ffffd66aeb92f32f94eec9880005f1beb3bd2c8da2ab4b01ece06710",
+      "sha256": "9c47e6783030b922178297889c3a7bd0e06611178a6f1e1b07d771f99e7fc36a",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/close-method-textstream-object.txt",
+      "source_path": "Language/Reference/User-Interface-Help/close-method-textstream-object.md",
+      "source_sha256": "20d6697e621bf0394fe62fd9a73b1931f1a3ef6996e32ad19347fb390bdb35c1",
+      "sha256": "da85ddd3f5366a0ef9f1bb2e88a31c88c7637a950e3cee1888887b82c380d700",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/copyfile-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/copyfile-method.md",
+      "source_sha256": "bc45df46a371bb351662920c2c43d7664bcada0d6dc3d60ecd66699d6ae69444",
+      "sha256": "5804f433208b4eb3614fd9af9b4bb2ede4de9a6018ea8b83b8e3ee5d92e6f7d5",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/copyfolder-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/copyfolder-method.md",
+      "source_sha256": "7a5c914fb0abed1b16725360aaa08b389a4f563e7a3575080dec778f8ff1a7bc",
+      "sha256": "6789e8e918baf825849f8c4b3e2f9f76a88bd2ad405f8eb0469ad8933ca19deb",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/createfolder-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/createfolder-method.md",
+      "source_sha256": "4e9674c661655dc7abae65a5c278006dca6dee41f0eaaf38f3071ea9db091c81",
+      "sha256": "ec9b7b07e6f0d7cc0e175cece55237f3d212e50a19984ecb78e2ff03471abf94",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/createtextfile-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/createtextfile-method.md",
+      "source_sha256": "55da09406a37ff132e9936f07bc07cc3c9057b325c437b8b20ab4472ef2e31d6",
+      "sha256": "d8a951fc599688716beb72893fc6403c8fd5c9281485857de9812b6eb3f7e254",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/deletefile-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/deletefile-method.md",
+      "source_sha256": "edb537a021682242a8b18b4dee59b8e623869064bf1554ff432c5f823728614f",
+      "sha256": "c9aa1f4536bbec0fb6996c0ae5cb033c81f9a7ac58d4cd134584d40fe3a97bc9",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/deletefolder-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/deletefolder-method.md",
+      "source_sha256": "b00f204bd13797c627a4e5b0e72d35f857afff0f389a95a1c198076c99910ef5",
+      "sha256": "8800ddfdf70c7dd429d9e5e35cbefe5a489e983dade4a9e89ebed2b423f20f01",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/driveexists-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/driveexists-method.md",
+      "source_sha256": "345893a942cac8a83e2038cce3ba5dd30e26624a60446fad25384d55d28f3a17",
+      "sha256": "d3f748ff165b4b4e56637e5e3dee022e8e6b7b795d68dfcc0af82a15dca7fc17",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/fileexists-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/fileexists-method.md",
+      "source_sha256": "40e7142c4a29357f56c676d7692a4a272fa2540ebe8f4560f199d27b092ce65d",
+      "sha256": "af8c581857427da2eb0dd39372a2028f110c257b882be3fd56471d3d3cfbf580",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/folderexists-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/folderexists-method.md",
+      "source_sha256": "9d80c98b1263b390324536fdc7943ce7dbeb9e00f962c8a83c96c34e96e2b0a7",
+      "sha256": "97435f43b643a3280ce419a758ef3b106a76e81b23978a9a7a3318c0a6098f7b",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/getabsolutepathname-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getabsolutepathname-method.md",
+      "source_sha256": "e54a914856358f6b6e9d91efab38f85fa7210f1b4579465dd6fbc227f71e6541",
+      "sha256": "b0a76fd0d8da774014747260d5bc391ae0ed017066947fe2d79fd37ba4beb856",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/getbasename-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getbasename-method.md",
+      "source_sha256": "075576291115e96e31eb703ee20a766e2a4d88aa86869b715c3d611a84074ee8",
+      "sha256": "2666923537c2cfa4dac56dd06ef0d5ccfd0db2d4c3eb0d9635666d6752458eaf",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/getdrive-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getdrive-method.md",
+      "source_sha256": "287f10f5c75014bbf9e31296a9e7173bf5c628ea5f893c6df866198dcb32041d",
+      "sha256": "4bf04376b5321152f7c4bfa0ebd5d6602d14b203269f543e1716971f07e6a38c",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/getdrivename-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getdrivename-method.md",
+      "source_sha256": "df6560bb463ca736cf1fc1c572822f3c77d3b10b0b3a97b72129b2a889dee26c",
+      "sha256": "1971b65b2943713bfa79fa80548c63b8a962fdcb9dca421dc5aa9af1a071ec6b",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/getextensionname-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getextensionname-method.md",
+      "source_sha256": "a649eb45618d335203fa87f3ae2f4ee1cc39913c30268a2892c25e6b5aab2104",
+      "sha256": "8b64244e8dd62edb68885129218cc8049cb7f1eec7af639f109be54880ebe102",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/getfile-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getfile-method.md",
+      "source_sha256": "df5fd950476ec3cbd85c043e8d55d119cb8a2537c113a1aea8059bb30c693553",
+      "sha256": "802ec5dd68b0b5edd2c5ac15aaf0d5495dcf2ddd083cab972b68e96fd1746717",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/getfolder-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getfolder-method.md",
+      "source_sha256": "c1a34c8139fdcca8b50b787fd747fcb8c4fb97c82bd543d31061a63978bc1fad",
+      "sha256": "f428825025d2872a6df0f04b9a40f0133404c2df4d1e2624520fd76a855f2648",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/getparentfoldername-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getparentfoldername-method.md",
+      "source_sha256": "e24b1b5e81181406f7b60fae90f89f9a5c9e3a148fb1482776862857ad1d5a7f",
+      "sha256": "ae0b9ce597cdf8eab95bb32b5375260a24226aeb7cacfd8036621d84ac319143",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/getspecialfolder-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getspecialfolder-method.md",
+      "source_sha256": "f5449fd9576b71b9ad3ea2640e36bc428ea0441d8f65eb66194214929044eb69",
+      "sha256": "1cffc9ee7302f9d865ea75a0e01d7020299c14e66ebd905bb07cd078091ba158",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/gettempname-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/gettempname-method.md",
+      "source_sha256": "cf4ac811363d78ce6bea3b1014f4391efd510830812929d89a130b0cd11d7a3c",
+      "sha256": "e2d8c1e67317d3dd9f507afca9b0214e453da5cefe9f28ae55d638a2d71c6404",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/key-property.txt",
+      "source_path": "Language/Reference/User-Interface-Help/key-property.md",
+      "source_sha256": "91f9b3197d67223fba044de1e59939c67c4b1d38dc56fcd535250c3b9a0aad2e",
+      "sha256": "782edd9a3fa46887ff65af799502c8ff58e8ca048bea6c45f40fdcd0a239ec91",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.Dictionary"
+    },
+    {
+      "path": "inputs/line-property.txt",
+      "source_path": "Language/Reference/User-Interface-Help/line-property.md",
+      "source_sha256": "7aa49efe6ee97d2f62619b0eb2422df8085dbbebf2ea2051a02cb9841a65ed32",
+      "sha256": "1f2aaf7d26c0ab691176ce2cb5570161d688114c5ece64e710e071a25c6726a9",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream"
+    },
+    {
+      "path": "inputs/movefile-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/movefile-method.md",
+      "source_sha256": "266205b85f8bb31f50be486444402293f1d2bd55b7d0f8dc2efb7d62e17b3b78",
+      "sha256": "dd0243c9d04c9727e98d3b53cc19e0329ea29b1fed585dce5b58a93a9b9cebd2",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/movefolder-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/movefolder-method.md",
+      "source_sha256": "1078419fe172ee9bdf62813adfb47ae82b36a1f3166b1fa3d899256d997e71ef",
+      "sha256": "eeee1680b61bf7dee287ec352b38341124a02afa3a403b6c3b04def15dbef2e6",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject"
+    },
+    {
+      "path": "inputs/opentextfile-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/opentextfile-method.md",
+      "source_sha256": "df40c65fb838e8479000729b5b7da24cfd143312258aad1589414c728df7e1f7",
+      "sha256": "b6e23274675230260acb5fad673895bd1e2fcbff15c7543fa128facb0e899a5b",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/read-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/read-method.md",
+      "source_sha256": "80d1fd1cbba1c434287d065d127089d75f9de4e606fcf5aa1b188d0e1bcd3e72",
+      "sha256": "40baaebd516f8fbdcf6dd366de07cb17c27d6658b8f7c5c2aa7b4e4a9d9895c5",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream"
+    },
+    {
+      "path": "inputs/readall-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/readall-method.md",
+      "source_sha256": "649235c3ef6ca43507c065853b32adcf3ac1aafac943388ebd917db904bd5d87",
+      "sha256": "0f670f0a6bbab2ffdc10ab900aaf7e1d8d5a4b6da39a788f581ddb6018615556",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/readline-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/readline-method.md",
+      "source_sha256": "3f0a3b1c37329d4027f2bface17a747dc1d11351c5d9340d57fdd607f2a1300b",
+      "sha256": "99fa0c34dca11f918deba5e3994e6795b4c97e2c620ebd1bc8be911e6106ab51",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/skip-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/skip-method.md",
+      "source_sha256": "c6d8ec38333bcb73a490fcada4c4ccdbc1753322ae2e7e0ef986ae98e3fbe688",
+      "sha256": "292f447c2b4fee4aa64404ac782863ec10543d6dd15b67c3a1df2eab29953054",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream"
+    },
+    {
+      "path": "inputs/skipline-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/skipline-method.md",
+      "source_sha256": "451ee7d10af6fb1073307029ce5ca4e69a6b00ecea9000f5f4215ca1fc4438d6",
+      "sha256": "4027149c86caa8c78a1da81ca678ea5725461cf8290080579494ff42290b12c9",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream"
+    },
+    {
+      "path": "inputs/write-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/write-method.md",
+      "source_sha256": "bfdf37d9b90b043782b27e6c08d00ab4b4219fdd245fc731d636bd00da8204d8",
+      "sha256": "736f3502c40a827d527b1969a4c2169a1d1bed55a3399508a085a1357af34034",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/writeblanklines-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/writeblanklines-method.md",
+      "source_sha256": "2d8638f985218bf903367b6538e90bd6857b9528f94b905b1befe598f7aa2808",
+      "sha256": "03238ea32b540b4bc4d3248c3973c1e52ced3d0a800e119ff9540c97e7353fcc",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream"
+    },
+    {
+      "path": "inputs/writeline-method.txt",
+      "source_path": "Language/Reference/User-Interface-Help/writeline-method.md",
+      "source_sha256": "57f8c6c591b6cb94bd6dc012e709f5cfef9a7c63ea10d81bf0fe77013db8c360",
+      "sha256": "4f695571fb072d1c15642e48fe25e532f138245b17c4c4f9d6909ed946786862",
+      "selection": "signature-v1",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "path": "inputs/opentextfile-method-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/opentextfile-method.md",
+      "source_sha256": "df40c65fb838e8479000729b5b7da24cfd143312258aad1589414c728df7e1f7",
+      "sha256": "aae72edf8cda51d764144b5631a27e5c3fbee91ce85402b30078e8bd82bfc6cb",
+      "selection": "constants-v1",
+      "library": "Scripting",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/getspecialfolder-method-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/getspecialfolder-method.md",
+      "source_sha256": "f5449fd9576b71b9ad3ea2640e36bc428ea0441d8f65eb66194214929044eb69",
+      "sha256": "f4a3c193a4f1c1fb8b7afafc791989d51b5e2511d989df6548a30032c01e1a01",
+      "selection": "constants-v1",
+      "library": "Scripting",
+      "kind": "constants"
+    }
+  ],
+  "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
+  "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+  "license": "CC-BY-4.0",
+  "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. CC BY 4.0; selected sections and metadata transformations are modifications. No endorsement implied. Original documentation license, code license and ThirdPartyNotices retained.",
+  "licenses": [
+    {
+      "source_path": "LICENSE",
+      "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+      "selection": "license-v1",
+      "path": "inputs/LICENSE.txt",
+      "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991"
+    },
+    {
+      "source_path": "LICENSE-CODE",
+      "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+      "selection": "license-v1",
+      "path": "inputs/LICENSE-CODE.txt",
+      "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+    },
+    {
+      "source_path": "ThirdPartyNotices",
+      "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+      "selection": "license-v1",
+      "path": "inputs/ThirdPartyNotices.txt",
+      "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683"
+    }
+  ],
+  "selection_profiles": [
+    {
+      "name": "Office",
+      "libid": "{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}",
+      "major": 2,
+      "minor": 8,
+      "lcid": 0,
+      "evidence": "Existing internal/typedb/project.go PortableReferences and internal/pack/vbaproject/testdata/forms-reference-excel/form-free.json; bounded curated fallback only."
+    },
+    {
+      "name": "Scripting",
+      "status": "unavailable-for-scoped-resolution",
+      "reason": "Documentation proves API ownership but not exact LIBID/version/LCID applicability; no new runtime profile is exposed."
+    }
+  ],
+  "limits": [
+    "All types remain curated and incomplete; source enumeration and corpus hit rates do not certify namespace or reference inventory completeness.",
+    "No source product version is treated as a COM TypeLib version.",
+    "Existing aliases, default members and collection hints are retained from legacy data, not relabeled as newly proven.",
+    "Untyped Scripting part-table parameters and undocumented precise returns use Variant rather than invented COM types.",
+    "Conflicting legacy signatures are retained and recorded; no Office/VBE behavior was executed.",
+    "Tier3 VBIDE/ADODB/MSXML remains outside this output."
+  ],
+  "source_audit": [
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "LICENSE.txt",
+      "source_sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoAutomationSecurity.cs",
+      "source_sha256": "018f3cb0273d8e08aaeff26d2b0dfc3dbf3fa6d8f51debb5394eaa8a013d761d",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoAutoShapeType.cs",
+      "source_sha256": "5892b99d7a7221bc883cf76391c5f22a98bd1a70092be67d117764f73ed6117e",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoButtonStyle.cs",
+      "source_sha256": "aba5d5e26b763631b46fdae4962410de2488f7d13968abe53ac2656013a20c98",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoControlType.cs",
+      "source_sha256": "2b79bcdcb1191ff829d582420452ebdb25cee673dd5a7839bf420a501b413a24",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoEditingType.cs",
+      "source_sha256": "21fff9534776eb9552c4a795b80cb61d54f835997eca707bed9e0652c545fb71",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoFileDialogType.cs",
+      "source_sha256": "7d7b5ebe4aa68c2cb092ca440a2b1b89e655ad038b809c4ac97bf0f20f32e4e0",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoFileDialogView.cs",
+      "source_sha256": "26d9d2f496f0b019aef2e412a164938b4d6b48b6ed5116ba1e041114517bf349",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoPresetCamera.cs",
+      "source_sha256": "4162556488737aa0f054759d1b3442d2674c2d3351f9dbcd91d0b58b5fc82019",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoPresetLightingDirection.cs",
+      "source_sha256": "0c71fcc27cb4e254681f6ed02f546109266e036f472b0abe0d64e24c684a2047",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoPresetLightingSoftness.cs",
+      "source_sha256": "9ec0de55d364bff8dc362b89429ac2cd30532b78074ef0255fbe9135f52c49fa",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoPresetMaterial.cs",
+      "source_sha256": "e73afab9c5a2898249aa3a602951eb5abda4c39ba4742fcf329fb5af295872d3",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoReflectionType.cs",
+      "source_sha256": "5ef0ed113c7706feb83364a734dcb98a9f425ff7a05c1674c89b62b701d3f9c7",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoSegmentType.cs",
+      "source_sha256": "8668e9f44a8123f8cc88bf9303995c767b31d9ff8f8426a6a7ba7805380fe383",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoShapeType.cs",
+      "source_sha256": "aad7ecf17b3ea9909ad51fed0658ecc6e858b24affff061495e51fb749a37ce9",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoSoftEdgeType.cs",
+      "source_sha256": "2972e61f72f4e5edd961b48ff7b1db8004f8b436dc8329f4edc1a6498f9d74a5",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoTriState.cs",
+      "source_sha256": "017be8061f35168cca078da38862cd44e3cc7e464c52c6facf5b464f6c56b380",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoZOrderCmd.cs",
+      "source_sha256": "6f9e38470b6c968bcca1b71a32fa1a60451533b66e74ecd41d83c56447eccba2",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    }
+  ]
+}

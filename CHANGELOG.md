@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Expand portable Office common enums and FileDialog metadata, plus unscoped Scripting API knowledge, from a separate licensed offline Tier 2 bundle; preserve partial coverage and keep unsupported Scripting profiles incomplete.
+
 - Expand Office-free VBA, Excel and MSForms positive symbol knowledge with a pinned, licensed documentation bundle and deterministic offline catalog generator; retain partial resolution and existing reference boundaries.
 
 - Preserve diagnostics for open dependent documents when the document that triggered a project-ready retry closes or reopens.

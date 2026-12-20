@@ -1,0 +1,10 @@
+|Name|Value|
+|:-----|:-----|
+|**msoSoftEdgeType1**|1|
+|**msoSoftEdgeType2**|2|
+|**msoSoftEdgeType3**|3|
+|**msoSoftEdgeType4**|4|
+|**msoSoftEdgeType5**|5|
+|**msoSoftEdgeType6**|6|
+|**msoSoftEdgeTypeNone**|0|
+|**SoftEdgeTypeMixed**|-2|

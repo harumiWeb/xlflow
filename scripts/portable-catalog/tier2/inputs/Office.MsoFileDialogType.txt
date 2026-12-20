@@ -1,0 +1,6 @@
+|Name|Value|
+|:-----|:-----|
+|**msoFileDialogFilePicker**|3|
+|**msoFileDialogFolderPicker**|4|
+|**msoFileDialogOpen**|1|
+|**msoFileDialogSaveAs**|2|

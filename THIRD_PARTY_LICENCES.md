@@ -109,6 +109,18 @@ CC BY 3.0. Preserve the upstream attribution when packaging the extension.
 
 ### Embedded portable reference metadata
 
+The separate Tier 2 Office/Scripting documentation bundle uses that same pinned
+VBA-Docs revision `98410e36dbec545ad507cbca370a13c1b948b881` under CC BY 4.0.
+Original notices are retained in `scripts/portable-catalog/tier2/inputs`, with
+source paths, original/selected hashes, modifications and attribution in its
+source lock and embedded `portable-tier2-provenance.json`. Legacy and Tier 1
+provenance are preserved. NetOffice at
+`193ef43d3185c93a82a197e9f773b1f130e3d53c` is a separately hashed research
+crosscheck under its [MIT notice](https://github.com/NetOfficeFw/NetOffice/blob/193ef43d3185c93a82a197e9f773b1f130e3d53c/LICENSE.txt)
+(Sebastian Lange 2011–2018; Jozef Izso 2015–2022); no wrapper code, helpers,
+overloads or product-extracted metadata are imported from it. See the
+[Tier 2 guide](scripts/portable-catalog/tier2/README.md).
+
 The generated Tier 1 documentation slice and selected source excerpts use
 Microsoft Corporation and contributors' VBA-Docs at revision
 `98410e36dbec545ad507cbca370a13c1b948b881`, under

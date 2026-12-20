@@ -1,0 +1,23 @@
+---
+title: FileDialog.SelectedItems property (Office)
+keywords: vbaof11.chm256009
+f1_keywords:
+- vbaof11.chm256009
+api_name:
+- Office.FileDialog.SelectedItems
+ms.assetid: af45013a-c745-3f14-9c12-64a1c2b50279
+ms.date: 01/09/2019
+ms.localizationpriority: medium
+---
+
+
+# FileDialog.SelectedItems property (Office)
+
+Gets a **FileDialogSelectedItems** collection. This collection contains a list of the paths of the files that a user selected from a file dialog box displayed by using the **Show** method of the **FileDialog** object. Read-only.
+
+
+## Syntax
+
+_expression_.**SelectedItems**
+
+_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object.

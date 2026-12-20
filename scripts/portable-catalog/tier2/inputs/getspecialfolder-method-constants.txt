@@ -1,0 +1,5 @@
+|Constant|Value|
+|:-----|:-----|
+|**WindowsFolder**|0|
+|**SystemFolder**|1|
+|**TemporaryFolder**|2|

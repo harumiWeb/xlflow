@@ -1,0 +1,28 @@
+---
+title: MoveFile method (Visual Basic for Applications)
+keywords: vblr6.chm2182059
+f1_keywords:
+- vblr6.chm2182059
+api_name:
+- Office.MoveFile
+ms.assetid: 1b5dec21-8333-1bc6-0088-6999051beaa4
+ms.date: 12/14/2018
+ms.localizationpriority: medium
+---
+
+
+# MoveFile method
+
+Moves one or more files from one location to another.
+
+## Syntax
+
+_object_.**MoveFile** _source_, _destination_
+
+The **MoveFile** method syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|
+| _source_|Required. The path to the file or files to be moved. The _source_ argument string can contain wildcard characters in the last path component only.|
+| _destination_|Required. The path where the file or files are to be moved. The _destination_ argument can't contain wildcard characters.|

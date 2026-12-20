@@ -1,0 +1,6 @@
+|Name|Value|
+|:-----|:-----|
+|**msoEditingAuto**|0|
+|**msoEditingCorner**|1|
+|**msoEditingSmooth**|2|
+|**msoEditingSymmetric**|3|

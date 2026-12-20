@@ -1,0 +1,28 @@
+---
+title: FileDialog.Filters property (Office)
+keywords: vbaof11.chm256002
+f1_keywords:
+- vbaof11.chm256002
+api_name:
+- Office.FileDialog.Filters
+ms.assetid: 0aef7760-a618-c20c-0816-98be1b93e564
+ms.date: 01/09/2019
+ms.localizationpriority: medium
+---
+
+
+# FileDialog.Filters property (Office)
+
+Gets a **FileDialogFilters** collection. Read-only.
+
+
+## Syntax
+
+_expression_.**Filters**
+
+_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object.
+
+
+## Return value
+
+FileDialogFilters
