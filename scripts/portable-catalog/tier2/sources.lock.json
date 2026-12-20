@@ -1,0 +1,2091 @@
+{
+  "schema_version": 1,
+  "generator_version": 1,
+  "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
+  "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+  "license": "CC-BY-4.0",
+  "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. CC BY 4.0; selected sections and metadata transformations are modifications. No endorsement implied. Original documentation license, code license and ThirdPartyNotices retained.",
+  "licenses": [
+    {
+      "source_path": "LICENSE",
+      "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+      "selection": "license-v1",
+      "path": "inputs/LICENSE.txt",
+      "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991"
+    },
+    {
+      "source_path": "LICENSE-CODE",
+      "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+      "selection": "license-v1",
+      "path": "inputs/LICENSE-CODE.txt",
+      "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+    },
+    {
+      "source_path": "ThirdPartyNotices",
+      "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+      "selection": "license-v1",
+      "path": "inputs/ThirdPartyNotices.txt",
+      "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683"
+    }
+  ],
+  "inputs": [
+    {
+      "source_path": "api/Office.MsoAutomationSecurity.md",
+      "source_sha256": "a4ceef0d5fb8a8b23332465dc76168196c3c1c6d4deadd0a46a790f80f1747b0",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoAutomationSecurity.txt",
+      "sha256": "0c16ce9a05668c0e01994fc03011f3a6c1befac98f57c336ff025631cffa9787",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoAutomationSecurity"
+    },
+    {
+      "source_path": "api/Office.MsoAutoShapeType.md",
+      "source_sha256": "dd64eb35bbf1cf210c8530eb20fc3cfc1dfefd16b4110a84079a5997e30ed353",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoAutoShapeType.txt",
+      "sha256": "448fba5afbf14bac2cddf547ce1eaa68ddd5724f134b30013d1d8882b0469e70",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "source_path": "api/Office.MsoButtonStyle.md",
+      "source_sha256": "728d264b97dc71b9652b64db59d2d584483f083a070cf43b2d71221faa877ee6",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoButtonStyle.txt",
+      "sha256": "1ac64a9f607e08e87dd55dc21fbe3452633da01d7dd841243c465ae0593546db",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "source_path": "api/Office.MsoControlType.md",
+      "source_sha256": "5473b28f958ca1b419b899394c44b4d8654e017f31f05962a057249903217536",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoControlType.txt",
+      "sha256": "91768941b77701f283528b3304130e19ce75d75272b826b9ece0d28248cf55b0",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "source_path": "api/Office.MsoEditingType.md",
+      "source_sha256": "ad31db7466d54a1e8e784679dbc603ba64e438c850a9b2c5e5e66b3a3e376491",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoEditingType.txt",
+      "sha256": "70483cd17a233fa6505ec7cd5d27206b4986a54f23e424244ef4784f5bcbd501",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoEditingType"
+    },
+    {
+      "source_path": "api/Office.MsoFileDialogType.md",
+      "source_sha256": "9f796a333c87b41d4bbade964c663a341f70e467ab31b20751c5caf8fc348c3b",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoFileDialogType.txt",
+      "sha256": "52eb4701b62d320275f212a8bc3e4394b599e35bf80373cf859a21e3713c3f4e",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoFileDialogType"
+    },
+    {
+      "source_path": "api/Office.MsoFileDialogView.md",
+      "source_sha256": "6aa14ecb5e93781681427bb76730b20d951a09a604484ef05562171fe3d7f6e6",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoFileDialogView.txt",
+      "sha256": "e9f6c0a3bca2367f64a3f1a2c6a223646afd9fc9c796b88b78014b72a62b9ab8",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "source_path": "api/Office.MsoPresetCamera.md",
+      "source_sha256": "88bdc6e35d43ea42ce0aa734ee5de75a37a5545d1eec5bb87dbc27ca5f9e3fd5",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoPresetCamera.txt",
+      "sha256": "715fe5c44a5e2658e49981ff7add1e835172c18742eaac693caa1fee7af9b017",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "source_path": "api/Office.MsoPresetLightingDirection.md",
+      "source_sha256": "e1d11a086aeac52ca66e99ce9d2023ee685e72f93b7316bb77f97a79a608bb86",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoPresetLightingDirection.txt",
+      "sha256": "b0e07207a66a66d3ad72588661510f20e05b96c499aff2580ee04d37509a3ed4",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "source_path": "api/Office.MsoPresetLightingSoftness.md",
+      "source_sha256": "b6c97b45a3880ef49412d727f9b089d76bca2ba0891c17fe49e1041b0158478a",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoPresetLightingSoftness.txt",
+      "sha256": "9eca0e7b813ebfdb33f56d19270625889bd86cd954e1d1ff340bbc70b858fac5",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoPresetLightingSoftness"
+    },
+    {
+      "source_path": "api/Office.MsoPresetMaterial.md",
+      "source_sha256": "38a543705211fc1305508b8c4bbb07f7d9762b0ec943cdc86b0fc0c77ee82510",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoPresetMaterial.txt",
+      "sha256": "25f5dad70fd6827198e113052966e4a1b0b445c283e956d7bfd4f458e0ab315d",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "source_path": "api/Office.MsoReflectionType.md",
+      "source_sha256": "c977d5411128e4068b1abee46fef647cfa1a6581ce113b675dba29226aaacc09",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoReflectionType.txt",
+      "sha256": "9a717c889836121c32f21a3a16bf8512b5d68ecf47470a740c784b36f6dfcfda",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "source_path": "api/Office.MsoSegmentType.md",
+      "source_sha256": "7732052cd64eee29f6f925d6f81ce39d4dc044fe3616fa7dfaa564f33053dd7a",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoSegmentType.txt",
+      "sha256": "6da66b6038902b7c123baa4471d28dc7f7c29645dae46dd688894b239ff71741",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoSegmentType"
+    },
+    {
+      "source_path": "api/Office.MsoShapeType.md",
+      "source_sha256": "1603607d99edaba0eed6be30a50e8b4d79095e30c0f6d053623dda70524a3f1a",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoShapeType.txt",
+      "sha256": "45766e25d536bf843ef2b99e3bd9aeec8cdc8c5dd33562d90a07382b57156eca",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoShapeType",
+      "exclude": {
+        "msoIgxGraphic": "Pinned VBA-Docs msoIgxGraphic=24 differs from NetOffice msoSmartArt=24; neither spelling is newly projected as an alias without independent confirmation."
+      }
+    },
+    {
+      "source_path": "api/Office.MsoSoftEdgeType.md",
+      "source_sha256": "80dd5b6f10b8797c4fa754fe4d2f58195ef61b9c93c31664ba78743b3ba16871",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoSoftEdgeType.txt",
+      "sha256": "75d51c3663891aa12203d412347604403231eb0cd4e15def7b68e429572bdc28",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "",
+      "enum_group": "MsoSoftEdgeType",
+      "exclude": {
+        "SoftEdgeTypeMixed": "Pinned VBA-Docs spelling disagrees with NetOffice msoSoftEdgeTypeMixed; neither spelling is newly projected without independent confirmation."
+      }
+    },
+    {
+      "source_path": "api/Office.MsoTriState.md",
+      "source_sha256": "3fa6c6094a3acba0710160479c4a5b641137dc05acd1ed11e3f3a17b632ce0de",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoTriState.txt",
+      "sha256": "925ffdef2915b23980b18725523d100f739e00660afe3313e7fbf5cd0922c624",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoTriState",
+      "retain_legacy": {
+        "msoCTrue": "Existing curated value agrees with pinned public documentation.",
+        "msoFalse": "Existing curated value agrees with pinned public documentation.",
+        "msoTriStateMixed": "Existing curated value agrees with pinned public documentation.",
+        "msoTriStateToggle": "Existing curated value agrees with pinned public documentation.",
+        "msoTrue": "Existing curated value agrees with pinned public documentation."
+      }
+    },
+    {
+      "source_path": "api/Office.MsoZOrderCmd.md",
+      "source_sha256": "e199adcae36d831f6325b9d4c20a1fcd7eb49f48e759f85f07344072166ad2c3",
+      "selection": "constants-v1",
+      "path": "inputs/Office.MsoZOrderCmd.txt",
+      "sha256": "93f8beffa58f50b1d78a942c76be558a16b97829e51429cd9b7aee823e8fd5a4",
+      "library": "Office",
+      "kind": "constants",
+      "prefix": "mso",
+      "enum_group": "MsoZOrderCmd"
+    },
+    {
+      "source_path": "api/Office.FileDialog.AllowMultiSelect.md",
+      "source_sha256": "f11ad29e04a718735d4d7e3ac807650d7ecf0c4b1c088a4f521e646ac02648eb",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.AllowMultiSelect.txt",
+      "sha256": "98963348dd3ee3ff3c49484a27763a35d2645b9674fd6548ee087c4f6cfa55ca",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "AllowMultiSelect",
+        "return_type": "Boolean",
+        "evidence": [
+          "Is **True** if the user is allowed to select multiple files from a file dialog box. Read/write.",
+          "_expression_.**AllowMultiSelect**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source_path": "api/Office.FileDialog.Application.md",
+      "source_sha256": "58e76b4e5988765d427858fdd8e444c72e182aa8be002ee3bb1b1fd8964c2173",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.Application.txt",
+      "sha256": "bd44ed9b91bf80f23dd103af8e790d5c5dba3908786d9a0e57fc439404aa4724",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Application",
+        "return_type": "Object",
+        "evidence": [
+          "Gets an **Application** object that represents the container application for the **FileDialog** object (you can use this property with an **Automation** object to return that object's container application). Read-only.",
+          "_expression_.**Application**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialog.ButtonName.md",
+      "source_sha256": "f0c5afea6840438b0f9ee9e18bf8f37168bcbe064adca749374e819ccd707f31",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.ButtonName.txt",
+      "sha256": "80729e81e12c96b47a9a9a51ea8b30d84277920c31953841902f90880561015b",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ButtonName",
+        "return_type": "String",
+        "evidence": [
+          "Sets or gets a **String** representing the text that is displayed on the action button of a file dialog box. Read/write.",
+          "_expression_.**ButtonName**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source_path": "api/Office.FileDialog.Creator.md",
+      "source_sha256": "0472dfd224dce64abfd594270a2753900fb229164b92794caeb033cc14ba65a4",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.Creator.txt",
+      "sha256": "2736c5c39c2b99dc753d292a606b380b7e9fc321799f78e648c112795563115e",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Creator",
+        "return_type": "Long",
+        "evidence": [
+          "Gets a 32-bit integer that indicates the application in which the **FileDialog** object was created. Read-only.",
+          "_expression_.**Creator**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialog.DialogType.md",
+      "source_sha256": "821f2a06a22e58895ce77a9b882a6bca8f7a58e534a3d3ed3968453a63db9fa9",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.DialogType.txt",
+      "sha256": "a47065afafe4b9804a0a142b18a66a6331c09cbe7dda5ed246fb956d3dc98ca1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "DialogType",
+        "return_type": "Office.MsoFileDialogType",
+        "evidence": [
+          "Gets an **[MsoFileDialogType](office.msofiledialogtype.md)** constant representing the type of file dialog box that the **FileDialog** object is set to display. Read-only.",
+          "_expression_.**DialogType**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialog.Execute.md",
+      "source_sha256": "66fb41b4fed4d9a530e17497820ee97a21c89bf14d4383bf6c48faaba31e2af7",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.Execute.txt",
+      "sha256": "17bcd1573e0cc18fac2c03525e171f43eea977f7385d7ac7d9ded11a0e64d0c8",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Execute",
+        "return_type": "",
+        "evidence": [
+          "_expression_.**Execute**",
+          "_expression_ Required. A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ]
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialog.FilterIndex.md",
+      "source_sha256": "6df873131639731bc4ac1d01d64ac5415f2b5febc06d4e23d0b32114ade110e6",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.FilterIndex.txt",
+      "sha256": "8d16679f54d8570335a8bdfce65f35341037707e62fa95fd21b9c41d03e49ed6",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "FilterIndex",
+        "return_type": "Long",
+        "evidence": [
+          "Gets or sets a **Long** indicating the default file filter of a file dialog box. The default filter determines which types of files are displayed when the file dialog box is first opened. Read/write.",
+          "_expression_.**FilterIndex**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ]
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialog.Filters.md",
+      "source_sha256": "4265887eaab6dfccc6a8b6ec73ac9c93999a83b6c5a2a93ee6567b7a8ec14254",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.Filters.txt",
+      "sha256": "65c3f9c84dec9abf4760d84228d0d358e4fdc6d89f65eecefd7c03ca708f60f1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Filters",
+        "return_type": "Office.FileDialogFilters",
+        "evidence": [
+          "Gets a **FileDialogFilters** collection. Read-only.",
+          "_expression_.**Filters**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialog.InitialFileName.md",
+      "source_sha256": "3d3665508caa72970c29a3e47552f23f0b4e90ff52f960b82c2c8e12c41fbc77",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.InitialFileName.txt",
+      "sha256": "f85a1efc8485455fa84b53a1509cc52168092c24fe5ec60510d53e953e5d3579",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "InitialFileName",
+        "return_type": "String",
+        "evidence": [
+          "Sets or returns a **String** representing the path or file name that is initially displayed in a file dialog box. Read/write.",
+          "_expression_.**InitialFileName**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source_path": "api/Office.FileDialog.InitialView.md",
+      "source_sha256": "a9cb1c4e1b33bb3e3dadccab5243a85a6814952e14b0523edefbf7be6d2ef61e",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.InitialView.txt",
+      "sha256": "0c89e2234363e3835ea774209ca27e1c95a754d631085739fe2c7dae51b3fa54",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "InitialView",
+        "return_type": "Office.MsoFileDialogView",
+        "evidence": [
+          "Gets or sets an **[MsoFileDialogView](office.msofiledialogview.md)** constant representing the initial presentation of files and folders in a file dialog box. Read/write.",
+          "_expression_.**InitialView**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ]
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialog.SelectedItems.md",
+      "source_sha256": "bfeec82f12ebb90d5c878dedd5ba199f3a49795f3d350406b9baa3ac359f8291",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.SelectedItems.txt",
+      "sha256": "212873766765e2b2af5f37c3a3fa27df605a62bd2142e8c96421d94132eb01af",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "SelectedItems",
+        "return_type": "Office.FileDialogSelectedItems",
+        "evidence": [
+          "Gets a **FileDialogSelectedItems** collection. This collection contains a list of the paths of the files that a user selected from a file dialog box displayed by using the **Show** method of the **FileDialog** object. Read-only.",
+          "_expression_.**SelectedItems**",
+          "_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ],
+        "read_only": true
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source_path": "api/Office.FileDialog.Show.md",
+      "source_sha256": "816357c92c79908bd7f5fb7db0f08ae71755d20495928d8dbd2e68b5a9a6a1b0",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.Show.txt",
+      "sha256": "b239a022bdbb0cd638af3db01bf4ac93848ea6ddb39bd3e243f456d518dc6186",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Show",
+        "return_type": "Long",
+        "evidence": [
+          "_expression_.**Show**",
+          "_expression_ Required. A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source_path": "api/Office.FileDialog.Title.md",
+      "source_sha256": "593c0413ca14d30d33a469027c4748352de93743a43433a1f8ee6f8cd4324f75",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialog.Title.txt",
+      "sha256": "26ebb19c3758b68da323eecb341a7dfb1348aaeea0b3bac314ef7737501fdd0d",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialog",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Title",
+        "return_type": "String",
+        "evidence": [
+          "Sets or gets the title of a file dialog box displayed by using the **FileDialog** object. Read/write.",
+          "_expression_.**Title**",
+          "_expression_ Required. A variable that represents a **[FileDialog](Office.FileDialog.md)** object."
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source_path": "api/Office.FileDialogFilter.Application.md",
+      "source_sha256": "ad4075b2ce582d2a692605c0e48acdd0d979a5cd47751d4c2e2a5b1e42619c0d",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilter.Application.txt",
+      "sha256": "640af24b578e223368bfbb92b7c43e45f0a74f83d8f6641a2e1e781f15161b95",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilter",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Application",
+        "return_type": "Object",
+        "evidence": [
+          "Gets an **Application** object that represents the container application for the **FileDialogFilter** object (you can use this property with an **Automation** object to return that object's container application). Read-only.",
+          "_expression_.**Application**",
+          "_expression_ A variable that represents a **[FileDialogFilter](Office.FileDialogFilter.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilter.Creator.md",
+      "source_sha256": "11aa925a34b5b26856a145eda1d1eb0d250038de642a8e2bef2345440e57dc52",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilter.Creator.txt",
+      "sha256": "b615f4e64038b3dda42ff52c6e91dce8a4e1d100412757d9b09cab35905ea8e4",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilter",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Creator",
+        "return_type": "Long",
+        "evidence": [
+          "Gets a 32-bit integer that indicates the application in which the **FileDialogFilter** object was created. Read-only.",
+          "_expression_.**Creator**",
+          "_expression_ A variable that represents a **[FileDialogFilter](Office.FileDialogFilter.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilter.Description.md",
+      "source_sha256": "f184eaff501f1bc416301f4fb8bbf77184eb3b9e2b385d568eef7174b3cc31c6",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilter.Description.txt",
+      "sha256": "f8443fd09746e412757be9bc9ecaca39833942a25719c426386b097df325cd98",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilter",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Description",
+        "return_type": "String",
+        "evidence": [
+          "Gets the description of each **Filter** object as a **String** value. The description is the text that is displayed in a file dialog box. Read-only.",
+          "_expression_.**Description**",
+          "_expression_ Required. A variable that represents a **[FileDialogFilter](Office.FileDialogFilter.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilter.Extensions.md",
+      "source_sha256": "9c9177a7a45d7cb997c45caece17571dd9bda1662e13ac8bced046f70b8aceec",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilter.Extensions.txt",
+      "sha256": "e6b0aa127db1a0631f5dd2c57a9e89163629c1e1782ebd1adabd9151f9864f42",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilter",
+      "type_kind": "interface",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Extensions",
+        "return_type": "String",
+        "evidence": [
+          "Gets a value containing the extensions that determine which files are displayed in a file dialog box for each **Filter** object. Read-only.",
+          "_expression_.**Extensions**",
+          "_expression_ An expression that returns a **[FileDialogFilter](Office.FileDialogFilter.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilters.Add.md",
+      "source_sha256": "b1c98a41f34d5df2ad3d7f95a23243f5b2d6ad01a5c14e688f400c90d742e197",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilters.Add.txt",
+      "sha256": "be8a8a5facc4573eb0078ef914b0efd1ca54f178c3155fcac2e1447a21d63e60",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters",
+      "type_kind": "collection",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Add",
+        "return_type": "Office.FileDialogFilter",
+        "evidence": [
+          "_expression_.**Add** (_Description_, _Extensions_, _Position_)",
+          "_expression_ Required. A variable that represents a **[FileDialogFilters](Office.FileDialogFilters.md)** object.",
+          "| _Description_|Required|**String**|The text representing the description of the file name extension that you want to add to the list of filters.|",
+          "| _Extensions_|Required|**String**|The text representing the file name extension you want to add to the list of filters. More than one extension may be specified, and each must be separated by a semi-colon. For example, the argument can be assigned to the string: \"*.txt; *.htm\".<br/><br/> **NOTE**: Parentheses don't need to be added around the extensions. Microsoft Office will automatically add parentheses around the extensions string when the description and extensions strings are concatenated into one file filter item.|",
+          "| _Position_|Optional|**Variant**|A number that indicates the position of the new control in the filter list. The new filter will be inserted before the filter at this position. If this argument is omitted, the filter is added at the end of the list.|"
+        ],
+        "parameters_from_table": true,
+        "parameter_names": ["Description", "Extensions", "Position"]
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilters.Application.md",
+      "source_sha256": "0e4a82632e4d3750aa66f714bd08cae6db0358dcb8b4102bbffc41eeb58c1fa4",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilters.Application.txt",
+      "sha256": "c1ab03ceef0b71d4af3423de6b89e9b76cff874c995a4f8e91a6edcad1b234dd",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters",
+      "type_kind": "collection",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Application",
+        "return_type": "Object",
+        "evidence": [
+          "Gets an **Application** object that represents the container application for the **FileDialogFilters** object (you can use this property with an **Automation** object to return that object's container application). Read-only.",
+          "_expression_.**Application**",
+          "_expression_ A variable that represents a **[FileDialogFilters](Office.FileDialogFilters.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilters.Clear.md",
+      "source_sha256": "35ea6eb25e8835641cead44b700f34cf20919e4bc2bea8a2b926a1dd9ac3317c",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilters.Clear.txt",
+      "sha256": "1afe2aba83b791cff47fa4776d53eaeb3f26a757c86041a07fd0132db3ef946a",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters",
+      "type_kind": "collection",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Clear",
+        "return_type": "",
+        "evidence": [
+          "_expression_.**Clear**",
+          "_expression_ A variable that represents a **[FileDialogFilters](Office.FileDialogFilters.md)** object."
+        ]
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilters.Count.md",
+      "source_sha256": "fc9cd8773e9afeec8e76fb33bac3d0cf41b17ec1d72d8af9cc96a72a185d64bc",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilters.Count.txt",
+      "sha256": "67e9c5dcbd66fb680896cbe3fec7675034caed3479443e971b0dce202cf148b6",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters",
+      "type_kind": "collection",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Count",
+        "return_type": "Long",
+        "evidence": [
+          "Gets a **Long** indicating the number of items in the **FileDialogFilters** collection. Read-only.",
+          "_expression_.**Count**",
+          "_expression_ A variable that represents a **[FileDialogFilters](Office.FileDialogFilters.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilters.Creator.md",
+      "source_sha256": "ae5a5e6d4fc635869d039777051041597b80becaf2ef6aa870b5e3ee3cc942e0",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilters.Creator.txt",
+      "sha256": "7b4402621a957d59e06e756a79326178e6cd4af2ae17caac4b836105e17c46c0",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters",
+      "type_kind": "collection",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Creator",
+        "return_type": "Long",
+        "evidence": [
+          "Gets a 32-bit integer that indicates the application in which the **FileDialogFilters** object was created. Read-only.",
+          "_expression_.**Creator**",
+          "_expression_ A variable that represents a **[FileDialogFilters](Office.FileDialogFilters.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilters.Delete.md",
+      "source_sha256": "efc161b05b81034b6c3fb9e17f49694057657eb3a41f4b300afa5a13c945f68f",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilters.Delete.txt",
+      "sha256": "301be46336111a836247143891ecfbf70c91c9e41dcfe293d848a76394c25649",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters",
+      "type_kind": "collection",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Delete",
+        "return_type": "",
+        "evidence": [
+          "_expression_.**Delete** (_filter_)",
+          "_expression_ Required. A variable that represents a **[FileDialogFilters](Office.FileDialogFilters.md)** object.",
+          "| _filter_|Optional|**Variant**|The filter to be removed.|"
+        ],
+        "parameters_from_table": true,
+        "parameter_names": ["filter"]
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogFilters.Item.md",
+      "source_sha256": "5421d53eab2c16cec792bf07dccddf35f71e4928cd755213e2f96962aaf21985",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogFilters.Item.txt",
+      "sha256": "d66bf25af85f78a56f8380290fd8ee9564bde5a8b4b0435b94ca99dd61494e9b",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogFilters",
+      "type_kind": "collection",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Item",
+        "return_type": "Office.FileDialogFilter",
+        "evidence": [
+          "_expression_.**Item**(_Index_)",
+          "_expression_ Required. A variable that represents a **[FileDialogFilters](Office.FileDialogFilters.md)** object."
+        ],
+        "parameters": [
+          {
+            "name": "Index",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogSelectedItems.Application.md",
+      "source_sha256": "05cbd4befe9d3367b1b4988b59f42c7ec101e4bd246fe8531993cb3dbf64f528",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogSelectedItems.Application.txt",
+      "sha256": "5125353e9f6d1921ecef50503ca6d4df48d4e34c8e3fa4b9696233eb0790d3a9",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogSelectedItems",
+      "type_kind": "collection",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Application",
+        "return_type": "Object",
+        "evidence": [
+          "Gets an **Application** object that represents the container application for the **FileDialogSelectedItems** object (you can use this property with an **Automation** object to return that object's container application). Read-only.",
+          "_expression_.**Application**",
+          "_expression_ A variable that represents a **[FileDialogSelectedItems](Office.FileDialogSelectedItems.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogSelectedItems.Count.md",
+      "source_sha256": "f62e31a3c93b1ba65e79fff2217da71bbe3849aa5dd8fe2f5755037df2929055",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogSelectedItems.Count.txt",
+      "sha256": "b9a4602915fba33d9a4a838886de91220ecececada733c9383bc5d548880411c",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogSelectedItems",
+      "type_kind": "collection",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Count",
+        "return_type": "Long",
+        "evidence": [
+          "Gets a **Long** indicating the number of items in the **FileDialogSelectedItems** collection. Read-only.",
+          "_expression_.**Count**",
+          "_expression_ A variable that represents a **[FileDialogSelectedItems](Office.FileDialogSelectedItems.md)** object."
+        ],
+        "read_only": true
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source_path": "api/Office.FileDialogSelectedItems.Creator.md",
+      "source_sha256": "7bc07bca9baad4b49a0e5b6ef189eb1a33ad0527eb0646145b39052cc667d061",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogSelectedItems.Creator.txt",
+      "sha256": "f90f32cd32745df86aa514700a094abb9ab93a846584cb324b503859a71ebc1f",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogSelectedItems",
+      "type_kind": "collection",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Creator",
+        "return_type": "Long",
+        "evidence": [
+          "Gets a 32-bit integer that indicates the application in which the **FileDialogSelectedItems** object was created. Read-only.",
+          "_expression_.**Creator**",
+          "_expression_ A variable that represents a **[FileDialogSelectedItems](Office.FileDialogSelectedItems.md)** object."
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "api/Office.FileDialogSelectedItems.Item.md",
+      "source_sha256": "772e40d86f3ac6b89bf1ede7a6c6f3c8746c0bb0dac5badbff829cf03ad95cba",
+      "selection": "signature-v1",
+      "path": "inputs/Office.FileDialogSelectedItems.Item.txt",
+      "sha256": "fd7792eb926954eab19d17c9cd896fa9179a8fd5b58a1f366ff12406253bbae1",
+      "library": "Office",
+      "kind": "signature",
+      "receiver": "Office.FileDialogSelectedItems",
+      "type_kind": "collection",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Item",
+        "return_type": "String",
+        "evidence": [
+          "_expression_.**Item**(_Index_)",
+          "_expression_ Required. A variable that represents a **[FileDialogSelectedItems](Office.FileDialogSelectedItems.md)** object.",
+          "| _Index_|Required|**Variant**|The index is one-based.|"
+        ],
+        "parameters_from_table": true,
+        "parameter_names": ["Index"]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated signature/default metadata retained; this public fact is independently recorded without changing existing validation semantics."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/atendofline-property.md",
+      "source_sha256": "11acc3c85f3d21f0b56f6f023b6d2d55af8378609905f98b9bccf15b006bd98b",
+      "selection": "signature-v1",
+      "path": "inputs/atendofline-property.txt",
+      "sha256": "fe09aa90905acb9708fa09090100a8ced2859b8fe50b96a63924319e673e9423",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "properties",
+      "signature": {
+        "name": "AtEndOfLine",
+        "return_type": "Boolean",
+        "parameters_from_parts": true,
+        "evidence": [
+          "Read-only property that returns **True** if the file pointer immediately precedes the end-of-line marker in a **TextStream** file; **False** if it does not.",
+          "_object_.**AtEndOfLine**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/atendofstream-property.md",
+      "source_sha256": "552307f048eba1d8cc4344392cff763893465d55703d89792dd3087496cfa0ef",
+      "selection": "signature-v1",
+      "path": "inputs/atendofstream-property.txt",
+      "sha256": "e1d992c6c3c226a1e0a6d3967aff4228c329c622d622cab869d2b96936b9312f",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "properties",
+      "signature": {
+        "name": "AtEndOfStream",
+        "return_type": "Boolean",
+        "parameters_from_parts": true,
+        "evidence": [
+          "Read-only property that returns **True** if the file pointer is at the end of a **TextStream** file; **False** if it is not.",
+          "_object_.**AtEndOfStream**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/buildpath-method.md",
+      "source_sha256": "ce56a518ffffd66aeb92f32f94eec9880005f1beb3bd2c8da2ab4b01ece06710",
+      "selection": "signature-v1",
+      "path": "inputs/buildpath-method.txt",
+      "sha256": "9c47e6783030b922178297889c3a7bd0e06611178a6f1e1b07d771f99e7fc36a",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "BuildPath",
+        "return_type": "Variant",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**BuildPath** (_path_, _name_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _path_|Required. Existing path with which _name_ is combined. Path can be absolute or relative and need not specify an existing folder.|",
+          "| _name_|Required. Name of a folder or file being appended to the existing _path_.|"
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          },
+          {
+            "name": "name",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/close-method-textstream-object.md",
+      "source_sha256": "20d6697e621bf0394fe62fd9a73b1931f1a3ef6996e32ad19347fb390bdb35c1",
+      "selection": "signature-v1",
+      "path": "inputs/close-method-textstream-object.txt",
+      "sha256": "da85ddd3f5366a0ef9f1bb2e88a31c88c7637a950e3cee1888887b82c380d700",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Close",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": ["_object_.**Close**"]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/copyfile-method.md",
+      "source_sha256": "bc45df46a371bb351662920c2c43d7664bcada0d6dc3d60ecd66699d6ae69444",
+      "selection": "signature-v1",
+      "path": "inputs/copyfile-method.txt",
+      "sha256": "5804f433208b4eb3614fd9af9b4bb2ede4de9a6018ea8b83b8e3ee5d92e6f7d5",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "CopyFile",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**CopyFile** _source_, _destination_, [ _overwrite_ ]",
+          "| _object_|Required. The _object_ is always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _source_|Required. Character string file specification, which can include wildcard characters, for one or more files to be copied.|",
+          "| _destination_|Required. Character string destination where the file or files from _source_ are to be copied. Wildcard characters are not allowed.|",
+          "| _overwrite_|Optional. **Boolean** value that indicates if existing files are to be overwritten. If **True**, files are overwritten; if **False**, they are not. The default is **True**. Note that **CopyFile** will fail if _destination_ has the read-only attribute set, regardless of the value of _overwrite_.|"
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "type": "String"
+          },
+          {
+            "name": "destination",
+            "type": "String"
+          },
+          {
+            "name": "overwrite",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/copyfolder-method.md",
+      "source_sha256": "7a5c914fb0abed1b16725360aaa08b389a4f563e7a3575080dec778f8ff1a7bc",
+      "selection": "signature-v1",
+      "path": "inputs/copyfolder-method.txt",
+      "sha256": "6789e8e918baf825849f8c4b3e2f9f76a88bd2ad405f8eb0469ad8933ca19deb",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "CopyFolder",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**CopyFolder** _source_, _destination_, [ _overwrite_ ]",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _source_|Required. Character string folder specification, which can include wildcard characters, for one or more folders to be copied.|",
+          "| _destination_|Required. Character string destination where the folder and subfolders from _source_ are to be copied. Wildcard characters are not allowed.|",
+          "| _overwrite_|Optional. **Boolean** value that indicates if existing folders are to be overwritten. If **True**, files are overwritten; if **False**, they are not. The default is **True**.|"
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "type": "String"
+          },
+          {
+            "name": "destination",
+            "type": "String"
+          },
+          {
+            "name": "overwrite",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/createfolder-method.md",
+      "source_sha256": "4e9674c661655dc7abae65a5c278006dca6dee41f0eaaf38f3071ea9db091c81",
+      "selection": "signature-v1",
+      "path": "inputs/createfolder-method.txt",
+      "sha256": "ec9b7b07e6f0d7cc0e175cece55237f3d212e50a19984ecb78e2ff03471abf94",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "CreateFolder",
+        "return_type": "Variant",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**CreateFolder** (_foldername_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _foldername_|Required. [String expression](../../Glossary/vbe-glossary.md#string-expression) that identifies the folder to create.|"
+        ],
+        "parameters": [
+          {
+            "name": "foldername",
+            "type": "String"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/createtextfile-method.md",
+      "source_sha256": "55da09406a37ff132e9936f07bc07cc3c9057b325c437b8b20ab4472ef2e31d6",
+      "selection": "signature-v1",
+      "path": "inputs/createtextfile-method.txt",
+      "sha256": "d8a951fc599688716beb72893fc6403c8fd5c9281485857de9812b6eb3f7e254",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "CreateTextFile",
+        "return_type": "Scripting.TextStream",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**CreateTextFile** (_filename_, [ _overwrite_, [ _unicode_ ]])",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)** or **[Folder](folder-object.md)** object.|",
+          "| _filename_|Required. [String expression](../../Glossary/vbe-glossary.md#string-expression) that identifies the file to create.|",
+          "| _overwrite_|Optional. **Boolean** value that indicates if an existing file can be overwritten. The value is **True** if the file can be overwritten; **False** if it can't be overwritten. If omitted, existing files can be overwritten.|",
+          "| _unicode_|Optional. **Boolean** value that indicates whether the file is created as a Unicode or ASCII file. The value is **True** if the file is created as a Unicode file; **False** if it's created as an ASCII file. If omitted, an ASCII file is assumed.|"
+        ],
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          },
+          {
+            "name": "overwrite",
+            "type": "Boolean",
+            "optional": true
+          },
+          {
+            "name": "unicode",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/deletefile-method.md",
+      "source_sha256": "edb537a021682242a8b18b4dee59b8e623869064bf1554ff432c5f823728614f",
+      "selection": "signature-v1",
+      "path": "inputs/deletefile-method.txt",
+      "sha256": "c9aa1f4536bbec0fb6996c0ae5cb033c81f9a7ac58d4cd134584d40fe3a97bc9",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "DeleteFile",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**DeleteFile** _filespec_, [ _force_ ]",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _filespec_|Required. The name of the file to delete. The _filespec_ can contain wildcard characters in the last path component.|",
+          "| _force_|Optional. **Boolean** value that is **True** if files with the read-only attribute set are to be deleted; **False** (default) if they are not.|"
+        ],
+        "parameters": [
+          {
+            "name": "filespec",
+            "type": "Variant"
+          },
+          {
+            "name": "force",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/deletefolder-method.md",
+      "source_sha256": "b00f204bd13797c627a4e5b0e72d35f857afff0f389a95a1c198076c99910ef5",
+      "selection": "signature-v1",
+      "path": "inputs/deletefolder-method.txt",
+      "sha256": "8800ddfdf70c7dd429d9e5e35cbefe5a489e983dade4a9e89ebed2b423f20f01",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "DeleteFolder",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**DeleteFolder** _folderspec_, [ _force_ ]",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _folderspec_|Required. The name of the folder to delete. The _folderspec_ can contain wildcard characters in the last path component.|",
+          "| _force_|Optional. **Boolean** value that is **True** if folders with the read-only attribute set are to be deleted; **False** (default) if they are not.|"
+        ],
+        "parameters": [
+          {
+            "name": "folderspec",
+            "type": "Variant"
+          },
+          {
+            "name": "force",
+            "type": "Boolean",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/driveexists-method.md",
+      "source_sha256": "345893a942cac8a83e2038cce3ba5dd30e26624a60446fad25384d55d28f3a17",
+      "selection": "signature-v1",
+      "path": "inputs/driveexists-method.txt",
+      "sha256": "d3f748ff165b4b4e56637e5e3dee022e8e6b7b795d68dfcc0af82a15dca7fc17",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "DriveExists",
+        "return_type": "Boolean",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**DriveExists** (_drivespec_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _drivespec_|Required. A drive letter or a path specification for the root of the drive.|"
+        ],
+        "parameters": [
+          {
+            "name": "drivespec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/fileexists-method.md",
+      "source_sha256": "40e7142c4a29357f56c676d7692a4a272fa2540ebe8f4560f199d27b092ce65d",
+      "selection": "signature-v1",
+      "path": "inputs/fileexists-method.txt",
+      "sha256": "af8c581857427da2eb0dd39372a2028f110c257b882be3fd56471d3d3cfbf580",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "FileExists",
+        "return_type": "Boolean",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**FileExists** (_filespec_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _filespec_|Required. The name of the file whose existence is to be determined. A complete path specification (either absolute or relative) must be provided if the file isn't expected to exist in the current folder.|"
+        ],
+        "parameters": [
+          {
+            "name": "filespec",
+            "type": "Variant"
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/folderexists-method.md",
+      "source_sha256": "9d80c98b1263b390324536fdc7943ce7dbeb9e00f962c8a83c96c34e96e2b0a7",
+      "selection": "signature-v1",
+      "path": "inputs/folderexists-method.txt",
+      "sha256": "97435f43b643a3280ce419a758ef3b106a76e81b23978a9a7a3318c0a6098f7b",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "FolderExists",
+        "return_type": "Boolean",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**FolderExists** (_folderspec_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _folderspec_|Required. The name of the folder whose existence is to be determined. A complete path specification (either absolute or relative) must be provided if the folder isn't expected to exist in the current folder.|"
+        ],
+        "parameters": [
+          {
+            "name": "folderspec",
+            "type": "Variant"
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getabsolutepathname-method.md",
+      "source_sha256": "e54a914856358f6b6e9d91efab38f85fa7210f1b4579465dd6fbc227f71e6541",
+      "selection": "signature-v1",
+      "path": "inputs/getabsolutepathname-method.txt",
+      "sha256": "b0a76fd0d8da774014747260d5bc391ae0ed017066947fe2d79fd37ba4beb856",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetAbsolutePathName",
+        "return_type": "Variant",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetAbsolutePathName** (_pathspec_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _pathspec_|Required. Path specification to change to a complete and unambiguous path.|"
+        ],
+        "parameters": [
+          {
+            "name": "pathspec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getbasename-method.md",
+      "source_sha256": "075576291115e96e31eb703ee20a766e2a4d88aa86869b715c3d611a84074ee8",
+      "selection": "signature-v1",
+      "path": "inputs/getbasename-method.txt",
+      "sha256": "2666923537c2cfa4dac56dd06ef0d5ccfd0db2d4c3eb0d9635666d6752458eaf",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetBaseName",
+        "return_type": "String",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetBaseName** (_path_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _path_|Required. The path specification for the component whose base name is to be returned.|"
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getdrive-method.md",
+      "source_sha256": "287f10f5c75014bbf9e31296a9e7173bf5c628ea5f893c6df866198dcb32041d",
+      "selection": "signature-v1",
+      "path": "inputs/getdrive-method.txt",
+      "sha256": "4bf04376b5321152f7c4bfa0ebd5d6602d14b203269f543e1716971f07e6a38c",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetDrive",
+        "return_type": "Scripting.Drive",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetDrive** (_drivespec_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _drivespec_|Required. The _drivespec_ argument can be a drive letter (c), a drive letter with a colon appended (c:), a drive letter with a colon and path separator appended (c:\\), or any network share specification (\\\\computer2\\share1).|"
+        ],
+        "parameters": [
+          {
+            "name": "drivespec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getdrivename-method.md",
+      "source_sha256": "df6560bb463ca736cf1fc1c572822f3c77d3b10b0b3a97b72129b2a889dee26c",
+      "selection": "signature-v1",
+      "path": "inputs/getdrivename-method.txt",
+      "sha256": "1971b65b2943713bfa79fa80548c63b8a962fdcb9dca421dc5aa9af1a071ec6b",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetDriveName",
+        "return_type": "String",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetDriveName** (_path_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _path_|Required. The path specification for the component whose drive name is to be returned.|"
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getextensionname-method.md",
+      "source_sha256": "a649eb45618d335203fa87f3ae2f4ee1cc39913c30268a2892c25e6b5aab2104",
+      "selection": "signature-v1",
+      "path": "inputs/getextensionname-method.txt",
+      "sha256": "8b64244e8dd62edb68885129218cc8049cb7f1eec7af639f109be54880ebe102",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetExtensionName",
+        "return_type": "String",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetExtensionName** (_path_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _path_|Required. The path specification for the component whose extension name is to be returned.|"
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getfile-method.md",
+      "source_sha256": "df5fd950476ec3cbd85c043e8d55d119cb8a2537c113a1aea8059bb30c693553",
+      "selection": "signature-v1",
+      "path": "inputs/getfile-method.txt",
+      "sha256": "802ec5dd68b0b5edd2c5ac15aaf0d5495dcf2ddd083cab972b68e96fd1746717",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetFile",
+        "return_type": "Scripting.File",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetFile** (_filespec_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _filespec_|Required. The _filespec_ is the path (absolute or relative) to a specific file.|"
+        ],
+        "parameters": [
+          {
+            "name": "filespec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getfolder-method.md",
+      "source_sha256": "c1a34c8139fdcca8b50b787fd747fcb8c4fb97c82bd543d31061a63978bc1fad",
+      "selection": "signature-v1",
+      "path": "inputs/getfolder-method.txt",
+      "sha256": "f428825025d2872a6df0f04b9a40f0133404c2df4d1e2624520fd76a855f2648",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetFolder",
+        "return_type": "Scripting.Folder",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetFolder** (_folderspec_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _folderspec_|Required. The _folderspec_ is the path (absolute or relative) to a specific folder.|"
+        ],
+        "parameters": [
+          {
+            "name": "folderspec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getparentfoldername-method.md",
+      "source_sha256": "e24b1b5e81181406f7b60fae90f89f9a5c9e3a148fb1482776862857ad1d5a7f",
+      "selection": "signature-v1",
+      "path": "inputs/getparentfoldername-method.txt",
+      "sha256": "ae0b9ce597cdf8eab95bb32b5375260a24226aeb7cacfd8036621d84ac319143",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetParentFolderName",
+        "return_type": "String",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetParentFolderName** (_path_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _path_|Required. The path specification for the component whose parent folder name is to be returned.|"
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getspecialfolder-method.md",
+      "source_sha256": "f5449fd9576b71b9ad3ea2640e36bc428ea0441d8f65eb66194214929044eb69",
+      "selection": "signature-v1",
+      "path": "inputs/getspecialfolder-method.txt",
+      "sha256": "1cffc9ee7302f9d865ea75a0e01d7020299c14e66ebd905bb07cd078091ba158",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetSpecialFolder",
+        "return_type": "Variant",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**GetSpecialFolder** (_folderspec_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _folderspec_|Required. The name of the special folder to be returned. Can be any of the constants shown in the Settings section.|"
+        ],
+        "parameters": [
+          {
+            "name": "folderspec",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/gettempname-method.md",
+      "source_sha256": "cf4ac811363d78ce6bea3b1014f4391efd510830812929d89a130b0cd11d7a3c",
+      "selection": "signature-v1",
+      "path": "inputs/gettempname-method.txt",
+      "sha256": "e2d8c1e67317d3dd9f507afca9b0214e453da5cefe9f28ae55d638a2d71c6404",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "GetTempName",
+        "return_type": "Variant",
+        "parameters_from_parts": true,
+        "evidence": ["_object_.**GetTempName**"]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/key-property.md",
+      "source_sha256": "91f9b3197d67223fba044de1e59939c67c4b1d38dc56fcd535250c3b9a0aad2e",
+      "selection": "signature-v1",
+      "path": "inputs/key-property.txt",
+      "sha256": "782edd9a3fa46887ff65af799502c8ff58e8ca048bea6c45f40fdcd0a239ec91",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.Dictionary",
+      "type_kind": "class",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Key",
+        "return_type": "Variant",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**Key** (_key_) = _newkey_",
+          "| _object_|Required. Always the name of a **Dictionary** object.|",
+          "| _key_|Required. The _key_ value being changed.|",
+          "| _newkey_|Required. New value that replaces the specified _key_.|"
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "type": "Variant"
+          }
+        ],
+        "write_only": true
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/line-property.md",
+      "source_sha256": "7aa49efe6ee97d2f62619b0eb2422df8085dbbebf2ea2051a02cb9841a65ed32",
+      "selection": "signature-v1",
+      "path": "inputs/line-property.txt",
+      "sha256": "1f2aaf7d26c0ab691176ce2cb5570161d688114c5ece64e710e071a25c6726a9",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Line",
+        "return_type": "Variant",
+        "parameters_from_parts": true,
+        "evidence": [
+          "Read-only property that returns the current line number in a **TextStream** file.",
+          "_object_.**Line**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/movefile-method.md",
+      "source_sha256": "266205b85f8bb31f50be486444402293f1d2bd55b7d0f8dc2efb7d62e17b3b78",
+      "selection": "signature-v1",
+      "path": "inputs/movefile-method.txt",
+      "sha256": "dd0243c9d04c9727e98d3b53cc19e0329ea29b1fed585dce5b58a93a9b9cebd2",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "MoveFile",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**MoveFile** _source_, _destination_",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _source_|Required. The path to the file or files to be moved. The _source_ argument string can contain wildcard characters in the last path component only.|",
+          "| _destination_|Required. The path where the file or files are to be moved. The _destination_ argument can't contain wildcard characters.|"
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "type": "Variant"
+          },
+          {
+            "name": "destination",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/movefolder-method.md",
+      "source_sha256": "1078419fe172ee9bdf62813adfb47ae82b36a1f3166b1fa3d899256d997e71ef",
+      "selection": "signature-v1",
+      "path": "inputs/movefolder-method.txt",
+      "sha256": "eeee1680b61bf7dee287ec352b38341124a02afa3a403b6c3b04def15dbef2e6",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "MoveFolder",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**MoveFolder** (_source_, _destination_)",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _source_|Required. The path to the folder or folders to be moved. The _source_ argument string can contain wildcard characters in the last path component only.|",
+          "| _destination_|Required. The path where the folder or folders are to be moved. The _destination_ argument can't contain wildcard characters.|"
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "type": "Variant"
+          },
+          {
+            "name": "destination",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/opentextfile-method.md",
+      "source_sha256": "df40c65fb838e8479000729b5b7da24cfd143312258aad1589414c728df7e1f7",
+      "selection": "signature-v1",
+      "path": "inputs/opentextfile-method.txt",
+      "sha256": "b6e23274675230260acb5fad673895bd1e2fcbff15c7543fa128facb0e899a5b",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.FileSystemObject",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "OpenTextFile",
+        "return_type": "Scripting.TextStream",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**OpenTextFile** (_filename_, [ _iomode_, [ _create_, [ _format_ ]]])",
+          "| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|",
+          "| _filename_|Required. [String expression](../../Glossary/vbe-glossary.md#string-expression) that identifies the file to open.|",
+          "| _iomode_|Optional. Indicates input/output mode. Can be one of three constants: **ForReading**, **ForWriting**, or **ForAppending**.|",
+          "| _create_|Optional. **Boolean** value that indicates whether a new file can be created if the specified _filename_ doesn't exist. The value is **True** if a new file is created; **False** if it isn't created. The default is **False**.|",
+          "| _format_|Optional. One of three **Tristate** values used to indicate the format of the opened file. If omitted, the file is opened as ASCII.|"
+        ],
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          },
+          {
+            "name": "iomode",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "create",
+            "type": "Boolean",
+            "optional": true
+          },
+          {
+            "name": "format",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/read-method.md",
+      "source_sha256": "80d1fd1cbba1c434287d065d127089d75f9de4e606fcf5aa1b188d0e1bcd3e72",
+      "selection": "signature-v1",
+      "path": "inputs/read-method.txt",
+      "sha256": "40baaebd516f8fbdcf6dd366de07cb17c27d6658b8f7c5c2aa7b4e4a9d9895c5",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Read",
+        "return_type": "String",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**Read** (_characters_)",
+          "| _object_|Required. Always the name of a **[TextStream](textstream-object.md)** object.|",
+          "| _characters_|Required. Number of characters that you want to read from the file.|"
+        ],
+        "parameters": [
+          {
+            "name": "characters",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/readall-method.md",
+      "source_sha256": "649235c3ef6ca43507c065853b32adcf3ac1aafac943388ebd917db904bd5d87",
+      "selection": "signature-v1",
+      "path": "inputs/readall-method.txt",
+      "sha256": "0f670f0a6bbab2ffdc10ab900aaf7e1d8d5a4b6da39a788f581ddb6018615556",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "ReadAll",
+        "return_type": "String",
+        "parameters_from_parts": true,
+        "evidence": ["_object_.**ReadAll**"]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/readline-method.md",
+      "source_sha256": "3f0a3b1c37329d4027f2bface17a747dc1d11351c5d9340d57fdd607f2a1300b",
+      "selection": "signature-v1",
+      "path": "inputs/readline-method.txt",
+      "sha256": "99fa0c34dca11f918deba5e3994e6795b4c97e2c620ebd1bc8be911e6106ab51",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "ReadLine",
+        "return_type": "String",
+        "parameters_from_parts": true,
+        "evidence": ["_object_.**ReadLine**"]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/skip-method.md",
+      "source_sha256": "c6d8ec38333bcb73a490fcada4c4ccdbc1753322ae2e7e0ef986ae98e3fbe688",
+      "selection": "signature-v1",
+      "path": "inputs/skip-method.txt",
+      "sha256": "292f447c2b4fee4aa64404ac782863ec10543d6dd15b67c3a1df2eab29953054",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Skip",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**Skip** (_characters_)",
+          "| _object_|Required. Always the name of a **[TextStream](textstream-object.md)** object.|",
+          "| _characters_|Required. Number of characters to skip when reading a file.|"
+        ],
+        "parameters": [
+          {
+            "name": "characters",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/skipline-method.md",
+      "source_sha256": "451ee7d10af6fb1073307029ce5ca4e69a6b00ecea9000f5f4215ca1fc4438d6",
+      "selection": "signature-v1",
+      "path": "inputs/skipline-method.txt",
+      "sha256": "4027149c86caa8c78a1da81ca678ea5725461cf8290080579494ff42290b12c9",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "SkipLine",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": ["_object_.**SkipLine**"]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/write-method.md",
+      "source_sha256": "bfdf37d9b90b043782b27e6c08d00ab4b4219fdd245fc731d636bd00da8204d8",
+      "selection": "signature-v1",
+      "path": "inputs/write-method.txt",
+      "sha256": "736f3502c40a827d527b1969a4c2169a1d1bed55a3399508a085a1357af34034",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Write",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**Write** (_string_)",
+          "| _object_|Required. Always the name of a **[TextStream](textstream-object.md)** object.|",
+          "| _string_|Required. The text you want to write to the file.|"
+        ],
+        "parameters": [
+          {
+            "name": "string",
+            "type": "Variant"
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/writeblanklines-method.md",
+      "source_sha256": "2d8638f985218bf903367b6538e90bd6857b9528f94b905b1befe598f7aa2808",
+      "selection": "signature-v1",
+      "path": "inputs/writeblanklines-method.txt",
+      "sha256": "03238ea32b540b4bc4d3248c3973c1e52ced3d0a800e119ff9540c97e7353fcc",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "WriteBlankLines",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**WriteBlankLines** (_lines_)",
+          "| _object_|Required. Always the name of a **[TextStream](textstream-object.md)** object.|",
+          "| _lines_|Required. Number of newline characters you want to write to the file.|"
+        ],
+        "parameters": [
+          {
+            "name": "lines",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/writeline-method.md",
+      "source_sha256": "57f8c6c591b6cb94bd6dc012e709f5cfef9a7c63ea10d81bf0fe77013db8c360",
+      "selection": "signature-v1",
+      "path": "inputs/writeline-method.txt",
+      "sha256": "4f695571fb072d1c15642e48fe25e532f138245b17c4c4f9d6909ed946786862",
+      "library": "Scripting",
+      "kind": "signature",
+      "receiver": "Scripting.TextStream",
+      "type_kind": "class",
+      "member_kind": "methods",
+      "signature": {
+        "name": "WriteLine",
+        "return_type": "",
+        "parameters_from_parts": true,
+        "evidence": [
+          "_object_.**WriteLine** ([ _string_ ])",
+          "| _object_|Required. Always the name of a **[TextStream](textstream-object.md)** object.|",
+          "| _string_|Optional. The text you want to write to the file. If omitted, a newline character is written to the file.|"
+        ],
+        "parameters": [
+          {
+            "name": "string",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      },
+      "disposition": "retain-legacy",
+      "reason": "Existing curated parameter types/defaults retained; part-table documentation does not independently establish the full COM parameter type contract."
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/opentextfile-method.md",
+      "source_sha256": "df40c65fb838e8479000729b5b7da24cfd143312258aad1589414c728df7e1f7",
+      "selection": "constants-v1",
+      "path": "inputs/opentextfile-method-constants.txt",
+      "sha256": "aae72edf8cda51d764144b5631a27e5c3fbee91ce85402b30078e8bd82bfc6cb",
+      "library": "Scripting",
+      "kind": "constants",
+      "prefix": ""
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/getspecialfolder-method.md",
+      "source_sha256": "f5449fd9576b71b9ad3ea2640e36bc428ea0441d8f65eb66194214929044eb69",
+      "selection": "constants-v1",
+      "path": "inputs/getspecialfolder-method-constants.txt",
+      "sha256": "f4a3c193a4f1c1fb8b7afafc791989d51b5e2511d989df6548a30032c01e1a01",
+      "library": "Scripting",
+      "kind": "constants",
+      "prefix": ""
+    }
+  ],
+  "selection_profiles": [
+    {
+      "name": "Office",
+      "libid": "{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}",
+      "major": 2,
+      "minor": 8,
+      "lcid": 0,
+      "evidence": "Existing internal/typedb/project.go PortableReferences and internal/pack/vbaproject/testdata/forms-reference-excel/form-free.json; bounded curated fallback only."
+    },
+    {
+      "name": "Scripting",
+      "status": "unavailable-for-scoped-resolution",
+      "reason": "Documentation proves API ownership but not exact LIBID/version/LCID applicability; no new runtime profile is exposed."
+    }
+  ],
+  "limits": [
+    "All types remain curated and incomplete; source enumeration and corpus hit rates do not certify namespace or reference inventory completeness.",
+    "No source product version is treated as a COM TypeLib version.",
+    "Existing aliases, default members and collection hints are retained from legacy data, not relabeled as newly proven.",
+    "Untyped Scripting part-table parameters and undocumented precise returns use Variant rather than invented COM types.",
+    "Conflicting legacy signatures are retained and recorded; no Office/VBE behavior was executed.",
+    "Tier3 VBIDE/ADODB/MSXML remains outside this output."
+  ],
+  "source_audit": [
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "LICENSE.txt",
+      "source_sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoAutomationSecurity.cs",
+      "source_sha256": "018f3cb0273d8e08aaeff26d2b0dfc3dbf3fa6d8f51debb5394eaa8a013d761d",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoAutoShapeType.cs",
+      "source_sha256": "5892b99d7a7221bc883cf76391c5f22a98bd1a70092be67d117764f73ed6117e",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoButtonStyle.cs",
+      "source_sha256": "aba5d5e26b763631b46fdae4962410de2488f7d13968abe53ac2656013a20c98",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoControlType.cs",
+      "source_sha256": "2b79bcdcb1191ff829d582420452ebdb25cee673dd5a7839bf420a501b413a24",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoEditingType.cs",
+      "source_sha256": "21fff9534776eb9552c4a795b80cb61d54f835997eca707bed9e0652c545fb71",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoFileDialogType.cs",
+      "source_sha256": "7d7b5ebe4aa68c2cb092ca440a2b1b89e655ad038b809c4ac97bf0f20f32e4e0",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoFileDialogView.cs",
+      "source_sha256": "26d9d2f496f0b019aef2e412a164938b4d6b48b6ed5116ba1e041114517bf349",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoPresetCamera.cs",
+      "source_sha256": "4162556488737aa0f054759d1b3442d2674c2d3351f9dbcd91d0b58b5fc82019",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoPresetLightingDirection.cs",
+      "source_sha256": "0c71fcc27cb4e254681f6ed02f546109266e036f472b0abe0d64e24c684a2047",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoPresetLightingSoftness.cs",
+      "source_sha256": "9ec0de55d364bff8dc362b89429ac2cd30532b78074ef0255fbe9135f52c49fa",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoPresetMaterial.cs",
+      "source_sha256": "e73afab9c5a2898249aa3a602951eb5abda4c39ba4742fcf329fb5af295872d3",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoReflectionType.cs",
+      "source_sha256": "5ef0ed113c7706feb83364a734dcb98a9f425ff7a05c1674c89b62b701d3f9c7",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoSegmentType.cs",
+      "source_sha256": "8668e9f44a8123f8cc88bf9303995c767b31d9ff8f8426a6a7ba7805380fe383",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoShapeType.cs",
+      "source_sha256": "aad7ecf17b3ea9909ad51fed0658ecc6e858b24affff061495e51fb749a37ce9",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoSoftEdgeType.cs",
+      "source_sha256": "2972e61f72f4e5edd961b48ff7b1db8004f8b436dc8329f4edc1a6498f9d74a5",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoTriState.cs",
+      "source_sha256": "017be8061f35168cca078da38862cd44e3cc7e464c52c6facf5b464f6c56b380",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    },
+    {
+      "repository": "https://github.com/NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/Office/Enums/MsoZOrderCmd.cs",
+      "source_sha256": "6f9e38470b6c968bcca1b71a32fa1a60451533b66e74ecd41d83c56447eccba2",
+      "license": "MIT",
+      "disposition": "research-crosscheck-only; no wrapper or product-version facts imported"
+    }
+  ]
+}

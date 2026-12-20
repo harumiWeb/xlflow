@@ -1,0 +1,22 @@
+---
+title: SkipLine method (Visual Basic for Applications)
+keywords: vblr6.chm2182080
+f1_keywords:
+- vblr6.chm2182080
+api_name:
+- Office.SkipLine
+ms.assetid: 77015ee6-d778-d38b-5f5b-b18f65e828fd
+ms.date: 12/14/2018
+ms.localizationpriority: medium
+---
+
+
+# SkipLine method
+
+Skips the next line when reading a **TextStream** file.
+
+## Syntax
+
+_object_.**SkipLine**
+
+The _object_ is always the name of a **[TextStream](textstream-object.md)** object.

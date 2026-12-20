@@ -1,0 +1,29 @@
+---
+title: CopyFolder method (Visual Basic for Applications)
+keywords: vblr6.chm2182033
+f1_keywords:
+- vblr6.chm2182033
+api_name:
+- Office.CopyFolder
+ms.assetid: d94788b4-9a92-77ea-6591-5ea2b4603233
+ms.date: 12/14/2018
+ms.localizationpriority: medium
+---
+
+
+# CopyFolder method
+
+Recursively copies a folder from one location to another.
+
+## Syntax
+
+_object_.**CopyFolder** _source_, _destination_, [ _overwrite_ ]
+
+The **CopyFolder** method syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|
+| _source_|Required. Character string folder specification, which can include wildcard characters, for one or more folders to be copied.|
+| _destination_|Required. Character string destination where the folder and subfolders from _source_ are to be copied. Wildcard characters are not allowed.|
+| _overwrite_|Optional. **Boolean** value that indicates if existing folders are to be overwritten. If **True**, files are overwritten; if **False**, they are not. The default is **True**.|

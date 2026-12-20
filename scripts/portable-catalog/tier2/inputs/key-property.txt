@@ -1,0 +1,28 @@
+---
+title: Key property (Visual Basic for Applications)
+keywords: vblr6.chm2181947
+f1_keywords:
+- vblr6.chm2181947
+api_name:
+- Office.Key
+ms.assetid: 6b2d19f0-9729-7c36-fc22-bde7d6366fc8
+ms.date: 12/19/2018
+ms.localizationpriority: medium
+---
+
+
+# Key property
+
+Sets a _key_ in a **[Dictionary](dictionary-object.md)** object.
+
+## Syntax
+
+_object_.**Key** (_key_) = _newkey_
+
+The **Key** property has the following parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. Always the name of a **Dictionary** object.|
+| _key_|Required. The _key_ value being changed.|
+| _newkey_|Required. New value that replaces the specified _key_.|
