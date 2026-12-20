@@ -79,6 +79,14 @@ conflicting bare values across enum groups fail. Hexadecimal values normalize to
 signed-Long-compatible decimal strings, and character constants retain the
 database's existing escaped-string convention.
 
+Receiver identity and member names are compared without case. Equal member
+duplicates keep the first spelling and category; differing signatures fail even
+across methods/properties. Only `methods` and `properties` are supported member
+categories. Inputs for one receiver must agree on `type_kind` (omitted means
+`class`) and `global_namespace` (omitted means false); a later input cannot change
+the receiver's profile. The manifest hashes the exact lock bytes parsed for that
+generation, rather than re-reading a potentially changed file for its identity.
+
 VBA documentation table titles are not enum declarations. Their constants do not
 invent enum types or enum-qualified spellings. Excel enum names and MSForms
 settings use their explicitly reviewed enum identities. Existing types, aliases,

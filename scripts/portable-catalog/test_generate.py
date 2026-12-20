@@ -36,6 +36,86 @@ class CatalogContract(unittest.TestCase):
         item["sha256"] = generator.sha(body)
         self.write_lock()
 
+    def copy_signature(self, name="Find"):
+        original = next(item for item in self.lock["inputs"] if item.get("signature", {}).get("name") == name)
+        duplicate = copy.deepcopy(original)
+        duplicate["path"] = "inputs/review-duplicate.txt"
+        (self.root / duplicate["path"]).write_bytes((self.root / original["path"]).read_bytes())
+        self.lock["inputs"].append(duplicate)
+        return duplicate
+
+    def assert_rejected_before_publication(self):
+        output = Path(self.temporary.name) / "sentinels"
+        output.mkdir(exist_ok=True)
+        originals = {generator.DATA_NAME: b"previous data", generator.PROVENANCE_NAME: b"previous manifest"}
+        for name, body in originals.items():
+            (output / name).write_bytes(body)
+        with patch.object(generator.sys, "argv", ["generate.py", "generate", "--inputs", str(self.root), "--output", str(output)]):
+            with self.assertRaises(SystemExit) as result:
+                generator.main()
+            self.assertEqual(result.exception.code, 1)
+        self.assertEqual({name: (output / name).read_bytes() for name in originals}, originals)
+
+    def test_receiver_type_profiles_must_agree_before_publication(self):
+        saved = copy.deepcopy(self.lock)
+        for name, field, value in (("Find", "type_kind", "interface"), ("Find", "global_namespace", True), ("Abs", "type_kind", "class"), ("Abs", "global_namespace", False)):
+            with self.subTest(name=name, field=field):
+                self.lock = copy.deepcopy(saved)
+                duplicate = self.copy_signature(name)
+                duplicate[field] = value
+                self.write_lock()
+                self.assert_rejected_before_publication()
+
+    def test_omitted_receiver_profile_matches_explicit_defaults(self):
+        expected = generator.generate(self.root)[generator.DATA_NAME]
+        duplicate = self.copy_signature()
+        duplicate["type_kind"] = "class"
+        duplicate["global_namespace"] = False
+        self.write_lock()
+        self.assertEqual(generator.generate(self.root)[generator.DATA_NAME], expected)
+
+    def test_equal_member_name_case_duplicates_keep_first_spelling(self):
+        expected = generator.generate(self.root)[generator.DATA_NAME]
+        duplicate = self.copy_signature()
+        duplicate["receiver"] = "Excel.range"
+        duplicate["signature"]["name"] = "fIND"
+        for category in ("methods", "properties"):
+            with self.subTest(category=category):
+                duplicate["member_kind"] = category
+                self.write_lock()
+                self.assertEqual(generator.generate(self.root)[generator.DATA_NAME], expected)
+
+    def test_unknown_member_categories_rejected_before_publication(self):
+        saved = copy.deepcopy(self.lock)
+        for duplicate_existing in (False, True):
+            with self.subTest(duplicate_existing=duplicate_existing):
+                self.lock = copy.deepcopy(saved)
+                if duplicate_existing:
+                    item = self.copy_signature()
+                else:
+                    item = next(i for i in self.lock["inputs"] if i.get("signature", {}).get("name") == "Value")
+                item["member_kind"] = "property"
+                self.write_lock()
+                self.assert_rejected_before_publication()
+
+    def test_manifest_hashes_exact_lock_snapshot_used_for_projection(self):
+        lock_bytes = (self.root / "sources.lock.json").read_bytes()
+        expected = generator.generate(self.root)[generator.DATA_NAME]
+        verify = generator.verify_bundle
+
+        def replace_lock_after_parse(root, lock):
+            # Simulate a maintainer changing only projection metadata mid-run.
+            self.lock["inputs"][0]["retain_legacy"] = {}
+            self.write_lock()
+            return verify(root, lock)
+
+        with patch.object(generator, "verify_bundle", side_effect=replace_lock_after_parse):
+            outputs = generator.generate(self.root)
+        manifest = json.loads(outputs[generator.PROVENANCE_NAME])
+        self.assertEqual(outputs[generator.DATA_NAME], expected)
+        self.assertNotEqual((self.root / "sources.lock.json").read_bytes(), lock_bytes)
+        self.assertEqual(manifest["source_lock_sha256"], generator.sha(lock_bytes))
+
     def test_offline_repeated_outputs_match_checked_in_bytes(self):
         with patch.object(generator.urllib.request, "urlopen", side_effect=AssertionError("network accessed")):
             first = generator.generate(self.root)

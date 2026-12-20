@@ -379,7 +379,12 @@ replaced. Individual file replacements are atomic; this developer operation is
 not the generated-TypeLib runtime publication protocol. Commit both reviewed
 outputs together. Missing/changed sources, missing license evidence, unsupported
 syntax, ownership and value/signature conflicts fail without modifying previous
-outputs. The documented Windows/Linux reproducibility check compares exact bytes
+outputs. Receiver inputs must agree on type kind (default `class`) and global
+namespace status (default false). Member categories are restricted to methods
+and properties; equal signatures differing only in member-name case keep the
+first spelling/category, while conflicts across either category fail. Provenance
+binds the exact lock bytes parsed for the projection, without a later lock-file
+read for hashing. The documented Windows/Linux reproducibility check compares exact bytes
 from two offline runs. See
 [the generator guide](../../scripts/portable-catalog/README.md) for source
 selection, licenses, commands, tests and known limitations. This slice does not

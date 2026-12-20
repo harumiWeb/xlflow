@@ -96,7 +96,8 @@ def select_source(body, selection):
 
 
 def load_lock(root):
-    lock = json.loads((root / "sources.lock.json").read_bytes())
+    body = (root / "sources.lock.json").read_bytes()
+    lock = json.loads(body)
     if lock.get("schema_version") != 1 or lock.get("generator_version") != VERSION:
         raise InvalidInput("unsupported source lock/generator version")
     if lock.get("repository") != REPOSITORY or lock.get("revision") != REVISION:
@@ -118,7 +119,7 @@ def load_lock(root):
             raise InvalidInput("unsupported selection")
     if not lock.get("attribution") or lock.get("license") != "CC-BY-4.0":
         raise InvalidInput("license/attribution is missing")
-    return lock
+    return lock, sha(body)
 
 
 def verify_bundle(root, lock):
@@ -220,7 +221,7 @@ def signature_fact(item, text):
 
 
 def generate(root):
-    lock = load_lock(root)
+    lock, lock_sha256 = load_lock(root)
     texts = verify_bundle(root, lock)
     constants = {}
     spellings = {}
@@ -258,18 +259,25 @@ def generate(root):
             receiver = item["receiver"]
             if not receiver.casefold().startswith(library.casefold() + "."):
                 raise InvalidInput("signature outside declaring library")
+            if item["member_kind"] not in ("methods", "properties"):
+                raise InvalidInput("unsupported member category")
             if item.get("disposition") == "retain-legacy":
                 # A documented conflict must never silently weaken the old API.
                 if not item.get("reason"):
                     raise InvalidInput("retained legacy signature needs a reason")
                 facts.append({"source": item["path"], "disposition": "retain-legacy", "reason": item["reason"]})
                 continue
-            typ = types.setdefault(receiver.casefold(), {"name": receiver, "library": library, "kind": item.get("type_kind", "class"), "confidence": "curated", "source": "xlflow"})
-            if item.get("global_namespace"):
-                typ["global_namespace"] = True
+            profile = (item.get("type_kind", "class"), bool(item.get("global_namespace")))
+            typ = types.get(receiver.casefold())
+            if typ is None:
+                typ = types[receiver.casefold()] = {"name": receiver, "library": library, "kind": profile[0], "confidence": "curated", "source": "xlflow"}
+                if profile[1]:
+                    typ["global_namespace"] = True
+            elif (typ["kind"], typ.get("global_namespace", False)) != profile:
+                raise InvalidInput("conflicting type profile: " + receiver)
             member = signature_fact(item, text)
             existing = next((m for category in ("methods", "properties") for m in typ.get(category, []) if m["name"].lower() == member["name"].lower()), None)
-            if existing and existing != member:
+            if existing and existing != {**member, "name": existing["name"]}:
                 raise InvalidInput("conflicting member signature")
             if not existing:
                 typ.setdefault(item["member_kind"], []).append(member)
@@ -294,7 +302,7 @@ def generate(root):
         "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "attribution": lock["attribution"],
         "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-        "source_lock_sha256": sha((root / "sources.lock.json").read_bytes()),
+        "source_lock_sha256": lock_sha256,
         "inputs": [{key: item[key] for key in ("path", "source_path", "source_sha256", "sha256", "selection", "library", "kind")} for item in lock["inputs"]],
         "licenses": lock["licenses"],
         "selection_profiles": lock["selection_profiles"],
@@ -308,7 +316,7 @@ def generate(root):
 
 
 def fetch(root):
-    lock = load_lock(root)
+    lock, _ = load_lock(root)
     staged = []
     # Verify every download and extraction before publishing any bundle file.
     for item in lock["licenses"] + lock["inputs"]:
