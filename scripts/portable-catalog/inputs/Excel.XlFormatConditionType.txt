@@ -1,0 +1,16 @@
+|Name|Value|
+|:-----|:-----|
+| **xlAboveAverageCondition**|12|
+| **xlBlanksCondition**|10|
+| **xlCellValue**|1|
+| **xlColorScale**|3|
+| **xlDataBar**|4|
+| **xlErrorsCondition**|16|
+| **xlExpression**|2|
+| **xlIconSet**|6|
+| **xlNoBlanksCondition**|13|
+| **xlNoErrorsCondition**|17|
+| **xlTextString**|9|
+| **xlTimePeriod**|11|
+| **xlTop10**|5|
+| **xlUniqueValues**|8|

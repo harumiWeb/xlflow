@@ -1,0 +1,23 @@
+---
+title: FileDialog.InitialView property (Office)
+keywords: vbaof11.chm256007
+f1_keywords:
+- vbaof11.chm256007
+api_name:
+- Office.FileDialog.InitialView
+ms.assetid: 17950503-6511-8159-7f9f-406dd22e4fca
+ms.date: 01/09/2019
+ms.localizationpriority: medium
+---
+
+
+# FileDialog.InitialView property (Office)
+
+Gets or sets an **[MsoFileDialogView](office.msofiledialogview.md)** constant representing the initial presentation of files and folders in a file dialog box. Read/write.
+
+
+## Syntax
+
+_expression_.**InitialView**
+
+_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object.

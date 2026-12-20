@@ -1,0 +1,6 @@
+|Constant|Value|
+|:-----|:-----|
+|**vbFormControlMenu**|0|
+|**vbFormCode**|1|
+|**vbAppWindows**|2|
+|**vbAppTaskManager**|3|

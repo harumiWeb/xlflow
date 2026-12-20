@@ -8047,7 +8047,11 @@ func (a *app) lspCommand() *cobra.Command {
 				return a.write(env, output.ExitSuccess)
 			}
 			opts.BeforeStart = a.ensureLSPTypeDBGenerated
-			return lspserver.RunStdio(opts)
+			err = lspserver.RunStdio(opts)
+			if errors.Is(err, lspserver.ErrExitWithoutShutdown) {
+				return output.WithExitCode(output.ExitValidation, err)
+			}
+			return err
 		},
 	}
 	cmd.Flags().BoolVar(&stdio, "stdio", false, "run the language server over stdio")

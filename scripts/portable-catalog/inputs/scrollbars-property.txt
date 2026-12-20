@@ -1,0 +1,6 @@
+|Constant|Value|
+|:-----|:-----|
+| _fmScrollBarsNone_|0|
+| _fmScrollBarsHorizontal_|1|
+| _fmScrollBarsVertical_|2|
+| _fmScrollBarsBoth_|3|

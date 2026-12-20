@@ -1,0 +1,26 @@
+name: Portable catalog
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify pinned Tier 1 and Tier 2 offline contracts
+        run: |
+          python scripts/portable-catalog/generate.py check
+          python scripts/portable-catalog/test_generate.py -v
+          python scripts/portable-catalog/tier2/generate.py check
+          python scripts/portable-catalog/tier2/test_generate.py -v

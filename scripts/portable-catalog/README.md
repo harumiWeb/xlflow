@@ -1,0 +1,145 @@
+# Portable Tier 1 catalog generation
+
+This developer tool converts a bounded, reviewed public documentation slice into
+the existing embedded VBA database. Python 3.12+ is sufficient. Runtime xlflow,
+ordinary Go tests, and releases consume the checked-in JSON without invoking
+Python, fetching sources, or opening Office.
+
+## Offline generation
+
+From the repository root:
+
+```powershell
+rtk python scripts/portable-catalog/generate.py generate
+rtk python scripts/portable-catalog/generate.py check
+rtk python scripts/portable-catalog/test_generate.py -v
+```
+
+`generate` validates the complete input bundle and source facts in memory before
+replacing either output. Each output is replaced atomically; this developer
+operation is not a multi-file runtime publication protocol. Run it in the source
+checkout, review both files, and commit them together. Validation failures do not
+modify an earlier output. `check` regenerates in memory and compares exact bytes
+without writing anything. `--inputs` and `--output` select isolated directories.
+
+The outputs are `internal/vbadb/builtin/zz-portable-tier1.json` and
+`portable-tier1-provenance.json`. The latter binds the source lock and generated
+data bytes, source facts, selected profiles, omissions, and attribution. Existing
+`catalog-provenance.json` remains the separate provenance of legacy curated data.
+
+## Pinned public sources and redistribution
+
+All actual generator inputs come from Microsoft Corporation and contributors'
+[VBA-Docs](https://github.com/MicrosoftDocs/VBA-Docs) at
+`98410e36dbec545ad507cbca370a13c1b948b881`.
+
+`sources.lock.json` records each upstream path and SHA-256, its bounded selection
+transform, the checked-in selected input and hash, and the reviewed projection.
+The `.txt` inputs retain constant identifier/value table cells or introductions,
+syntax, parameter, and return sections before remarks/examples. Generated symbol
+metadata excludes explanatory prose and code examples. These selections and
+transformations are modifications of the upstream documentation; no endorsement
+is implied. Selected text uses LF and trims trailing whitespace. The original
+license/notice terms are retained with that whitespace normalization as inputs:
+
+- Documentation/content: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  `inputs/LICENSE.txt` and `inputs/ThirdPartyNotices.txt`.
+- Upstream code license: MIT, `inputs/LICENSE-CODE.txt`. Code examples are not
+  imported by this pipeline.
+
+To reconstruct the exact bundle with network access explicitly enabled:
+
+```powershell
+rtk python scripts/portable-catalog/generate.py fetch
+rtk python scripts/portable-catalog/generate.py check
+```
+
+`fetch` accepts only the reviewed repository/revision, verifies full upstream
+bytes and selected bytes, and stages every download before replacing any input.
+It never downloads or loads product DLLs, TypeLibs, PIA assemblies, workbooks, or
+private Office-extracted metadata. A download failure leaves the prior bundle.
+Input replacement itself is per-file, rather than a power-loss-safe transaction.
+
+NetOffice and MS-VBAL were research references, not additional extracted data
+sources for this slice. NetOffice wrappers/overloads are not parsed. For a source
+update, review the license, upstream revision, original and selected hashes,
+selection transform, ownership, and each projection before changing the lock.
+Never refresh hashes merely to make a failing generator pass.
+
+## First slice and limitations
+
+The slice reviews 213 documented VBA constants, 97 constants in the 18 selected
+Excel enum groups, seven MSForms ShowDropButtonWhen/ScrollBars enum values, and
+12 member/function signatures across Range, TextBox, ComboBox, and VBA.Global.
+It emits 241 additional constant spellings; 76 already-known constants retain
+their legacy declaration and qualification instead of replacing those records.
+The manifest records both emitted and retained source facts. Repeated equal
+declarations are deduplicated by library/enum/name;
+conflicting bare values across enum groups fail. Hexadecimal values normalize to
+signed-Long-compatible decimal strings, and character constants retain the
+database's existing escaped-string convention.
+
+Receiver identity and member names are compared without case. Equal member
+duplicates keep the first spelling and category; differing signatures fail even
+across methods/properties. Only `methods` and `properties` are supported member
+categories. Inputs for one receiver must agree on `type_kind` (omitted means
+`class`) and `global_namespace` (omitted means false); a later input cannot change
+the receiver's profile. The manifest hashes the exact lock bytes parsed for that
+generation, rather than re-reading a potentially changed file for its identity.
+
+At module initialization, after Python has loaded the code, the generator records
+the source file hash it can observe. Generation checks that file against the
+snapshot at entry and again after building outputs. A changed or unreadable file
+stops generation before either previous output is replaced; provenance uses the
+captured hash. This detects later checkout drift, not a replacement before the
+snapshot, Python loader/cache differences, or changes after the final check. It
+does not authenticate executing code or make publication transactional. Generate
+and run offline `check` in a stable checkout, then review and commit both outputs.
+
+VBA documentation table titles are not enum declarations. Their constants do not
+invent enum types or enum-qualified spellings. Excel enum names and MSForms
+settings use their explicitly reviewed enum identities. Existing types, aliases,
+collection/default-member hints, and other signatures remain in the legacy data.
+
+`Range.Value` gains its optional `RangeValueDataType` parameter; `Range.Find`
+retains its reviewed optional parameters/return. `Range.Row`/`Column` retain
+read-only Long metadata. The TextBox properties and ComboBox drop-button property
+are semantic member knowledge, not a claim that FormSpec can persist those fields.
+
+The Workbooks.Open documentation marks FileName Optional/Variant, while the
+existing curated declaration requires Filename/String. This input is retained
+with an explicit `retain-legacy` disposition rather than silently changing
+argument validation without VBE evidence. Len's alternative string/varname syntax
+uses the existing single Expression/Variant parameter. `vbNewLine` remains
+platform-dependent, and a null BSTR (`vbNullString`) is not reinterpreted as a
+literal empty string; both retain existing metadata.
+
+The fixture-derived selection profiles remain VBA 4.2, Excel 1.9, and MSForms 2.0,
+LCID 0. They are bounded fallback profiles, not a mapping from documentation dates
+to every Office version, or a complete saved/live project reference inventory.
+Unknown or different profiles remain incomplete. No references are added to a
+project merely because these symbols are embedded.
+
+All generated types keep `source=xlflow` and `confidence=curated`. Generating JSON
+from documentation does not establish `typelib/generated` member confidence,
+namespace coverage, exhaustive value-name guards, VBE compilation, or runtime
+behavior. The existing Resolved/Absent/Incomplete contract and reference priority
+apply. A partial miss, including `fmShowDropButtonAlways`, remains Incomplete.
+
+Tier 2 Office/Scripting and Tier 3 VBIDE/ADODB/MSXML belong to follow-up #1045.
+The semantic corpus collector/gold ledger belongs to #1044; lexical catalog hit
+counts are not a substitute for its scoped semantic and FP/FN measurements.
+
+## Verification
+
+Run offline generation twice on Windows and Linux and compare both output hashes.
+Tests cover missing/tampered inputs and licenses, unsupported numeric/parameter
+syntax, conflicting/equal duplicates, ownership, alias/completeness rejection,
+and failures preserving existing outputs. The Go documentation-catalog tests
+bind the output digest, protect legacy values, exercise new portable positives,
+unsupported versions/partial misses, and existing editor completion/hover/signature
+consumers. Existing scoped TypeDB tests protect generated/reference priority.
+
+```powershell
+rtk powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/go.ps1 test ./internal/vbadb ./internal/typedb ./internal/semanticrefs -count=1
+```

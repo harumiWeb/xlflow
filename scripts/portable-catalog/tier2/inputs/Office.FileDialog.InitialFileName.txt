@@ -1,0 +1,23 @@
+---
+title: FileDialog.InitialFileName property (Office)
+keywords: vbaof11.chm256008
+f1_keywords:
+- vbaof11.chm256008
+api_name:
+- Office.FileDialog.InitialFileName
+ms.assetid: 900970fe-1331-9b0a-3182-953cb6b583ce
+ms.date: 01/09/2019
+ms.localizationpriority: medium
+---
+
+
+# FileDialog.InitialFileName property (Office)
+
+Sets or returns a **String** representing the path or file name that is initially displayed in a file dialog box. Read/write.
+
+
+## Syntax
+
+_expression_.**InitialFileName**
+
+_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object.

@@ -1,0 +1,22 @@
+---
+title: AtEndOfLine property (Visual Basic for Applications)
+keywords: vblr6.chm2182071
+f1_keywords:
+- vblr6.chm2182071
+api_name:
+- Office.AtEndOfLine
+ms.assetid: a5b02fc7-362c-474d-7238-64c0783277ce
+ms.date: 12/19/2018
+ms.localizationpriority: medium
+---
+
+
+# AtEndOfLine property
+
+Read-only property that returns **True** if the file pointer immediately precedes the end-of-line marker in a **TextStream** file; **False** if it does not.
+
+## Syntax
+
+_object_.**AtEndOfLine**
+
+The _object_ is always the name of a **[TextStream](textstream-object.md)** object.

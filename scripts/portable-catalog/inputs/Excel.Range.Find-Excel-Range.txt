@@ -1,0 +1,42 @@
+---
+title: Range.Find method (Excel)
+keywords: vbaxl10.chm144128
+f1_keywords:
+- vbaxl10.chm144128
+api_name:
+- Excel.Range.Find
+ms.assetid: d9585265-8164-cb4d-a9e3-262f6e06b6b8
+ms.date: 08/14/2019
+ms.localizationpriority: high
+---
+
+
+# Range.Find method (Excel)
+
+Finds specific information in a range.
+
+[!include[Add-ins note](~/includes/addinsnote.md)]
+
+## Syntax
+
+_expression_.**Find** (_What_, _After_, _LookIn_, _LookAt_, _SearchOrder_, _SearchDirection_, _MatchCase_, _MatchByte_, _SearchFormat_)
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _What_|Required| **Variant**|The data to search for. Can be a string or any Microsoft Excel data type.|
+| _After_|Optional| **Variant**|The cell after which you want the search to begin. This corresponds to the position of the active cell when a search is done from the user interface.<br/><br/>Notice that _After_ must be a single cell in the range. Remember that the search begins after this cell; the specified cell isn't searched until the method wraps back around to this cell.<br/><br/>If you don't specify this argument, the search starts after the cell in the upper-left corner of the range.|
+| _LookIn_|Optional| **Variant**|Can be one of the following **[XlFindLookIn](excel.xlfindlookin.md)** constants: **xlFormulas**, **xlValues**, **xlComments**, or **xlCommentsThreaded**.|
+| _LookAt_|Optional| **Variant**|Can be one of the following **[XlLookAt](excel.xllookat.md)** constants: **xlWhole** or **xlPart**.|
+| _SearchOrder_|Optional| **Variant**|Can be one of the following **[XlSearchOrder](excel.xlsearchorder.md)** constants: **xlByRows** or **xlByColumns**.|
+| _SearchDirection_|Optional| **Variant** |Can be one of the following **[XlSearchDirection](Excel.xlSearchDirection.md)** constants: **xlNext** or **xlPrevious**.|
+| _MatchCase_|Optional| **Variant**| **True** to make the search case-sensitive. The default value is **False**.|
+| _MatchByte_|Optional| **Variant**|Used only if you have selected or installed double-byte language support. **True** to have double-byte characters match only double-byte characters. **False** to have double-byte characters match their single-byte equivalents.|
+| _SearchFormat_|Optional| **Variant**|The search format.|
+
+## Return value
+
+A **Range** object that represents the first cell where that information is found.

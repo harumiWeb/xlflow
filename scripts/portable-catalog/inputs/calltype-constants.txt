@@ -1,0 +1,6 @@
+|Constant|Value|
+|:-----|:-----|
+|**vbMethod**|1|
+|**vbGet**|2|
+|**vbLet**|4|
+|**vbSet**|8|

@@ -1,0 +1,23 @@
+---
+title: FileDialogFilter.Description property (Office)
+keywords: vbaof11.chm254003
+f1_keywords:
+- vbaof11.chm254003
+api_name:
+- Office.FileDialogFilter.Description
+ms.assetid: ae3c17d7-62e7-21f5-b543-ee498b7f4d23
+ms.date: 01/09/2019
+ms.localizationpriority: medium
+---
+
+
+# FileDialogFilter.Description property (Office)
+
+Gets the description of each **Filter** object as a **String** value. The description is the text that is displayed in a file dialog box. Read-only.
+
+
+## Syntax
+
+_expression_.**Description**
+
+_expression_ Required. A variable that represents a **[FileDialogFilter](Office.FileDialogFilter.md)** object.

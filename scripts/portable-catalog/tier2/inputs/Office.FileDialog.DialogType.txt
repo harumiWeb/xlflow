@@ -1,0 +1,23 @@
+---
+title: FileDialog.DialogType property (Office)
+keywords: vbaof11.chm256010
+f1_keywords:
+- vbaof11.chm256010
+api_name:
+- Office.FileDialog.DialogType
+ms.assetid: c589fe49-6527-7cdc-b7cb-55ac71013f3c
+ms.date: 01/09/2019
+ms.localizationpriority: medium
+---
+
+
+# FileDialog.DialogType property (Office)
+
+Gets an **[MsoFileDialogType](office.msofiledialogtype.md)** constant representing the type of file dialog box that the **FileDialog** object is set to display. Read-only.
+
+
+## Syntax
+
+_expression_.**DialogType**
+
+_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object.

@@ -1,0 +1,5 @@
+|Name|Value|
+|:-----|:-----|
+| **xlMaximized**|-4137|
+| **xlMinimized**|-4140|
+| **xlNormal**|-4143|

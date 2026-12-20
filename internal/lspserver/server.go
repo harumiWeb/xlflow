@@ -224,10 +224,41 @@ func RunStdio(opts Options) error {
 		return err
 	}
 	defer cleanup()
-	stream := jsonrpc2.NewBufferedStream(stdioReadWriteCloser{}, jsonrpc2.VSCodeObjectCodec{})
-	conn := jsonrpc2.NewConn(context.Background(), stream, rpcHandler{handler: &s.handler, server: s, custom: s.handleCustomNotification, dispatch: s.dispatchRequest})
+	return s.serveStdio(stdioReadWriteCloser{})
+}
+
+var ErrExitWithoutShutdown = errors.New("LSP exit without shutdown")
+
+// jsonrpc2 dispatches Handle synchronously on its reader goroutine. Only that
+// goroutine changes these flags, and DisconnectNotify publishes the final state.
+type stdioSession struct {
+	jsonrpc2.ObjectStream
+	shutdownReplied bool
+	exited          bool
+}
+
+func (s *stdioSession) ReadObject(v any) error {
+	// Closing the connection inside Handle would still let jsonrpc2 read
+	// again from stdin, which the client may keep open indefinitely.
+	if s.exited {
+		return io.EOF
+	}
+	return s.ObjectStream.ReadObject(v)
+}
+
+func (s *Server) serveStdio(rwc io.ReadWriteCloser) error {
+	session := &stdioSession{ObjectStream: jsonrpc2.NewBufferedStream(rwc, jsonrpc2.VSCodeObjectCodec{})}
+	conn := jsonrpc2.NewConn(context.Background(), session, rpcHandler{
+		handler: &s.handler, server: s, custom: s.handleCustomNotification, dispatch: s.dispatchRequest, session: session,
+	})
 	<-conn.DisconnectNotify()
-	return conn.Close()
+	if !session.exited {
+		return jsonrpc2.ErrClosed
+	}
+	if !session.shutdownReplied {
+		return ErrExitWithoutShutdown
+	}
+	return nil
 }
 
 func New(opts Options) (*Server, func(), error) {
@@ -416,7 +447,6 @@ func New(opts Options) (*Server, func(), error) {
 		Initialize:                          s.initialize,
 		Initialized:                         s.initialized,
 		Shutdown:                            s.shutdown,
-		Exit:                                s.exit,
 		TextDocumentDidOpen:                 s.didOpen,
 		TextDocumentDidChange:               s.didChange,
 		TextDocumentDidClose:                s.didClose,
@@ -957,11 +987,6 @@ func (s *Server) shutdown(_ *glsp.Context) error {
 	s.semanticTokens.stop()
 	s.docs.closeAll()
 	s.logger.Printf("shutdown")
-	return nil
-}
-
-func (s *Server) exit(_ *glsp.Context) error {
-	s.logger.Printf("exit")
 	return nil
 }
 
@@ -4372,6 +4397,7 @@ func (stdioReadWriteCloser) Write(p []byte) (int, error) { return os.Stdout.Writ
 func (stdioReadWriteCloser) Close() error                { return nil }
 
 type rpcHandler struct {
+	session  *stdioSession
 	handler  glsp.Handler
 	server   *Server
 	custom   func(context.Context, string, []byte)
@@ -4381,6 +4407,24 @@ type rpcHandler struct {
 func (h rpcHandler) Handle(ctx context.Context, conn *jsonrpc2.Conn, req *jsonrpc2.Request) {
 	if ctx == nil {
 		ctx = context.Background()
+	}
+	if h.session != nil {
+		// glsp resets its initialized flag on shutdown, so it would reject
+		// the required exit notification along with other messages.
+		if req.Method == string(protocol.MethodExit) && req.Notif {
+			h.session.exited = true
+			h.server.logger.Printf("exit")
+			return
+		}
+		if h.session.shutdownReplied || req.Method == string(protocol.MethodExit) {
+			if !req.Notif {
+				_ = conn.ReplyWithError(ctx, req.ID, &jsonrpc2.Error{Code: jsonrpc2.CodeInvalidRequest, Message: "expected an exit notification"})
+			}
+			return
+		}
+		if req.Method == string(protocol.MethodShutdown) && req.Notif {
+			return
+		}
 	}
 	if h.dispatch != nil && h.dispatch(ctx, conn, req) {
 		return
@@ -4466,9 +4510,8 @@ func (h rpcHandler) handle(ctx context.Context, requestCancel context.CancelFunc
 		return
 	}
 	if !req.Notif {
-		_ = conn.Reply(ctx, req.ID, result)
-	}
-	if req.Method == "exit" {
-		_ = conn.Close()
+		if err := conn.Reply(ctx, req.ID, result); err == nil && req.Method == string(protocol.MethodShutdown) && h.session != nil {
+			h.session.shutdownReplied = true
+		}
 	}
 }

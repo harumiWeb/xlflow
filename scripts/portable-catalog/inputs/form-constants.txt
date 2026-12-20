@@ -1,0 +1,4 @@
+|Constant|Value|
+|:-----|:-----|
+|**vbModeless**|0|
+|**vbModal**|1|

@@ -109,6 +109,32 @@ CC BY 3.0. Preserve the upstream attribution when packaging the extension.
 
 ### Embedded portable reference metadata
 
+The separate Tier 2 Office/Scripting documentation bundle uses that same pinned
+VBA-Docs revision `98410e36dbec545ad507cbca370a13c1b948b881` under CC BY 4.0.
+Original notices are retained in `scripts/portable-catalog/tier2/inputs`, with
+source paths, original/selected hashes, modifications and attribution in its
+source lock and embedded `portable-tier2-provenance.json`. Legacy and Tier 1
+provenance are preserved. NetOffice at
+`193ef43d3185c93a82a197e9f773b1f130e3d53c` is a separately hashed research
+crosscheck under its [MIT notice](https://github.com/NetOfficeFw/NetOffice/blob/193ef43d3185c93a82a197e9f773b1f130e3d53c/LICENSE.txt)
+(Sebastian Lange 2011–2018; Jozef Izso 2015–2022); no wrapper code, helpers,
+overloads or product-extracted metadata are imported from it. See the
+[Tier 2 guide](scripts/portable-catalog/tier2/README.md).
+
+The generated Tier 1 documentation slice and selected source excerpts use
+Microsoft Corporation and contributors' VBA-Docs at revision
+`98410e36dbec545ad507cbca370a13c1b948b881`, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The
+[upstream notices](https://github.com/MicrosoftDocs/VBA-Docs/blob/98410e36dbec545ad507cbca370a13c1b948b881/ThirdPartyNotices)
+distinguish documentation/content (CC BY 4.0) from code (MIT). Source selections,
+identifiers, values and reviewed signatures are transformed into xlflow JSON;
+generated metadata omits descriptions/code samples. No Microsoft endorsement is
+implied. Original `LICENSE`, `LICENSE-CODE` and `ThirdPartyNotices` are retained
+in `scripts/portable-catalog/inputs`; the lock and embedded
+`portable-tier1-provenance.json` record revisions, hashes, attribution,
+modifications and partial coverage. Existing curated data retains its separate
+provenance below. No private Office-extracted payload is redistributed.
+
 Selected identifiers, numeric enum values and FileDialog signatures in the
 portable Office/MSForms catalog are transcribed from Microsoft Corporation and
 contributors' [VBA-Docs](https://github.com/MicrosoftDocs/VBA-Docs) at revision
