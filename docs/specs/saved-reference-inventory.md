@@ -1,0 +1,150 @@
+# Saved-workbook reference inventory
+
+Issue #1046 adds a bounded, file-only inventory adapter for the Linux-first
+workflow tracked by #1023. It uses the existing CFB/OVBA readers, reference
+group parser, semantic TOML and exact TypeDB selection. TypeDB payload and
+manifest schemas, captured snapshot APIs and Windows acquisition are unchanged.
+
+## Discovery and explicit application
+
+```sh
+xlflow inspect references --path build/Book.xlsm --out references.json --json
+# Review inspect.inventory, inspect.semantic_toml and the separate JSON file.
+xlflow type db apply-references --inventory references.json --config xlflow.toml --json
+```
+
+`inspect references` defaults to the configured workbook when `--path` is
+omitted. An explicit path requires no project configuration. It supports text
+and JSON output (`--format json` or `--json`); Markdown is rejected. It reads
+the conventional `xl/vbaProject.bin` package part and then only `VBA/dir`.
+Alternate package relationships/layouts, duplicate parts, missing VBA parts,
+malformed CFB/dir structures and project parts larger than 64 MiB fail closed.
+The package must have exactly one conventional internal root relationship to
+`xl/workbook.xml` and one conventional internal VBA relationship to
+`vbaProject.bin`; alternate roots/targets and orphan conventional-named VBA
+parts are refused. Each relationship XML part is bounded to 1 MiB.
+The existing OVBA decompressor separately bounds decompressed dir data to
+64 MiB. It does not parse module sources, protection or Designer streams.
+
+Discovery does not change TOML or acquire metadata. `--out` creates a new
+private-mode JSON file and refuses an existing destination, including a link.
+Choose a new filename to refresh evidence. The JSON retains raw path strings
+as evidence; treat it as potentially private and review before sharing.
+
+Application takes the separate reviewed JSON, not the CLI envelope. Its
+schema/source and projection must match a fresh parse of the retained raw
+bytes, including completeness, order, nullable fields and warnings. This
+detects inconsistent edits; it does not authenticate the originating workbook
+or prevent a user from authoring a different internally consistent raw stream.
+It uses the reviewed snapshot, without reopening the workbook or its reference
+paths. JSON reads are bounded to 192 MiB. No native importer, bridge, registry,
+installed-library probe or network request participates in either command.
+Both commands stay local under WSL; use `--wsl=false` for Linux isolation.
+
+Application requires an existing regular `xlflow.toml`, validates the current
+configuration and refuses existing authored semantic settings by default.
+`--replace-semantic` explicitly replaces the whole semantic selection with the
+reviewed candidate. It supports standalone `[semantic]` and
+`[[semantic.references]]` tables. Unrelated authored bytes, comments and line
+endings remain unchanged; parsed nonsemantic maps and the intended semantic
+map are compared before publication. Unsupported alternate layouts fail closed
+and require manual editing from the preview. It never rewrites other settings
+with the general configuration renderer. An empty usable candidate is refused.
+
+A source-tree lease protects cooperating project mutations. Publication uses
+a flushed sibling temporary file and rename, preserving permissions. The
+original file identity, mode and contents are checked immediately before
+replacement; cancellation or an observed concurrent edit prevents publication.
+This is not protection against an uncooperative edit after that final check.
+Restart an existing language server after applying reference configuration.
+
+## Wire and uncertainty contract
+
+The primary wire authority is [MS-OVBA LibidReference, section 2.1.1.8](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/3737ef6e-d819-4186-a5f2-6e258ddf66a5).
+GUIDs normalize to uppercase braces. Major and minor are unsigned hexadecimal
+words (one to four digits); LCID is an unsigned hexadecimal value (one to eight
+digits). LCID `409` means 1033, not decimal 409. Explicit `0` survives as zero;
+missing/unobserved identity fields remain null, not zero. The MBCS decoder uses
+PROJECTCODEPAGE, including 1252 and 932. Neither paths nor registration names
+are used as identity substitutes.
+
+[MS-OVBA Project Reference Information Example, section 3.1.2.2](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/5552ca88-b611-415f-910a-11d47b5a0737)
+and [REFERENCEPROJECT, section 2.3.4.2.2.6](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/08280eb0-d628-495c-867f-5985ed020142)
+establish the separate group shapes. The adapter preserves source order and
+group boundaries. Optional REFERENCENAME is not fabricated from display text.
+PROJECT retains absolute/relative project identifiers and its unsigned 32/16
+bit project versions; it has no registered COM identity. CONTROL retains its
+twiddled and extended stored identities, extended name and OriginalTypeLib GUID
+separately. A preceding ORIGINAL belongs to that CONTROL group and retains its
+own identity. The extended EXD GUID must never replace OriginalTypeLib or be
+assumed to identify the original Forms library. All groups have owned raw bytes;
+`Project.ReferencesRaw` is unchanged and copied into the inventory losslessly.
+
+Unsupported or malformed reference groups produce an incomplete inventory with
+the full raw span and a warning. This slice withholds the entire decoded list
+when the strict group parser fails, rather than publishing a misleading valid
+prefix. Structural CFB/dir failures are errors, not successful empty evidence.
+
+Every saved inventory has `complete=false`, nullable `effective` identity and
+nullable `broken` status, with explicit reasons. It cannot establish implicit
+VBA/Excel references, installed availability, host completeness, VBE binding,
+or an effective Office version. In particular, the form-free mismatch recorded
+in #1046 (saved stdole 2.0/Office 2.0 versus the separate reopened VBA 4.2,
+Excel 1.9, stdole 2.0/Office 2.8 observation) must not be resolved by inserting
+catalog references or rewriting 2.0 to 2.8. That observation is not reproduced
+by these file-only tests and its cause remains unknown.
+
+## Semantic selection and remaining gates
+
+The preview/apply adapter selects only named REGISTERED groups with an exact
+nonzero GUID, positive captured major version, explicit minor and explicit LCID
+representable by the existing configuration's integer fields. Captured major
+zero remains excluded with a warning; manually authored major zero remains
+supported by the existing TOML contract. PROJECT, CONTROL and ORIGINAL/CONTROL
+are displayed but excluded with reasons in this slice. A duplicate selected
+GUID is a validation error, not silently deduplicated or reordered.
+
+Unknown installed availability is not labeled broken. Selected `broken=false`
+is the existing semantic matching input, not proof of installation. Exact
+identity/version/locale selection and partial namespace coverage still govern
+positive resolution. `references_complete=false` always disables external
+absence proofs, even with exhaustive synthetic namespace metadata. Office wire
+2.0 cannot select portable Office 2.8; omitted VBA/Excel stay omitted.
+
+Native file `new` and `init` point to review of the actual written/copied saved
+workbook. The same explicit discovery works after `pack --blank`, generated
+Forms additions, and template-based `pack`: it sees only references actually
+serialized by the existing writer or retained from that template. No inventory
+is inferred from source spelling, FormSpec, host names or catalog membership.
+Source edits after discovery require a fresh pack/push and new discovery before
+updating scope; config is not automatically synchronized.
+
+Automatic new/init/template-profile application, CONTROL-to-original semantic
+mapping, live effective identity/availability, complete host inventories and
+all original acceptance criteria remain separate gates. #1046 and #1023 stay
+open. Windows/COM acquisition keeps all #1037 trust, supervision and publication
+boundaries. No VBE semantic diagnostic or severity change is made here.
+
+## Deterministic verification and provenance
+
+New tests author synthetic byte streams and generated blank projects using the
+existing writers. No Office extraction, private workbook or external fixture is
+copied/distributed. Microsoft specifications above are cited as wire authorities;
+the tests do not redistribute their prose, code examples or binary documents.
+
+Positive/negative controls cover hexadecimal words/locale, unsigned extremes,
+explicit zeros versus absent fields, optional names, 1252/932, reordered groups,
+PROJECT/CONTROL/ORIGINAL, distinct original and EXD GUIDs, every nonempty
+truncation of synthetic PROJECT/CONTROL groups, malformed embedded lengths,
+unsupported records, raw ownership, JSON tampering, duplicate/missing/oversized
+package parts, exact positive metadata, incomplete misses, TOML conflicts and
+concurrent/canceled config publication. Generated form-free and Forms-reference
+readback verifies stored identities without claiming a live VBE observation.
+
+`scripts/dev/test-saved-reference-workflows.py` exercises an actual Linux CLI
+in a disposable directory, with a fresh HOME/cache and blocked network in the
+caller container. It checks plain/default new, init, blank and template pack,
+review/apply, conflict refusal, malformed review refusal and empty TypeDB cache.
+Build dependencies may be mounted read-only separately; they are not runtime
+TypeDB evidence. No COM, registry, bridge, TypeLib acquisition, production LSP,
+large corpus or 1199-procedure benchmark is part of this verification.

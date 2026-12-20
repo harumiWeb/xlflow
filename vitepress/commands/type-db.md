@@ -10,7 +10,34 @@ xlflow type db init
 xlflow type db refresh
 xlflow type db refresh --library all
 xlflow type db clean
+xlflow type db apply-references --inventory references.json --config xlflow.toml --json
 ```
+
+## Apply reviewed saved references
+
+This local, pure-Go operation changes semantic scope without importing TypeLib
+metadata. First run `xlflow inspect references --path build/Book.xlsm --out
+references.json --json` and review the inventory and TOML preview. Then run the
+`apply-references` example above. Use the separate JSON file, not the CLI envelope.
+The command reparses its raw reference bytes and rejects inconsistent edits.
+It does not reopen the workbook or dereference reference paths.
+
+`--inventory` is required. `--config` defaults to the existing `xlflow.toml` in
+the current directory. Existing authored semantic settings cause a conflict;
+`--replace-semantic` explicitly replaces that whole selection after review.
+Other settings, comments and line endings are preserved. Unsupported alternate
+semantic table layouts fail with guidance to apply the preview manually.
+Publication refuses observed concurrent configuration edits. Restart the
+language server after changing semantic configuration.
+
+Only exact named REGISTERED identities with positive captured major versions
+are selected. Unknown/unsupported groups and captured major zero are excluded
+with warnings; an empty candidate is refused. `references_complete` stays
+`false`, and neither installation nor host completeness is established. The
+command never imports metadata or calls Excel/COM/registry/network, including
+with an empty TypeDB cache. Manual authored major zero remains supported.
+Automatic new/init/template application and live CONTROL/effective identity
+mapping remain outside this bounded workflow.
 
 ## Options
 

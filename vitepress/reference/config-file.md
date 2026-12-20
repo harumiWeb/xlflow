@@ -35,6 +35,13 @@ be established and keep `references_complete = false`. A captured null or
 missing LCID is unknown, rather than the exact locale `0`. Do not restore
 completeness after dropping an unknown or unavailable reference.
 
+Saved-workbook discovery is available through `xlflow inspect references --out
+references.json`. Review its TOML preview and explicitly apply the separate JSON
+using `xlflow type db apply-references --inventory references.json`. This always
+keeps `references_complete = false`, selects exact supported REGISTERED records,
+and preserves unrelated authored settings. Existing semantic settings require
+`--replace-semantic`; no implicit host reference or effective version is inferred.
+
 The language server reads the reference inventory and catalogs at startup.
 Restart it after changing these files. Reference snapshot cache keys prevent
 reuse across loaded identities; they do not provide disk-config/catalog hot

@@ -43,6 +43,8 @@
 
 ネイティブ Linux と macOS では、対応する保存済みの `.xlsm` を Excel のインストールなしで扱えます。閉じたブックから VBA を抽出し、ソースを編集して静的に検証したあと、作業コピーに書き戻すか、別のマクロ有効ブック（`.xlsm`）として出力できます。[ネイティブ Linux (x86-64) のインストール手順](#ネイティブ-linux-x86-64)を参照してください。
 
+`xlflow inspect references --path build/Book.xlsm --out references.json --json` で保存済みの参照情報を確認し、`xlflow type db apply-references --inventory references.json` で意味解析の参照範囲を明示的に設定できます。このファイルのみの処理は保存されたバージョンを維持し、参照一覧を不完全として扱います。ホストの暗黙参照やインストール済みライブラリの検出は行いません。[参照情報の確認](https://harumiweb.github.io/xlflow/commands/inspect)を参照してください。
+
 Windows デスクトップ版 Excel があれば、Excel 上の `.xlsm`、`.xlam`、`.xlsb` の操作や、VBE での VBA のコンパイル、マクロの実行とテストもコマンドラインから行えます。
 
 ![Ai-Driven Development](docs/images/ai-drive-develop.gif)

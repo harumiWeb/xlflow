@@ -43,6 +43,8 @@
 
 On native Linux and macOS, you can work with a supported, saved `.xlsm` without installing Excel. With the workbook closed, extract its VBA, edit and statically validate the source, then write the changes back to the work copy or produce a separate macro-enabled `.xlsm`. See [Native Linux installation (x86-64)](#native-linux-x86-64).
 
+Review saved reference identities with `xlflow inspect references --path build/Book.xlsm --out references.json --json`, then explicitly configure their semantic scope with `xlflow type db apply-references --inventory references.json`. This file-only workflow preserves stored versions and keeps coverage incomplete; it does not discover implicit host references or installed libraries. See [reference inspection](https://harumiweb.github.io/xlflow/commands/inspect).
+
 With Windows desktop Excel, you can also work with live `.xlsm`, `.xlam`, and `.xlsb` files, compile VBA in the VBE, and run and test macros from the command line.
 
 ![Ai-Driven Development](docs/images/ai-drive-develop.gif)

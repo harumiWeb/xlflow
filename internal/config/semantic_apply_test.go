@@ -1,0 +1,51 @@
+package config
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+)
+
+func TestWithSemanticReferencesPreservesAuthoredBytesAndConflict(t *testing.T) {
+	cfg := SemanticConfig{References: []SemanticReference{{Name: "Synthetic", LibID: "{11111111-2222-3333-4444-555555555555}", Major: 2}}}
+	for _, nl := range []string{"\n", "\r\n"} {
+		prefix := strings.ReplaceAll("# Keep my comment\n[excel]\npath = 'book.xlsm' # spelling retained\n[lint]\nmax_procedure_lines = 77\n", "\n", nl)
+		original := []byte(prefix)
+		got, err := WithSemanticReferences(original, cfg, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.HasPrefix(got, original) || !bytes.Contains(got, []byte("references_complete = false")) {
+			t.Fatal("unrelated authored bytes changed")
+		}
+		if _, err := WithSemanticReferences(got, cfg, false); err == nil {
+			t.Fatal("implicit overwrite accepted")
+		}
+		replaced, err := WithSemanticReferences(got, cfg, true)
+		if err != nil || !bytes.HasPrefix(replaced, original) {
+			t.Fatalf("replacement: %s %v", replaced, err)
+		}
+	}
+}
+
+func TestWithSemanticReferencesRejectsUnsafeLayoutsAndProtectsMultilineStrings(t *testing.T) {
+	cfg := SemanticConfig{References: []SemanticReference{{Name: "Synthetic", LibID: "{11111111-2222-3333-4444-555555555555}", Major: 2}}}
+	for _, original := range []string{
+		`semantic = {references_complete = true}`,
+		"[\"semantic\"]\nreferences_complete = true\n",
+		"[semantic]\nreferences_complete = true\n['semantic'.references]\nname='alternate'\n",
+		"[excel]\npath = '''\n[semantic]\nnot a real header\n'''\n",
+	} {
+		if _, err := WithSemanticReferences([]byte(original), cfg, true); err == nil {
+			t.Fatalf("unsafe layout accepted: %s", original)
+		}
+	}
+	original := "[excel]\npath = 'book.xlsm'\n[semantic]\nreferences_complete = true\n[[semantic.references]]\nname='Old'\nlibid='{99999999-8888-7777-6666-555555555555}'\nmajor=1\nminor=0\n[lint]\n# retain after semantic\nmax_procedure_lines=37\n"
+	got, err := WithSemanticReferences([]byte(original), cfg, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(got, []byte("Old")) || !bytes.Contains(got, []byte("[lint]\n# retain after semantic\nmax_procedure_lines=37\n")) {
+		t.Fatalf("replacement damage: %s", got)
+	}
+}

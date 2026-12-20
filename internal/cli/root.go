@@ -5546,13 +5546,14 @@ func (a *app) typeCommand() *cobra.Command {
 func (a *app) typeDBCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "db",
-		Short: "Manage generated TypeLib type databases",
+		Short: "Manage TypeLib metadata and explicit project reference scope",
 	}
 	cmd.AddCommand(
 		a.typeDBStatusCommand(),
 		a.typeDBInitCommand(),
 		a.typeDBRefreshCommand(),
 		a.typeDBCleanCommand(),
+		a.typeDBApplyReferencesCommand(),
 	)
 	return cmd
 }
@@ -5852,6 +5853,7 @@ func (a *app) inspectCommand() *cobra.Command {
 		a.inspectCellCommand(flags),
 		a.inspectCallsCommand(flags),
 		a.inspectSymbolsCommand(flags),
+		a.inspectReferencesCommand(flags),
 	)
 	return cmd
 }

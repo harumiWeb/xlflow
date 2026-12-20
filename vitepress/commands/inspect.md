@@ -6,6 +6,7 @@ Inspect saved workbook state or UserForm state.
 
 ```bash
 xlflow inspect workbook
+xlflow inspect references --path build/Book.xlsm --out references.json --json
 xlflow inspect sheets
 xlflow inspect range --sheet <sheet> --address <range>
 xlflow inspect range --sheet <sheet> --address <range> --session
@@ -56,6 +57,24 @@ xlflow inspect symbols --path src/modules --include-private
 ```
 
 ## Notes
+
+`inspect references` reads saved VBA reference groups with pure Go on every
+platform. `--path` defaults to the configured workbook; an explicit path needs
+no project. It returns ordered REGISTERED/PROJECT/ORIGINAL/CONTROL information,
+raw bytes, unknown reasons and an existing-schema semantic TOML preview.
+`--out` writes separate review JSON to a **new** file; existing files are refused.
+Use text or JSON (`--format json` or `--json`); Markdown and live sessions are
+unsupported for this subcommand. No Excel, registry, library loading or network
+is used, and reference paths are never followed.
+
+Saved inventory is always incomplete. Stored identity/version is separate from
+unknown effective identity and unknown broken/installed status. Missing implicit
+VBA/Excel references are not inserted, Office wire 2.0 is not rewritten to 2.8,
+and CONTROL/PROJECT groups do not become ordinary registered references.
+Review the output before the separate
+[`type db apply-references`](./type-db#apply-reviewed-saved-references) operation.
+Generate a fresh inventory after changing the saved artifact. The review file
+contains stored paths and may include private information.
 
 ::: warning
 Most `inspect` commands read the saved workbook by default. Add `--session` when you need the live workbook state that is still open and unsaved in Excel.
