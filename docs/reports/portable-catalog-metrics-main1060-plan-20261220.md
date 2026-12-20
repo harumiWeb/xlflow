@@ -22,6 +22,10 @@ Git blob 単位で internal / cmd / module / corpus inputs を照合し、catalo
 
 本taskでは入力auditと軽量controlsのみを実行し、新しいbounded照会も実行していない。負荷を避け、次の順で進める計画をcoordinatorへ送った。
 
+その後PR1060担当のreportと保存rawをreadbackした。`bounded-comparison.json` / query manifest / 抽出32siteのID・range / lexical37件 / probe source hash / before16catalog files / aftercatalog hashesを照合し、保存rowsからtype presence **16→27 / 32**、別lexical presence **9→24 / 37**を再集計した。これは既存証拠の検証であり新規照会ではない。同じpresence照会は繰り返さない。
+
+probeは `vbadb.LoadFiles` / `LoadBuiltin` の `ResolveType` / `ResolveMember` を呼ぶ。portable-onlyは元32site抽出cohortの属性であり、このprobeがreference inventoryを選択した証拠ではない。parser / canonical resolver / generated cacheを通す観測でもなく、独立toolchain照合も今回のreadback範囲外。6profilesのreference-aware照会や固定200件全体とは分けて扱う。coordinator指示により192type / 200lexicalの追加実行も本taskでは行わない。
+
 1. PR1060が既に報告する32 type-query sites / 別37-query lexical cohortの小さいrawとmanifestをreadbackし、exact main/target SHA、query ID/range、profile、空cache、toolchain/parserと照会経路を照合する。PR本文の件数だけを独立測定結果として採用しない。
 2. 重複を避けた追加照会が必要な場合、固定32siteを6既存profilesで照会する192 type queriesを各before/afterに限定し、固定200 lexical workloadも各側で別集計する。main0f84とa562へ同じcollectorをoverlayした独立native clone、同じLinux toolchain / parser0.15 / ledger / refconfig、各側empty generated cacheを使う。stale executable guardと新sealの入力digest契約を保持する。
 3. これはexternal type/catalog presenceの限定観測であり、canonical member/default/host binding、新しいFP/FN、全corpus coverageやnamespace完全性を立証しない。query不能/unknown/unsupportedを分母から落とさない。new mainでの完全gold/LSP比較が必要なら、負荷と実行範囲を先に別途調整する。
