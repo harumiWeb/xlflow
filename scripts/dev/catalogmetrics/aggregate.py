@@ -35,17 +35,42 @@ def verify_run(root):
     return seal
 
 
+CALL_CLASSIFICATION_POLICY = "canonical-external-call-is-unverified-v1"
+
+
+def measurement_row(source):
+    """Project unchecked call placeholders without rewriting producer evidence.
+
+    ResolutionExternal is not a catalog lookup for calls. Confirmed external
+    value queries deliberately do not enter this correction path.
+    """
+    if source.get("fact") != "call" or source.get("canonical_binding") != "external":
+        return source
+    result = dict(source)
+    result["state"] = "incomplete"
+    result["library"] = "unknown"
+    result["reason"] = ("unverified-external-or-host-binding" if source["project_binding_complete"]
+                        else "conditional-or-recovered-syntax")
+    return result
+
+
 def aggregate(root):
     seal = verify_run(root)
-    groups = defaultdict(lambda: {"occurrences": Counter(), "unique": defaultdict(set), "bound_libraries": Counter()})
+    groups = defaultdict(lambda: {"occurrences": Counter(), "unique": defaultdict(set), "bound_libraries": Counter(),
+                                  "canonical_bindings": Counter()})
     reasons = Counter()
+    reclassified = Counter()
     count = 0
-    for r in rows(root / "sites.jsonl"):
+    for source in rows(root / "sites.jsonl"):
+        r = measurement_row(source)
+        if r != source:
+            reclassified[r["profile"]] += 1
         count += 1
         cohort_library = r.get("demand_library", "unknown")
         group = groups[(r["profile"], cohort_library, r["kind"], r["fact"], r.get("measurement", "unknown"))]
         group["occurrences"][r["state"]] += 1
         group["bound_libraries"][r["library"]] += 1
+        group["canonical_bindings"][r.get("canonical_binding", "not_recorded")] += 1
         # Unknown receivers retain project/file context. Do not merge arbitrary
         # obj.Value sites from unrelated files into one supposed external symbol.
         identity = r["name"].casefold()
@@ -65,6 +90,7 @@ def aggregate(root):
             "occurrences": dict(sorted(g["occurrences"].items())),
             "unique_denominator": len(all_symbols),
             "bound_libraries": dict(sorted(g["bound_libraries"].items())),
+            "canonical_bindings": dict(sorted(g["canonical_bindings"].items())),
             # A symbol may be resolved at one site and incomplete at another;
             # these state counts intentionally overlap rather than erase context.
             "unique_by_state_nonexclusive": {s: len(v) for s, v in sorted(g["unique"].items())},
@@ -96,6 +122,13 @@ def aggregate(root):
     return {
         "source_sha": seal["source_sha"], "raw_sha256": seal["raw_sha256"],
         "site_rows": count, "groups": coverage_groups,
+        "aggregation_classification": {
+            "policy": CALL_CLASSIFICATION_POLICY,
+            "source_raw_sha256": seal["raw_sha256"],
+            "producer_rows_modified": False,
+            "derived_reclassified_occurrences": sum(reclassified.values()),
+            "derived_reclassified_by_profile": dict(sorted(reclassified.items())),
+        },
         "unresolved_reasons": [{"profile": p, "reason": r, "occurrences": n}
                                for (p, r), n in sorted(reasons.items())],
         "authoritative_corpus_reference_profiles": 0,

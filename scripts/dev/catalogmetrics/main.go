@@ -462,7 +462,7 @@ func collect(doc procedureir.DocumentIR, base row, resolver procedureir.Resolver
 			r.Range = c.Range
 			r.Binding = resolved.Resolution.Status
 			r.State, r.Reason = state(r.Binding, procedureir.ScopeUnresolved)
-			if r.State == typedb.Resolved {
+			if r.Binding == procedureir.ResolutionMatched {
 				r.Library = "project"
 			} else {
 				r.Reason = reason(base.Profile, "call", r.Reason)
@@ -525,7 +525,10 @@ func state(status procedureir.ResolutionStatus, scope procedureir.SymbolScope) (
 	case procedureir.ResolutionMatched:
 		return typedb.Resolved, "project-binding"
 	case procedureir.ResolutionExternal:
-		return typedb.Resolved, "external-binding"
+		// Canonical call resolution also uses External for unchecked external,
+		// host and Me receivers. Only the value path's explicit catalog query
+		// can turn this placeholder into a verified external positive.
+		return typedb.Incomplete, "unverified-external-or-host-binding"
 	case procedureir.ResolutionUndeclared:
 		return typedb.Absent, "confirmed-undeclared"
 	case procedureir.ResolutionAmbiguous:
@@ -542,7 +545,7 @@ func state(status procedureir.ResolutionStatus, scope procedureir.SymbolScope) (
 }
 
 func reason(profileName, kind, detail string) string {
-	if detail == "ambiguity" || detail == "late-binding" || strings.HasPrefix(detail, "unsupported") || strings.HasPrefix(detail, "builtin-like") {
+	if detail == "ambiguity" || detail == "late-binding" || detail == "unverified-external-or-host-binding" || strings.HasPrefix(detail, "unsupported") || strings.HasPrefix(detail, "builtin-like") {
 		return detail
 	}
 	switch profileName {

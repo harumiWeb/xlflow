@@ -50,6 +50,35 @@ class EvidenceComparisonTest(unittest.TestCase):
             self.assertEqual(result["groups"][0]["occurrences"], {"incomplete": 2})
             self.assertEqual(result["groups"][0]["unique_denominator"], 1)
 
+    def test_canonical_external_call_is_not_aggregated_as_project_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "run"
+            common = {"profile": "no-reference", "demand_library": "unknown", "kind": "method-or-property",
+                      "fact": "call", "measurement": "canonical-call-binding", "project": "fixture",
+                      "file": "Main.frm", "project_binding_complete": True}
+            external = dict(common, id="external", name="Application.UnknownMethod", canonical_binding="external",
+                            state="resolved", library="project", reason="external-binding")
+            matched = dict(common, id="matched", name="Helper", canonical_binding="matched",
+                           state="resolved", library="project", reason="project-binding")
+            ambiguous = dict(common, id="ambiguous", name="Duplicate", canonical_binding="ambiguous",
+                             state="incomplete", library="unknown", reason="ambiguity")
+            value = dict(common, id="value", fact="value-read", measurement="canonical-value-binding",
+                         name="vbCrLf", canonical_binding="external", state="resolved", library="VBA",
+                         reason="external-symbol-query-positive")
+            self.run_fixture(root, [external, matched, ambiguous, value])
+            original = (root / "sites.jsonl").read_bytes()
+            result = aggregate.aggregate(root)
+            calls = next(g for g in result["groups"] if g["fact"] == "call")
+            values = next(g for g in result["groups"] if g["fact"] == "value-read")
+            self.assertEqual(calls["occurrences"], {"resolved": 1, "incomplete": 2})
+            self.assertEqual(calls["bound_libraries"], {"project": 1, "unknown": 2})
+            self.assertEqual(calls["canonical_bindings"], {"external": 1, "matched": 1, "ambiguous": 1})
+            self.assertEqual(values["occurrences"], {"resolved": 1})
+            self.assertEqual(values["bound_libraries"], {"VBA": 1})
+            self.assertEqual(result["aggregation_classification"]["derived_reclassified_occurrences"], 1)
+            self.assertEqual((root / "sites.jsonl").read_bytes(), original)
+            self.assertEqual(aggregate.measurement_row(external)["canonical_binding"], "external")
+
 
 if __name__ == "__main__":
     unittest.main()

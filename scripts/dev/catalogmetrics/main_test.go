@@ -116,3 +116,35 @@ func TestAmbiguousProjectScopeDoesNotBecomePositive(t *testing.T) {
 		t.Fatalf("ambiguous scope promoted to a binding: %s/%s", got, reason)
 	}
 }
+
+func TestExternalCallPlaceholdersAreNotProjectBindings(t *testing.T) {
+	source := []byte("Attribute VB_Name = \"Main\"\nOption Explicit\nPublic Sub Helper()\nEnd Sub\nPublic Sub Example()\nApplication.UnknownMethod\nDebug.Print 1\nMe.Show\nMain.UnknownHostMember\nHelper\nEnd Sub\n")
+	doc, err := procedureir.BuildSource(procedureir.BuildOptions{Path: "Main.frm", ModuleKind: "form"}, source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := typedb.LoadForProject(t.TempDir(), profiles()[0].Inventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolver := semanticrefs.Resolver(procedureir.BuildProjectResolver([]procedureir.DocumentIR{doc}, nil, true), loaded.Symbols)
+	seen := map[string]row{}
+	err = collect(doc, row{Profile: "no-reference", Library: "unknown", ProjectBindingComplete: true}, resolver, loaded, func(r row) error {
+		if r.Fact == "call" {
+			seen[r.Name] = r
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Application.UnknownMethod", "Debug.Print", "Me.Show", "Main.UnknownHostMember"} {
+		r, ok := seen[name]
+		if !ok || r.Binding != procedureir.ResolutionExternal || r.State != typedb.Incomplete || r.Library != "unknown" {
+			t.Errorf("unverified call %s promoted to a binding: %+v", name, r)
+		}
+	}
+	if r := seen["Helper"]; r.Binding != procedureir.ResolutionMatched || r.State != typedb.Resolved || r.Library != "project" {
+		t.Errorf("confirmed project call lost: %+v", r)
+	}
+}

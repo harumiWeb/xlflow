@@ -24,6 +24,11 @@ expression have separate identities and denominators.
 - A type-reference row is an external type query, not proof that project types
   were fully bound. A `builtin_like` call is not a library binding. The collector
   does not implement receiver inference or another member/default binder.
+- For calls, canonical `external` also includes unchecked external-like, host
+  and `Me` receivers. It remains `canonical_binding=external` but is classified
+  as `incomplete` with `library=unknown`. Only `matched` calls count as confirmed
+  project bindings. External value positives still require the existing explicit
+  catalog query; the call placeholder alone supplies no library identity.
 - `namespace_complete`, `reference_list_complete` and
   `project_binding_complete` are independent evidence fields, never empirical
   hit rates. Namespace completeness currently describes the whole selected
@@ -109,6 +114,23 @@ New false positives are an explicit stop gate. Optional private-local generated
 profiles are opt-in, must not publish payloads or derived catalogs, and are not
 exercised here. No corpus exact-reference inventory has yet been demonstrated;
 the reference-profile count remains zero rather than being fabricated.
+
+## Derived correction of earlier evidence
+
+The original `bdae5411` producer incorrectly labeled canonical `external` calls
+as `resolved/project`. Preserve those raw files and seals unchanged. Current
+aggregation applies `canonical-external-call-is-unverified-v1` before counting
+states and bound libraries, and reports `aggregation_classification` with the
+original raw digest, derived correction counts, and `producer_rows_modified=false`.
+Each group also retains `canonical_bindings` counts so placeholder status remains
+auditable. The projection affects only `fact=call / canonical_binding=external`;
+confirmed project matches, external value queries, and ambiguous observations
+retain their original distinctions.
+
+Running current aggregation over historical raw produces a **derived corrected
+summary**, not a new collection or evidence collected by the corrected Go
+producer. The raw before/after comparator continues to describe the original
+producer rows. Never relabel their collector/compiled revision or source SHA.
 
 The older research workload has 200 queries: **146** three-state symbol queries
 (61 Resolved, 85 Incomplete, 0 Absent at `c766ef18`) and **54** compatibility
