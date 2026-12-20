@@ -152,6 +152,17 @@ Designer preview does not prove Excel rendering. No initialization VBA is genera
 Linux file round trips are verified; fresh Excel acceptance remains pending.
 See the [native evidence and boundaries](https://github.com/harumiWeb/xlflow/blob/main/docs/specs/userform-practical-properties.md).
 
+#### Reader compatibility
+
+File pull can emit these fields from existing saved controls without an authoring
+edit. Even with `schemaVersion: 1`, older readers reject them. Use a CLI build
+containing PR #1059's five-field contract and observed fixes, plus its matching
+Designer; the release version is not assigned yet. Save the older-compatible
+source before pulling, upgrade all CLI readers first, then the matching extension
+and restart its LSP. If rolling back the binary, restore the saved compatible
+source too. Do not blindly delete new keys to bypass validation: that loses
+settings and is not a lossless rollback.
+
 ### Font, colors and appearance
 
 FormSpec remains version 1. Applicable built-in controls and the form accept

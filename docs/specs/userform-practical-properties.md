@@ -39,6 +39,39 @@ raw source diagnostics and typed compiler validation reject the same concrete
 fields. Validation errors retain `SpecError.Field` on new, template, topology
 and property-edit compiler paths instead of replacing it with a generic phase.
 
+The six tracked observed keys require canonical camelCase spelling in both
+raw source validation and DTO decoding. Noncanonical spellings such as
+`MultiLine` are rejected at their exact observed path, including null values;
+they are not accepted and then dropped. Concrete observed typed values also
+require a matching or omitted built-in ProgID. An explicit null supplies no
+concrete typed value and remains distinct from absence, without changing native
+intent.
+
+## Reader compatibility and rollback
+
+`schemaVersion: 1` alone does not guarantee compatibility with an older reader.
+File pull can emit the five new fields from already saved native flags/enums,
+even when no authored property was changed. A compatible CLI must include this
+PR's five-field reader contract (first implemented at `6f697828`) and the
+applicable observed-value fixes; use a current build containing PR #1059 and
+its matching Designer. No release version has been assigned to this feature.
+The pre-PR reader at `0f84bd83` rejects the newly extracted fields rather than
+silently ignoring them. The same canonical source validation is used by build,
+pack and file push; an older Designer/CLI cannot safely consume the new source.
+
+Before the first pull or source publication with the new producer, preserve a
+version-controlled or backed-up copy of the existing compatible canonical specs,
+code sidecars and referenced assets, plus the relevant workbook backup. Upgrade
+all CLI readers used by collaborators and automation first, then the matching
+Designer extension, and reload/restart its LSP before opening/publishing the
+affected source. Updating the extension alone does not upgrade its selected CLI.
+
+Rolling back only the executable leaves newer source in place and does not make
+it readable by the old toolchain. Restore the saved older-compatible source
+snapshot as well, with the corresponding workbook state when needed, before
+using the old reader. Do not delete the new keys blindly: doing so discards
+settings and is not a lossless rollback or a supported compatibility mode.
+
 ## Wire defaults and existing creation behavior
 
 MS-OFORMS specifies the MorphData omission default of VariousPropertyBits as

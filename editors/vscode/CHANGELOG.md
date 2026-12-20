@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Report noncanonical observed property names and mismatched observed ProgIDs at exact source paths; clarify that CLI readers must be updated before the matching Designer consumes newly extracted practical fields.
+
 - Align raw FormSpec custom-ProgID diagnostics with compiler validation and retain snapshot-only practical observations without promoting them into editable property values.
 
 - Expose native TextBox multiline/Enter/wrap/scroll and ComboBox drop-button properties from CLI LSP metadata in the Property Grid. Approximate multiline/wrap/overflow and explicit Always drop buttons in preview; Focus has no runtime input focus, and omitted drop-button state uses the wire default Never. Fresh Excel acceptance remains pending.

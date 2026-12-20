@@ -160,6 +160,13 @@ CommandButton の caption 配置フィールドは未対応です。新規生成
 native fixture に合わせて中央を明示します。プレビューは近似表示で、今回追加した
 設定の新規 Excel 実機 acceptance は未検証です。[FormSpec リファレンス](vitepress/reference/userform-spec.md)を参照してください。
 
+新しい file pull は、編集していない既存フォームからも新フィールドを出力します。
+読み取りには PR #1059 の5フィールド契約と observed 修正を含む CLI build が必要で、
+対応リリース番号は未確定です。pull 前に旧互換 source を保存・バージョン管理し、
+チームや自動処理の CLI を先に、対応する Designer を次に更新して LSP を再起動してください。
+schemaVersion 1 のままでも旧 CLI は新 source を読めません。binary だけを戻しても復旧せず、
+保存した旧互換 source も戻す必要があります。新フィールドの一括削除は設定を失うため避けてください。
+
 ---
 
 ## 動作要件

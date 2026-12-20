@@ -1,3 +1,9 @@
+## PR 1059 follow-up review 6431637316
+
+- [x] Save the full review/summary/architecture/outside/threads and reproduce both new observed-contract findings independently of the earlier five fixes.
+- [x] Enforce canonical tracked observed keys and ProgID applicability without promoting observations to native intent; document minimum compatible readers, update order and source-aware rollback without inventing a release version.
+- [x] JSON/YAML negative and positive controls, prior regressions and actual docs build passed. Preserve ordinary hooks and English delivery readbacks with the private handoff; newest-head independent review/CI and actual Excel acceptance remain separate gates.
+
 ## PR 1059 formal review 6430356892
 
 - [x] Save the full review, outside finding and four threads; verify all five findings against code/spec and pre-fix reproductions.

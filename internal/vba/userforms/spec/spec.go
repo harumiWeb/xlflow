@@ -601,7 +601,7 @@ func ValidateFormSpecControlIssues(control FormSpecControl, path string) []Valid
 	issues = append(issues, validateTypedControl(control, path)...)
 	if observed := control.Observed; observed != nil {
 		issues = append(issues, validateTypedControl(FormSpecControl{
-			Type: control.Type, TextAlign: observed.TextAlign,
+			Type: control.Type, ProgID: control.ProgID, TextAlign: observed.TextAlign,
 			MultiLine: observed.MultiLine, EnterKeyBehavior: observed.EnterKeyBehavior,
 			ScrollBars: observed.ScrollBars, WordWrap: observed.WordWrap,
 			ShowDropButtonWhen: observed.ShowDropButtonWhen,
@@ -1053,6 +1053,20 @@ func validateRawObservedControlProperties(controlMap map[string]any, controlType
 		addGenericCustomControlProperties(allowed, SupportLevelCustomUnchecked)
 	}
 	issues := validateObjectProperties(controlMap, allowed, path, nil)
+	for _, key := range sortedMapKeys(controlMap) {
+		if err := checkObservedPracticalKey(key); err != nil {
+			issues = append(issues, validationIssue("UFV001", SeverityError, err.Error(), path+"."+key, "Use the canonical camelCase property name.", ""))
+		}
+	}
+	if _, builtIn := LookupControlContract(controlType); builtIn && strings.TrimSpace(progID) != "" && !ProgIDMatchesControlType(controlType, progID) {
+		for _, name := range observedPracticalProperties {
+			if value, present := lookupRawField(controlMap, name); present && value != nil {
+				if _, applicable := lookupProperty(allowed, name); applicable {
+					issues = append(issues, invalidControlPropertyIssue(path+"."+name, controlType))
+				}
+			}
+		}
+	}
 	if rawTabs, ok := lookupRawField(controlMap, "tabs"); ok {
 		issues = append(issues, validateRawFormSpecTabs(rawTabs, path+".tabs")...)
 	}

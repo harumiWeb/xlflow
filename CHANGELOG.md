@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Reject noncanonical tracked observed UserForm keys and mismatched observed ProgIDs consistently; document the compatible-reader requirement, CLI/Designer update order and source-aware rollback for newly extracted schemaVersion-1 fields.
+
 - Retain practical UserForm observations (including explicit null), align custom-ProgID source diagnostics with typed validation, preserve exact existing-form compiler error paths and fix the public FormSpec evidence link for VitePress builds.
 
 - Persist the saved Excel-authored centered horizontal paragraph default when generating a new CommandButton, instead of wire-default Left. Retain existing-template placement and the rejection of public button alignment fields; runtime/vertical caption acceptance remains pending.

@@ -81,3 +81,35 @@ func TestReviewObservedValuesRetainedByLSPAndSemanticEdits(t *testing.T) {
 		}
 	}
 }
+
+func TestFollowupLSPObservedContract(t *testing.T) {
+	server := &Server{opts: Options{RootDir: t.TempDir(), Config: config.Default()}}
+	for _, test := range []struct {
+		key, value, prog string
+		valid            bool
+	}{
+		{"MultiLine", "null", "", false}, {"MULTILINE", "false", "Forms.TextBox.1", false},
+		{"multiLine", "false", "Vendor.Custom.1", false}, {"multiLine", "null", "Vendor.Custom.1", true},
+		{"multiLine", "false", "Forms.TextBox.1", true}, {"multiLine", "null", "", true},
+	} {
+		source := "schemaVersion: 1\nkind: xlflow.userform\nbasis: designer\nform: {name: Main}\ncontrols:\n  - id: text\n    name: Text1\n    type: TextBox\n    progId: '" + test.prog + "'\n    observed:\n      " + test.key + ": " + test.value + "\n"
+		diagnostics := userFormYAMLDiagnostics(intel.Document{Path: "Main.yaml", Source: source})
+		preview := server.userFormPreview(userFormPreviewParams{URI: pathToFileURI(filepath.Join(server.opts.RootDir, "src/forms/specs/Main.yaml")), Text: source, PropertyEditorVersion: 1})
+		if test.valid {
+			if len(diagnostics) != 0 || preview.Error != nil || preview.Document == nil || preview.Document.Controls[0].Observed == nil {
+				t.Fatalf("valid observation rejected/lost: %+v %+v", diagnostics, preview)
+			}
+			if preview.Document.Controls[0].MultiLine != nil {
+				t.Fatal("observation promoted to native intent")
+			}
+		} else {
+			found := false
+			for _, d := range diagnostics {
+				found = found || d.Severity == "error" && d.Range.Start.Line == 10
+			}
+			if !found || preview.Error == nil {
+				t.Fatalf("invalid observation not rejected consistently: %+v %+v", diagnostics, preview.Error)
+			}
+		}
+	}
+}
