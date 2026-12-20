@@ -1,0 +1,5 @@
+|Name|Value|
+|:-----|:-----|
+| **xlCalculationAutomatic**|-4105|
+| **xlCalculationManual**|-4135|
+| **xlCalculationSemiautomatic**|2|

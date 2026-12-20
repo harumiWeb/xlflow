@@ -1,0 +1,4 @@
+|Name|Value|
+|:-----|:-----|
+| **xlPrinter**|2|
+| **xlScreen**|1|

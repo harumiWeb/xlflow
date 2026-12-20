@@ -1,0 +1,25 @@
+---
+title: Len function (Visual Basic for Applications)
+keywords: vblr6.chm1011065
+f1_keywords:
+- vblr6.chm1011065
+ms.assetid: 5b5b8789-90cc-ac2c-e6a7-1da1d684bd81
+ms.date: 12/13/2018
+ms.localizationpriority: medium
+---
+
+
+# Len function
+
+Returns a [Long](../../Glossary/vbe-glossary.md#long-data-type) containing the number of characters in a string or the number of bytes required to store a [variable](../../Glossary/vbe-glossary.md#variable).
+
+## Syntax
+
+**Len**(_string_ | _varname_)
+
+The **Len** function syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _string_|Any valid [string expression](../../Glossary/vbe-glossary.md#string-expression). If _string_ contains [Null](../../Glossary/vbe-glossary.md#null), **Null** is returned.|
+| _varname_|Any valid [variable](../../Glossary/vbe-glossary.md#variable) name. If _varname_ contains **Null**, **Null** is returned. If _varname_ is a [Variant](../../Glossary/vbe-glossary.md#variant-data-type), **Len** treats it the same as a **String** and always returns the number of characters it contains.|

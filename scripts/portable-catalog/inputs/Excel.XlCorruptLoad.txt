@@ -1,0 +1,5 @@
+|Name|Value|
+|:-----|:-----|
+| **xlExtractData**|2|
+| **xlNormalLoad**|0|
+| **xlRepairFile**|1|

@@ -348,8 +348,47 @@ None of those payloads are added by this change.
 
 ## Generation and update procedure
 
-The portable baseline is manually curated schema-v1 JSON, not an unrecorded COM
-snapshot. To update it, pin an authoritative documentation source revision,
+### Reproducible Tier 1 documentation slice
+
+Issue #1043 adds `scripts/portable-catalog/generate.py` and a checked-in, licensed
+source bundle pinned to VBA-Docs revision
+`98410e36dbec545ad507cbca370a13c1b948b881`. Its lock binds the original source
+bytes, bounded selected excerpts, source ownership and reviewed projections.
+`generate` and `check` operate offline; only the explicit `fetch` operation
+downloads the pinned public documentation. Runtime commands and ordinary Go tests
+continue to consume embedded JSON without Python, Office, COM or network access.
+
+The generated `zz-portable-tier1.json` extends the existing partial-positive
+baseline. `portable-tier1-provenance.json` binds its exact bytes, attribution,
+lock and input digests, selected profiles, facts and omissions. Existing
+`catalog-provenance.json` remains the provenance of earlier curated entries.
+Documentation-derived types remain `xlflow/curated`, never `typelib/generated`;
+mechanical generation establishes neither member completeness nor namespace
+coverage. No absence guard or project reference inventory is synthesized.
+
+The slice covers documented VBA constants and selected intrinsics, 18
+corpus-demand Excel enum groups, MSForms ShowDropButtonWhen/ScrollBars settings,
+and reviewed Range/TextBox/ComboBox signatures. VBA constant-table titles do not
+create invented enum declarations. `Range.Value` exposes its optional data-type
+argument. Conflicting Workbooks.Open FileName documentation retains the legacy
+signature pending independent language evidence; platform-dependent `vbNewLine`
+and null-BSTR semantics are not converted to unconditional literals.
+
+Validation checks the entire bundle and fact set before either output is
+replaced. Individual file replacements are atomic; this developer operation is
+not the generated-TypeLib runtime publication protocol. Commit both reviewed
+outputs together. Missing/changed sources, missing license evidence, unsupported
+syntax, ownership and value/signature conflicts fail without modifying previous
+outputs. The documented Windows/Linux reproducibility check compares exact bytes
+from two offline runs. See
+[the generator guide](../../scripts/portable-catalog/README.md) for source
+selection, licenses, commands, tests and known limitations. This slice does not
+complete #1023's unqualified typo-negative acceptance.
+
+### Earlier curated and local TypeLib updates
+
+The earlier curated files use schema-v1 JSON, not an unrecorded COM snapshot.
+To update those files manually, pin an authoritative documentation source revision,
 verify its license and preserve notices, transcribe only the intended entries,
 record source paths and transformations in the provenance resource, then run
 `scripts/dev/go.ps1 test ./internal/typedb ./internal/vbadb`. Review both positive

@@ -109,6 +109,20 @@ CC BY 3.0. Preserve the upstream attribution when packaging the extension.
 
 ### Embedded portable reference metadata
 
+The generated Tier 1 documentation slice and selected source excerpts use
+Microsoft Corporation and contributors' VBA-Docs at revision
+`98410e36dbec545ad507cbca370a13c1b948b881`, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The
+[upstream notices](https://github.com/MicrosoftDocs/VBA-Docs/blob/98410e36dbec545ad507cbca370a13c1b948b881/ThirdPartyNotices)
+distinguish documentation/content (CC BY 4.0) from code (MIT). Source selections,
+identifiers, values and reviewed signatures are transformed into xlflow JSON;
+generated metadata omits descriptions/code samples. No Microsoft endorsement is
+implied. Original `LICENSE`, `LICENSE-CODE` and `ThirdPartyNotices` are retained
+in `scripts/portable-catalog/inputs`; the lock and embedded
+`portable-tier1-provenance.json` record revisions, hashes, attribution,
+modifications and partial coverage. Existing curated data retains its separate
+provenance below. No private Office-extracted payload is redistributed.
+
 Selected identifiers, numeric enum values and FileDialog signatures in the
 portable Office/MSForms catalog are transcribed from Microsoft Corporation and
 contributors' [VBA-Docs](https://github.com/MicrosoftDocs/VBA-Docs) at revision

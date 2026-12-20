@@ -1,0 +1,803 @@
+{
+  "schema_version": 1,
+  "generator_version": 1,
+  "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
+  "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+  "license": "CC-BY-4.0",
+  "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
+  "licenses": [
+    {
+      "source_path": "LICENSE",
+      "selection": "license-v1",
+      "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+      "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991",
+      "path": "inputs/LICENSE.txt"
+    },
+    {
+      "source_path": "LICENSE-CODE",
+      "selection": "license-v1",
+      "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+      "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0",
+      "path": "inputs/LICENSE-CODE.txt"
+    },
+    {
+      "source_path": "ThirdPartyNotices",
+      "selection": "license-v1",
+      "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+      "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+      "path": "inputs/ThirdPartyNotices.txt"
+    }
+  ],
+  "inputs": [
+    {
+      "source_path": "Language/Reference/User-Interface-Help/calendar-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "c46273f44d8b0ef98e506e1a5aef23773f5d5a75bbc4fe13370c74be12d60902",
+      "sha256": "0e7c54b2bac85a70f867c251ddc2870058440529f7ad2b6317c93953b4e8236b",
+      "path": "inputs/calendar-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/calltype-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "bf9829f63b38b519d50ba9989aaee63bc9ac0b21710de61dc22efb045f0fc86e",
+      "sha256": "920f37c841aa7aa644d3b5257cbbe461b0ea29e248e7180c4b70c435e0503149",
+      "path": "inputs/calltype-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/color-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "0af6bc92e3f3dd3a0ccb61a02466987b64afe1906986c1877a0f5a7b246c5e43",
+      "sha256": "1526b643ba7442f4f4db082d1820c12f7db0b3e54e0a1958a6cfc6b5e44442a0",
+      "path": "inputs/color-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/comparison-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "3d4ab643aee4d973e252107099134a34063c6275be6db716afc951f45fbe47fa",
+      "sha256": "75d4e4c91ee03c80f5a450809b606eab0dddc406b9fd33a5882f068d702e1b7e",
+      "path": "inputs/comparison-constants.txt",
+      "retain_legacy": {
+        "vbUseCompareOption": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbBinaryCompare": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbTextCompare": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbDatabaseCompare": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/date-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "08342e472d3498825bfe5aa3207c6dd3af1e8c3fb361a7a8a244e0fb0a0ec890",
+      "sha256": "f0fea03c5c7646072a631a41781f4c43748b65b20b273583779c39fe06054e04",
+      "path": "inputs/date-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/date-format-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "98744dc0099a2e4e279564b1d1e6adfe6a50e8ed65055f7344b61c7e5d6f624d",
+      "sha256": "652293dcca6d294d5fb30eff59c81f5ff62877d8a09b5f46d527c9677152f203",
+      "path": "inputs/date-format-constants.txt",
+      "retain_legacy": {
+        "vbGeneralDate": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbLongDate": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbShortDate": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbLongTime": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbShortTime": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/dir-getattr-and-setattr-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "9fe685861809893ee6d6069e64377434abed11989a8a949a66dfe379253f9b34",
+      "sha256": "c0fce3d696f350399a4762311408133266d59ddb34b06c9b8cbf7e498b23a789",
+      "path": "inputs/dir-getattr-and-setattr-constants.txt",
+      "retain_legacy": {
+        "vbNormal": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbReadOnly": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbHidden": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbSystem": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbVolume": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbDirectory": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbArchive": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbAlias": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/imestatus-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "dcc7223c9b813fee051a598d4bc810543b421b9642766024fa274065f8e632a2",
+      "sha256": "6cfe587e80dc5a115a540a04ab7aed6ce3b839a4069c6a2014f8caea00dc5943",
+      "path": "inputs/imestatus-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/keycode-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "108426fce73780d89e143621d10353138bdfaf29c8510e9cbbf5ef4783473633",
+      "sha256": "96dec2b1f44e0d5ad266a8658a81bb3948c1f7cac07525646a8ba1885ded241f",
+      "path": "inputs/keycode-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/msgbox-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "0d54ff7728be20581b6325aba36725d35cc90c0c3117617af4a43ba65ae05e6f",
+      "sha256": "a9aae26ebbe1147ee7f8cb62c9598bc5b0f7c93fd579aa9ca347f79903d34229",
+      "path": "inputs/msgbox-constants.txt",
+      "retain_legacy": {
+        "vbOKOnly": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbOKCancel": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbAbortRetryIgnore": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbYesNoCancel": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbYesNo": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbRetryCancel": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbCritical": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbQuestion": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbExclamation": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbInformation": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbDefaultButton1": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbDefaultButton2": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbDefaultButton3": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbDefaultButton4": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbApplicationModal": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbSystemModal": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbOK": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbCancel": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbAbort": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbRetry": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbIgnore": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbYes": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbNo": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/queryclose-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "ea5bec2df9c1eddbdfbd666d1f1c287c98a55314ca7e19357657f713d702bfb7",
+      "sha256": "ce314a2c0de3cf190283cea9789a56d0e10429a1afb834c7fb29cea1fec44fd4",
+      "path": "inputs/queryclose-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/shell-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "bacfc0b5ef0147bdd4ba7bf49f554ae1c8f48655c8e647a3313751d83091ce12",
+      "sha256": "59f80752cbd34736ed87d584493d4ff9e1a64dbd05797deefa9fcfebf7cbc903",
+      "path": "inputs/shell-constants.txt",
+      "retain_legacy": {
+        "vbHide": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbNormalFocus": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbMinimizedFocus": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbMaximizedFocus": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbNormalNoFocus": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbMinimizedNoFocus": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/strconv-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "e1b2ace3b37eb1526e3b94bef3ee1309a2e0185abeff59e00b971c80283d0c07",
+      "sha256": "69e55040b3081618992af137f934428a8316db579db09303d1a7f36e474d9988",
+      "path": "inputs/strconv-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/tristate-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "576bd904c05dd0f3cfafeae075ec7b8a81c0bf8a3a985f324eec7246b9eb8a12",
+      "sha256": "1f974134b4f31bbbf92314b945798d8fd074d97a24e56fe2f9c42159980bec34",
+      "path": "inputs/tristate-constants.txt",
+      "retain_legacy": {
+        "vbTrue": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbFalse": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbUseDefault": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/form-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "source_sha256": "1357c71141b77f6e8deebd768997d8c5f5a33ecf28597f55a2b1cda5845d8534",
+      "sha256": "871c710520b6e84f3c3146c32abf69a6162997c2000ff16cb47dd6e6241a9d0d",
+      "path": "inputs/form-constants.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/miscellaneous-constants.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "prefix": "vb",
+      "exclude": {
+        "vbNewLine": "Platform-dependent; preserve legacy positive without generating an unconditional value.",
+        "vbNullString": "Null BSTR pointer is not an empty string literal; retain legacy metadata."
+      },
+      "source_sha256": "a97d0ff3a7a013eb91ff5a0449dd39c8cbc652c49e66d848498c7ed2d96fd06b",
+      "sha256": "5dd7ea325fd9a8e153abc97b102f1df57292a28f9209fc56b53fb8a33346078f",
+      "path": "inputs/miscellaneous-constants.txt",
+      "retain_legacy": {
+        "vbCrLf": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbCr": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbLf": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbNullChar": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbObjectError": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbTab": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbBack": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbFormFeed": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "vbVerticalTab": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "api/Excel.XlBordersIndex.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlBordersIndex",
+      "source_sha256": "e3b6c2fcd0e1af7f11ca80e04349965857b8c652fa1a11210efa95694978026d",
+      "sha256": "09e6e8d4a2461374a42d7bfb7ec055013e402268d18e557b636d3af2b694aa3b",
+      "path": "inputs/Excel.XlBordersIndex.txt",
+      "retain_legacy": {
+        "xlEdgeBottom": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlEdgeLeft": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlEdgeRight": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlEdgeTop": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlInsideHorizontal": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlInsideVertical": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "api/Excel.XlCalculation.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlCalculation",
+      "source_sha256": "332a3a9d94f1f521e7dec8f1b2becbe608442b71a7cb879b7ed71723dce7acab",
+      "sha256": "ffee974ff88dcfc13c5f1231b48f52cc805e52e357d5a0b3fb546786849b667f",
+      "path": "inputs/Excel.XlCalculation.txt",
+      "retain_legacy": {
+        "xlCalculationAutomatic": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlCalculationManual": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "api/Excel.XlConditionValueTypes.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlConditionValueTypes",
+      "source_sha256": "fd1d7c5ae4e654064d1d043905ef48f2d17a184ce62e3c0fe4236a0de017ecb2",
+      "sha256": "3f5a6130726f1975874f3552ca83a0c3a7b1f4d52de0a1cacce67fe7da3ee3a1",
+      "path": "inputs/Excel.XlConditionValueTypes.txt"
+    },
+    {
+      "source_path": "api/Excel.XlCopyPictureFormat.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlCopyPictureFormat",
+      "source_sha256": "43b092d7264e3b82018e514a832af4655b5759bb1781f31ef599d419c6b777f2",
+      "sha256": "5c58e3ae6cec7085b27b10a0db78c3bf8c7f40b51ae052f8bf4f2c8c09017906",
+      "path": "inputs/Excel.XlCopyPictureFormat.txt"
+    },
+    {
+      "source_path": "api/Excel.XlCorruptLoad.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlCorruptLoad",
+      "source_sha256": "bdff83ff304925b233c078997b9452655da00c6a1583c54d55d43ebe70b88ce5",
+      "sha256": "91f3b2bd5824e13aa95083d03070d6f30ea77ddbda6ed0ce334c53d4278be1a2",
+      "path": "inputs/Excel.XlCorruptLoad.txt"
+    },
+    {
+      "source_path": "api/Excel.XlDirection.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlDirection",
+      "source_sha256": "ef185aa0893b4ff0e5120b99feaae70dfb985595819148da32b77dc2de3f2d43",
+      "sha256": "780662bcf81ad73b543bbe733f67cd424f1abba8539c4a9cfe109c13e15df4d4",
+      "path": "inputs/Excel.XlDirection.txt",
+      "retain_legacy": {
+        "xlDown": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlToLeft": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlToRight": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlUp": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "api/Excel.XlFormatConditionOperator.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlFormatConditionOperator",
+      "source_sha256": "e97c07c8eed7a325be8c538d3f07c82ece4d3f091906a88cf36362fa4e2e069e",
+      "sha256": "a178b15820c11a3b48239b0d6a9150c8239660d220b6d2942bacdb461111ea8a",
+      "path": "inputs/Excel.XlFormatConditionOperator.txt"
+    },
+    {
+      "source_path": "api/Excel.XlFormatConditionType.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlFormatConditionType",
+      "source_sha256": "19fee3498a980574c561fad1bbf52087b408aed01daee6db9ffe641bdac67646",
+      "sha256": "02acb0e0bcec9a932b15eed91769dcf25dc3e535f6339a1e9f54e4d49ded5539",
+      "path": "inputs/Excel.XlFormatConditionType.txt"
+    },
+    {
+      "source_path": "api/Excel.XlImportDataAs.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlImportDataAs",
+      "source_sha256": "6ee31947813db6decee392b52e6ad022d85b427cb5e2dd1ba359582fb2801e8a",
+      "sha256": "652380ec3ba66ec0da02e55bf9eb8d9c13048300cfe4b5e2081d276befb0fc19",
+      "path": "inputs/Excel.XlImportDataAs.txt"
+    },
+    {
+      "source_path": "api/Excel.XlLineStyle.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlLineStyle",
+      "source_sha256": "ff562066a9ffce247feb042cc0aff0b59c4822b212c26a59b80f07ff8567e098",
+      "sha256": "21094f5e85d3ca0677cf92ccf06c81a6023a3bb77b5867e0bf3c139f2eff45f4",
+      "path": "inputs/Excel.XlLineStyle.txt",
+      "retain_legacy": {
+        "xlContinuous": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "api/Excel.XlListObjectSourceType.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlListObjectSourceType",
+      "source_sha256": "e268e6c508e8e4ded9161c9c5813ee2953914c040f4d97946ac6cf944e3f0ebd",
+      "sha256": "531ea62d87e0eb385e59cb136aa718dcd94a7cbf021f34d8bc526c7a80d9932c",
+      "path": "inputs/Excel.XlListObjectSourceType.txt"
+    },
+    {
+      "source_path": "api/Excel.XlPictureAppearance.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlPictureAppearance",
+      "source_sha256": "a775a43a909b50c77b745e01742d722257ca446db2371010355abd327446cd95",
+      "sha256": "31ef7d3fc2db3dd06c3e5e506c0e922e1bd8a6549122d1337ea1bde8948b5d44",
+      "path": "inputs/Excel.XlPictureAppearance.txt"
+    },
+    {
+      "source_path": "api/Excel.XlPictureConvertorType.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlPictureConvertorType",
+      "source_sha256": "d518be99ff6a6f3febd0a26d915b7296c78d8527391aca164da6a3dd46da38e3",
+      "sha256": "bcc36ca16c328dfc27378bf4379ebd35c072e58c97f581938ce27b6cd715a4c2",
+      "path": "inputs/Excel.XlPictureConvertorType.txt"
+    },
+    {
+      "source_path": "api/Excel.XlReferenceStyle.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlReferenceStyle",
+      "source_sha256": "654b4fbe48bc909ef6d604723fecc49a901d7f173992485c40d8e425c257f909",
+      "sha256": "6d7e1e44412aae64efb55d8e2894dfaa64e12bb32d5efd156b79180a1c89973f",
+      "path": "inputs/Excel.XlReferenceStyle.txt"
+    },
+    {
+      "source_path": "api/Excel.XlSheetType.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlSheetType",
+      "source_sha256": "d5e3740c839fe3f9a83250e14f3c0cbee2196c987fe07c5f681a1992795ae7d6",
+      "sha256": "4f847a3cd3d64c624032fff16088163ddaf37f04db99d072977f6b2782cdddb4",
+      "path": "inputs/Excel.XlSheetType.txt"
+    },
+    {
+      "source_path": "api/Excel.XlSheetVisibility.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlSheetVisibility",
+      "source_sha256": "696f00cfc4ec0adf7c0c3288631d349eef36a788fd9539b609bb965665e53537",
+      "sha256": "a737d13904c9da67f735b0f28b122652471cbf464c817b17ee30ba40545a64a6",
+      "path": "inputs/Excel.XlSheetVisibility.txt"
+    },
+    {
+      "source_path": "api/Excel.XlWindowState.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlWindowState",
+      "source_sha256": "40d08e6dd10d0d061bc3dd1678ef88b2b4f1f21814e007f8e1b753e851bf6842",
+      "sha256": "4a1f1239c77b6210941a5654fc219f587df37cfb8959a19909155369755b05f3",
+      "path": "inputs/Excel.XlWindowState.txt"
+    },
+    {
+      "source_path": "api/Excel.XlYesNoGuess.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "prefix": "xl",
+      "enum_group": "XlYesNoGuess",
+      "source_sha256": "bd15727326cfdb48ee7aea4aeb2e143ba7d89a33c13209a9be0c170e972de17b",
+      "sha256": "a3d470d08ee8826711b873748389ee26a394b4c2760f0352e524ce91be02cc2c",
+      "path": "inputs/Excel.XlYesNoGuess.txt",
+      "retain_legacy": {
+        "xlNo": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "xlYes": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/showdropbuttonwhen-property.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "MSForms",
+      "prefix": "fm",
+      "enum_group": "fmShowDropButtonWhen",
+      "source_sha256": "3b33ce787c238afc254dbc29febe6181fed4b763a5c372612aa08c53f9051d93",
+      "sha256": "3f6c5398ea757abeb42add28a609d57b0bbba5098952ff5586f76b652b370a5d",
+      "path": "inputs/showdropbuttonwhen-property.txt",
+      "retain_legacy": {
+        "fmShowDropButtonWhenNever": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "fmShowDropButtonWhenFocus": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json.",
+        "fmShowDropButtonWhenAlways": "Preserve the existing curated declaration and enum qualification; the source value agrees. See unchanged catalog-provenance.json."
+      }
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/scrollbars-property.md",
+      "kind": "constants",
+      "selection": "constants-v1",
+      "library": "MSForms",
+      "prefix": "fm",
+      "enum_group": "fmScrollBars",
+      "source_sha256": "5a2346efd28ea7359b6b74c18fd4b89ab79198e7e19c09e7f4166a5e94a6c5b3",
+      "sha256": "0ae4fc86593c1eaf5bbdf6fcd010f7173856287ff41ce9fa43b697d88807e2cd",
+      "path": "inputs/scrollbars-property.txt"
+    },
+    {
+      "source_path": "api/Excel.Range.Find.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Find",
+        "return_type": "Excel.Range",
+        "evidence": ["_expression_.**Find**", "A **Range** object"],
+        "parameters_from_table": true,
+        "parameter_names": [
+          "What",
+          "After",
+          "LookIn",
+          "LookAt",
+          "SearchOrder",
+          "SearchDirection",
+          "MatchCase",
+          "MatchByte",
+          "SearchFormat"
+        ]
+      },
+      "source_sha256": "e14727bd0cb58dd7eea4eb83c24dd4f132ded5a9a8b19bcedc3cff7f4efa022c",
+      "sha256": "7405aa9430cdd122b108507e2d289ac1fce776ede8ee85f0686ee3d48a73beb6",
+      "path": "inputs/Excel.Range.Find-Excel-Range.txt"
+    },
+    {
+      "source_path": "api/Excel.Range.Value.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Value",
+        "return_type": "Variant",
+        "evidence": ["Returns or sets a **Variant**", "_expression_.**Value**"],
+        "parameters_from_table": true,
+        "parameter_names": ["RangeValueDataType"]
+      },
+      "source_sha256": "5d0efe35ce7e807ad9adfaa7b022c8fe50212c3702d6b56466d5e64b0ac57500",
+      "sha256": "742f09f99380d6eb5252f51a4bcd4535ddba0ea51da4f42d4c879c01979ecdd9",
+      "path": "inputs/Excel.Range.Value-Excel-Range.txt"
+    },
+    {
+      "source_path": "api/Excel.Range.Row.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Row",
+        "return_type": "Long",
+        "evidence": ["Read-only", "Long", "_expression_.**Row**"],
+        "read_only": true
+      },
+      "source_sha256": "1afa1b23a5f046fe49191438c6ee64d67054e2550bf463df85bde4233770eaaa",
+      "sha256": "fa8c5868ffe40869b06a529b304e6380b59a4c7f8991a61870dad0d5bbd43714",
+      "path": "inputs/Excel.Range.Row-Excel-Range.txt"
+    },
+    {
+      "source_path": "api/Excel.Range.Column.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Column",
+        "return_type": "Long",
+        "evidence": ["Read-only", "Long", "_expression_.**Column**"],
+        "read_only": true
+      },
+      "source_sha256": "ebf5bd54ab3891fbee7347bb744f22f9b95d25b6abe492c2438199e250c034e2",
+      "sha256": "e246a4fc36749ec4cd03bb41c344a57b29f74a4e5a124cf1e252b890aeed8349",
+      "path": "inputs/Excel.Range.Column-Excel-Range.txt"
+    },
+    {
+      "source_path": "api/Excel.Workbooks.Open.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "receiver": "Excel.Workbooks",
+      "member_kind": "methods",
+      "disposition": "retain-legacy",
+      "reason": "Upstream marks FileName Optional/Variant; legacy requires Filename/String. Keep the existing signature rather than silently changing argument validation without VBE evidence.",
+      "source_sha256": "654d5c4d5381ca89bf49d55a78bc0a9126edc6df0d5a873396e8bdfdbc3224a1",
+      "sha256": "3b67d351fedf9d7984082119fb2dc6899a0b02bc3f170c94e9a802bd8e030f5e",
+      "path": "inputs/Excel.Workbooks.Open-Excel-Workbooks.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/abs-function.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "VBA",
+      "receiver": "VBA.Global",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Abs",
+        "return_type": "Variant",
+        "evidence": ["**Abs**", "_number_"],
+        "parameters": [
+          {
+            "name": "Number",
+            "type": "Variant"
+          }
+        ]
+      },
+      "type_kind": "module",
+      "global_namespace": true,
+      "source_sha256": "9680b6537459df1e7ac6119cdafab110e973fadb19339b4806f91c27bdc456be",
+      "sha256": "781ecd46ced2397574cb436b0f0a2d3be0da3e57f8f7233f0169fa06668f6808",
+      "path": "inputs/abs-function-VBA-Global.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/len-function.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "VBA",
+      "receiver": "VBA.Global",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Len",
+        "return_type": "Long",
+        "evidence": ["**Len**", "Returns a [Long]"],
+        "parameters": [
+          {
+            "name": "Expression",
+            "type": "Variant"
+          }
+        ],
+        "projection_note": "The alternative string/varname operands share the existing single Expression argument; preserve its established name and Variant type."
+      },
+      "type_kind": "module",
+      "global_namespace": true,
+      "source_sha256": "854235a3c02b2f163b72fc80556bd9d918cddbdebfa3a9107754fa3b1f0e2211",
+      "sha256": "9115f276abdcbb43780c4cdca990bc0d91c25ca020c56055d0b6ff8e9cc5dd10",
+      "path": "inputs/len-function-VBA-Global.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/dateserial-function.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "VBA",
+      "receiver": "VBA.Global",
+      "member_kind": "methods",
+      "signature": {
+        "name": "DateSerial",
+        "return_type": "Date",
+        "evidence": ["**DateSerial**", "**Variant** (**Date**)", "Required; **Integer**"],
+        "parameters": [
+          {
+            "name": "Year",
+            "type": "Integer"
+          },
+          {
+            "name": "Month",
+            "type": "Integer"
+          },
+          {
+            "name": "Day",
+            "type": "Integer"
+          }
+        ]
+      },
+      "type_kind": "module",
+      "global_namespace": true,
+      "source_sha256": "3a5e8ebe95e5802db6d156af6dae074ef6aeabbfe06659559d911c01146d1892",
+      "sha256": "bee35a832dadc0c8d338671ff40a77eb8f612a8d34a30791e5a09ffc27b18b84",
+      "path": "inputs/dateserial-function-VBA-Global.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/multiline-property.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "signature": {
+        "name": "MultiLine",
+        "return_type": "Boolean",
+        "evidence": ["fm20.chm", "**MultiLine**"]
+      },
+      "source_sha256": "500df9386c52a6c3614a0b7fb8cbadfeb3b8b54f32012ada3855d257732f7d5f",
+      "sha256": "043ca9032a9565f0c636c0946f00bf228ff73286f3c51b2ae14e76b9f29ce5f7",
+      "path": "inputs/multiline-property-MSForms-TextBox.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/enterkeybehavior-property.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "signature": {
+        "name": "EnterKeyBehavior",
+        "return_type": "Boolean",
+        "evidence": ["fm20.chm", "**EnterKeyBehavior**"]
+      },
+      "source_sha256": "0b3952e9fdde3c65f0ada4b2fbc262c443bba9bb12bf5c8ec5c2cb43512f3372",
+      "sha256": "7e50b8561167b298adc90a9b4f90e083d648f73a8909d4cab198c4b56dc8eef1",
+      "path": "inputs/enterkeybehavior-property-MSForms-TextBox.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/wordwrap-property.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "signature": {
+        "name": "WordWrap",
+        "return_type": "Boolean",
+        "evidence": ["fm20.chm", "**WordWrap**"]
+      },
+      "source_sha256": "92951d03f45a6d97b084194de6d477a68d28b62193da29209a317a772ce38660",
+      "sha256": "f7ce07874774355446f23e58e75070d0c1e7cd302f32cb49e024ca0fdec8f542",
+      "path": "inputs/wordwrap-property-MSForms-TextBox.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/scrollbars-property.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ScrollBars",
+        "return_type": "MSForms.fmScrollBars",
+        "evidence": ["fm20.chm", "**ScrollBars**"]
+      },
+      "source_sha256": "5a2346efd28ea7359b6b74c18fd4b89ab79198e7e19c09e7f4166a5e94a6c5b3",
+      "sha256": "5c444c0a0b29b305c8a039d8db5962ef1fc860fc9560a0c3ed0a78957cb55a3c",
+      "path": "inputs/scrollbars-property-MSForms-TextBox.txt"
+    },
+    {
+      "source_path": "Language/Reference/User-Interface-Help/showdropbuttonwhen-property.md",
+      "kind": "signature",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ShowDropButtonWhen",
+        "return_type": "MSForms.fmShowDropButtonWhen",
+        "evidence": ["fm20.chm", "**ShowDropButtonWhen**"]
+      },
+      "source_sha256": "3b33ce787c238afc254dbc29febe6181fed4b763a5c372612aa08c53f9051d93",
+      "sha256": "169d954e636a805758762fc4e3d9f1dc4a90ff6562ae38e0593a130fc1685f6f",
+      "path": "inputs/showdropbuttonwhen-property-MSForms-ComboBox.txt"
+    }
+  ],
+  "selection_profiles": [
+    {
+      "name": "VBA",
+      "libid": "{000204EF-0000-0000-C000-000000000046}",
+      "major": 4,
+      "minor": 2,
+      "lcid": 0
+    },
+    {
+      "name": "Excel",
+      "libid": "{00020813-0000-0000-C000-000000000046}",
+      "major": 1,
+      "minor": 9,
+      "lcid": 0
+    },
+    {
+      "name": "MSForms",
+      "libid": "{0D452EE1-E08F-101A-852E-02608C4D0BB4}",
+      "major": 2,
+      "minor": 0,
+      "lcid": 0
+    }
+  ],
+  "limits": [
+    "Partial positive-only documentation slice; no type/value namespace or per-type member completeness.",
+    "Existing bounded profile identities come from committed forms-reference-excel observations, not universal Office-version compatibility or saved-file inventory completeness.",
+    "Documentation/wrapper generation never establishes typelib/generated confidence, private capture rights, VBE compilation, or runtime behavior.",
+    "Legacy curated data and portable Office data keep catalog-provenance.json; Tier 2/3 are outside this slice.",
+    "vbNewLine/vbNullString and the Workbooks.Open disagreement retain their legacy declarations; no unknown parameter defaults/passing modes are invented."
+  ]
+}

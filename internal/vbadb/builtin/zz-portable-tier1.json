@@ -1,0 +1,1947 @@
+{
+  "types": [
+    {
+      "name": "Excel.Range",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "methods": [
+        {
+          "name": "Find",
+          "return_type": "Excel.Range",
+          "parameters": [
+            {
+              "name": "What",
+              "type": "Variant"
+            },
+            {
+              "name": "After",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "LookIn",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "LookAt",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "SearchOrder",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "SearchDirection",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "MatchCase",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "MatchByte",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "SearchFormat",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "Column",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "Row",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "Value",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "RangeValueDataType",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MSForms.ComboBox",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "ShowDropButtonWhen",
+          "return_type": "MSForms.fmShowDropButtonWhen"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.TextBox",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "EnterKeyBehavior",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "MultiLine",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "ScrollBars",
+          "return_type": "MSForms.fmScrollBars"
+        },
+        {
+          "name": "WordWrap",
+          "return_type": "Boolean"
+        }
+      ]
+    },
+    {
+      "name": "VBA.Global",
+      "library": "VBA",
+      "kind": "module",
+      "confidence": "curated",
+      "source": "xlflow",
+      "global_namespace": true,
+      "methods": [
+        {
+          "name": "Abs",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Number",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "DateSerial",
+          "return_type": "Date",
+          "parameters": [
+            {
+              "name": "Year",
+              "type": "Integer"
+            },
+            {
+              "name": "Month",
+              "type": "Integer"
+            },
+            {
+              "name": "Day",
+              "type": "Integer"
+            }
+          ]
+        },
+        {
+          "name": "Len",
+          "return_type": "Long",
+          "parameters": [
+            {
+              "name": "Expression",
+              "type": "Variant"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "constants": [
+    {
+      "name": "xlDiagonalDown",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlBordersIndex"
+    },
+    {
+      "name": "xlDiagonalUp",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlBordersIndex"
+    },
+    {
+      "name": "xlCalculationSemiautomatic",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlCalculation"
+    },
+    {
+      "name": "xlConditionValueAutomaticMax",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlConditionValueAutomaticMin",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlConditionValueFormula",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlConditionValueHighestValue",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlConditionValueLowestValue",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlConditionValueNone",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-1",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlConditionValueNumber",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlConditionValuePercent",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlConditionValuePercentile",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlConditionValueTypes"
+    },
+    {
+      "name": "xlBitmap",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlCopyPictureFormat"
+    },
+    {
+      "name": "xlPicture",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4147",
+      "enum_group": "XlCopyPictureFormat"
+    },
+    {
+      "name": "xlExtractData",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlCorruptLoad"
+    },
+    {
+      "name": "xlNormalLoad",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "XlCorruptLoad"
+    },
+    {
+      "name": "xlRepairFile",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlCorruptLoad"
+    },
+    {
+      "name": "xlBetween",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlFormatConditionOperator"
+    },
+    {
+      "name": "xlEqual",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlFormatConditionOperator"
+    },
+    {
+      "name": "xlGreater",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlFormatConditionOperator"
+    },
+    {
+      "name": "xlGreaterEqual",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "XlFormatConditionOperator"
+    },
+    {
+      "name": "xlLess",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlFormatConditionOperator"
+    },
+    {
+      "name": "xlLessEqual",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "XlFormatConditionOperator"
+    },
+    {
+      "name": "xlNotBetween",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlFormatConditionOperator"
+    },
+    {
+      "name": "xlNotEqual",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlFormatConditionOperator"
+    },
+    {
+      "name": "xlAboveAverageCondition",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlBlanksCondition",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlCellValue",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlColorScale",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlDataBar",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlErrorsCondition",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "16",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlExpression",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlIconSet",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlNoBlanksCondition",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlNoErrorsCondition",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "17",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlTextString",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlTimePeriod",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlTop10",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlUniqueValues",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "XlFormatConditionType"
+    },
+    {
+      "name": "xlPivotTableReport",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlImportDataAs"
+    },
+    {
+      "name": "xlQueryTable",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "XlImportDataAs"
+    },
+    {
+      "name": "xlDash",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4115",
+      "enum_group": "XlLineStyle"
+    },
+    {
+      "name": "xlDashDot",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlLineStyle"
+    },
+    {
+      "name": "xlDashDotDot",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlLineStyle"
+    },
+    {
+      "name": "xlDot",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4118",
+      "enum_group": "XlLineStyle"
+    },
+    {
+      "name": "xlDouble",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4119",
+      "enum_group": "XlLineStyle"
+    },
+    {
+      "name": "xlLineStyleNone",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4142",
+      "enum_group": "XlLineStyle"
+    },
+    {
+      "name": "xlSlantDashDot",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "XlLineStyle"
+    },
+    {
+      "name": "xlSrcExternal",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "XlListObjectSourceType"
+    },
+    {
+      "name": "xlSrcModel",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlListObjectSourceType"
+    },
+    {
+      "name": "xlSrcQuery",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlListObjectSourceType"
+    },
+    {
+      "name": "xlSrcRange",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlListObjectSourceType"
+    },
+    {
+      "name": "xlSrcXml",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlListObjectSourceType"
+    },
+    {
+      "name": "xlPrinter",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlPictureAppearance"
+    },
+    {
+      "name": "xlScreen",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlPictureAppearance"
+    },
+    {
+      "name": "xlBMP",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlCGM",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlDRW",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlDXF",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlEPS",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlHGL",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlPCT",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlPCX",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlPIC",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlPLT",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlTIF",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlWMF",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlWPG",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlPictureConvertorType"
+    },
+    {
+      "name": "xlA1",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlReferenceStyle"
+    },
+    {
+      "name": "xlR1C1",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4150",
+      "enum_group": "XlReferenceStyle"
+    },
+    {
+      "name": "xlChart",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4109",
+      "enum_group": "XlSheetType"
+    },
+    {
+      "name": "xlDialogSheet",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4116",
+      "enum_group": "XlSheetType"
+    },
+    {
+      "name": "xlExcel4IntlMacroSheet",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlSheetType"
+    },
+    {
+      "name": "xlExcel4MacroSheet",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlSheetType"
+    },
+    {
+      "name": "xlWorksheet",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4167",
+      "enum_group": "XlSheetType"
+    },
+    {
+      "name": "xlSheetHidden",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "XlSheetVisibility"
+    },
+    {
+      "name": "xlSheetVeryHidden",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlSheetVisibility"
+    },
+    {
+      "name": "xlSheetVisible",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-1",
+      "enum_group": "XlSheetVisibility"
+    },
+    {
+      "name": "xlMaximized",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4137",
+      "enum_group": "XlWindowState"
+    },
+    {
+      "name": "xlMinimized",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4140",
+      "enum_group": "XlWindowState"
+    },
+    {
+      "name": "xlNormal",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4143",
+      "enum_group": "XlWindowState"
+    },
+    {
+      "name": "xlGuess",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "XlYesNoGuess"
+    },
+    {
+      "name": "fmScrollBarsBoth",
+      "library": "MSForms",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "fmScrollBars"
+    },
+    {
+      "name": "fmScrollBarsHorizontal",
+      "library": "MSForms",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "fmScrollBars"
+    },
+    {
+      "name": "fmScrollBarsNone",
+      "library": "MSForms",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "fmScrollBars"
+    },
+    {
+      "name": "fmScrollBarsVertical",
+      "library": "MSForms",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "fmScrollBars"
+    },
+    {
+      "name": "vbAppTaskManager",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "3"
+    },
+    {
+      "name": "vbAppWindows",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "vbBlack",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    },
+    {
+      "name": "vbBlue",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "16711680"
+    },
+    {
+      "name": "vbCalGreg",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    },
+    {
+      "name": "vbCalHijri",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbCyan",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "16776960"
+    },
+    {
+      "name": "vbFirstFourDays",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "vbFirstFullWeek",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "3"
+    },
+    {
+      "name": "VbFirstJan1",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbFormCode",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbFormControlMenu",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    },
+    {
+      "name": "vbFriday",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "6"
+    },
+    {
+      "name": "vbFromUnicode",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "128"
+    },
+    {
+      "name": "vbGet",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "vbGreen",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "65280"
+    },
+    {
+      "name": "vbHiragana",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "32"
+    },
+    {
+      "name": "vbIMEModeAlpha",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "8"
+    },
+    {
+      "name": "vbIMEModeAlphaFull",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "7"
+    },
+    {
+      "name": "vbIMEModeDisable",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "3"
+    },
+    {
+      "name": "vbIMEModeHangul",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "10"
+    },
+    {
+      "name": "vbIMEModeHangulFull",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "9"
+    },
+    {
+      "name": "vbIMEModeHiragana",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "4"
+    },
+    {
+      "name": "vbIMEModeKatakana",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "5"
+    },
+    {
+      "name": "vbIMEModeKatakanaHalf",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "6"
+    },
+    {
+      "name": "vbIMEModeNoControl",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    },
+    {
+      "name": "vbIMEModeOff",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "vbIMEModeOn",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbKatakana",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "16"
+    },
+    {
+      "name": "vbKey0",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "48"
+    },
+    {
+      "name": "vbKey1",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "49"
+    },
+    {
+      "name": "vbKey2",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "50"
+    },
+    {
+      "name": "vbKey3",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "51"
+    },
+    {
+      "name": "vbKey4",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "52"
+    },
+    {
+      "name": "vbKey5",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "53"
+    },
+    {
+      "name": "vbKey6",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "54"
+    },
+    {
+      "name": "vbKey7",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "55"
+    },
+    {
+      "name": "vbKey8",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "56"
+    },
+    {
+      "name": "vbKey9",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "57"
+    },
+    {
+      "name": "vbKeyA",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "65"
+    },
+    {
+      "name": "vbKeyAdd",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "107"
+    },
+    {
+      "name": "vbKeyB",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "66"
+    },
+    {
+      "name": "vbKeyBack",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "8"
+    },
+    {
+      "name": "vbKeyC",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "67"
+    },
+    {
+      "name": "vbKeyCancel",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "3"
+    },
+    {
+      "name": "vbKeyCapital",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "20"
+    },
+    {
+      "name": "vbKeyClear",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "12"
+    },
+    {
+      "name": "vbKeyControl",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "17"
+    },
+    {
+      "name": "vbKeyD",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "68"
+    },
+    {
+      "name": "vbKeyDecimal",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "110"
+    },
+    {
+      "name": "vbKeyDelete",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "46"
+    },
+    {
+      "name": "vbKeyDivide",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "111"
+    },
+    {
+      "name": "vbKeyDown",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "40"
+    },
+    {
+      "name": "vbKeyE",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "69"
+    },
+    {
+      "name": "vbKeyEnd",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "35"
+    },
+    {
+      "name": "vbKeyEscape",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "27"
+    },
+    {
+      "name": "vbKeyExecute",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "43"
+    },
+    {
+      "name": "vbKeyF",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "70"
+    },
+    {
+      "name": "vbKeyF1",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "112"
+    },
+    {
+      "name": "vbKeyF10",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "121"
+    },
+    {
+      "name": "vbKeyF11",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "122"
+    },
+    {
+      "name": "vbKeyF12",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "123"
+    },
+    {
+      "name": "vbKeyF13",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "124"
+    },
+    {
+      "name": "vbKeyF14",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "125"
+    },
+    {
+      "name": "vbKeyF15",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "126"
+    },
+    {
+      "name": "vbKeyF16",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "127"
+    },
+    {
+      "name": "vbKeyF2",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "113"
+    },
+    {
+      "name": "vbKeyF3",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "114"
+    },
+    {
+      "name": "vbKeyF4",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "115"
+    },
+    {
+      "name": "vbKeyF5",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "116"
+    },
+    {
+      "name": "vbKeyF6",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "117"
+    },
+    {
+      "name": "vbKeyF7",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "118"
+    },
+    {
+      "name": "vbKeyF8",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "119"
+    },
+    {
+      "name": "vbKeyF9",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "120"
+    },
+    {
+      "name": "vbKeyG",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "71"
+    },
+    {
+      "name": "vbKeyH",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "72"
+    },
+    {
+      "name": "vbKeyHelp",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "47"
+    },
+    {
+      "name": "vbKeyHome",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "36"
+    },
+    {
+      "name": "vbKeyI",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "73"
+    },
+    {
+      "name": "vbKeyInsert",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "45"
+    },
+    {
+      "name": "vbKeyJ",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "74"
+    },
+    {
+      "name": "vbKeyK",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "75"
+    },
+    {
+      "name": "vbKeyL",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "76"
+    },
+    {
+      "name": "vbKeyLButton",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbKeyLeft",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "37"
+    },
+    {
+      "name": "vbKeyM",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "77"
+    },
+    {
+      "name": "vbKeyMButton",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "4"
+    },
+    {
+      "name": "vbKeyMenu",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "18"
+    },
+    {
+      "name": "vbKeyMultiply",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "106"
+    },
+    {
+      "name": "vbKeyN",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "78"
+    },
+    {
+      "name": "vbKeyNumlock",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "144"
+    },
+    {
+      "name": "vbKeyNumpad0",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "96"
+    },
+    {
+      "name": "vbKeyNumpad1",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "97"
+    },
+    {
+      "name": "vbKeyNumpad2",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "98"
+    },
+    {
+      "name": "vbKeyNumpad3",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "99"
+    },
+    {
+      "name": "vbKeyNumpad4",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "100"
+    },
+    {
+      "name": "vbKeyNumpad5",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "101"
+    },
+    {
+      "name": "vbKeyNumpad6",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "102"
+    },
+    {
+      "name": "vbKeyNumpad7",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "103"
+    },
+    {
+      "name": "vbKeyNumpad8",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "104"
+    },
+    {
+      "name": "vbKeyNumpad9",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "105"
+    },
+    {
+      "name": "vbKeyO",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "79"
+    },
+    {
+      "name": "vbKeyP",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "80"
+    },
+    {
+      "name": "vbKeyPageDown",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "34"
+    },
+    {
+      "name": "vbKeyPageUp",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "33"
+    },
+    {
+      "name": "vbKeyPause",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "19"
+    },
+    {
+      "name": "vbKeyPrint",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "42"
+    },
+    {
+      "name": "vbKeyQ",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "81"
+    },
+    {
+      "name": "vbKeyR",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "82"
+    },
+    {
+      "name": "vbKeyRButton",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "vbKeyReturn",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "13"
+    },
+    {
+      "name": "vbKeyRight",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "39"
+    },
+    {
+      "name": "vbKeyS",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "83"
+    },
+    {
+      "name": "vbKeySelect",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "41"
+    },
+    {
+      "name": "vbKeySeparator",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "108"
+    },
+    {
+      "name": "vbKeyShift",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "16"
+    },
+    {
+      "name": "vbKeySnapshot",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "44"
+    },
+    {
+      "name": "vbKeySpace",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "32"
+    },
+    {
+      "name": "vbKeySubtract",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "109"
+    },
+    {
+      "name": "vbKeyT",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "84"
+    },
+    {
+      "name": "vbKeyTab",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "9"
+    },
+    {
+      "name": "vbKeyU",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "85"
+    },
+    {
+      "name": "vbKeyUp",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "38"
+    },
+    {
+      "name": "vbKeyV",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "86"
+    },
+    {
+      "name": "vbKeyW",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "87"
+    },
+    {
+      "name": "vbKeyX",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "88"
+    },
+    {
+      "name": "vbKeyY",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "89"
+    },
+    {
+      "name": "vbKeyZ",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "90"
+    },
+    {
+      "name": "vbLet",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "4"
+    },
+    {
+      "name": "vbLowerCase",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "vbMagenta",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "16711935"
+    },
+    {
+      "name": "vbMethod",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbModal",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbModeless",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    },
+    {
+      "name": "vbMonday",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "vbMsgBoxHelpButton",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "16384"
+    },
+    {
+      "name": "vbMsgBoxRight",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "524288"
+    },
+    {
+      "name": "vbMsgBoxRtlReading",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1048576"
+    },
+    {
+      "name": "VbMsgBoxSetForeground",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "65536"
+    },
+    {
+      "name": "vbNarrow",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "8"
+    },
+    {
+      "name": "vbProperCase",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "3"
+    },
+    {
+      "name": "vbRed",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "255"
+    },
+    {
+      "name": "vbSaturday",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "7"
+    },
+    {
+      "name": "vbSet",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "8"
+    },
+    {
+      "name": "vbSunday",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbThursday",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "5"
+    },
+    {
+      "name": "vbTuesday",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "3"
+    },
+    {
+      "name": "vbUnicode",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "64"
+    },
+    {
+      "name": "vbUpperCase",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "vbUseSystem",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    },
+    {
+      "name": "VbUseSystemDayOfWeek",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    },
+    {
+      "name": "vbWednesday",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "4"
+    },
+    {
+      "name": "vbWhite",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "16777215"
+    },
+    {
+      "name": "vbWide",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "4"
+    },
+    {
+      "name": "vbYellow",
+      "library": "VBA",
+      "kind": "constant",
+      "type": "Long",
+      "value": "65535"
+    }
+  ]
+}

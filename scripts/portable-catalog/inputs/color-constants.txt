@@ -1,0 +1,10 @@
+|Constant|Value|
+|:-----|:-----|
+|**vbBlack**|0x0|
+|**vbRed**|0xFF|
+|**vbGreen**|0xFF00|
+|**vbYellow**|0xFFFF|
+|**vbBlue**|0xFF0000|
+|**vbMagenta**|0xFF00FF|
+|**vbCyan**|0xFFFF00|
+|**vbWhite**|0xFFFFFF|
