@@ -1,6 +1,7 @@
 package intel
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/config"
@@ -106,6 +107,51 @@ End Sub
 	}
 	if len(diagnostics) != 0 {
 		t.Fatalf("incomplete TypeDB must fail open: %+v", diagnostics)
+	}
+}
+
+func TestDefaultMemberDiagnosticsPreserveColonSetObjectContext(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, tc := range []struct {
+		name, setup, end string
+		prefixes         []string
+	}{
+		{"case", "    Select Case 1\n", "    End Select\n", []string{"Case 1:", "Case 2:", "Case 3:", "Case 4:"}},
+		{"labels", "", "", []string{"objectKnown:", "objectLate:", "valueKnown:", "valueLate:"}},
+		{"quoted colon", "", "", []string{`Debug.Print "colon:inside":`, `Debug.Print "colon:inside":`, `Debug.Print "colon:inside":`, `Debug.Print "colon:inside":`}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal item As Widget, ByVal late As Object)\n" +
+				"    Dim result As Object\n    Dim value As Variant\n" + tc.setup +
+				"    " + tc.prefixes[0] + " Set result = item\n" +
+				"    " + tc.prefixes[1] + " Set result = late\n" +
+				"    " + tc.prefixes[2] + " value = item\n" +
+				"    " + tc.prefixes[3] + " value = late\n" + tc.end + "End Sub\n"}
+			diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := map[int]string{}
+			for line, text := range strings.Split(doc.Source, "\n") {
+				if strings.HasSuffix(text, " value = item") {
+					want[line] = "VBA253"
+				} else if strings.HasSuffix(text, " value = late") {
+					want[line] = "VBA254"
+				}
+			}
+			for _, diagnostic := range diagnostics {
+				if want[diagnostic.Range.Start.Line] != diagnostic.Code {
+					t.Errorf("object Set misclassified or value control changed: %+v", diagnostic)
+				}
+				delete(want, diagnostic.Range.Start.Line)
+			}
+			if len(want) != 0 {
+				t.Fatalf("missing actual value-coercion controls: %v", want)
+			}
+		})
 	}
 }
 

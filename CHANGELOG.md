@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve object context for colon-prefixed `Set` assignments in default-member diagnostics, preventing spurious implicit or unbound default-member findings.
+
 - Expand Office-free MSForms control declarations and initialization members, including list population, text selection, focus, dimensions, and documented default/collection hints; preserve scoped partial resolution.
 
 - Expand portable Office common enums and FileDialog metadata, plus unscoped Scripting API knowledge, from a separate licensed offline Tier 2 bundle; preserve partial coverage and keep unsupported Scripting profiles incomplete.

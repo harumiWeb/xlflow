@@ -75,6 +75,12 @@ complete negative proof; that value is not emitted by `VBA253` through
 `expected_context` is `value` in the initial diagnostic surface. Object and
 procedure uses remain unclassified until their call-context contract is backed
 by focused VBE evidence.
+
+The non-indexed RHS coercion check preserves explicit `Set` object context when
+a `Case` clause, label, or preceding statement shares the logical line. Determine
+`Set` from that assignment's statement rather than the physical-line prefix;
+quoted colons do not split statements. This exclusion does not suppress genuine
+value assignments on comparable colon-prefixed lines.
 `member` is the resolved default member when one is known, and `depth` is the
 number of default-member hops in the resolved chain. The context is additive
 to batch and internal realtime findings; the stable rule ID, severity, source

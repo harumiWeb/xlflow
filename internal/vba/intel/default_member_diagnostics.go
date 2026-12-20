@@ -112,7 +112,10 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 		if assignment < 0 {
 			continue
 		}
-		setUsed, _ := assignmentLHSExpression(logicalLine.Text[:assignment])
+		// A Case clause, label or preceding statement may share this line.
+		// Inspect the assignment's statement, preserving quoted colons.
+		statements := splitRecoveryStatements(logicalLine.Text[:assignment])
+		setUsed, _ := assignmentLHSExpression(statements[len(statements)-1])
 		if setUsed {
 			continue
 		}

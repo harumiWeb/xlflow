@@ -2842,16 +2842,6 @@
 {"project":"third_party/std-vba","file":"src/stdTimer.cls","surface":"analyze","code":"VBA202","severity":"warning","line":172,"column":0}
 {"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA273","severity":"information","line":89,"column":58}
 {"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":134,"column":30}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":161,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":162,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":164,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":165,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":168,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":169,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":170,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":171,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":172,"column":43}
-{"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":173,"column":43}
 {"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA254","severity":"information","line":191,"column":24}
 {"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA273","severity":"information","line":281,"column":21}
 {"project":"third_party/std-vba","file":"src/stdUIElement.cls","surface":"analyze","code":"VBA275","severity":"information","line":281,"column":21}
