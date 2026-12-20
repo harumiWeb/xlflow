@@ -1,0 +1,115 @@
+# Portable catalog developer measurements (#1044)
+
+This directory owns evaluation infrastructure only. It does not change catalog
+outputs, the runtime binder, production configuration, or corpus snapshots.
+
+The collector reuses `corpus.MaterializeThirdPartyProject`, canonical
+`ProcedureIR`, `BuildProjectResolver`, `ResolveView`, and `semanticrefs.Resolver`.
+It retains every collected type reference, value access, call and member
+expression, including unresolved and unsupported sites. Rows are IR facts, not
+deduplicated source tokens: a receiver access, enclosing call and member
+expression have separate identities and denominators.
+
+## Interpretation
+
+- `no-reference` has no saved reference inventory. It does not substitute the
+  compatibility database or infer references from the corpus host profile.
+- `portable-only` is a **counterfactual** exact `PortableReferences` selection,
+  not an authoritative reference list recovered from the original project.
+  The reordered, broken, unknown-identity and wrong-version profiles are also
+  counterfactual. Their complete reference lists do not make namespaces complete.
+- `canonical_binding` preserves the canonical result. Local/project matches,
+  external value positives, external type queries, and unsupported member/call
+  binding remain distinguishable by `measurement`, `fact`, `scope` and `bound_kind`.
+- A type-reference row is an external type query, not proof that project types
+  were fully bound. A `builtin_like` call is not a library binding. The collector
+  does not implement receiver inference or another member/default binder.
+- `namespace_complete`, `reference_list_complete` and
+  `project_binding_complete` are independent evidence fields, never empirical
+  hit rates. Namespace completeness currently describes the whole selected
+  view, conservatively; no individual library is promoted to exhaustive.
+- Library identity comes from an actual resolver result or a reviewed ledger
+  source. Name prefixes never supply identity or negative evidence.
+- `demand_library` and `kind` are fixed source/ledger cohorts; `library` and
+  `bound_kind` report the current resolver observation. Aggregation never moves
+  a previously unknown demand out of its denominator when a catalog starts to
+  recognize it. Reviewed source spellings still do not prove project references.
+- Unknown/unsupported sites remain in occurrence and unique denominators.
+  Unknown unique identities retain file/project context, rather than pretending
+  every `obj.Value` belongs to the same library/type. Unique state counts can
+  overlap when the same symbol has different binding contexts.
+- Missing inventory, unknown identity/version/LCID, broken references, partial
+  namespaces, unreferenced libraries, unsupported implicit/default/With binding,
+  late binding, conditional/recovered syntax, ambiguity and unavailable host
+  metadata are evidence limitations. A composite unresolved reason is deliberate
+  when the shared resolver does not expose enough detail to distinguish causes.
+
+## Linux baseline and target
+
+Use a native Linux checkout (a Windows worktree `.git` file may contain Windows
+paths). Keep the same collector files on both runtime revisions. The collector
+rejects differences between `--source-sha` and runtime/catalog/corpus files.
+It allocates a new workspace parent and empty generated-cache directory per run,
+never reads the ambient Windows cache and never invokes Excel, COM or network.
+Output directories must not already exist. All repository shell commands use RTK.
+
+```sh
+rtk go run ./scripts/dev/catalogmetrics --root . --source-sha c766ef18 --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-before-a
+rtk go run ./scripts/dev/catalogmetrics --root . --source-sha c766ef18 --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-before-b
+rtk python3 scripts/dev/catalogmetrics/aggregate.py /tmp/metrics-before-a --out /tmp/before-summary.json
+rtk python3 scripts/dev/catalogmetrics/aggregate.py /tmp/metrics-before-a --after /tmp/metrics-before-b --out /tmp/determinism.json
+```
+
+After the catalog lane supplies its exact target SHA, replay with that runtime
+and the **same** collector, toolchain, parser, corpus and reference profiles:
+
+```sh
+rtk go run ./scripts/dev/catalogmetrics --root . --source-sha TARGET_SHA --gold scripts/dev/catalogmetrics/gold.jsonl --out /tmp/metrics-after
+rtk python3 scripts/dev/catalogmetrics/aggregate.py /tmp/metrics-before-a --after /tmp/metrics-after --out /tmp/changed-sites.json
+```
+
+The seal retains exact runtime SHA, collector HEAD and tree digest, Go/OS/arch,
+parser tags, source SHAs and module sums, manifest/corpus/metadata digests, profile
+inventory including identity/version/LCID/order, project completeness, and raw
+digest. Output contains no timestamps, absolute temporary paths or timings.
+`inventory.json` validates licensed source counts and provenance. Never refresh
+sources or snapshots to accommodate a measurement delta.
+
+## Gold evaluation and remaining acceptance gates
+
+`gold.jsonl` pins 24 real licensed-corpus sites with file digests and exact source
+ranges. Project-local declarations and one existing reviewed invalid assignment
+provide the initial diagnostic contracts. External-reference, default, With and
+UserForm candidates remain explicitly inconclusive until reference/oracle evidence
+supports promotion. A spelling in documentation is insufficient binding evidence.
+No new VBE observations are claimed; original corpus review contracts are intact.
+
+`--gold` evaluates `no-reference` and `portable-only` on lint, analyze and actual
+stdio LSP publications. It uses the corpus host/source adapters but disables
+unrelated configurable rules for this **VB029-only** diagnostic profile; the
+exact generated config digest is retained per result. Batch binds the entire
+project before selecting sites. LSP waits for accepted Full completion telemetry
+and a subsequent protocol response barrier, compares a real ranged comment
+append in an unsaved overlay with the original, and compares a fresh server.
+The corpus source on disk is unchanged. Whole-file exact diagnostic identities
+and multiplicity must agree; no result is selected by its expected count.
+CLI ranges use one-based UTF-8 byte columns with the corpus missing-end fallback;
+LSP uses zero-based UTF-16 positions. FP means VB029 on a gold-valid site; FN is
+a missing exact required identity/count on a supported gold-invalid site.
+Range/severity/multiplicity mismatches and all inconclusive sites are explicit.
+
+Before calling #1044 complete, run the repository read-only corpus snapshot
+workflow twice and compare the catalog target against baseline. The comparator
+separates repeatability-only checks at the same SHA from a target comparison.
+It attributes catalog-only internal-tree deltas when all non-catalog internal
+bytes match; mixed changes require controlled catalog-only/binder-only reruns.
+New false positives are an explicit stop gate. Optional private-local generated
+profiles are opt-in, must not publish payloads or derived catalogs, and are not
+exercised here. No corpus exact-reference inventory has yet been demonstrated;
+the reference-profile count remains zero rather than being fabricated.
+
+The older research workload has 200 queries: **146** three-state symbol queries
+(61 Resolved, 85 Incomplete, 0 Absent at `c766ef18`) and **54** compatibility
+member-presence checks. It is bounded lexical demand/catalog presence, not
+semantic corpus accuracy, authoritative project references, oracle proof or a
+performance result. Keep those artifacts separately labeled.
