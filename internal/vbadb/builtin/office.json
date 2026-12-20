@@ -1,0 +1,59 @@
+{
+  "types": [
+    {
+      "name": "Office.FileDialog",
+      "library": "Office",
+      "kind": "interface",
+      "aliases": ["FileDialog"],
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        { "name": "Title", "return_type": "String" },
+        { "name": "AllowMultiSelect", "return_type": "Boolean" }
+      ],
+      "methods": [{ "name": "Show", "return_type": "Long" }]
+    }
+  ],
+  "constants": [
+    {
+      "name": "msoCTrue",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoTriState"
+    },
+    {
+      "name": "msoFalse",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "MsoTriState"
+    },
+    {
+      "name": "msoTriStateMixed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "MsoTriState"
+    },
+    {
+      "name": "msoTriStateToggle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-3",
+      "enum_group": "MsoTriState"
+    },
+    {
+      "name": "msoTrue",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-1",
+      "enum_group": "MsoTriState"
+    }
+  ]
+}

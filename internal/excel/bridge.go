@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -500,11 +501,12 @@ type DoctorOptions struct {
 }
 
 type TypeDBImportOptions struct {
-	OutputDir        string
-	GeneratorVersion string
-	CatalogRevision  int
-	Libraries        []string
-	Keepalive        CommandOptions
+	ReferenceWorkbook string
+	OutputDir         string
+	GeneratorVersion  string
+	CatalogRevision   int
+	Libraries         []string
+	Keepalive         CommandOptions
 }
 
 func (r Runner) Doctor(cfg config.Config, opts ...CommandOptions) (output.Envelope, int, error) {
@@ -531,12 +533,31 @@ func (r Runner) TypeDBImport(opts TypeDBImportOptions) (output.Envelope, int, er
 	if len(libraries) == 0 {
 		libraries = []string{"excel"}
 	}
-	return r.run("type-db-import", map[string]string{
+	args := map[string]string{
 		"OutputDir":        opts.OutputDir,
 		"GeneratorVersion": opts.GeneratorVersion,
 		"CatalogRevision":  strconv.Itoa(opts.CatalogRevision),
 		"Libraries":        strings.Join(libraries, ","),
-	}, opts.Keepalive)
+	}
+	if opts.ReferenceWorkbook != "" {
+		args["ReferenceWorkbook"] = workbookPath(r.RootDir, opts.ReferenceWorkbook)
+		// A distinct operation makes an older bridge reject capture before it
+		// can interpret the request as a destructive registry refresh.
+		env, code, err := r.run("type-db-reference-capture-v2", args, opts.Keepalive)
+		if err == nil && code == output.ExitSuccess {
+			metadata, ok := env.TypeDB.(map[string]any)
+			inventoryPath, pathOK := metadata["reference_inventory_path"].(string)
+			generation, genOK := metadata["generation"].(string)
+			digest, digestOK := metadata["reference_inventory_sha256"].(string)
+			_, genErr := hex.DecodeString(generation)
+			_, digestErr := hex.DecodeString(digest)
+			if !ok || metadata["reference_capture"] != "supervised-v2" || metadata["publication"] != "generation-v1" || !genOK || len(generation) != 32 || genErr != nil || generation != strings.ToLower(generation) || !digestOK || len(digest) != 64 || digestErr != nil || !pathOK || filepath.Base(strings.ReplaceAll(inventoryPath, `\`, "/")) != "reference-inventory."+generation+".json" {
+				return output.Failure("type-db-reference-capture", output.Error{Code: "type_db_capture_protocol_invalid", Source: "xlflow", Message: "Excel bridge did not confirm supervised reference capture; install a matching CLI and ExcelBridge"}), output.ExitEnvironment, nil
+			}
+		}
+		return env, code, err
+	}
+	return r.run("type-db-import-v2", args, opts.Keepalive)
 }
 
 func (r Runner) New(workbook string, opts ...CommandOptions) (output.Envelope, int, error) {

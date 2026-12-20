@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Xlflow.ExcelBridge\Xlflow.ExcelBridge.csproj" />
+    <ProjectReference Include="..\Xlflow.CaptureFixture\Xlflow.CaptureFixture.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,4 +31,10 @@
     <None Include="..\..\..\..\testdata\push-parity\cases.json" Link="push-parity.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <Target Name="CopyCaptureFixture" AfterTargets="Build">
+    <ItemGroup>
+      <CaptureFixtureFiles Include="..\Xlflow.CaptureFixture\bin\$(Configuration)\net8.0\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CaptureFixtureFiles)" DestinationFolder="$(OutDir)capture-fixture" />
+  </Target>
 </Project>

@@ -1178,7 +1178,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `read_write`
 - `reader_count`
 - `reason_not_runnable`
-- `receiver_diagnostics`
 - `recorded_at`
 - `recover_workbook`
 - `recovered_argument`
@@ -1423,6 +1422,12 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `type_database_incomplete`
 - `type_database_loaded`
 - `type_db`
+- `type_db_args_invalid`
+- `type_db_capture_canceled`
+- `type_db_capture_cleanup_failed`
+- `type_db_capture_protocol_invalid`
+- `type_db_capture_timeout`
+- `type_db_capture_worker_failed`
 - `type_db_clean_failed`
 - `type_db_dir_failed`
 - `type_db_init`

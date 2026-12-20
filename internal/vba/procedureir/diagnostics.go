@@ -11,6 +11,7 @@ import (
 // their own file/procedure metadata while preserving this range and message.
 type ResolutionDiagnostic struct {
 	Code       string
+	Symbol     string
 	Message    string
 	Range      vbaast.Range
 	Candidates []Candidate

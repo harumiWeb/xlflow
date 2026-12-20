@@ -330,10 +330,24 @@ func TestBatchRejectsChangedParentAndReplacementIdentityDuringRollback(t *testin
 					return
 				}
 				path := changes[0].Snapshot.path
-				if err := os.Remove(path); err != nil {
+				// Keep the published file alive so its inode cannot be reused
+				// for the same-byte, same-mode replacement.
+				moved := filepath.Join(dir, "published.bas")
+				if err := os.Rename(path, moved); err != nil {
 					t.Fatal(err)
 				}
 				writeTestFile(t, dir, "a.bas", changes[0].Replacement, 0o640)
+				published, err := os.Stat(moved)
+				if err != nil {
+					t.Fatal(err)
+				}
+				replacement, err := os.Stat(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if os.SameFile(published, replacement) || published.Mode().Perm() != replacement.Mode().Perm() {
+					t.Fatal("expected a distinct replacement with unchanged permissions")
+				}
 			}
 			if parentChanged {
 				moved := filepath.Join(root, "moved")
@@ -356,11 +370,12 @@ func TestBatchRejectsChangedParentAndReplacementIdentityDuringRollback(t *testin
 			}
 			changes[1].Snapshot.ops.publish = func(string, string) error { return errors.New("publish blocked") }
 			result, err := ApplyBatch(t.Context(), changes)
-			if !errors.Is(err, ErrStale) || result.Files[0].State != "recovery_required" {
+			if !errors.Is(err, ErrStale) || result.Committed || result.Files[0].State != "recovery_required" || result.Files[1].State != "not_applied" {
 				t.Fatalf("result=%+v error=%v", result, err)
 			}
 			assertFileContents(t, result.Files[0].RecoveryPath, changes[0].Snapshot.Source)
 			assertFileContents(t, changes[0].Snapshot.path, changes[0].Replacement)
+			assertFileContents(t, changes[1].Snapshot.path, changes[1].Snapshot.Source)
 		})
 	}
 }

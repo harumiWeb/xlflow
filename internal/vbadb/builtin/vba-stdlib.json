@@ -2,6 +2,7 @@
   "types": [
     {
       "name": "VBA.Global",
+      "global_namespace": true,
       "library": "VBA",
       "kind": "module",
       "methods": [

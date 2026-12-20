@@ -18,6 +18,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/lint"
 	staticrules "github.com/harumiWeb/xlflow/internal/staticanalysis/rules"
 	"github.com/harumiWeb/xlflow/internal/suppression"
+	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/analysisstats"
 	"github.com/harumiWeb/xlflow/internal/vba/ast"
 	vbacfg "github.com/harumiWeb/xlflow/internal/vba/cfg"
@@ -75,9 +76,12 @@ type WorkspaceSymbolQueryContextFunc func(context.Context, []Document, Workspace
 type WorkspaceSymbolsSnapshotFunc func(open []Document) ([]Symbol, error)
 
 type Analyzer struct {
-	RootDir string
-	Config  config.Config
-	DB      *vbadb.DB
+	RootDir              string
+	Config               config.Config
+	DB                   *vbadb.DB
+	ValueSymbols         *typedb.SymbolResolver
+	ValueResolver        procedureir.Resolver
+	valueProjectResolver procedureir.Resolver
 	// ConditionalProjection opts production editor analysis into whole-source
 	// conditional-compilation projection. Snapshotless structural callers keep
 	// their raw-source behavior unless they opt in explicitly.
@@ -281,8 +285,12 @@ func (a Analyzer) Check() error {
 	if a.DB == nil {
 		return fmt.Errorf("VBA type database is not loaded")
 	}
-	if _, ok := a.DB.ResolveType("Excel.Application"); !ok {
-		return fmt.Errorf("built-in type database is missing Excel.Application")
+	// Project-scoped catalogs intentionally omit unreferenced libraries. Only
+	// the unscoped runtime database uses this embedded-catalog health sentinel.
+	if a.ValueSymbols == nil {
+		if _, ok := a.DB.ResolveType("Excel.Application"); !ok {
+			return fmt.Errorf("built-in type database is missing Excel.Application")
+		}
 	}
 	parser, err := ast.NewParser()
 	if err != nil {
@@ -357,6 +365,17 @@ func (a Analyzer) compileEquivalentDiagnosticsContext(ctx context.Context, doc D
 			return out
 		}
 		if ir, err := procedureIRForDocumentContext(ctx, doc, a.RootDir, parsed); err == nil {
+			issues, issuesErr := (lint.Linter{RootDir: a.RootDir, Config: a.Config, ModuleKind: doc.ModuleKind, VisibleDeclarations: a.visibleDeclarations, ValueResolver: a.valueReferenceResolver()}).UndeclaredVariablesFromIRContext(ctx, doc.Path, doc.AnalysisSource(), ir)
+			if issuesErr != nil {
+				return nil
+			}
+			for _, issue := range issues {
+				rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
+				if issue.EndLine > 0 && issue.EndColumn > 0 {
+					rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
+				}
+				out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
+			}
 			for _, issue := range lint.CompileEquivalentArrayShapeIssuesWithValues(doc.Path, doc.AnalysisSource(), &ir, a.VisibleConstants, a.ConstantValues) {
 				if !isCompileEquivalentDiagnostic(issue.Code) {
 					continue
@@ -425,6 +444,7 @@ func (a Analyzer) diagnosticsFullContext(ctx context.Context, doc Document) []Di
 		ConstantValues:         a.ConstantValues,
 		TypeDeclarations:       a.typeDeclarations,
 		ObjectTypeDeclarations: a.objectTypeDeclarations,
+		ValueResolver:          a.valueReferenceResolver(),
 	}.LintParsedContext(ctx, parsed)
 	finishStage(len(issues), err)
 	if ctx.Err() != nil {
@@ -494,8 +514,8 @@ func (a Analyzer) diagnosticsFullContext(ctx context.Context, doc Document) []Di
 			for _, finding := range findings {
 				diagnosticRange := issueRange(doc.Source, finding.Line, finding.Column)
 				if finding.EndLine > 0 {
-					if finding.Code == "VBA283" {
-						// VBA283 ranges come from AST byte columns; map them to LSP's
+					if finding.Code == "VBA283" || finding.Code == "VB029" {
+						// These ranges use AST byte columns; map them to LSP's
 						// UTF-16 positions using the document source.
 						diagnosticRange = issueRangeWithEnd(doc.Source, finding.Line, finding.Column, finding.EndLine, finding.EndColumn)
 					} else {
@@ -554,13 +574,6 @@ func (a Analyzer) diagnosticsFullContext(ctx context.Context, doc Document) []Di
 	}
 	finishStage = analysisstats.Measure(ctx, "assignment_diagnostics")
 	stageDiagnostics = a.assignmentDiagnosticsContext(ctx, doc)
-	finishStage(len(stageDiagnostics), nil)
-	out = append(out, stageDiagnostics...)
-	if ctx.Err() != nil {
-		return nil
-	}
-	finishStage = analysisstats.Measure(ctx, "receiver_diagnostics")
-	stageDiagnostics = a.unresolvedMemberReceiverDiagnosticsContext(ctx, doc)
 	finishStage(len(stageDiagnostics), nil)
 	out = append(out, stageDiagnostics...)
 	if ctx.Err() != nil {
@@ -1005,7 +1018,15 @@ func (a Analyzer) workspaceSymbolsContextWithCompleteness(ctx context.Context, o
 		if err := ctx.Err(); err != nil {
 			return nil, false, err
 		}
-		docSyms, err := a.DocumentSymbolsContext(ctx, doc)
+		var docSyms []Symbol
+		var err error
+		if a.ValueSymbols != nil {
+			var docComplete bool
+			docSyms, docComplete, err = a.valueDocumentSymbolsContext(ctx, doc)
+			complete = complete && docComplete
+		} else {
+			docSyms, err = a.DocumentSymbolsContext(ctx, doc)
+		}
 		if err != nil {
 			complete = false
 			continue
@@ -2835,59 +2856,6 @@ func (a Analyzer) documentationDiagnosticsParsed(doc Document, parsed *ast.Parse
 	return out
 }
 
-func (a Analyzer) unresolvedMemberReceiverDiagnosticsContext(ctx context.Context, doc Document) []Diagnostic {
-	if !hasOptionExplicit(doc.AnalysisSource()) {
-		return nil
-	}
-	var out []Diagnostic
-	lines := documentLines(doc)
-	seen := map[string]bool{}
-	for lineNo, line := range lines {
-		if lineNo&0x3f == 0 && ctx.Err() != nil {
-			return nil
-		}
-		code := stripLineComment(line)
-		offset := byteOffsetForDocumentPosition(doc, Position{Line: lineNo, Character: utf16Len(line)})
-		for _, call := range callsOnLine(code) {
-			receiver, _, ok := splitCallTarget(call.Target)
-			if !ok || strings.TrimSpace(receiver) == "" || strings.HasPrefix(strings.TrimSpace(receiver), ".") {
-				continue
-			}
-			if _, ok := a.resolveDocumentExpressionTypeAt(doc, receiver, offset); ok {
-				continue
-			}
-			base := memberReceiverBase(receiver)
-			if base == "" || strings.EqualFold(base, "Me") || a.knownMemberReceiverBase(doc, base, offset) {
-				continue
-			}
-			key := fmt.Sprintf("%d:%s", lineNo, strings.ToLower(base))
-			if seen[key] {
-				continue
-			}
-			seen[key] = true
-			out = append(out, undeclaredIdentifierDiagnostic(lineNo, line, base))
-		}
-	}
-	return out
-}
-
-// knownMemberReceiverBase separates an unresolved member chain from an
-// actually undeclared receiver. VB029 only has enough evidence to report the
-// latter: a declared UDT/Object variable may have members that this analyzer
-// cannot resolve, and a VBA.Global function may return a late-bound object.
-func (a Analyzer) knownMemberReceiverBase(doc Document, base string, offset int) bool {
-	if a.knownModuleOrNamespaceReceiver(doc, base) {
-		return true
-	}
-	if a.DB != nil {
-		if _, ok := a.DB.ResolveMember("VBA.Global", base); ok {
-			return true
-		}
-	}
-	_, ok := a.visibleSymbolTypeInfoAtContext(doc, base, offset, nil)
-	return ok
-}
-
 func (a Analyzer) unknownMemberDiagnosticsContext(ctx context.Context, doc Document) []Diagnostic {
 	if a.DB == nil {
 		return nil
@@ -3388,40 +3356,6 @@ func assignmentDiagnostic(code, rule string, lineNo int, line string, exprStart 
 	}
 }
 
-func memberReceiverBase(receiver string) string {
-	parts := splitMemberExpression(receiver)
-	if len(parts) == 0 {
-		return ""
-	}
-	base := strings.TrimSpace(parts[0])
-	if idx := strings.Index(base, "("); idx >= 0 {
-		base = strings.TrimSpace(base[:idx])
-	}
-	return base
-}
-
-func (a Analyzer) knownModuleOrNamespaceReceiver(doc Document, receiver string) bool {
-	if receiver == "" {
-		return true
-	}
-	if _, ok := a.DB.ResolveType(receiver); ok {
-		return true
-	}
-	if _, ok := a.DB.ResolveGlobal(receiver); ok {
-		return true
-	}
-	syms, err := a.WorkspaceSymbolsQuery([]Document{doc}, WorkspaceSymbolQuery{Text: receiver, Mode: WorkspaceSymbolQueryExact})
-	if err != nil {
-		return false
-	}
-	for _, sym := range syms {
-		if strings.EqualFold(sym.Name, receiver) && strings.EqualFold(sym.Kind, "module") {
-			return true
-		}
-	}
-	return false
-}
-
 type parsedCall struct {
 	Target          string
 	Arguments       []argument
@@ -3886,24 +3820,6 @@ func callDiagnosticWithRule(lineNo int, call parsedCall, code, severity, msg str
 		Source:   "xlflow",
 		Message:  msg,
 		Range:    r,
-	}
-}
-
-func undeclaredIdentifierDiagnostic(lineNo int, line, name string) Diagnostic {
-	start := strings.Index(strings.ToLower(line), strings.ToLower(name))
-	if start < 0 {
-		start = 0
-	}
-	end := start + len(name)
-	return Diagnostic{
-		Code:     "VB029",
-		Severity: "warning",
-		Source:   "xlflow",
-		Message:  fmt.Sprintf("Undeclared identifier %q. Declare it or fix the name.", name),
-		Range: Range{
-			Start: Position{Line: lineNo, Character: utf16Len(line[:max(0, min(start, len(line)))])},
-			End:   Position{Line: lineNo, Character: utf16Len(line[:max(0, min(end, len(line)))])},
-		},
 	}
 }
 
@@ -7216,6 +7132,12 @@ func rawLineBounds(source string, lineStart int) (lineEnd, nextLineStart int) {
 		}
 	}
 	return len(source), len(source)
+}
+
+// ByteColumnForUTF16Character maps a zero-based editor character offset to a
+// one-based UTF-8 byte column using the same conversion as source edits.
+func ByteColumnForUTF16Character(line string, character int) int {
+	return byteIndexForUTF16(line, character) + 1
 }
 
 func byteIndexForUTF16(s string, character int) int {

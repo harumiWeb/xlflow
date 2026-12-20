@@ -33,6 +33,7 @@ type Config struct {
 	Src       SourceConfig     `toml:"src"`
 	VBA       VBAConfig        `toml:"vba"`
 	UserForm  UserFormConfig   `toml:"userform"`
+	Semantic  SemanticConfig   `toml:"semantic"`
 	Build     BuildConfig      `toml:"build"`
 	Pack      PackConfig       `toml:"pack"`
 	Metrics   MetricsConfig    `toml:"metrics"`
@@ -50,6 +51,22 @@ type Config struct {
 type ProjectConfig struct {
 	Name  string `toml:"name"`
 	Entry string `toml:"entry"`
+}
+
+// SemanticConfig records the ordered project reference inventory. Complete
+// describes the inventory only; it cannot certify a library's symbol coverage.
+type SemanticConfig struct {
+	ReferencesComplete bool                `toml:"references_complete"`
+	References         []SemanticReference `toml:"references"`
+}
+
+type SemanticReference struct {
+	Name   string `toml:"name"`
+	LibID  string `toml:"libid"`
+	Major  int    `toml:"major"`
+	Minor  int    `toml:"minor"`
+	LCID   int    `toml:"lcid"`
+	Broken bool   `toml:"broken"`
 }
 
 type ExcelConfig struct {
@@ -598,15 +615,41 @@ func load(cwd string, allowInvalidExcelBridge bool) (Config, error) {
 		}
 		return cfg, err
 	}
-	meta, err := toml.DecodeFile(path, &cfg)
+	body, err := os.ReadFile(path)
 	if err != nil {
 		return cfg, err
+	}
+	meta, err := toml.Decode(string(body), &cfg)
+	if err != nil {
+		return cfg, err
+	}
+	// The public integer fields retain explicitly authored zero versions.
+	// Decode presence from the same bytes so an omitted version cannot silently
+	// select covered 0.x/x.0 metadata. LCID remains optional and defaults to 0.
+	var presence struct {
+		Semantic struct {
+			References []struct {
+				Major *int `toml:"major"`
+				Minor *int `toml:"minor"`
+			} `toml:"references"`
+		} `toml:"semantic"`
+	}
+	if _, err := toml.Decode(string(body), &presence); err != nil {
+		return cfg, err
+	}
+	for i, ref := range presence.Semantic.References {
+		if ref.Major == nil || ref.Minor == nil {
+			return cfg, fmt.Errorf("semantic.references[%d] requires major and minor", i)
+		}
 	}
 	if meta.IsDefined("pack", "userform_topology") && strings.TrimSpace(cfg.Pack.UserFormTopology) == "" {
 		return cfg, fmt.Errorf("pack.userform_topology must be one of template, source")
 	}
 	for _, key := range meta.Undecoded() {
 		name := key.String()
+		if name == "semantic" || strings.HasPrefix(name, "semantic.") {
+			return cfg, fmt.Errorf("unknown semantic configuration key: %s", name)
+		}
 		if name == "pack" || strings.HasPrefix(name, "pack.") {
 			return cfg, fmt.Errorf("unknown pack configuration key: %s", name)
 		}
@@ -703,6 +746,9 @@ func applyDefaults(cfg *Config) {
 }
 
 func validate(cfg Config) error {
+	if err := validateSemanticReferences(cfg.Semantic); err != nil {
+		return err
+	}
 	if err := conditional.ValidateConstants(cfg.VBA.ConditionalConstants); err != nil {
 		return fmt.Errorf("vba.conditional_constants: %w", err)
 	}
@@ -1466,6 +1512,9 @@ func renderMetricsConfig(cfg MetricsConfig) string {
 }
 
 func Write(path string, cfg Config) (err error) {
+	if err := validateSemanticReferences(cfg.Semantic); err != nil {
+		return err
+	}
 	if err := conditional.ValidateConstants(cfg.VBA.ConditionalConstants); err != nil {
 		return fmt.Errorf("vba.conditional_constants: %w", err)
 	}
@@ -1615,6 +1664,9 @@ builtin_casing = %t
 		lintConfigText,
 		analyzeConfigText,
 	)
+	if err == nil && (cfg.Semantic.ReferencesComplete || len(cfg.Semantic.References) > 0) {
+		_, err = fmt.Fprint(f, "\n"+renderSemanticConfig(cfg.Semantic))
+	}
 	return err
 }
 

@@ -1,6 +1,7 @@
 package typedb
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,18 +18,21 @@ import (
 const (
 	GeneratorName         = "xlflow"
 	EnvDir                = "XLFLOW_TYPE_DB_DIR"
-	TypeDBCatalogRevision = 4
+	TypeDBCatalogRevision = 6
 )
 
 type Manifest struct {
-	SchemaVersion    int               `json:"schema_version"`
-	Generator        string            `json:"generator"`
-	GeneratorVersion string            `json:"generator_version"`
-	CatalogRevision  int               `json:"catalog_revision"`
-	GeneratedAt      string            `json:"generated_at"`
-	Platform         string            `json:"platform"`
-	Arch             string            `json:"arch"`
-	Libraries        []ManifestLibrary `json:"libraries"`
+	SchemaVersion      int                `json:"schema_version"`
+	Generator          string             `json:"generator"`
+	GeneratorVersion   string             `json:"generator_version"`
+	CatalogRevision    int                `json:"catalog_revision"`
+	GeneratedAt        string             `json:"generated_at"`
+	Platform           string             `json:"platform"`
+	Arch               string             `json:"arch"`
+	Libraries          []ManifestLibrary  `json:"libraries"`
+	Publication        string             `json:"publication,omitempty"`
+	Generation         string             `json:"generation,omitempty"`
+	ReferenceInventory *ManifestInventory `json:"reference_inventory,omitempty"`
 }
 
 type ManifestLibrary struct {
@@ -39,6 +43,8 @@ type ManifestLibrary struct {
 	LCID   int    `json:"lcid"`
 	Source string `json:"source"`
 	Output string `json:"output"`
+	// NamespaceCoverage is opt-in evidence, never inferred from a successful import.
+	NamespaceCoverage *NamespaceCoverage `json:"namespace_coverage,omitempty"`
 }
 
 type LibraryStatus struct {
@@ -78,6 +84,8 @@ type LoadResult struct {
 	Generated      bool
 	Complete       bool
 	Warnings       []string
+	// Symbols is populated by LoadForProject. Legacy loading has no reference inventory.
+	Symbols *SymbolResolver
 }
 
 func DefaultDir() (string, error) {
@@ -112,6 +120,18 @@ func ReadManifest(dir string) (Manifest, error) {
 		return Manifest{}, err
 	}
 	return manifest, nil
+}
+
+// inventoryPublicationFile excludes only publisher inventory identities. Other
+// similarly named JSON files remain eligible as manual declarations.
+func inventoryPublicationFile(name string) bool {
+	name = strings.ToLower(name)
+	if name == "reference-inventory.json" {
+		return true
+	}
+	const prefix, suffix = "reference-inventory.", ".json"
+	return strings.HasPrefix(name, prefix) && strings.HasSuffix(name, suffix) &&
+		validGeneration(strings.TrimSuffix(strings.TrimPrefix(name, prefix), suffix))
 }
 
 func WriteManifest(dir string, manifest Manifest) error {
@@ -204,6 +224,14 @@ func StatusFor(opts Options) (Status, error) {
 			libStatus.Reason = "output_missing"
 		} else if _, err := os.Stat(libStatus.OutputPath); err == nil {
 			libStatus.Exists = true
+			if library.NamespaceCoverage != nil && library.NamespaceCoverage.SHA256 != "" || manifest.Publication == "generation-v1" {
+				body, readErr := os.ReadFile(libStatus.OutputPath)
+				if readErr != nil {
+					libStatus.Stale, libStatus.Reason = true, "output_unreadable"
+				} else if validateOutputDigest(manifest, library, body) != nil {
+					libStatus.Stale, libStatus.Reason = true, "output_digest_invalid"
+				}
+			}
 		} else if errors.Is(err, os.ErrNotExist) {
 			libStatus.Stale = true
 			libStatus.Reason = "output_file_missing"
@@ -228,20 +256,7 @@ func StatusFor(opts Options) (Status, error) {
 }
 
 func Clean(dir string) (string, error) {
-	resolved, err := ResolveDir(dir)
-	if err != nil {
-		return "", err
-	}
-	if unsafeCleanTarget(resolved) {
-		return "", fmt.Errorf("refusing to clean unsafe type DB directory %q", resolved)
-	}
-	if err := validateCleanTarget(resolved); err != nil {
-		return "", err
-	}
-	if err := os.RemoveAll(resolved); err != nil {
-		return "", err
-	}
-	return resolved, nil
+	return CleanContext(context.Background(), dir)
 }
 
 func LoadGenerated(dir string) (*vbadb.DB, error) {
@@ -252,7 +267,28 @@ func LoadGenerated(dir string) (*vbadb.DB, error) {
 	if _, err := os.Stat(resolved); err != nil {
 		return vbadb.New(), nil
 	}
-	return vbadb.LoadDir(resolved)
+	manifest, manifestErr := ReadManifest(resolved)
+	files, missing, err := runtimeGeneratedFiles(resolved, manifest, manifestErr)
+	if err != nil {
+		return nil, err
+	}
+	if len(missing) > 0 {
+		return nil, fmt.Errorf("generated outputs are unavailable: %v", missing)
+	}
+	db := vbadb.New()
+	for _, path := range files {
+		body, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		if err := validateSelectedOutput(manifest, resolved, path, body); err != nil {
+			return nil, err
+		}
+		if err := db.MergeJSON(body); err != nil {
+			return nil, err
+		}
+	}
+	return db, nil
 }
 
 func LoadForRuntime(dir string) (LoadResult, error) {
@@ -260,18 +296,28 @@ func LoadForRuntime(dir string) (LoadResult, error) {
 }
 
 func loadForRuntime(dir string) (LoadResult, error) {
+	return loadForRuntimeWithManifestReader(dir, ReadManifest)
+}
+
+func loadForRuntimeWithManifestReader(dir string, readManifest func(string) (Manifest, error)) (LoadResult, error) {
 	resolved, err := ResolveDir(dir)
 	if err != nil {
 		return LoadResult{}, err
 	}
 	result := LoadResult{GeneratedDir: resolved, Complete: true}
-	files, missing, manifestErr := runtimeGeneratedFiles(resolved)
+	// File selection and completeness must describe the same observation, even
+	// if publication finishes while a missing-manifest fallback is being loaded.
+	manifest, readManifestErr := readManifest(resolved)
+	files, missing, manifestErr := runtimeGeneratedFiles(resolved, manifest, readManifestErr)
 	result.GeneratedFiles = files
-	manifest, readManifestErr := ReadManifest(resolved)
 	if errors.Is(readManifestErr, os.ErrNotExist) {
 		result.Complete = false
 		result.Warnings = append(result.Warnings, "generated TypeLib manifest is missing; unresolved type-name diagnostics are disabled")
 	} else if readManifestErr == nil {
+		if manifest.ReferenceInventory != nil {
+			result.Complete = false
+			result.Warnings = append(result.Warnings, "captured TypeLib metadata requires matching project context; unresolved type-name diagnostics are disabled")
+		}
 		if len(manifest.Libraries) == 0 {
 			result.Complete = false
 			result.Warnings = append(result.Warnings, "generated TypeLib manifest contains no libraries; unresolved type-name diagnostics are disabled")
@@ -291,7 +337,22 @@ func loadForRuntime(dir string) (LoadResult, error) {
 	}
 	db := vbadb.New()
 	if len(files) > 0 {
-		generated, err := vbadb.LoadFiles(files...)
+		generated := vbadb.New()
+		var err error
+		for _, path := range files {
+			var body []byte
+			body, err = os.ReadFile(path)
+			if err != nil {
+				break
+			}
+			err = validateSelectedOutput(manifest, resolved, path, body)
+			if err != nil {
+				break
+			}
+			if err = generated.MergeJSON(body); err != nil {
+				break
+			}
+		}
 		if err != nil {
 			result.Complete = false
 			result.Warnings = append(result.Warnings, "generated type database could not be loaded: "+err.Error())
@@ -333,7 +394,7 @@ func generatedFiles(dir string) []string {
 			continue
 		}
 		name := entry.Name()
-		if strings.EqualFold(name, "manifest.json") || !strings.EqualFold(filepath.Ext(name), ".json") {
+		if strings.EqualFold(name, "manifest.json") || inventoryPublicationFile(name) || !strings.EqualFold(filepath.Ext(name), ".json") {
 			continue
 		}
 		files = append(files, filepath.Join(dir, name))
@@ -342,11 +403,17 @@ func generatedFiles(dir string) []string {
 	return files
 }
 
-func runtimeGeneratedFiles(dir string) ([]string, []string, error) {
-	manifest, err := ReadManifest(dir)
+func runtimeGeneratedFiles(dir string, manifest Manifest, err error) ([]string, []string, error) {
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return generatedFiles(dir), nil, nil
+			var legacy []string
+			for _, path := range generatedFiles(dir) {
+				// Generation outputs are unpublished until a manifest names them.
+				if !isGenerationOutput(path) {
+					legacy = append(legacy, path)
+				}
+			}
+			return legacy, nil, nil
 		}
 		return nil, nil, err
 	}
@@ -358,7 +425,7 @@ func runtimeGeneratedFiles(dir string) ([]string, []string, error) {
 			missing = append(missing, library.Name)
 			continue
 		}
-		path := filepath.Join(dir, output)
+		path := runtimeOutputPath(dir, output)
 		if _, err := os.Stat(path); err == nil {
 			files = append(files, path)
 		} else {
@@ -409,13 +476,14 @@ func validateCleanTarget(dir string) error {
 	if len(entries) == 0 {
 		return nil
 	}
+	hasManifest := false
 	if _, err := os.Stat(ManifestPath(dir)); err == nil {
-		return nil
+		hasManifest = true
 	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".json") || !strings.HasSuffix(strings.ToLower(entry.Name()), ".generated.json") {
+		if entry.IsDir() || entry.Type()&os.ModeSymlink != 0 || (!hasManifest && !ownedPublicationFile(entry.Name())) {
 			return fmt.Errorf("refusing to clean %q: does not look like a type DB directory", dir)
 		}
 	}

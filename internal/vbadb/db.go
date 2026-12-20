@@ -1,6 +1,7 @@
 package vbadb
 
 import (
+	"bytes"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -17,9 +18,10 @@ const SchemaVersion = 1
 var builtinFS embed.FS
 
 type DB struct {
-	Types     map[string]TypeInfo
-	Aliases   map[string]string
-	Constants map[string]ConstantInfo
+	GeneratedSchema int `json:"-"`
+	Types           map[string]TypeInfo
+	Aliases         map[string]string
+	Constants       map[string]ConstantInfo
 	// ConstantCandidates preserves all TypeLib constants that share a folded
 	// name. Constants remains the compatibility single-winner map used by the
 	// existing completion/signature APIs.
@@ -28,12 +30,21 @@ type DB struct {
 	ProgIDNames        map[string]string
 	GlobalValues       map[string]string
 	GlobalNames        map[string]string
+	ValueNameGuards    []ValueNameGuard
+}
+
+// ValueNameGuard is a conservative possible name, not a declaration. It may
+// suppress a negative proof but must never produce a positive resolution.
+type ValueNameGuard struct {
+	Name    string `json:"name"`
+	Library string `json:"library"`
 }
 
 type TypeInfo struct {
 	Name              string       `json:"name"`
 	Library           string       `json:"library,omitempty"`
 	Kind              string       `json:"kind,omitempty"`
+	GlobalNamespace   bool         `json:"global_namespace,omitempty"`
 	Summary           string       `json:"summary,omitempty"`
 	ElementType       string       `json:"element_type,omitempty"`
 	DefaultMember     string       `json:"default_member,omitempty"`
@@ -76,10 +87,11 @@ type ConstantInfo struct {
 }
 
 type fileData struct {
-	Types        []TypeInfo        `json:"types,omitempty"`
-	Constants    []ConstantInfo    `json:"constants,omitempty"`
-	ProgIDs      map[string]string `json:"progids,omitempty"`
-	GlobalValues map[string]string `json:"global_values,omitempty"`
+	ValueNameGuards []ValueNameGuard  `json:"value_name_guards,omitempty"`
+	Types           []TypeInfo        `json:"types,omitempty"`
+	Constants       []ConstantInfo    `json:"constants,omitempty"`
+	ProgIDs         map[string]string `json:"progids,omitempty"`
+	GlobalValues    map[string]string `json:"global_values,omitempty"`
 }
 
 func LoadBuiltin() (*DB, error) {
@@ -168,11 +180,28 @@ func LoadDir(dir string) (*DB, error) {
 }
 
 func (db *DB) MergeJSON(body []byte) error {
+	var envelope struct {
+		SchemaVersion int             `json:"schema_version"`
+		Symbols       json.RawMessage `json:"symbols"`
+	}
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return err
+	}
+	if envelope.SchemaVersion != 0 {
+		symbols := bytes.TrimSpace(envelope.Symbols)
+		if envelope.SchemaVersion != 2 || len(symbols) == 0 || symbols[0] != '{' {
+			return fmt.Errorf("unsupported generated metadata schema %d", envelope.SchemaVersion)
+		}
+		body = envelope.Symbols
+	}
 	var data fileData
 	if err := json.Unmarshal(body, &data); err != nil {
 		return err
 	}
 	db.MergeData(data)
+	if envelope.SchemaVersion != 0 {
+		db.GeneratedSchema = envelope.SchemaVersion
+	}
 	return nil
 }
 
@@ -180,6 +209,21 @@ func (db *DB) MergeData(data fileData) {
 	if db == nil {
 		return
 	}
+	seenGuards := map[string]bool{}
+	for _, guard := range db.ValueNameGuards {
+		seenGuards[fold(guard.Library)+"\x00"+fold(guard.Name)] = true
+	}
+	for _, guard := range data.ValueNameGuards {
+		key := fold(guard.Library) + "\x00" + fold(guard.Name)
+		if fold(guard.Name) != "" && !seenGuards[key] {
+			db.ValueNameGuards = append(db.ValueNameGuards, guard)
+			seenGuards[key] = true
+		}
+	}
+	sort.Slice(db.ValueNameGuards, func(i, j int) bool {
+		a, b := db.ValueNameGuards[i], db.ValueNameGuards[j]
+		return fold(a.Library)+"\x00"+fold(a.Name) < fold(b.Library)+"\x00"+fold(b.Name)
+	})
 	for _, typ := range data.Types {
 		db.addType(typ)
 	}
@@ -351,6 +395,9 @@ func mergeType(base, overlay TypeInfo) TypeInfo {
 	}
 	if overlay.Collection {
 		out.Collection = true
+	}
+	if overlay.GlobalNamespace {
+		out.GlobalNamespace = true
 	}
 	if overlay.Confidence != "" && !preserveGenerated {
 		out.Confidence = overlay.Confidence
@@ -542,6 +589,11 @@ func (db *DB) Members(receiverType string) []MemberInfo {
 	if !ok {
 		return nil
 	}
+	return typ.Members()
+}
+
+// Members enumerates this canonical record without resolving its name again.
+func (typ TypeInfo) Members() []MemberInfo {
 	seen := map[string]bool{}
 	var out []MemberInfo
 	add := func(m MemberInfo) {
@@ -654,21 +706,32 @@ func (db *DB) AllConstantsList() []ConstantInfo {
 			allCandidates = append(allCandidates, candidate)
 		}
 	}
-	// Map iteration order is intentionally unspecified. Sort all candidates
-	// before folding duplicate library/enum/name identities so the retained
-	// winner is stable even when legacy DB values were populated directly.
-	sort.SliceStable(allCandidates, func(i, j int) bool {
-		return constantLess(allCandidates[i], allCandidates[j])
+	// Normalize each identity once, rather than allocating folded strings for
+	// every sort comparison and again for deduplication. Keep all historical raw
+	// field tie breaks and stable ordering; these keys are local to this call.
+	type keyedConstant struct {
+		value    ConstantInfo
+		identity string
+	}
+	keyed := make([]keyedConstant, len(allCandidates))
+	for i, candidate := range allCandidates {
+		keyed[i] = keyedConstant{candidate, constantIdentity(candidate)}
+	}
+	sort.SliceStable(keyed, func(i, j int) bool {
+		if keyed[i].identity != keyed[j].identity {
+			return keyed[i].identity < keyed[j].identity
+		}
+		return constantRawLess(keyed[i].value, keyed[j].value)
 	})
 	out := make([]ConstantInfo, 0, len(allCandidates))
 	seen := make(map[string]struct{}, len(allCandidates))
-	for _, candidate := range allCandidates {
-		key := constantIdentity(candidate)
+	for _, candidate := range keyed {
+		key := candidate.identity
 		if _, ok := seen[key]; ok {
 			continue
 		}
 		seen[key] = struct{}{}
-		out = append(out, candidate)
+		out = append(out, candidate.value)
 	}
 	return out
 }
@@ -713,9 +776,9 @@ func constantIdentity(c ConstantInfo) string {
 	return fold(c.Library) + "\x00" + fold(c.EnumGroup) + "\x00" + fold(c.Name)
 }
 
-func constantLess(a, b ConstantInfo) bool {
-	left := []string{constantIdentity(a), a.Library, a.EnumGroup, a.Name, a.Kind, a.Type, a.Value, a.Summary}
-	right := []string{constantIdentity(b), b.Library, b.EnumGroup, b.Name, b.Kind, b.Type, b.Value, b.Summary}
+func constantRawLess(a, b ConstantInfo) bool {
+	left := []string{a.Library, a.EnumGroup, a.Name, a.Kind, a.Type, a.Value, a.Summary}
+	right := []string{b.Library, b.EnumGroup, b.Name, b.Kind, b.Type, b.Value, b.Summary}
 	for i := range left {
 		if left[i] == right[i] {
 			continue

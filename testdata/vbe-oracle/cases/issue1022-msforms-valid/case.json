@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "issue1022-msforms-valid",
+  "description": "Observe acceptance of fmShowDropButtonWhenAlways with MSForms explicitly referenced.",
+  "references": [
+    {
+      "name": "MSForms",
+      "libid": "{0D452EE1-E08F-101A-852E-02608C4D0BB4}",
+      "major": 2,
+      "minor": 0
+    }
+  ],
+  "modules": [
+    {
+      "name": "Main",
+      "kind": "standard",
+      "path": "Main.bas",
+      "entry": true
+    }
+  ],
+  "probe": {
+    "mode": "compile"
+  },
+  "vbe": {
+    "expected": "accepted",
+    "evidence_phase": "compile",
+    "diagnostic_meaning": "specification"
+  },
+  "analysis": {
+    "binding_status": "unbound",
+    "evidence_role": "compile-equivalent",
+    "rule_codes": ["VB029"],
+    "binding_note": "Accepted neighboring MSForms 2.0 evidence for issue1022-msforms-typo. The portable value namespace is partial; keep the expression pair unbound until Issues #1022/#1023 establish complete external evidence."
+  },
+  "provenance": {
+    "status": "asserted",
+    "verified_on": [
+      {
+        "excel_version": "16.0",
+        "excel_build": "17932",
+        "bitness": "x64",
+        "locale": "ja-JP",
+        "verified_at": "2026-12-17T13:13:35Z"
+      }
+    ]
+  }
+}

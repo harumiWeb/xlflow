@@ -100,6 +100,22 @@ const source = sourceFiles.map((file) => fs.readFileSync(file, "utf8")).join("\n
 // same snake_case shape as error-code literals but are not user-facing errors
 // and do not belong in this inventory.
 const excludedErrorInventoryLiterals = new Set([
+  "external_value_references", // Analysis capability values, not warning codes.
+  "implicit_value_references",
+  "global_namespace", // TypeLib metadata fields.
+  "source_error",
+  "references_complete", // Configuration key.
+  "predeclared_instance", // Symbol kind.
+  "value_name_guards", // TypeLib metadata field, not a user-facing error.
+  "reference_capture", // Capture result metadata, not user-facing errors.
+  "reference_inventory_path",
+  "reference_inventory", // Manifest field, not an error.
+  "reference_inventory_sha256", // Capture receipt digest field.
+  "source_unavailable", // Reference inventory availability flag.
+  "type_db_generation_changed", // Clean sentinel text; public envelope uses type_db_clean_failed.
+  "type_db_directory", // Coordination resource scope, not an error code.
+  "output_digest_invalid", // TypeDB freshness reason, not an operation error code.
+  "output_unreadable", // TypeDB freshness reason, not an operation error code.
   "analysis_outcome", // Standalone analyze JSON field and outcome value.
   "blocking_findings",
   "control_tip_text", // UserForm inspection metadata wire key, not an error.

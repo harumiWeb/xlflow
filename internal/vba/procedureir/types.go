@@ -18,6 +18,7 @@ type ParseSummary struct {
 }
 
 type DocumentIR struct {
+	OptionExplicit   bool              `json:"-"`
 	Path             string            `json:"path"`
 	ModuleName       string            `json:"moduleName"`
 	ModuleKind       string            `json:"moduleKind"`
@@ -408,6 +409,9 @@ const (
 	ResolutionMemberCall   ResolutionStatus = "member_call"
 	ResolutionDynamic      ResolutionStatus = "dynamic"
 	ResolutionIncomplete   ResolutionStatus = "incomplete"
+	// ResolutionUndeclared requires both complete project binding and an
+	// explicit negative result from all applicable external value namespaces.
+	ResolutionUndeclared ResolutionStatus = "undeclared"
 )
 
 type Candidate struct {
@@ -433,6 +437,9 @@ type SymbolReference struct {
 	Module string
 	Caller ProcedureRef
 	Range  vbaast.Range
+	// Receiver marks the root of a qualified access. A namespace or type name
+	// can be valid here without being an unqualified value.
+	Receiver bool
 }
 
 // EnumMemberReference describes an enum constant lookup. Enum is empty for a
@@ -487,14 +494,15 @@ type Resolver interface {
 }
 
 type ResolverSymbol struct {
-	Name       string
-	Type       string
-	Module     string
-	ModuleKind string
-	Kind       string
-	Visibility string
-	File       string
-	Line       int
+	DefaultInstance bool
+	Name            string
+	Type            string
+	Module          string
+	ModuleKind      string
+	Kind            string
+	Visibility      string
+	File            string
+	Line            int
 	// Parent identifies the containing Enum for enum members. It is kept
 	// generic because the symbols package also uses Parent for procedure/local
 	// ownership.

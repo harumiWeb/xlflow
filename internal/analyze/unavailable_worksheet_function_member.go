@@ -2,8 +2,10 @@ package analyze
 
 import (
 	"context"
+	"strings"
 	"sync"
 
+	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/intel"
 )
 
@@ -12,7 +14,7 @@ import (
 // intel checker owns receiver/member resolution; this layer adds procedure
 // context and preserves the source range.
 func (a Analyzer) unavailableWorksheetFunctionMemberFindingsContext(ctx context.Context, file parsedFile) ([]Finding, error) {
-	if !a.Config.Analyze.DetectUnavailableWorksheetFunctionMembers || a.typeDB == nil || a.typeDBResolutionIncomplete {
+	if !a.Config.Analyze.DetectUnavailableWorksheetFunctionMembers || a.typeDB == nil || a.worksheetFunctionResolutionIncomplete() {
 		return nil, nil
 	}
 
@@ -21,7 +23,7 @@ func (a Analyzer) unavailableWorksheetFunctionMemberFindingsContext(ctx context.
 		Config:                     a.Config,
 		DB:                         a.typeDB,
 		SourceOnly:                 file.sourceProject,
-		TypeDBResolutionIncomplete: a.typeDBResolutionIncomplete,
+		TypeDBResolutionIncomplete: a.worksheetFunctionResolutionIncomplete(),
 	}
 	openDocuments := []intel.Document{file.intelDocument()}
 	if len(a.workspaceDocuments) > 0 && a.workspaceSymbolsSnapshot != nil {
@@ -91,4 +93,19 @@ func (a Analyzer) unavailableWorksheetFunctionMemberFindingsContext(ctx context.
 		out = append(out, finding)
 	}
 	return out, ctx.Err()
+}
+
+// Whole-project namespace coverage is separate from the health of this selected
+// generated member set. Keep legacy artifact-health gating when no scoped
+// resolver exists; a scoped resolver can only relax it for this exact dependency.
+func (a Analyzer) worksheetFunctionResolutionIncomplete() bool {
+	if !a.typeDBResolutionIncomplete {
+		return false
+	}
+	if a.valueSymbols == nil {
+		return true
+	}
+	found := a.valueSymbols.Resolve("Excel.WorksheetFunction", typedb.SymbolType)
+	return found.State != typedb.Resolved || found.Type == nil || !strings.EqualFold(found.Library, "Excel") ||
+		!strings.EqualFold(found.Type.Source, "typelib") || !strings.EqualFold(found.Type.Confidence, "generated")
 }

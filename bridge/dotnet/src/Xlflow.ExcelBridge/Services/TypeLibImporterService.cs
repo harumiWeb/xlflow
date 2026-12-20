@@ -5,6 +5,7 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Text.Json;
 using Microsoft.Win32;
 using Xlflow.ExcelBridge.Contract;
+using Xlflow.ExcelBridge.Workers;
 
 namespace Xlflow.ExcelBridge.Services;
 
@@ -13,21 +14,33 @@ namespace Xlflow.ExcelBridge.Services;
 [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Command services keep instance Execute methods for consistency with other bridge services.")]
 public sealed class TypeLibImporterService
 {
-    private const int TypeDbCatalogRevision = 4;
+    private readonly Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> _capture;
+    private readonly Action<string, string>? _publicationFault;
+    private readonly Func<LibraryTarget, TypeLibRegistration, Dictionary<string, object?>> _import;
+    public TypeLibImporterService() : this((path, token) =>
+    {
+        var result = ReferenceCaptureSupervisor.Capture(path, token, out var hash);
+        return (result, hash);
+    })
+    { }
+    internal TypeLibImporterService(Func<string, CancellationToken, (ReferenceCaptureResult Result, string Hash)> capture, Action<string, string>? publicationFault = null,
+        Func<LibraryTarget, TypeLibRegistration, Dictionary<string, object?>>? import = null)
+    { _capture = capture; _publicationFault = publicationFault; _import = import ?? ImportLibrary; }
+    private const int TypeDbCatalogRevision = 6;
     private const int MemberIDNil = -1;
     private const int DispIDValue = 0;
     private const short VariantTypeUserDefined = 29;
     private const short VariantTypePtr = 26;
     private const short VariantTypeSafeArray = 27;
     private const short FuncFlagRestricted = 0x1;
-    private const short FuncFlagHidden = 0x40;
-    private const short VarFlagRestricted = 0x1;
-    private const short VarFlagHidden = 0x40;
+    private const short VarFlagRestricted = (short)VARFLAGS.VARFLAG_FRESTRICTED;
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     private static readonly Dictionary<string, LibraryTarget> KnownLibraries = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["vba"] = new("VBA", ["{000204EF-0000-0000-C000-000000000046}"], "vba.generated.json"),
+        ["stdole"] = new("stdole", ["{00020430-0000-0000-C000-000000000046}"], "stdole.generated.json"),
         ["excel"] = new("Excel", ["{00020813-0000-0000-C000-000000000046}"], "excel.generated.json"),
         ["office"] = new("Office", ["{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}"], "office.generated.json"),
         ["msforms"] = new("MSForms", ["{0D452EE1-E08F-101A-852E-02608C4D0BB4}"], "msforms.generated.json"),
@@ -58,15 +71,41 @@ public sealed class TypeLibImporterService
                 Source: "xlflow"));
         }
 
+        TypeDbGeneration? attempt = null;
+        TypeDbDestinationLease? destination = null;
         try
         {
+            var catalogRevision = args.CatalogRevision > 0 ? args.CatalogRevision : TypeDbCatalogRevision;
+            if (catalogRevision != TypeDbCatalogRevision && !(catalogRevision == 5 && string.Equals(request.Command, "type-db-import", StringComparison.OrdinalIgnoreCase))) { throw new InvalidOperationException("Producer requires catalog revision 6"); }
+            catalogRevision = TypeDbCatalogRevision;
             var outputDir = Path.GetFullPath(args.OutputDir);
+            // Execute is synchronous: acquisition and disposal stay on this thread.
+            using var publication = TypeDbDestinationLease.Acquire(outputDir, cancellationToken);
+            destination = publication;
+            outputDir = publication.CanonicalDirectory;
             Directory.CreateDirectory(outputDir);
-            var libraries = ResolveLibraries(args.Libraries);
-            RemoveStaleGeneratedFiles(outputDir);
+            var snapshotPid = 0;
+            var inputSHA256 = "";
+            ReferenceCaptureResult? capture = null;
+            if (!string.IsNullOrWhiteSpace(args.ReferenceWorkbook))
+            {
+                (capture, inputSHA256) = _capture(args.ReferenceWorkbook, cancellationToken);
+                snapshotPid = capture.OwnedPid;
+            }
+            var references = capture?.References.ToList();
+            var libraries = references is null ? ResolveLibraries(args.Libraries) : new ResolvedLibraries([], true);
+            if (references is not null)
+            {
+                libraries = new ResolvedLibraries(references.Select((reference, index) => (reference, index)).Where(item => item.reference.CanImport)
+                    .Select(item => new LibraryTarget(item.reference.Name, [item.reference.LibID], $"reference-{item.index}.generated.json", new(item.reference.LibID, item.reference.Major, item.reference.Minor, item.reference.LCID!.Value, item.reference.Path), item.index)).ToList(), true);
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            using var staged = new TypeDbGeneration(outputDir, cancellationToken, _publicationFault);
+            attempt = staged;
             var manifestLibraries = new List<Dictionary<string, object?>>();
             var generatedFiles = new List<string>();
             var logs = new List<string>();
+            var generation = staged.Generation;
 
             foreach (var target in libraries.Targets)
             {
@@ -75,18 +114,31 @@ public sealed class TypeLibImporterService
                 TypeLibRegistration registration;
                 try
                 {
-                    (db, registration) = ImportFirstAvailable(
+                    if (target.Registration is not null)
+                    {
+                        registration = target.Registration;
+                        db = _import(target, registration);
+                    }
+                    else
+                    {
+                        (db, registration) = ImportFirstAvailable(
                         target,
                         ResolveRegisteredTypeLib,
-                        candidate => ImportLibrary(target, candidate));
+                        candidate => _import(target, candidate));
+                    }
                 }
                 catch (Exception ex) when (libraries.BestEffort)
                 {
                     logs.Add($"skipped {target.Name}: {ex.Message}");
+                    if (target.ReferenceIndex is int referenceIndex && references is not null)
+                    {
+                        references[referenceIndex] = references[referenceIndex] with { Path = "", LCID = null, SourceUnavailable = true, SourceError = ex.Message };
+                    }
                     continue;
                 }
-                var outputPath = Path.Combine(outputDir, target.Output);
-                File.WriteAllText(outputPath, JsonSerializer.Serialize(db, JsonOptions) + Environment.NewLine);
+                var outputName = GenerationOutputName(target.Output, generation);
+                var outputPath = Path.Combine(outputDir, outputName);
+                var digest = staged.Write(outputName, System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(db, JsonOptions) + Environment.NewLine));
                 generatedFiles.Add(outputPath);
                 manifestLibraries.Add(new Dictionary<string, object?>
                 {
@@ -95,17 +147,36 @@ public sealed class TypeLibImporterService
                     ["major"] = registration.Major,
                     ["minor"] = registration.Minor,
                     ["lcid"] = registration.LCID,
-                    ["source"] = "registry",
-                    ["output"] = target.Output,
+                    ["source"] = registration.Path is null ? "registry" : "project-reference",
+                    ["source_path"] = registration.Path,
+                    ["output"] = outputName,
+                    ["namespace_coverage"] = new Dictionary<string, object?>
+                    {
+                        ["types"] = false,
+                        ["values"] = db["audit"] is ValueNameAuditResult audit && audit.Complete,
+                        ["contract"] = TypeLibValueNameAudit.Contract,
+                        ["evidence"] = "TypeLib roots, containing-library closure, impl/dual interfaces, alias/return/parameter/variable descriptors; all names including hidden/restricted are conservative guards",
+                        ["sha256"] = digest,
+                    },
                 });
             }
 
-            if (generatedFiles.Count == 0)
+            if (generatedFiles.Count == 0 && references is null)
             {
                 throw new InvalidOperationException("No requested TypeLib libraries were found on this machine.");
             }
 
-            var catalogRevision = args.CatalogRevision > 0 ? args.CatalogRevision : TypeDbCatalogRevision;
+            string? inventoryName = null;
+            string? inventoryDigest = null;
+            if (references is not null)
+            {
+                inventoryName = "reference-inventory." + generation + ".json";
+                inventoryDigest = staged.Write(inventoryName, System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { complete = references.All(reference => !reference.SourceUnavailable), references }, JsonOptions) + Environment.NewLine));
+                logs.AddRange(references.Where(reference => reference.SourceUnavailable).Select(reference => $"source unavailable for {reference.Name}: {reference.SourceError}"));
+                logs.Add($"reference inventory captured in project priority order; owned Excel PID {snapshotPid} cleanup confirmed");
+                logs.Add("inspected and opened workbook copy SHA256 " + inputSHA256);
+                logs.Add("supervised capture owned cleanup confirmed; forced=" + capture!.ForcedCleanup);
+            }
             var manifest = new Dictionary<string, object?>
             {
                 ["schema_version"] = 1,
@@ -117,7 +188,11 @@ public sealed class TypeLibImporterService
                 ["arch"] = RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(),
                 ["libraries"] = manifestLibraries,
             };
-            File.WriteAllText(Path.Combine(outputDir, "manifest.json"), JsonSerializer.Serialize(manifest, JsonOptions) + Environment.NewLine);
+            if (inventoryName is not null) { manifest["reference_inventory"] = new { output = inventoryName, sha256 = inventoryDigest }; }
+            staged.Commit(manifest);
+            publication.Dispose();
+            logs.AddRange(staged.Warnings);
+            logs.AddRange(publication.Warnings);
 
             return new BridgeResponse
             {
@@ -133,6 +208,11 @@ public sealed class TypeLibImporterService
                         ["catalog_revision"] = catalogRevision,
                         ["generated_files"] = generatedFiles,
                         ["libraries"] = manifestLibraries,
+                        ["publication"] = "generation-v1",
+                        ["generation"] = generation,
+                        ["reference_capture"] = capture is not null ? "supervised-v2" : null,
+                        ["reference_inventory_path"] = inventoryName is not null ? Path.Combine(outputDir, inventoryName) : null,
+                        ["reference_inventory_sha256"] = inventoryDigest,
                     },
                 },
             };
@@ -140,14 +220,15 @@ public sealed class TypeLibImporterService
         catch (Exception ex)
         {
             return BridgeResponse.Failed(request, new BridgeError(
-                Code: "type_db_import_failed",
-                Message: ex.Message,
+                Code: ex is ReferenceCaptureException captureError ? captureError.Code : "type_db_import_failed",
+                Message: ex.Message + (attempt is null ? "" : "; " + string.Join("; ", attempt.Warnings)) + (destination is null ? "" : "; " + string.Join("; ", destination.Warnings)),
                 Phase: "type-db-import",
-                Source: "xlflow-excel-bridge"));
+                Source: "xlflow-excel-bridge",
+                Details: ex is ReferenceCaptureException detail ? new Dictionary<string, object?> { ["cleanup_confirmed"] = detail.CleanupConfirmed, ["owned_process"] = detail.Owner, ["worker_pid"] = detail.WorkerPid } : null));
         }
     }
 
-    private static void RemoveStaleGeneratedFiles(string outputDir)
+    internal static void RemoveStaleGeneratedFiles(string outputDir)
     {
         foreach (var path in Directory.EnumerateFiles(outputDir, "*.generated.json"))
         {
@@ -158,6 +239,15 @@ public sealed class TypeLibImporterService
         {
             File.Delete(manifestPath);
         }
+        File.Delete(Path.Combine(outputDir, "reference-inventory.json"));
+    }
+
+    internal static string GenerationOutputName(string output, string generation)
+    {
+        const string suffix = ".generated.json";
+        return output.EndsWith(suffix, StringComparison.Ordinal)
+            ? output[..^suffix.Length] + "." + generation + suffix
+            : throw new ArgumentException("TypeLib output must have a generated JSON suffix.", nameof(output));
     }
 
     internal static ResolvedLibraries ResolveLibraries(string libraries)
@@ -193,17 +283,28 @@ public sealed class TypeLibImporterService
         {
             return null;
         }
-        var version = root.GetSubKeyNames()
+        var version = SelectRegisteredVersion(root.GetSubKeyNames());
+        if (version is null) { return null; }
+        using var versionKey = root.OpenSubKey($"{version.Value.Major:x}.{version.Value.Minor:x}");
+        var locale = SelectRegisteredLocale(versionKey?.GetSubKeyNames() ?? [], name =>
+        {
+            using var platform = versionKey?.OpenSubKey(name + (Environment.Is64BitProcess ? @"\win64" : @"\win32"));
+            return platform?.GetValue(null) is string source && !string.IsNullOrWhiteSpace(source);
+        });
+        return locale is null ? null : new TypeLibRegistration(libID, version.Value.Major, version.Value.Minor, locale.Value);
+    }
+
+    internal static (int Major, int Minor)? SelectRegisteredVersion(IEnumerable<string> names) => names
             .Select(ParseVersion)
             .Where(item => item is not null)
-            .Select(item => item!.Value)
-            .OrderByDescending(item => item.Major)
-            .ThenByDescending(item => item.Minor)
+            .OrderByDescending(item => item!.Value.Major)
+            .ThenByDescending(item => item!.Value.Minor)
             .FirstOrDefault();
-        return version == default
-            ? null
-            : new TypeLibRegistration(libID, version.Major, version.Minor, 0);
-    }
+
+    internal static int? SelectRegisteredLocale(IEnumerable<string> names, Func<string, bool>? currentPlatform = null) => names
+        .Select(name => (Name: name, Locale: int.TryParse(name, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var locale) && locale >= 0 ? (int?)locale : null))
+        .Where(entry => entry.Locale.HasValue && (currentPlatform?.Invoke(entry.Name) ?? true))
+        .Select(entry => entry.Locale).Order().FirstOrDefault();
 
     internal static (T Result, TypeLibRegistration Registration) ImportFirstAvailable<T>(
         LibraryTarget target,
@@ -248,88 +349,113 @@ public sealed class TypeLibImporterService
         return (major, minor);
     }
 
-    private static Dictionary<string, object?> ImportLibrary(LibraryTarget target, TypeLibRegistration registration)
+    internal static T WithRegisteredSource<T>(TypeLibRegistration registration, RegisteredTypeLibSource sources, Func<string, T> import) =>
+        sources.Use(registration.Path, registration.LibID, registration.Major, registration.Minor, registration.LCID, approved => import(approved.Path));
+
+    private static Dictionary<string, object?> ImportLibrary(LibraryTarget target, TypeLibRegistration registration) =>
+        WithRegisteredSource(registration, RegisteredTypeLibSource.System, source => ImportApprovedLibrary(target, registration, source));
+
+    private static Dictionary<string, object?> ImportApprovedLibrary(LibraryTarget target, TypeLibRegistration registration, string source)
     {
         var guid = Guid.Parse(registration.LibID);
-        LoadRegTypeLib(ref guid, (ushort)registration.Major, (ushort)registration.Minor, registration.LCID, out var typeLib);
-        var types = new List<Dictionary<string, object?>>();
-        var constants = new List<Dictionary<string, object?>>();
-        var classIDs = new Dictionary<Guid, string>();
-        var count = typeLib.GetTypeInfoCount();
-        for (var i = 0; i < count; i++)
+        TypeLibReferenceSnapshot.LoadTypeLibEx(source, 2, out var typeLib);
+        try
         {
-            typeLib.GetTypeInfo(i, out var typeInfo);
-            typeInfo.GetTypeAttr(out var typeAttrPtr);
+            typeLib.GetLibAttr(out var libAttrPtr);
             try
             {
-                var attr = Marshal.PtrToStructure<TYPEATTR>(typeAttrPtr);
-                typeInfo.GetDocumentation(MemberIDNil, out var rawName, out var summary, out _, out _);
-                var name = CanonicalTypeName(target.Name, rawName);
-                if (string.IsNullOrWhiteSpace(name))
+                var actual = TypeLibReferenceSnapshot.AttributeIdentity(Marshal.PtrToStructure<TYPELIBATTR>(libAttrPtr));
+                if (actual.LibID != guid || actual.Major != registration.Major || actual.Minor != registration.Minor || actual.LCID != registration.LCID)
+                { throw new InvalidOperationException("Loaded TypeLib identity does not match the selected reference"); }
+            }
+            finally { typeLib.ReleaseTLibAttr(libAttrPtr); }
+            var audit = new TypeLibValueNameAudit();
+            audit.Visit(typeLib);
+            var types = new List<Dictionary<string, object?>>();
+            var constants = new List<Dictionary<string, object?>>();
+            var globals = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var classIDs = new Dictionary<Guid, string>();
+            var count = typeLib.GetTypeInfoCount();
+            for (var i = 0; i < count; i++)
+            {
+                typeLib.GetTypeInfo(i, out var typeInfo);
+                typeInfo.GetTypeAttr(out var typeAttrPtr);
+                try
                 {
-                    continue;
-                }
-                if (attr.typekind == TYPEKIND.TKIND_COCLASS && attr.guid != Guid.Empty)
-                {
-                    classIDs[attr.guid] = name;
-                }
-                if (attr.typekind == TYPEKIND.TKIND_ENUM)
-                {
-                    constants.AddRange(ImportConstants(typeInfo, attr, target.Name, name));
-                    types.Add(new Dictionary<string, object?>
+                    var attr = Marshal.PtrToStructure<TYPEATTR>(typeAttrPtr);
+                    typeInfo.GetDocumentation(MemberIDNil, out var rawName, out var summary, out _, out _);
+                    var name = CanonicalTypeName(target.Name, rawName);
+                    if (string.IsNullOrWhiteSpace(name))
+                    {
+                        continue;
+                    }
+                    if (attr.typekind == TYPEKIND.TKIND_COCLASS && attr.guid != Guid.Empty)
+                    {
+                        classIDs[attr.guid] = name;
+                    }
+                    if (attr.typekind == TYPEKIND.TKIND_ENUM)
+                    {
+                        constants.AddRange(ImportConstants(typeInfo, attr, target.Name, name, audit.RecordFailure));
+                        types.Add(new Dictionary<string, object?>
+                        {
+                            ["name"] = name,
+                            ["library"] = target.Name,
+                            ["kind"] = "enum",
+                            ["summary"] = EmptyToNull(summary),
+                            ["confidence"] = "generated",
+                            ["source"] = "typelib",
+                        });
+                        continue;
+                    }
+                    if (attr.typekind == TYPEKIND.TKIND_MODULE && (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) == 0)
+                    {
+                        constants.AddRange(ImportConstants(typeInfo, attr, target.Name, "", audit.RecordFailure));
+                        foreach (var global in ImportModuleVariables(typeInfo, attr, target.Name, audit.RecordFailure)) { globals[global.Key] = global.Value; }
+                    }
+                    if ((attr.wTypeFlags & (TYPEFLAGS.TYPEFLAG_FAPPOBJECT | TYPEFLAGS.TYPEFLAG_FPREDECLID)) != 0 &&
+                        (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) == 0)
+                    { globals[rawName] = name; }
+
+                    var type = new Dictionary<string, object?>
                     {
                         ["name"] = name,
                         ["library"] = target.Name,
-                        ["kind"] = "enum",
+                        ["kind"] = TypeKind(attr.typekind),
+                        ["global_namespace"] = attr.typekind == TYPEKIND.TKIND_MODULE && (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) == 0,
                         ["summary"] = EmptyToNull(summary),
                         ["confidence"] = "generated",
                         ["source"] = "typelib",
-                    });
-                    continue;
+                    };
+                    ImportTypeMembers(type, typeInfo, attr, target.Name, audit);
+                    types.Add(type);
                 }
-
-                var type = new Dictionary<string, object?>
+                finally
                 {
-                    ["name"] = name,
-                    ["library"] = target.Name,
-                    ["kind"] = TypeKind(attr.typekind),
-                    ["summary"] = EmptyToNull(summary),
-                    ["confidence"] = "generated",
-                    ["source"] = "typelib",
-                };
-                var members = ImportMembers(typeInfo, attr, target.Name);
-                if (members.DefaultMember is not null)
-                {
-                    type["default_member"] = members.DefaultMember.Name;
-                    type["default_member_type"] = members.DefaultMember.ReturnType;
+                    typeInfo.ReleaseTypeAttr(typeAttrPtr);
+                    ExcelBridgeSupport.ReleaseComObject(typeInfo);
                 }
-                if (members.Properties.Count > 0)
-                {
-                    type["properties"] = members.Properties;
-                }
-                if (members.Methods.Count > 0)
-                {
-                    type["methods"] = members.Methods;
-                }
-                types.Add(type);
             }
-            finally
+
+            var db = new Dictionary<string, object?>
             {
-                typeInfo.ReleaseTypeAttr(typeAttrPtr);
+                ["types"] = types.OrderBy(item => item["name"]).ToArray(),
+                ["constants"] = constants.OrderBy(item => item["name"]).ToArray(),
+                ["global_values"] = globals,
+                ["value_name_guards"] = audit.Names.Select(name => new { name, library = target.Name }).ToArray(),
+            };
+            var progIDs = DiscoverProgIDs(registration.LibID, classIDs);
+            if (progIDs.Count > 0)
+            {
+                db["progids"] = progIDs;
             }
+            return new Dictionary<string, object?>
+            {
+                ["schema_version"] = 2,
+                ["symbols"] = db,
+                ["audit"] = new ValueNameAuditResult(audit.Complete, audit.Libraries, audit.Failures),
+            };
         }
-
-        var db = new Dictionary<string, object?>
-        {
-            ["types"] = types.OrderBy(item => item["name"]).ToArray(),
-            ["constants"] = constants.OrderBy(item => item["name"]).ToArray(),
-        };
-        var progIDs = DiscoverProgIDs(registration.LibID, classIDs);
-        if (progIDs.Count > 0)
-        {
-            db["progids"] = progIDs;
-        }
-        return db;
+        finally { ExcelBridgeSupport.ReleaseComObject(typeLib); }
     }
 
     private static Dictionary<string, string> DiscoverProgIDs(string libID, IReadOnlyDictionary<Guid, string> classIDs)
@@ -416,19 +542,41 @@ public sealed class TypeLibImporterService
         return Guid.TryParse(value, out var guid) ? guid.ToString("B").ToUpperInvariant() : value.Trim().ToUpperInvariant();
     }
 
+    private static void ImportTypeMembers(Dictionary<string, object?> type, ITypeInfo typeInfo, TYPEATTR attr, string library, TypeLibValueNameAudit audit)
+    {
+        var members = ImportMembers(typeInfo, attr, library);
+        foreach (var failure in members.Failures) { audit.RecordFailure(failure); }
+        if (members.Failures.Count > 0) { type["confidence"] = "incomplete"; }
+        if (members.DefaultMember is not null)
+        {
+            type["default_member"] = members.DefaultMember.Name;
+            type["default_member_type"] = members.DefaultMember.ReturnType;
+        }
+        if (members.Properties.Count > 0)
+        {
+            type["properties"] = members.Properties;
+        }
+        if (members.Methods.Count > 0)
+        {
+            type["methods"] = members.Methods;
+        }
+    }
+
     private static ImportedMembers ImportMembers(ITypeInfo typeInfo, TYPEATTR attr, string library)
     {
         var properties = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
         var propertiesWithGetter = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var methods = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
         var defaultMemberCandidates = new List<DefaultMemberCandidate>();
+        var failures = new List<string>();
         for (var i = 0; i < attr.cFuncs; i++)
         {
-            typeInfo.GetFuncDesc(i, out var funcDescPtr);
+            var funcDescPtr = IntPtr.Zero;
             try
             {
+                typeInfo.GetFuncDesc(i, out funcDescPtr);
                 var desc = Marshal.PtrToStructure<FUNCDESC>(funcDescPtr);
-                if ((desc.wFuncFlags & (FuncFlagRestricted | FuncFlagHidden)) != 0)
+                if ((desc.wFuncFlags & FuncFlagRestricted) != 0)
                 {
                     continue;
                 }
@@ -481,15 +629,16 @@ public sealed class TypeLibImporterService
                 }
                 methods[memberName] = member;
             }
+            catch (Exception ex) { failures.Add(library + " member " + i + ": " + ex.Message); }
             finally
             {
-                typeInfo.ReleaseFuncDesc(funcDescPtr);
+                if (funcDescPtr != IntPtr.Zero) { typeInfo.ReleaseFuncDesc(funcDescPtr); }
             }
         }
         return new ImportedMembers(
             properties.Values.ToList(),
             methods.Values.ToList(),
-            ResolveDefaultMember(defaultMemberCandidates));
+            ResolveDefaultMember(defaultMemberCandidates), failures);
     }
 
     internal static DefaultMemberMetadata? ResolveDefaultMember(IEnumerable<DefaultMemberCandidate> candidates)
@@ -522,16 +671,42 @@ public sealed class TypeLibImporterService
         return new DefaultMemberMetadata(normalized[0].Name, normalized[0].ReturnTypes[0]);
     }
 
-    private static List<Dictionary<string, object?>> ImportConstants(ITypeInfo typeInfo, TYPEATTR attr, string library, string enumName)
+    internal static Dictionary<string, string> ImportModuleVariables(ITypeInfo typeInfo, TYPEATTR attr, string library, Action<string>? onFailure = null)
     {
-        var constants = new List<Dictionary<string, object?>>();
-        for (var i = 0; i < attr.cVars; i++)
+        var globals = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (attr.typekind != TYPEKIND.TKIND_MODULE || (attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) != 0) { return globals; }
+        for (var v = 0; v < attr.cVars; v++)
         {
-            typeInfo.GetVarDesc(i, out var varDescPtr);
+            var varPtr = IntPtr.Zero;
             try
             {
+                typeInfo.GetVarDesc(v, out varPtr);
+                var variable = Marshal.PtrToStructure<VARDESC>(varPtr);
+                if (variable.varkind != VARKIND.VAR_CONST && (variable.wVarFlags & VarFlagRestricted) == 0)
+                {
+                    typeInfo.GetDocumentation(variable.memid, out var globalName, out _, out _, out _);
+                    globals[globalName] = TypeName(typeInfo, variable.elemdescVar.tdesc, library);
+                }
+            }
+            catch (Exception ex) when (ex is COMException or InvalidOperationException)
+            { onFailure?.Invoke($"{library} module variable {v}: {ex.Message}"); }
+            finally { if (varPtr != IntPtr.Zero) { typeInfo.ReleaseVarDesc(varPtr); } }
+        }
+        return globals;
+    }
+
+    internal static List<Dictionary<string, object?>> ImportConstants(ITypeInfo typeInfo, TYPEATTR attr, string library, string enumName, Action<string>? onFailure = null)
+    {
+        var constants = new List<Dictionary<string, object?>>();
+        if ((attr.wTypeFlags & TYPEFLAGS.TYPEFLAG_FRESTRICTED) != 0) { return constants; }
+        for (var i = 0; i < attr.cVars; i++)
+        {
+            var varDescPtr = IntPtr.Zero;
+            try
+            {
+                typeInfo.GetVarDesc(i, out varDescPtr);
                 var desc = Marshal.PtrToStructure<VARDESC>(varDescPtr);
-                if ((desc.wVarFlags & (VarFlagRestricted | VarFlagHidden)) != 0)
+                if (desc.varkind != VARKIND.VAR_CONST || (desc.wVarFlags & VarFlagRestricted) != 0)
                 {
                     continue;
                 }
@@ -551,9 +726,11 @@ public sealed class TypeLibImporterService
                     ["summary"] = EmptyToNull(summary),
                 });
             }
+            catch (Exception ex) when (ex is COMException or InvalidOperationException)
+            { onFailure?.Invoke($"{library} constant {i}: {ex.Message}"); }
             finally
             {
-                typeInfo.ReleaseVarDesc(varDescPtr);
+                if (varDescPtr != IntPtr.Zero) { typeInfo.ReleaseVarDesc(varDescPtr); }
             }
         }
         return constants;
@@ -689,17 +866,15 @@ public sealed class TypeLibImporterService
         }
     }
 
-    [DllImport("oleaut32.dll", PreserveSig = false)]
-    private static extern void LoadRegTypeLib(ref Guid rguid, ushort wVerMajor, ushort wVerMinor, int lcid, out ITypeLib typeLib);
-
-    internal sealed record LibraryTarget(string Name, IReadOnlyList<string> LibIDs, string Output)
+    internal sealed record LibraryTarget(string Name, IReadOnlyList<string> LibIDs, string Output, TypeLibRegistration? Registration = null, int? ReferenceIndex = null)
     {
         internal string LibID => LibIDs[0];
     }
 
     internal sealed record ResolvedLibraries(List<LibraryTarget> Targets, bool BestEffort);
 
-    internal sealed record TypeLibRegistration(string LibID, int Major, int Minor, int LCID);
+    internal sealed record TypeLibRegistration(string LibID, int Major, int Minor, int LCID, string? Path = null);
+    private sealed record ValueNameAuditResult(bool Complete, IReadOnlyList<string> Libraries, IReadOnlyList<string> Failures);
 
     internal sealed record DefaultMemberCandidate(string Name, string ReturnType);
 
@@ -708,9 +883,10 @@ public sealed class TypeLibImporterService
     private sealed record ImportedMembers(
         List<Dictionary<string, object?>> Properties,
         List<Dictionary<string, object?>> Methods,
-        DefaultMemberMetadata? DefaultMember);
+        DefaultMemberMetadata? DefaultMember,
+        IReadOnlyList<string> Failures);
 }
 
-public sealed record TypeDbImportArguments(string OutputDir, string GeneratorVersion, int CatalogRevision, string Libraries);
+public sealed record TypeDbImportArguments(string OutputDir, string GeneratorVersion, int CatalogRevision, string Libraries, string ReferenceWorkbook = "");
 
 internal sealed record RegisteredProgID(Guid ClassID, string TypeLib, IReadOnlyList<string> ProgIDs);

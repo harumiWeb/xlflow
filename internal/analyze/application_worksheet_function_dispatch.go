@@ -8,7 +8,7 @@ import (
 )
 
 func (a Analyzer) applicationWorksheetFunctionDispatchFindingsContext(ctx context.Context, file parsedFile) ([]Finding, error) {
-	if !a.Config.Analyze.DetectApplicationWorksheetFunction || a.typeDB == nil || a.typeDBResolutionIncomplete {
+	if !a.Config.Analyze.DetectApplicationWorksheetFunction || a.typeDB == nil || a.worksheetFunctionResolutionIncomplete() {
 		return nil, nil
 	}
 	intelAnalyzer := intel.Analyzer{
@@ -16,7 +16,7 @@ func (a Analyzer) applicationWorksheetFunctionDispatchFindingsContext(ctx contex
 		Config:                     a.Config,
 		DB:                         a.typeDB,
 		SourceOnly:                 file.sourceProject,
-		TypeDBResolutionIncomplete: a.typeDBResolutionIncomplete,
+		TypeDBResolutionIncomplete: a.worksheetFunctionResolutionIncomplete(),
 	}
 	openDocuments := []intel.Document{file.intelDocument()}
 	if len(a.workspaceDocuments) > 0 && a.workspaceSymbolsSnapshot != nil {

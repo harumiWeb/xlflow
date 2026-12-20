@@ -714,25 +714,25 @@ Use [`xlflow rules`](../commands/rules) to inspect the same metadata from an ins
 
 ## VB029
 
-**Undeclared variable.** Option Explicit is present but a referenced assignment or loop variable is undeclared in the project-visible namespace.
+**Undeclared variable.** Option Explicit is present and an assignment/loop target is undeclared, or a supported standard-module value reference is confirmed undeclared by complete project and external namespace evidence. Partial reference metadata does not prove absence.
 
-| Property                    | Value                |
-| --------------------------- | -------------------- |
-| Family                      | `lint`               |
-| Category                    | `correctness`        |
-| Evidence class              | `compile-equivalent` |
-| Compile-equivalent          | yes                  |
-| Default severity            | `error`              |
-| Supported severities        | `error`              |
-| Surfaces                    | `lint`, `lsp`        |
-| Scope                       | `project-wide`       |
-| Precision                   | `high`               |
-| Enabled by default          | yes                  |
-| Configuration               | not configurable     |
-| Inline suppression          | no                   |
-| Blocks source preflight     | yes                  |
-| Real-time editor diagnostic | yes                  |
-| Fix available               | no                   |
+| Property                    | Value                    |
+| --------------------------- | ------------------------ |
+| Family                      | `lint`                   |
+| Category                    | `correctness`            |
+| Evidence class              | `compile-equivalent`     |
+| Compile-equivalent          | yes                      |
+| Default severity            | `error`                  |
+| Supported severities        | `error`                  |
+| Surfaces                    | `lint`, `lsp`, `analyze` |
+| Scope                       | `project-wide`           |
+| Precision                   | `high`                   |
+| Enabled by default          | yes                      |
+| Configuration               | not configurable         |
+| Inline suppression          | no                       |
+| Blocks source preflight     | yes                      |
+| Real-time editor diagnostic | yes                      |
+| Fix available               | no                       |
 
 ## VB030
 

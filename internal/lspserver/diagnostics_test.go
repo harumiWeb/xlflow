@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime/pprof"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/vba/intel"
+	"github.com/harumiWeb/xlflow/internal/vba/symbols"
 	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 )
@@ -132,6 +134,7 @@ func TestLargeDidOpenPublishesFastBeforeDelayedFull(t *testing.T) {
 }
 
 func TestLargeDidOpenFastPublishesBeforeWorkspaceIndexReady(t *testing.T) {
+	t.Setenv("XLFLOW_TYPE_DB_DIR", t.TempDir())
 	root := t.TempDir()
 	moduleDir := filepath.Join(root, "src", "modules")
 	if err := os.MkdirAll(moduleDir, 0o755); err != nil {
@@ -149,29 +152,72 @@ func TestLargeDidOpenFastPublishesBeforeWorkspaceIndexReady(t *testing.T) {
 	}
 	defer cleanup()
 	// Keep the background index and interactive Fast analysis independently
-	// schedulable while the test holds the index at its semantic checkpoint.
+	// schedulable while the test holds the index before declaration parsing.
 	s.analysisScheduler = newAnalysisScheduler(2)
 	s.performance = newPerformanceRecorder(true, log.New(io.Discard, "", 0))
+	trace := &initialIndexTestTrace{started: time.Now()}
 	started := make(chan struct{})
 	release := make(chan struct{})
 	var releaseOnce sync.Once
 	releaseWorkspace := func() { releaseOnce.Do(func() { close(release) }) }
 	defer releaseWorkspace()
-	s.performanceHook = func(stage, path string) {
-		if stage != "semantic-start" || path != modulePath {
-			return
+	// Dump before releasing the gate or stopping the server so failures retain
+	// the blocked worker's stack, including setup failures before this gate.
+	defer func() {
+		if t.Failed() {
+			s.analysis.mu.RLock()
+			readyErr := s.analysis.readyErr
+			s.analysis.mu.RUnlock()
+			t.Logf("initial index: expected_path=%q ready=%v ready_error=%v background=%+v fast=%+v interactive=%+v\n%s",
+				modulePath, s.analysis.initialReady(), readyErr,
+				s.analysisScheduler.state(analysisWorkBackground), s.analysisScheduler.state(analysisWorkFast),
+				s.analysisScheduler.state(analysisWorkInteractive), trace.snapshot())
+			var stacks strings.Builder
+			_ = pprof.Lookup("goroutine").WriteTo(&stacks, 2)
+			t.Logf("goroutine stacks before index release:\n%s", stacks.String())
 		}
-		select {
-		case <-started:
-		default:
-			close(started)
-		}
-		<-release
+	}()
+	s.performanceHook = func(stage, path string) { trace.record(stage, path, nil) }
+	permit := s.analysis.initialPermit
+	s.analysis.initialPermit = func(ctx context.Context) (func(), time.Duration, error) {
+		trace.record("initial-permit-wait", root, nil)
+		releasePermit, elapsed, err := permit(ctx)
+		trace.record("initial-permit-return", root, err)
+		return releasePermit, elapsed, err
 	}
+	parseDeclarations := s.analysis.parseInitialDeclarations
+	s.analysis.parseInitialDeclarations = func(ctx context.Context, file symbols.SourceFile, body []byte) (indexedFileAnalysis, error) {
+		trace.record("initial-declaration-entry", file.Path, nil)
+		if file.Path == modulePath {
+			// This callback already owns a background permit. Signal before any
+			// expensive parser work: semantic-start also requires declaration
+			// indexing and DocumentSymbols, which are not this test's latency contract.
+			close(started)
+			<-release
+		}
+		entry, err := parseDeclarations(ctx, file, body)
+		trace.record("initial-declaration-return", file.Path, err)
+		return entry, err
+	}
+	parse := s.analysis.parse
+	s.analysis.parse = func(ctx context.Context, file symbols.SourceFile, body []byte) (indexedFileAnalysis, error) {
+		trace.record("semantic-entry", file.Path, nil)
+		entry, err := parse(ctx, file, body)
+		trace.record("semantic-return", file.Path, err)
+		return entry, err
+	}
+	logIndex := s.analysis.log
+	s.analysis.log = func(count int, began time.Time, err error) {
+		trace.record("initial-index-return", root, err)
+		if logIndex != nil {
+			logIndex(count, began, err)
+		}
+	}
+	trace.record("initial-index-start", root, nil)
 	s.analysis.start()
-	waitClosed(t, started, "initial workspace semantic indexing")
+	waitClosed(t, started, "initial workspace declaration callback (background permit held)")
 	if s.analysis.initialReady() {
-		t.Fatal("workspace index became ready before the semantic checkpoint was released")
+		t.Fatal("workspace index became ready before the declaration gate was released")
 	}
 
 	s.diagnosticsOpenDelay = diagnosticsOpenDelay
@@ -196,7 +242,31 @@ func TestLargeDidOpenFastPublishesBeforeWorkspaceIndexReady(t *testing.T) {
 		t.Fatalf("publication while workspace index pending = %+v, want Fast diagnostics", publication)
 	}
 	assertInteractiveRequestsComplete(t, s, uri)
+	if s.analysis.initialReady() {
+		t.Fatal("Fast publication and interactive requests completed only after initial index readiness")
+	}
+	t.Logf("Fast publication and interactive requests completed with initial index pending:\n%s", trace.snapshot())
 	releaseWorkspace()
+}
+
+// initialIndexTestTrace records only observations from this test's real index
+// callbacks. A missing stage is not evidence that it ran or failed.
+type initialIndexTestTrace struct {
+	mu      sync.Mutex
+	started time.Time
+	events  []string
+}
+
+func (trace *initialIndexTestTrace) record(stage, path string, err error) {
+	trace.mu.Lock()
+	defer trace.mu.Unlock()
+	trace.events = append(trace.events, fmt.Sprintf("elapsed=%s stage=%s path=%q error=%v", time.Since(trace.started), stage, path, err))
+}
+
+func (trace *initialIndexTestTrace) snapshot() string {
+	trace.mu.Lock()
+	defer trace.mu.Unlock()
+	return strings.Join(trace.events, "\n")
 }
 
 func TestInteractiveRequestsCompleteWhileFullDiagnosticsIsRunning(t *testing.T) {
@@ -1227,7 +1297,10 @@ func TestDiagnosticsWithoutCodesFiltersProjectResolutionDiagnostics(t *testing.T
 func TestCompleteProjectReschedulesDiagnosticsSuppressedWhileIncomplete(t *testing.T) {
 	s, timers, cleanup := newDiagnosticsTestServer(t)
 	defer cleanup()
-	doc := intel.Document{URI: "file:///pending.bas", Path: filepath.Join(t.TempDir(), "pending.bas"), Source: "Option Explicit", ModuleKind: "standard"}
+	doc, err := s.docs.open(pathToFileURI(filepath.Join(s.opts.RootDir, "pending.bas")), "Option Explicit", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
 	state := &diagnosticState{open: true, latest: doc, projectReadyPending: true}
 	s.diagStates[doc.URI] = state
 
@@ -1241,15 +1314,13 @@ func TestCompleteProjectReschedulesDiagnosticsSuppressedWhileIncomplete(t *testi
 }
 
 type projectReadyLogWriter struct {
-	index *workspaceAnalysisIndex
-	once  sync.Once
+	afterSnapshot func()
+	once          sync.Once
 }
 
 func (w *projectReadyLogWriter) Write(p []byte) (int, error) {
 	if strings.Contains(string(p), `stage="projectSnapshot" class="interactive"`) && strings.Contains(string(p), "elapsed_ms=") {
-		// The snapshot has captured Complete=false, but startup finishes
-		// before the caller can check readiness or begin waiting for it.
-		w.once.Do(w.index.closeReady)
+		w.once.Do(w.afterSnapshot)
 	}
 	return len(p), nil
 }
@@ -1261,8 +1332,11 @@ func TestProjectReadyDiagnosticsDoesNotLoseConcurrentStartupCompletion(t *testin
 	s.analysis.startOnce.Do(func() {})
 	s.analysis.declarations.markReady(nil)
 	s.analysis.nonBlockingQueries = true
-	s.analysis.performance = newPerformanceRecorder(true, log.New(&projectReadyLogWriter{index: s.analysis}, "", 0))
-	doc := intel.Document{URI: "file:///pending.bas", Path: filepath.Join(t.TempDir(), "pending.bas"), Source: "Option Explicit", ModuleKind: "standard"}
+	s.analysis.performance = newPerformanceRecorder(true, log.New(&projectReadyLogWriter{afterSnapshot: s.analysis.closeReady}, "", 0))
+	doc, err := s.docs.open(pathToFileURI(filepath.Join(s.opts.RootDir, "pending.bas")), "Option Explicit", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
 	state := &diagnosticState{open: true, latest: doc}
 	s.diagStates[doc.URI] = state
 
