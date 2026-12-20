@@ -1,6 +1,6 @@
 # Portable catalog 測定 baseline (#1044、2026-12-20)
 
-これは `c766ef18733b7aff56e667231d695d886489aa18` の **baseline 完成記録**である。catalog lane #1043 の確定 target SHA は未受領であり、before/after 完了、#1044 全受け入れ完了、#1023 の compile equivalence 達成は主張しない。
+これは `c766ef18733b7aff56e667231d695d886489aa18` の **baseline 完成記録**である。baseline 記録時点では catalog lane #1043 の確定 target SHA は未受領だった。後続の85e5との比較・補正538のruntime同値性確認は [after report](portable-catalog-metrics-after85e5-20261220.md) に記録する。#1044 全受け入れ完了、#1023 の compile equivalence 達成は主張しない。
 
 collector の固定 commit は `bdae5411c608e628ca3d04f1f88b44b4f0eaa54f`。変更は専用 developer collector、ledger、tests、測定 docs のみ。catalog outputs、generator、licenses、runtime binder、共有仕様、元 corpus、既存 snapshots は編集していない。通常 pre-commit hooks を保持して commit し、`lefthook.yml` の Git blob hash は実行前後とも `d1bc03f661a56888b7f05df34b8555ddd8fc8d95`。
 
@@ -77,7 +77,7 @@ rtk env XLFLOW_RUN_REALWORLD_CORPUS=1 XLFLOW_UPDATE_CORPUS_SNAPSHOTS=0 go test .
 
 最後の read-only corpus command は2回実行して PASS（135.298s / 174.859s）。時間は検証ログであり性能比較ではない。Windows でも `rtk powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/dev/go.ps1 test ./scripts/dev/catalogmetrics -count=1` が PASS。専用 Go tests、Python3 tests、通常 format/lint/docs hooks を確認した。compiled metadata の stale executable、missing inventory / local shadowing、ambiguity を成功へ昇格しないこと、unknown denominator、parser/row pairing、gold/lexical streams が IR 集計を壊さないこと、LSP 初期化失敗時の owned process 回収を保護する。
 
-## 次 lane / 残 gate
+## Baseline 記録時点の次 lane / 残 gate
 
 1. #1043 の確定 target SHA 受領後、上記 collector commit と gold/workload、Go/parser、corpus、6 reference profiles、空 generated cache を固定したまま target runtime を再ビルドして after を収集する。stale executable を使い回さない。`aggregate.py BEFORE --after AFTER --out ...` は異なる parser/toolchain/profile、changed site denominator、new FP を flag する。
 2. catalog-only の attribution は non-catalog internal bytes が一致する場合に限る。binding と catalog が同時に変われば controlled rerun を必要とする。parser v0.18.0 は catalog 差分と別比較にする。
