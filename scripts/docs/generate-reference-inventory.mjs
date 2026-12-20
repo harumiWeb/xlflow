@@ -100,6 +100,12 @@ const source = sourceFiles.map((file) => fs.readFileSync(file, "utf8")).join("\n
 // same snake_case shape as error-code literals but are not user-facing errors
 // and do not belong in this inventory.
 const excludedErrorInventoryLiterals = new Set([
+  "external_value_references", // Analysis capability values, not warning codes.
+  "implicit_value_references",
+  "global_namespace", // TypeLib metadata fields.
+  "source_error",
+  "references_complete", // Configuration key.
+  "predeclared_instance", // Symbol kind.
   "value_name_guards", // TypeLib metadata field, not a user-facing error.
   "reference_capture", // Capture result metadata, not user-facing errors.
   "reference_inventory_path",

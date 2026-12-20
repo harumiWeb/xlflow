@@ -222,7 +222,7 @@ func buildResolutionOverlay(
 					Caller: ProcedureRef{
 						Name: procedure.Symbol.Name, Kind: procedure.Symbol.Kind,
 						QualifiedName: procedure.Symbol.QualifiedName,
-					}, Range: access.Range,
+					}, Range: access.Range, Receiver: accessIsReceiver(procedure, access),
 				}))
 				scope = resolution.Scope
 				if scope == "" {

@@ -28,7 +28,9 @@
     "evidence_role": "compile-equivalent",
     "rule_codes": ["VB029"],
     "negative_controls": ["predeclared-class-assignment-accepted"],
-    "expected_diagnostics": [{ "code": "VB029", "severity": "error", "surfaces": ["lint", "lsp"] }]
+    "expected_diagnostics": [
+      { "code": "VB029", "severity": "error", "surfaces": ["lint", "lsp", "analyze"] }
+    ]
   },
   "provenance": {
     "status": "asserted",

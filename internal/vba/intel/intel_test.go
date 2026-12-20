@@ -3007,7 +3007,7 @@ End Sub
 	}
 }
 
-func TestDiagnosticsReportOutOfScopeMemberReceiver(t *testing.T) {
+func TestDiagnosticsWithholdOutOfScopeMemberReceiverWithoutReferenceCoverage(t *testing.T) {
 	analyzer := newTestAnalyzer(t)
 	doc := Document{
 		Path: filepath.Join(t.TempDir(), "Smoke.bas"),
@@ -3026,8 +3026,8 @@ End Sub
 	}
 
 	diagnostics := diagnosticsByCode(analyzer.Diagnostics(doc), "VB029")
-	if !hasDiagnosticMessage(diagnostics, `Undeclared identifier "dict"`) {
-		t.Fatalf("missing out-of-scope dict diagnostic: %+v", diagnostics)
+	if len(diagnostics) != 0 {
+		t.Fatalf("an unavailable external value namespace cannot prove dict absent: %+v", diagnostics)
 	}
 }
 

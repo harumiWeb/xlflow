@@ -25,6 +25,7 @@ func (a Analyzer) defaultMemberFindingsContext(ctx context.Context, file parsedF
 		RootDir:                    a.intelRootDir(),
 		Config:                     a.Config,
 		DB:                         a.typeDB,
+		ValueSymbols:               a.valueSymbols,
 		TypeDBResolutionIncomplete: a.typeDBResolutionIncomplete,
 		ProjectDefaultMembers:      a.projectDefaultMembers,
 		ProjectDefaultTypes:        a.projectDefaultTypes,

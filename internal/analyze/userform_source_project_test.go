@@ -39,10 +39,11 @@ End Sub
 	if got := findingsByCode(result.Findings, "VBA220"); len(got) != 0 {
 		t.Fatalf("host-only UserForm metadata changed source-only findings: %+v", got)
 	}
-	if len(result.Warnings) != 1 {
+	warnings := userFormCapabilityWarnings(result.Warnings)
+	if len(warnings) != 1 {
 		t.Fatalf("warnings = %+v, want one capability warning", result.Warnings)
 	}
-	warning := result.Warnings[0]
+	warning := warnings[0]
 	if warning["code"] != "analysis_capability_unavailable" || warning["capability"] != "userform_control_metadata" || warning["file"] != "virtual/forms/code/Dialog.bas" {
 		t.Fatalf("capability warning = %+v", warning)
 	}
@@ -121,7 +122,8 @@ End
 	if got := findingsByCode(result.Findings, "VBA220"); len(got) != 0 {
 		t.Fatalf("external FRX metadata unexpectedly made an event certain: %+v", got)
 	}
-	if len(result.Warnings) != 1 || result.Warnings[0]["capability"] != "userform_control_metadata" {
+	warnings := userFormCapabilityWarnings(result.Warnings)
+	if len(warnings) != 1 {
 		t.Fatalf("FRX capability warning = %+v, want one userform metadata warning", result.Warnings)
 	}
 }
@@ -154,10 +156,24 @@ End Sub
 	if err != nil {
 		t.Fatalf("AnalyzeProject: %v", err)
 	}
-	if len(result.Warnings) != 2 {
+	warnings := userFormCapabilityWarnings(result.Warnings)
+	if len(warnings) != 2 {
 		t.Fatalf("warnings = %+v, want two capability warnings", result.Warnings)
 	}
-	if result.Warnings[0]["file"] != "virtual/a/forms/code/Alpha.bas" || result.Warnings[1]["file"] != "virtual/z/forms/code/Zed.bas" {
+	if warnings[0]["file"] != "virtual/a/forms/code/Alpha.bas" || warnings[1]["file"] != "virtual/z/forms/code/Zed.bas" {
 		t.Fatalf("capability warning order = %+v", result.Warnings)
 	}
+}
+
+func userFormCapabilityWarnings(warnings []map[string]any) []map[string]any {
+	var out []map[string]any
+	for _, warning := range warnings {
+		if warning["code"] == "analysis_capability_unavailable" && (warning["capability"] == "external_value_references" || warning["capability"] == "implicit_value_references") {
+			if rules, ok := warning["rules"].([]string); ok && len(rules) == 1 && rules[0] == "VB029" {
+				continue
+			}
+		}
+		out = append(out, warning)
+	}
+	return out
 }

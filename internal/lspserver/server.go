@@ -30,8 +30,8 @@ import (
 	"github.com/harumiWeb/xlflow/internal/analyze/semanticquery"
 	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/lint"
+	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	staticrules "github.com/harumiWeb/xlflow/internal/staticanalysis/rules"
-	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/analysisstats"
 	vbaast "github.com/harumiWeb/xlflow/internal/vba/ast"
 	"github.com/harumiWeb/xlflow/internal/vba/calls"
@@ -197,7 +197,7 @@ type diagnosticState struct {
 }
 
 func Check(opts Options) error {
-	result, err := typedb.LoadForRuntime(opts.TypeDBDir)
+	result, err := semanticrefs.Load(opts.TypeDBDir, opts.Config.Semantic)
 	if err != nil {
 		return err
 	}
@@ -208,7 +208,10 @@ func Check(opts Options) error {
 	for _, warning := range result.Warnings {
 		_, _ = fmt.Fprintf(w, "type database warning: %s\n", warning)
 	}
-	return intel.Analyzer{RootDir: opts.RootDir, Config: opts.Config, DB: result.DB}.Check()
+	return intel.Analyzer{
+		RootDir: opts.RootDir, Config: opts.Config, DB: result.DB,
+		ValueSymbols: result.Symbols, TypeDBResolutionIncomplete: !result.Complete,
+	}.Check()
 }
 
 func RunStdio(opts Options) error {
@@ -228,7 +231,7 @@ func RunStdio(opts Options) error {
 }
 
 func New(opts Options) (*Server, func(), error) {
-	typeDB, err := typedb.LoadForRuntime(opts.TypeDBDir)
+	typeDB, err := semanticrefs.Load(opts.TypeDBDir, opts.Config.Semantic)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -251,10 +254,11 @@ func New(opts Options) (*Server, func(), error) {
 			RootDir:                    opts.RootDir,
 			Config:                     opts.Config,
 			DB:                         typeDB.DB,
+			ValueSymbols:               typeDB.Symbols,
 			ConditionalProjection:      true,
 			TypeDBResolutionIncomplete: !typeDB.Complete,
 			RealtimeFindingsDocumentFunc: func(ctx context.Context, rootDir string, cfg config.Config, doc *vbaast.ParsedDocument, ir procedureir.DocumentIR, controlFlow vbacfg.Document, sourceDocument intel.Document) ([]intel.RealtimeFinding, error) {
-				findings, err := analyze.SourceRealtimeFindingsParsedIRCFGWithTypeDBAndProjectConstantsViewDocumentContext(ctx, rootDir, cfg, doc, ir, controlFlow, &analyze.TypeDatabase{DB: typeDB.DB, Complete: typeDB.Complete}, effects.ProjectSummary{}, nil, nil, sourceDocument, 0)
+				findings, err := analyze.SourceRealtimeFindingsParsedIRCFGWithTypeDBAndProjectConstantsViewDocumentContext(ctx, rootDir, cfg, doc, ir, controlFlow, &analyze.TypeDatabase{DB: typeDB.DB, Complete: typeDB.Complete, Symbols: typeDB.Symbols}, effects.ProjectSummary{}, nil, nil, sourceDocument, 0)
 				if err != nil {
 					return nil, err
 				}
@@ -364,6 +368,11 @@ func New(opts Options) (*Server, func(), error) {
 			projectConstants = s.projectConstantsContext(ctx, project, resolutionComplete, typeDB.DB)
 		}
 		analyzer := s.analyzer
+		if typeDB.Symbols != nil {
+			if canonical, ok := resolutionResolver.(procedureir.SymbolResolver); ok {
+				analyzer.ValueResolver = semanticrefs.Resolver(canonical.WithCompleteness(project.Complete), typeDB.Symbols)
+			}
+		}
 		workspaceDocuments := projectWorkspaceDocuments(resolvedProjectDocuments, request.Document, s.opts.Config.VBA.ConditionalConstants)
 		workspaceSymbolsSnapshot := analyzer.WorkspaceSymbolsSnapshotFunc
 		analyzer.VisibleConstants = projectConstants.visible
@@ -376,15 +385,12 @@ func New(opts Options) (*Server, func(), error) {
 				resolution = &projectDocument.Resolution
 				controlFlow = projectDocument.CFG
 			}
-			findings, err := analyze.SourceRealtimeFindingsParsedIRCFGWithTypeDBAndProjectConstantsViewDocumentResolverProjectContextWithWorkspaceSymbols(ctx, rootDir, cfg, doc, ir, controlFlow, &analyze.TypeDatabase{DB: typeDB.DB, Complete: typeDB.Complete}, projectEffects, projectConstants.values, resolution, resolutionResolver, resolvedProjectDocuments, request.Document, workspaceDocuments, workspaceSymbolsSnapshot, s.backgroundProcedureWorkerLimit())
+			findings, err := analyze.SourceRealtimeFindingsParsedIRCFGWithTypeDBAndProjectConstantsViewDocumentResolverProjectContextWithWorkspaceSymbols(ctx, rootDir, cfg, doc, ir, controlFlow, &analyze.TypeDatabase{DB: typeDB.DB, Complete: typeDB.Complete, Symbols: typeDB.Symbols}, projectEffects, projectConstants.values, resolution, resolutionResolver, resolvedProjectDocuments, request.Document, workspaceDocuments, workspaceSymbolsSnapshot, s.backgroundProcedureWorkerLimit())
 			if err != nil {
 				return nil, err
 			}
 			out := make([]intel.RealtimeFinding, 0, len(findings))
 			for _, finding := range findings {
-				if finding.Code == "VBA252" && !typeDB.Complete {
-					continue
-				}
 				out = append(out, realtimeFinding(finding))
 			}
 			resolvedForDiagnostics, ok := resolvedDiagnosticViews[projectKey]
@@ -1209,7 +1215,9 @@ func (s *Server) scheduleProjectDependentDiagnostics(ctx *glsp.Context, changedU
 		}
 		s.semanticInvalidationMu.Unlock()
 	}
-	if !s.opts.Config.Analyze.DetectErrorSuppressionPropagation || len(paths) == 0 {
+	// Reference-aware VB029 is always enabled when an explicit reference
+	// resolver exists. Its dependent publication must not be gated by VBA237.
+	if len(paths) == 0 || (!s.opts.Config.Analyze.DetectErrorSuppressionPropagation && s.analyzer.ValueSymbols == nil) {
 		return
 	}
 	openByPath := make(map[string]intel.Document)
@@ -1219,10 +1227,21 @@ func (s *Server) scheduleProjectDependentDiagnostics(ctx *glsp.Context, changedU
 		}
 	}
 	for _, path := range paths {
+		if path != "" && !filepath.IsAbs(path) {
+			path = filepath.Join(s.opts.RootDir, filepath.FromSlash(path))
+		}
 		if caller, ok := openByPath[symbolFileKey(path)]; ok {
 			s.scheduleDiagnosticsOnly(ctx, caller)
 		}
 	}
+}
+
+func (s *Server) handoffProjectDiagnostics(ctx *glsp.Context, changedURI string, project intel.ProjectAnalysisSnapshot, paths []string) {
+	s.scheduleProjectDependentDiagnostics(ctx, changedURI, paths)
+	// A newer observation can queue the same path during scheduling. Only
+	// acknowledge the revision this batch actually handed to the scheduler.
+	s.analysis.acknowledgeProjectDiagnostics(project.Revision, paths)
+	s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
 }
 
 func (s *Server) flushSemanticInvalidations(ctx context.Context) {
@@ -1328,8 +1347,7 @@ func (s *Server) scheduleCloseOverlayRefresh(ctx *glsp.Context, uri, path string
 		}
 		s.scheduleByRefDependentDiagnostics(ctx, uri, changedProcedureNames(closingSignatures, diskSignatures))
 		project, impacted := s.analysis.projectChange()
-		s.scheduleProjectDependentDiagnostics(ctx, uri, impacted)
-		s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+		s.handoffProjectDiagnostics(ctx, uri, project, impacted)
 	}()
 }
 
@@ -1357,8 +1375,7 @@ func (s *Server) didChangeWatchedFiles(ctx *glsp.Context, params *protocol.DidCh
 		}
 	}
 	project, impacted := s.analysis.projectChange()
-	s.scheduleProjectDependentDiagnostics(ctx, "", impacted)
-	s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+	s.handoffProjectDiagnostics(ctx, "", project, impacted)
 	s.semanticTokens.invalidateWorkspace()
 	return nil
 }
@@ -2184,6 +2201,14 @@ func (s *Server) scheduleDiagnostics(ctx *glsp.Context, doc intel.Document, chan
 }
 
 func (s *Server) scheduleDiagnosticsOnly(ctx *glsp.Context, doc intel.Document) {
+	// Sibling/project-ready lists are observations, not authority to reopen a
+	// diagnostic state. Serialize admission with close/reopen/change and require
+	// the exact current open snapshot, including same-version/text reopens.
+	unlock := s.lockDocumentLifecycle(doc.URI)
+	defer unlock()
+	if !s.docs.currentOpenDocument(doc) {
+		return
+	}
 	s.scheduleDocumentAnalysis(ctx, doc, false, intel.ProcedureChangeSet{})
 }
 
@@ -2199,6 +2224,12 @@ func (s *Server) scheduleDocumentAnalysis(ctx *glsp.Context, doc intel.Document,
 		s.diagStates[doc.URI] = state
 	}
 	state.mu.Lock()
+	// A dependent refresh belongs to the receiving document. Its trigger
+	// may have closed or reopened while a project-ready retry was waiting.
+	// Preserve the live notifier for both queued and replacement passes.
+	if !buildOverlay && state.open && state.notify != nil && state.notify.Notify != nil {
+		ctx = state.notify
+	}
 	if buildOverlay && state.open && sameScheduledDocument(state.latest, doc) {
 		state.notify = ctx
 		state.mu.Unlock()
@@ -2452,8 +2483,7 @@ func (s *Server) runDocumentAnalysis(
 				state.mu.Unlock()
 				s.scheduleByRefDependentDiagnostics(notify, doc.URI, changedProcedureNames(oldSignatures, newSignatures))
 				project, impacted := s.analysis.projectChangeClassContext(runCtx, analysisWorkBackground.String())
-				s.scheduleProjectDependentDiagnostics(notify, doc.URI, impacted)
-				s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+				s.handoffProjectDiagnostics(notify, doc.URI, project, impacted)
 			}
 		}
 	}
@@ -2635,8 +2665,11 @@ func (s *Server) scheduleProjectReadyDiagnostics(state *diagnosticState) {
 			s.logger.Printf("workspace project diagnostics readiness failed: %v", err)
 			return
 		}
-		project, _ := s.analysis.projectChangeClass("background")
-		s.scheduleProjectReadyDiagnosticsForCompleteProject(project)
+		state.mu.Lock()
+		notify := state.notify
+		state.mu.Unlock()
+		project, impacted := s.analysis.projectChangeClass("background")
+		s.handoffProjectDiagnostics(notify, "", project, impacted)
 	})
 }
 
@@ -2862,6 +2895,9 @@ func (s *Server) projectResolution(ctx context.Context, project intel.ProjectAna
 		ctx = context.Background()
 	}
 	resolverKey := projectResolutionFingerprint(project, complete, s.resolutionTypeLibSymbols)
+	if key := s.analyzer.ValueSymbols.CacheKey(); key != "" {
+		resolverKey += ":" + key
+	}
 	resolver, err, resolverHit := s.resolutionResolverCache.getOrBuildContext(ctx, resolverKey, func() (procedureir.Resolver, error) {
 		finishCapability := analysisstats.MeasureCapabilityBuild(ctx, analysisstats.CapabilityResolutionBuildsCounter)
 		resolverMeasurement := s.performance.start("project/preparation", performanceStageProjectResolver, "interactive", "")
@@ -2926,33 +2962,17 @@ func (s *Server) projectResolution(ctx context.Context, project intel.ProjectAna
 }
 
 func workspaceResolutionResolverWithTypeLib(project intel.ProjectAnalysisSnapshot, complete bool, typeLibSymbols []procedureir.ResolverSymbol) procedureir.Resolver {
-	resolverSymbols := make([]procedureir.ResolverSymbol, 0)
+	documents := make([]procedureir.DocumentIR, 0, len(project.Documents))
 	for _, document := range project.Documents {
 		module := strings.TrimSpace(document.IR.ModuleName)
 		if module == "" {
 			module = strings.TrimSuffix(filepath.Base(document.IR.Path), filepath.Ext(document.IR.Path))
 		}
-		for _, declaration := range document.IR.Declarations {
-			resolverSymbols = append(resolverSymbols, procedureir.ResolverSymbol{
-				Name: declaration.Name, Type: declaration.Type, Module: module, ModuleKind: document.IR.ModuleKind,
-				Kind: declaration.Kind, Visibility: declaration.Visibility, File: document.IR.Path,
-				Line: declaration.Range.StartLine, Parent: declaration.Parent, IsArray: declaration.IsArray,
-				IsConst: declaration.IsConst, ValueShape: declaration.ValueShape,
-				Recovered: declaration.Recovered, ConditionalBranches: append([]procedureir.ConditionalBranch(nil), declaration.ConditionalBranches...),
-			})
-		}
-		for _, procedure := range document.IR.Procedures {
-			resolverSymbols = append(resolverSymbols, procedureir.ResolverSymbol{
-				Name: procedure.Symbol.Name, Type: procedure.Symbol.ReturnType, Module: module, ModuleKind: document.IR.ModuleKind,
-				Kind: string(procedure.Symbol.Kind), Visibility: procedure.Symbol.Visibility, File: document.IR.Path,
-				Line: procedure.Symbol.DeclarationRange.StartLine, Recovered: procedure.Symbol.Recovered,
-				IsArray: procedure.Symbol.IsArray, ValueShape: procedure.Symbol.ValueShape,
-				ConditionalBranches: append([]procedureir.ConditionalBranch(nil), procedure.Symbol.ConditionalBranches...),
-			})
-		}
+		ir := document.IR
+		ir.ModuleName = module
+		documents = append(documents, ir)
 	}
-	resolverSymbols = append(resolverSymbols, typeLibSymbols...)
-	return procedureir.NewResolverWithCompleteness(resolverSymbols, complete)
+	return procedureir.BuildProjectResolver(documents, typeLibSymbols, complete)
 }
 
 func workspaceTypeLibResolverSymbols(typeDB *vbadb.DB) []procedureir.ResolverSymbol {
@@ -3990,6 +4010,14 @@ func (d *documents) isOpen(uri string) bool {
 		}
 	}
 	return key != "" && d.docs[key].open
+}
+
+func (d *documents) currentOpenDocument(doc intel.Document) bool {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	key := d.keys[doc.URI]
+	entry, ok := d.docs[key]
+	return ok && entry.open && sameScheduledDocument(entry.currentDocument(), doc)
 }
 
 func (d *documents) closeAll() {

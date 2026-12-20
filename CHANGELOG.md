@@ -4,6 +4,28 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve diagnostics for open dependent documents when the document that triggered a project-ready retry closes or reopens.
+
+- Retain project-dependent diagnostic refreshes until scheduler handoff so overlapping open/edit/close/watcher observations cannot lose scoped VB029 updates; keep revision and document-lifecycle guards intact.
+
+- Recognize parser-accepted continued Option Explicit declarations consistently in VB029 value-read and assignment gates while retaining incomplete-reference protection.
+
+- Keep project-local lint available with a warning when the optional TypeLib directory cannot be resolved, reject stale sibling refreshes across document close/reopen, and withhold default-member absence claims from unexpanded TypeLib coclasses.
+
+- Preserve default-member runtime-error classification for a healthy selected generated receiver under incomplete scoped references, and document the legacy no-digest metadata exception without changing loading compatibility.
+
+- Keep WorksheetFunction member and Application dispatch inspections active for healthy selected Excel metadata when unrelated project references or namespaces are incomplete, while retaining conservative external-name absence checks.
+
+- Exclude captured major-zero reference identities with warnings and incomplete coverage, including legacy JSON capture shapes, while preserving explicitly authored major-zero project references.
+
+- Align LSP pre-launch checks with project-scoped startup: optional reference coverage does not require Excel.Application, while database, parser and unscoped builtin checks remain enforced.
+
+- Fix coverage-aware VB029 handling of Option Explicit whitespace, computed-transfer labels, procedure write targets, and workspace parameter isolation; reject omitted semantic reference versions and withhold stale project-dependent cached errors in Fast previews.
+
+- Add conservative captured-reference conversion for internal tools: unknown identities, unavailable sources and null/missing locales retain incomplete reference coverage with warnings, while known references preserve priority.
+
+- Extend shared VB029 value-reference resolution for standard-module expressions when project and applicable external namespaces prove absence; partial metadata stays nonblocking and reports incomplete coverage. Add explicit `[semantic]` project references, align analyze with lint/LSP assignment and loop checks, and replace the separate LSP receiver warning with the shared error contract.
+
 - Read preferred TypeDB alias names from generated metadata rather than merged portable aliases, while resolving to merged canonical declarations and retaining canonical precedence and portable positives.
 
 - Refuse recursive TypeDB clean through a final symlink or junction while retaining shared canonical coordination and explicit canonical-directory clean. Preserve generated explicit-alias priority after canonical type indexing.

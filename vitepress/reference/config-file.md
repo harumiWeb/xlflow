@@ -1,5 +1,46 @@
 # Config File
 
+## Project semantic references
+
+The optional `[semantic]` table records the actual VBA project reference list.
+`references_complete` defaults to `false` and describes whether that list is
+complete. It does not certify metadata namespace coverage. Existing projects
+need no migration; absent settings retain the existing type/member behavior,
+and new expression lookup misses remain incomplete.
+
+```toml
+[semantic]
+references_complete = true
+
+[[semantic.references]]
+name = "VBA"
+libid = "{000204EF-0000-0000-C000-000000000046}"
+major = 4
+minor = 2
+lcid = 0
+broken = false
+```
+
+Each `references` entry requires `name`, GUID `libid`, and non-negative `major`
+and `minor` versions. `lcid` defaults to `0`; `broken` defaults to `false`.
+Array order is reference priority. Unknown or broken references, incompatible
+versions/locales, and partial catalogs cannot prove that a name is undeclared.
+Libraries omitted from an explicit inventory are not implicitly enabled.
+The portable baseline contains selected positive symbols; it does not establish
+exhaustive global namespaces or guarantee successful VBE compilation.
+
+Captured `reference-inventory.json` files are not loaded automatically. When
+applying one to this table, omit references whose identity or locale could not
+be established and keep `references_complete = false`. A captured null or
+missing LCID is unknown, rather than the exact locale `0`. Do not restore
+completeness after dropping an unknown or unavailable reference.
+
+The language server reads the reference inventory and catalogs at startup.
+Restart it after changing these files. Reference snapshot cache keys prevent
+reuse across loaded identities; they do not provide disk-config/catalog hot
+reload. Unsaved VBA declaration edits use the workspace snapshot and refresh
+impacted open callers independently of that restart requirement.
+
 ## Formatter settings
 
 The `[fmt]` table controls the source formatter. These options are read by `fmt` and the VS Code formatting action:

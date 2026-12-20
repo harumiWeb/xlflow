@@ -130,6 +130,26 @@ End Sub
 	}
 }
 
+func TestDefaultMemberDiagnosticsCoclassAbsenceIsUnknown(t *testing.T) {
+	db := defaultMemberTestDB(t)
+	if err := db.MergeJSON([]byte(`{"types":[{"name":"Coclass","kind":"class","source":"typelib","confidence":"generated"}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	cfg := config.Default()
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	doc := Document{Path: "Main.bas", Source: "Public Sub Example()\n Dim result As Variant\n Dim object As Coclass\n Dim known As Widget\n Set object = New Coclass\n Set known = New Widget\n result = object\n result = known\nEnd Sub\n"}
+	for _, incomplete := range []bool{false, true} {
+		analyzer := Analyzer{Config: cfg, DB: db, TypeDBResolutionIncomplete: incomplete}
+		diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(diagnostics) != 1 || diagnostics[0].Code != "VBA253" {
+			t.Fatalf("incomplete=%t: coclass must not prove absence and explicit known default must survive: %+v", incomplete, diagnostics)
+		}
+	}
+}
+
 func TestDefaultMemberDiagnosticsTreatNamedEnumResultAsValue(t *testing.T) {
 	db := defaultMemberTestDB(t)
 	cfg := config.Default()
@@ -239,12 +259,14 @@ End Sub
 func defaultMemberTestDB(t *testing.T) *vbadb.DB {
 	t.Helper()
 	db := vbadb.New()
+	// Broken is a member-bearing interface: a coclass shell is not complete
+	// default-interface evidence. Known class default positives stay explicit.
 	if err := db.MergeJSON([]byte(`{
   "types": [
     {"name":"Widget","kind":"class","source":"typelib","confidence":"generated","default_member":"Value","default_member_type":"String","properties":[{"name":"Value","return_type":"String","default":true}]},
     {"name":"Bag","kind":"class","source":"typelib","confidence":"generated","default_member":"Item","default_member_type":"Widget","properties":[{"name":"Item","return_type":"Widget","default":true,"parameters":[{"name":"Key","type":"Variant"}]}]},
     {"name":"DynamicBag","kind":"class","source":"typelib","confidence":"generated","default_member":"Item","default_member_type":"Variant","properties":[{"name":"Item","return_type":"Variant","default":true,"parameters":[{"name":"Key","type":"Variant"}]}]},
-    {"name":"Broken","kind":"class","source":"typelib","confidence":"generated"},
+    {"name":"Broken","kind":"interface","source":"typelib","confidence":"generated"},
     {"name":"Cycle","kind":"class","source":"typelib","confidence":"generated","default_member":"Self","default_member_type":"Cycle","properties":[{"name":"Self","return_type":"Cycle","default":true}]},
     {"name":"EnumChoice","kind":"class","source":"typelib","confidence":"generated","default_member":"Value","default_member_type":"Example.Choice","properties":[{"name":"Value","return_type":"Example.Choice","default":true}]},
     {"name":"Example.Choice","kind":"enum","source":"typelib","confidence":"generated"},

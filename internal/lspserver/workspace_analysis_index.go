@@ -79,6 +79,9 @@ type workspaceAnalysisIndex struct {
 	// projectDependencies retains only compact procedure/dependency metadata;
 	// the previous full IR/CFG snapshot is intentionally not retained here.
 	projectDependencies projectDependencyView
+	// Observing a complete revision does not deliver diagnostic refreshes.
+	// Retain each path until the scheduler acknowledges its observed revision.
+	projectDiagnosticPaths map[string]projectDiagnosticImpact
 	// Snapshot preparation reuses the resolver index and each document's
 	// overlay independently of the monotonically increasing workspace revision.
 	snapshotResolverCache dependencyCache[procedureir.Resolver]
@@ -1741,10 +1744,9 @@ func (x *workspaceAnalysisIndex) initialReady() bool {
 	}
 }
 
-// projectChange advances the last complete snapshot and returns the affected
-// transitive caller files. Incomplete snapshots never replace the baseline,
-// so overlapping pending overlays are compared once the workspace becomes
-// coherent again.
+// projectChange advances the last complete snapshot and returns outstanding
+// affected files. Observation alone does not acknowledge delivery. Incomplete
+// snapshots never replace the baseline or discard outstanding paths.
 func (x *workspaceAnalysisIndex) projectChange() (intel.ProjectAnalysisSnapshot, []string) {
 	return x.projectChangeClassContext(context.Background(), "background")
 }
@@ -1766,9 +1768,10 @@ func (x *workspaceAnalysisIndex) projectChangeClassContext(ctx context.Context, 
 	}
 	x.projectMu.Lock()
 	if x.projectDependencies.revision != 0 && current.Revision <= x.projectDependencies.revision {
+		pending := x.projectDiagnosticPathsLocked()
 		x.projectMu.Unlock()
-		changeMeasurement.finish(0, 0, nil)
-		return current, nil
+		changeMeasurement.finish(len(pending), 0, nil)
+		return current, pending
 	}
 	if x.projectDependencies.revision == 0 {
 		x.projectDependencies = buildProjectDependencyViewWithPerformanceClass(current, x.performance, class)
@@ -1780,10 +1783,42 @@ func (x *workspaceAnalysisIndex) projectChangeClassContext(ctx context.Context, 
 	dependencyMeasurement := x.performance.start("workspace/project", performanceStageDependencyUpdate, class, x.root)
 	impacted := updateProjectDependencyView(&x.projectDependencies, current, x.performance, class)
 	x.projectDependencies.revision = current.Revision
+	if len(impacted) > 0 && x.projectDiagnosticPaths == nil {
+		x.projectDiagnosticPaths = make(map[string]projectDiagnosticImpact)
+	}
+	for _, path := range impacted {
+		x.projectDiagnosticPaths[symbolFileKey(path)] = projectDiagnosticImpact{path: path, revision: current.Revision}
+	}
+	pending := x.projectDiagnosticPathsLocked()
 	x.projectMu.Unlock()
 	dependencyMeasurement.finish(len(impacted), 0, nil)
-	changeMeasurement.finish(len(impacted), 0, nil)
-	return current, impacted
+	changeMeasurement.finish(len(pending), 0, nil)
+	return current, pending
+}
+
+type projectDiagnosticImpact struct {
+	path     string
+	revision uint64
+}
+
+func (x *workspaceAnalysisIndex) projectDiagnosticPathsLocked() []string {
+	paths := make([]string, 0, len(x.projectDiagnosticPaths))
+	for _, pending := range x.projectDiagnosticPaths {
+		paths = append(paths, pending.path)
+	}
+	sort.Strings(paths)
+	return paths
+}
+
+func (x *workspaceAnalysisIndex) acknowledgeProjectDiagnostics(revision uint64, paths []string) {
+	x.projectMu.Lock()
+	defer x.projectMu.Unlock()
+	for _, path := range paths {
+		key := symbolFileKey(path)
+		if pending, ok := x.projectDiagnosticPaths[key]; ok && pending.revision <= revision {
+			delete(x.projectDiagnosticPaths, key)
+		}
+	}
 }
 
 func cloneCallSites(in []calls.CallSite) []calls.CallSite {
