@@ -36,6 +36,14 @@ Tier 2 does not support global-namespace receiver assertions and rejects them
 instead of silently ignoring a conflicting profile. Member category validation
 and cross-category conflict rejection remain in place before publication.
 
+The Tier 2 and shared generator hash fields identify startup-observed file
+snapshots. Check both files before and after generation; reuse the producer's
+shared-file check and reject detected drift before publishing outputs. This is
+not authentication of Python loader inputs or executed bytecode. Changes before
+the startup observations, ABA changes restored between checks, and changes after
+the final check are outside the guarantee. Do not claim complete self-attestation
+or replace stable-checkout offline regeneration with these bounded checks.
+
 The source conflict `SoftEdgeTypeMixed` versus `msoSoftEdgeTypeMixed` is recorded
 and omitted, rather than silently rewriting either spelling. The `msoIgxGraphic` versus
 NetOffice `msoSmartArt` discrepancy at value 24 is also omitted without inventing

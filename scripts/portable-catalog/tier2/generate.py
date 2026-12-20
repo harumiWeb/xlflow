@@ -11,9 +11,17 @@ ROOT = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("tier1", ROOT.parent / "generate.py")
 base = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(base)
+# Observed after module loading; this does not authenticate Python's loader input.
+GENERATOR_SHA256 = base.sha(Path(__file__).read_bytes())
 InvalidInput = base.InvalidInput
 DATA_NAME = "zz-portable-tier2.json"
 PROVENANCE_NAME = "portable-tier2-provenance.json"
+
+
+def verify_generator_snapshots():
+    if base.sha(Path(__file__).read_bytes()) != GENERATOR_SHA256:
+        raise InvalidInput("Tier 2 generator changed after startup snapshot")
+    base.verify_generator_snapshot()
 
 
 def load_lock(root):
@@ -59,6 +67,7 @@ def validate_signature(item, text):
 
 
 def generate(root):
+    verify_generator_snapshots()
     lock, lock_sha256 = load_lock(root)
     texts = base.verify_bundle(root, lock)
     types, constants, spellings = {}, {}, {}
@@ -117,7 +126,7 @@ def generate(root):
             if category in typ:
                 typ[category].sort(key=lambda m: m["name"].casefold())
     body = base.encode({"types": sorted(types.values(), key=lambda t: t["name"].casefold()), "constants": [constants[k] for k in sorted(constants)]})
-    provenance = {"catalog_revision": "portable-tier2-1", "generator": "scripts/portable-catalog/tier2/generate.py", "generator_sha256": base.sha(Path(__file__).read_bytes()), "shared_generator_sha256": base.sha((ROOT.parent / "generate.py").read_bytes()), "generator_version": 1, "coverage": "partial-positive-only", "source_lock_sha256": lock_sha256, "output": {"path": DATA_NAME, "sha256": base.sha(body), "types": len(types), "constants": len(constants), "members": sum(len(t.get("methods", [])) + len(t.get("properties", [])) for t in types.values())}, "facts": facts, "retained_constants": retained, "legacy_provenance": "catalog-provenance.json and portable-tier1-provenance.json unchanged", "changes": "Bounded documentation sections selected and projected to identifiers, numeric values and signatures; prose and examples omitted from generated metadata. No endorsement implied."}
+    provenance = {"catalog_revision": "portable-tier2-1", "generator": "scripts/portable-catalog/tier2/generate.py", "generator_sha256": GENERATOR_SHA256, "shared_generator_sha256": base.GENERATOR_SHA256, "generator_version": 1, "coverage": "partial-positive-only", "source_lock_sha256": lock_sha256, "output": {"path": DATA_NAME, "sha256": base.sha(body), "types": len(types), "constants": len(constants), "members": sum(len(t.get("methods", [])) + len(t.get("properties", [])) for t in types.values())}, "facts": facts, "retained_constants": retained, "legacy_provenance": "catalog-provenance.json and portable-tier1-provenance.json unchanged", "changes": "Bounded documentation sections selected and projected to identifiers, numeric values and signatures; prose and examples omitted from generated metadata. No endorsement implied."}
     provenance["license_url"] = "https://creativecommons.org/licenses/by/4.0/"
     provenance["inputs"] = [
         {key: item[key] for key in ("path", "source_path", "source_sha256", "sha256", "selection", "library", "kind", "receiver", "disposition", "reason", "exclude") if key in item}
@@ -125,6 +134,7 @@ def generate(root):
     ]
     for key in ("repository", "revision", "license", "attribution", "licenses", "selection_profiles", "limits", "source_audit"):
         provenance[key] = lock[key]
+    verify_generator_snapshots()
     return {DATA_NAME: body, PROVENANCE_NAME: base.encode(provenance)}
 
 

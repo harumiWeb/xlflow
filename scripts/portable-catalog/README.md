@@ -87,6 +87,15 @@ categories. Inputs for one receiver must agree on `type_kind` (omitted means
 the receiver's profile. The manifest hashes the exact lock bytes parsed for that
 generation, rather than re-reading a potentially changed file for its identity.
 
+At module initialization, after Python has loaded the code, the generator records
+the source file hash it can observe. Generation checks that file against the
+snapshot at entry and again after building outputs. A changed or unreadable file
+stops generation before either previous output is replaced; provenance uses the
+captured hash. This detects later checkout drift, not a replacement before the
+snapshot, Python loader/cache differences, or changes after the final check. It
+does not authenticate executing code or make publication transactional. Generate
+and run offline `check` in a stable checkout, then review and commit both outputs.
+
 VBA documentation table titles are not enum declarations. Their constants do not
 invent enum types or enum-qualified spellings. Excel enum names and MSForms
 settings use their explicitly reviewed enum identities. Existing types, aliases,

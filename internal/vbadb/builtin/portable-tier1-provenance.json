@@ -2,7 +2,7 @@
   "catalog_revision": "portable-tier1-1",
   "generator": "scripts/portable-catalog/generate.py",
   "generator_version": 1,
-  "generator_sha256": "e8f48589b368cea65ae26b8e28742efaf53c9fad02d798721700141fedfe2823",
+  "generator_sha256": "dd6a5c6cf5dca9426aa9e20a11881483905183a6b8239afdd953e046d37a1c8b",
   "coverage": "partial-positive-only",
   "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
   "revision": "98410e36dbec545ad507cbca370a13c1b948b881",

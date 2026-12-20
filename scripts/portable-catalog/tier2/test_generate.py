@@ -192,6 +192,62 @@ class Tier2Contract(unittest.TestCase):
         self.assertNotEqual((self.root / "sources.lock.json").read_bytes(), before)
         self.assertEqual(provenance["source_lock_sha256"], g.base.sha(before))
 
+    def copied_tool(self, label):
+        folder = Path(self.temp.name) / label / "tier2"
+        folder.mkdir(parents=True)
+        own = folder / "generate.py"
+        shared = folder.parent / "generate.py"
+        shutil.copyfile(ROOT / "generate.py", own)
+        shutil.copyfile(ROOT.parent / "generate.py", shared)
+        spec = importlib.util.spec_from_file_location("copied_tier2_" + label, own)
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        return tool, own, shared
+
+    def assert_drift_preserves_outputs(self, tool, label):
+        output = Path(self.temp.name) / ("output-" + label)
+        output.mkdir()
+        previous = {g.DATA_NAME: b"previous data", g.PROVENANCE_NAME: b"previous provenance"}
+        for name, body in previous.items():
+            (output / name).write_bytes(body)
+        with patch.object(tool.base.sys, "argv", ["generate.py", "generate", "--inputs", str(self.root), "--output", str(output)]):
+            with self.assertRaises(SystemExit) as result:
+                tool.main()
+            self.assertEqual(result.exception.code, 1)
+        self.assertEqual(previous, {name: (output / name).read_bytes() for name in previous})
+
+    def test_own_and_shared_generator_drift_after_startup_rejected(self):
+        for index in (1, 2):
+            with self.subTest(file="own" if index == 1 else "shared"):
+                label = "startup-drift-" + str(index)
+                copied = self.copied_tool(label)
+                target = copied[index]
+                target.write_bytes(target.read_bytes() + b"\n# changed after startup observation\n")
+                self.assert_drift_preserves_outputs(copied[0], label)
+
+    def test_own_and_shared_generator_drift_during_projection_rejected(self):
+        for index in (1, 2):
+            with self.subTest(file="own" if index == 1 else "shared"):
+                label = "projection-drift-" + str(index)
+                copied = self.copied_tool(label)
+                tool, target = copied[0], copied[index]
+                verify = tool.base.verify_bundle
+
+                def replace_after_parse(root, lock):
+                    target.write_bytes(target.read_bytes() + b"\n# changed during projection\n")
+                    return verify(root, lock)
+
+                with patch.object(tool.base, "verify_bundle", side_effect=replace_after_parse):
+                    self.assert_drift_preserves_outputs(tool, label)
+
+    def test_stable_copied_generators_match_output_and_observed_hashes(self):
+        tool, own, shared = self.copied_tool("stable")
+        outputs = tool.generate(self.root)
+        self.assertEqual(outputs, g.generate(self.root))
+        provenance = json.loads(outputs[g.PROVENANCE_NAME])
+        self.assertEqual(provenance["generator_sha256"], g.base.sha(own.read_bytes()))
+        self.assertEqual(provenance["shared_generator_sha256"], g.base.sha(shared.read_bytes()))
+
     def test_known_conflicts_and_non_scripting_column_not_emitted(self):
         data = json.loads(g.generate(self.root)[g.DATA_NAME])
         self.assertFalse(any(c["name"] in ("SoftEdgeTypeMixed", "msoSoftEdgeTypeMixed", "msoIgxGraphic", "msoSmartArt", "xlThin") for c in data["constants"]))

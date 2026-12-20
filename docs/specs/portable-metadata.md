@@ -390,6 +390,15 @@ from two offline runs. See
 selection, licenses, commands, tests and known limitations. This slice does not
 complete #1023's unqualified typo-negative acceptance.
 
+The generator records an observed source-file hash at module initialization and
+uses that snapshot for `generator_sha256`. It checks for on-disk drift at the
+start and end of generation; detected changes or unreadable source stop before
+output replacement. Python has already loaded the code before this snapshot:
+the hash does not authenticate loader input or cover pre-snapshot replacement,
+loader/cache differences, or changes after the final check. Use a stable checkout
+and offline regeneration check; this guard is not a self-authentication or
+multi-file publication protocol.
+
 ### Earlier curated and local TypeLib updates
 
 The earlier curated files use schema-v1 JSON, not an unrecorded COM snapshot.

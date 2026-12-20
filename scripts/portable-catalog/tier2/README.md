@@ -22,6 +22,14 @@ later lock hash. Equal member signatures that differ only in name casing keep
 the first spelling. Conflicting receiver kinds and unsupported global-namespace
 assertions are rejected; method/property category conflicts remain fail-closed.
 
+Generator identities are file hashes observed at module startup. Generation
+checks both the Tier 2 script and shared producer against those observations
+before and after projection, reusing the producer's shared-file drift guard.
+Detected drift aborts before output replacement. This does not authenticate
+Python's loaded code: changes before observation/loading, ABA replacements
+restored between checks, and changes after the final check are outside this
+bounded check. Stable-checkout offline regeneration remains required.
+
 ## Source contract and attribution
 
 Microsoft Corporation and contributors' documentation at
