@@ -44,17 +44,54 @@ class CatalogContract(unittest.TestCase):
         self.lock["inputs"].append(duplicate)
         return duplicate
 
-    def assert_rejected_before_publication(self):
+    def assert_rejected_before_publication(self, tool=generator):
         output = Path(self.temporary.name) / "sentinels"
         output.mkdir(exist_ok=True)
         originals = {generator.DATA_NAME: b"previous data", generator.PROVENANCE_NAME: b"previous manifest"}
         for name, body in originals.items():
             (output / name).write_bytes(body)
-        with patch.object(generator.sys, "argv", ["generate.py", "generate", "--inputs", str(self.root), "--output", str(output)]):
+        with patch.object(tool.sys, "argv", ["generate.py", "generate", "--inputs", str(self.root), "--output", str(output)]):
             with self.assertRaises(SystemExit) as result:
-                generator.main()
+                tool.main()
             self.assertEqual(result.exception.code, 1)
         self.assertEqual({name: (output / name).read_bytes() for name in originals}, originals)
+
+    def load_copied_generator(self):
+        path = Path(self.temporary.name) / "copied-generate.py"
+        shutil.copyfile(ROOT / "generate.py", path)
+        spec = importlib.util.spec_from_file_location("copied_portable_catalog", path)
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        return tool, path
+
+    def replace_generator(self, path):
+        body = path.read_bytes()
+        changed = body.replace(b'"catalog_revision": "portable-tier1-1"', b'"catalog_revision": "replacement"')
+        self.assertNotEqual(changed, body)
+        path.write_bytes(changed)
+
+    def test_generator_replacement_after_load_rejected_before_publication(self):
+        tool, path = self.load_copied_generator()
+        self.replace_generator(path)
+        self.assert_rejected_before_publication(tool)
+
+    def test_generator_replacement_during_generation_preserves_output_sentinels(self):
+        tool, path = self.load_copied_generator()
+        verify = tool.verify_bundle
+
+        def replace_after_parse(root, lock):
+            self.replace_generator(path)
+            return verify(root, lock)
+
+        with patch.object(tool, "verify_bundle", side_effect=replace_after_parse):
+            self.assert_rejected_before_publication(tool)
+
+    def test_stable_copied_generator_matches_normal_output_bytes(self):
+        tool, path = self.load_copied_generator()
+        outputs = tool.generate(self.root)
+        self.assertEqual(outputs, generator.generate(self.root))
+        manifest = json.loads(outputs[generator.PROVENANCE_NAME])
+        self.assertEqual(manifest["generator_sha256"], generator.sha(path.read_bytes()))
 
     def test_receiver_type_profiles_must_agree_before_publication(self):
         saved = copy.deepcopy(self.lock)

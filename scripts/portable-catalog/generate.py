@@ -17,6 +17,8 @@ import urllib.request
 
 
 ROOT = Path(__file__).resolve().parent
+# Observed after Python loaded this module; not authentication of loader input.
+GENERATOR_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 REVISION = "98410e36dbec545ad507cbca370a13c1b948b881"
 REPOSITORY = "https://github.com/MicrosoftDocs/VBA-Docs"
 LICENSES = {"LICENSE", "LICENSE-CODE", "ThirdPartyNotices"}
@@ -32,6 +34,11 @@ class InvalidInput(ValueError):
 
 def sha(body):
     return hashlib.sha256(body).hexdigest()
+
+
+def verify_generator_snapshot():
+    if sha(Path(__file__).read_bytes()) != GENERATOR_SHA256:
+        raise InvalidInput("generator changed after startup snapshot")
 
 
 def encode(value):
@@ -221,6 +228,7 @@ def signature_fact(item, text):
 
 
 def generate(root):
+    verify_generator_snapshot()
     lock, lock_sha256 = load_lock(root)
     texts = verify_bundle(root, lock)
     constants = {}
@@ -294,7 +302,7 @@ def generate(root):
         "catalog_revision": "portable-tier1-1",
         "generator": "scripts/portable-catalog/generate.py",
         "generator_version": VERSION,
-        "generator_sha256": sha(Path(__file__).read_bytes()),
+        "generator_sha256": GENERATOR_SHA256,
         "coverage": "partial-positive-only",
         "repository": REPOSITORY,
         "revision": REVISION,
@@ -312,6 +320,7 @@ def generate(root):
         "facts": facts,
         "retained_constants": retained,
     }
+    verify_generator_snapshot()
     return {DATA_NAME: body, PROVENANCE_NAME: encode(provenance)}
 
 
