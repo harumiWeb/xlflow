@@ -2,7 +2,7 @@
   "catalog_revision": "portable-tier1-1",
   "generator": "scripts/portable-catalog/generate.py",
   "generator_version": 1,
-  "generator_sha256": "dd6a5c6cf5dca9426aa9e20a11881483905183a6b8239afdd953e046d37a1c8b",
+  "generator_sha256": "e2b54b23c603dcfb746c0ebe49b7b04e0d6790f4b6668bf469f347e231079a5a",
   "coverage": "partial-positive-only",
   "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
   "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "c63dcea9014961491796357459c49ada692e57e76ac81915910e439953a004ed",
+  "source_lock_sha256": "e0c2ae2c55a80bd96a17b347eb9d75a625d1179ece0c2c83794f7e96251ec8c3",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -452,6 +452,924 @@
       "selection": "signature-v1",
       "library": "MSForms",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Frame.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/frame-control.md",
+      "source_sha256": "cbfb41fec7559fec2d8e7d10a26262ff5c4abb874df8b30afd6018b6c212e242",
+      "sha256": "84d11c782a87b3abba725bcd4d54450be09ec28fd5eb06d321ee7700d17d57e0",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.MultiPage.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/multipage-control.md",
+      "source_sha256": "c3decb4fae5feeb413debbae5aef89e27de611aa9bfb5d0fd1adb371a007cc05",
+      "sha256": "08d57fbc5ee997c13a7d788ba0b3b40750643d724fec591644dbe6e92c096af0",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.Image.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/image-control.md",
+      "source_sha256": "386a4e3e04484c389032cee59d39f85b424c80669ba8b663cd51125da744d7c8",
+      "sha256": "a36b91cc0bde78e278f9012953b750a7bf227ca034bc0041d680c570c502afa9",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.TabStrip.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/tabstrip-control.md",
+      "source_sha256": "5a1004359ce88c0db9e9f8fbd70a964d62a54bf5bfefdeabf19b42507504a39f",
+      "sha256": "986a01d73c5a0a4562a3b566d403d30cca82c90e95cc20657338bf1825eb5f0f",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/listbox-control.md",
+      "source_sha256": "a8e986f0e78712809a9e56a0b1938baba6db8f493bd580e5b4c5f38780607697",
+      "sha256": "40fa4fa5828a53909fd6fd69d7f25ab41fcbed4fafa48fba5ea23b1bf6ee7692",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.CheckBox.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/checkbox-control.md",
+      "source_sha256": "70898d31f375f4a6b418508ab6c7bb8a6293c6697e0eec36d7a264f19af28b44",
+      "sha256": "0a4195961973784a57aaf0c457b3f391091ae134e6109c3924a6ddf12d60c4c1",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.OptionButton.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/optionbutton-control.md",
+      "source_sha256": "78585e2483942147c96e87851be1f593bc6c778db44d79dc300b8f67cb98fd27",
+      "sha256": "6c24213f35f2e13fcf6d78fb13cba56dbad46a5f97101ab459853ac2f1675536",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.ToggleButton.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/togglebutton-control.md",
+      "source_sha256": "c328d14b283c103d7ffcf6bba91d21f41d7f77059c82941e30fd1267a1b931d5",
+      "sha256": "3a1affadb828ee6a878a2a1567b88834d7677eb8fda80e0ee81039ff86280253",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.ScrollBar.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/scrollbar-control.md",
+      "source_sha256": "f58aba3eb1b0b3182add7a7e8053c54d57eb14437bbcefa9d15aea7ec49ef9f1",
+      "sha256": "d8c90ad4f0b8f588655f9c17b3de90f5ecdf4d3f79d936312f1e704840f851e5",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.SpinButton.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/spinbutton-control.md",
+      "source_sha256": "85745174133f70566a024e190a9503ba67594713a3d2f73ffd913e2ec58061f2",
+      "sha256": "ad53b0af2129a7f9bd9164591d0bd60371818adeefe66312332998aee15ad4cd",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/combobox-control.md",
+      "source_sha256": "bb8c6c2c756709a7c1033a0d7ad3df802e51e5475b452ff6cccaec7299c87941",
+      "sha256": "86954a13864da80621a3ee42b46562b3448aa44701fd52d2c9756d6a02e0487d",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.Controls.type.txt",
+      "source_path": "Language/Reference/User-Interface-Help/controls-collection-microsoft-forms.md",
+      "source_sha256": "39b43989f76b6fee628bf45812eeadd8fd394529c5933208d152e1250051e7d9",
+      "sha256": "cb2444ba67832727d3d5f35142904afb7d468f94ff6d4e136889e9b91c1a222b",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "type"
+    },
+    {
+      "path": "inputs/MSForms.Control.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Control.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Control.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Control.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TextBox.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TextBox.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TextBox.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TextBox.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CommandButton.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CommandButton.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CommandButton.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CommandButton.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Label.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Label.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Label.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Label.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Frame.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Frame.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Frame.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Frame.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.MultiPage.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.MultiPage.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.MultiPage.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.MultiPage.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Image.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Image.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Image.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Image.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TabStrip.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TabStrip.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TabStrip.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TabStrip.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CheckBox.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CheckBox.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CheckBox.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CheckBox.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.OptionButton.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.OptionButton.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.OptionButton.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.OptionButton.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ToggleButton.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ToggleButton.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ToggleButton.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ToggleButton.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ScrollBar.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ScrollBar.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ScrollBar.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ScrollBar.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.SpinButton.Height.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.SpinButton.Width.txt",
+      "source_path": "Language/Reference/User-Interface-Help/height-width-properties.md",
+      "source_sha256": "1b06531d7733ee586367d3a7661b8e937ea0e160a6b9a5ed09b0d2ae3bd53f21",
+      "sha256": "1693855adac32c70538e51d86b7ebe18ccbd76e9245510530f745607c5ee1923",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.SpinButton.Enabled.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enabled-property-microsoft-forms.md",
+      "source_sha256": "c26a423b5319e6862f0ec2ae33946a95595cc2d91c1276de6b517ee774f3a4c0",
+      "sha256": "0aab3dcc808ce2601f7541505dfc713be0b53f5432f1c87f495c3de4b32b6b13",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.SpinButton.Visible.txt",
+      "source_path": "Language/Reference/User-Interface-Help/visible-property-microsoft-forms.md",
+      "source_sha256": "5f7c9260d8d385189548b4fce24738d413569d6de3f9491d369bccd8c8f9e34e",
+      "sha256": "62811483fa9ddae596c53296c40a6229e6695ac1ad6ac494aa8480d29a6efc3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TextBox.SelStart.txt",
+      "source_path": "Language/Reference/User-Interface-Help/selstart-property.md",
+      "source_sha256": "3b94ab1a96e2ad1548830c63da5ee0a5b914a95d61d53e709b0f49b69d0a3452",
+      "sha256": "9128d62da11042134c0031ff1f63f2cb5f5bb1115dc5162ab5c7dd5b68a03610",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TextBox.SelLength.txt",
+      "source_path": "Language/Reference/User-Interface-Help/sellength-property.md",
+      "source_sha256": "f4df505f3ada2a23ea704b809ad1ba671a3f6bec6177d76553d80778061a9682",
+      "sha256": "ddde12ada78b39ec7063ab8a1e1411d535d1f02e38662108b39eb08cff1cd1e6",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TextBox.SelText.txt",
+      "source_path": "Language/Reference/User-Interface-Help/seltext-property.md",
+      "source_sha256": "8ddf012f170df2af979816f2a8249e9f403af0f392e48b2d3e4d7f0eb7b161cd",
+      "sha256": "6af12cf73843a6dcbffa8d9d40586f0d2e97145a3fd2d423921f9d5ccee6e443",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.SelStart.txt",
+      "source_path": "Language/Reference/User-Interface-Help/selstart-property.md",
+      "source_sha256": "3b94ab1a96e2ad1548830c63da5ee0a5b914a95d61d53e709b0f49b69d0a3452",
+      "sha256": "9128d62da11042134c0031ff1f63f2cb5f5bb1115dc5162ab5c7dd5b68a03610",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.SelLength.txt",
+      "source_path": "Language/Reference/User-Interface-Help/sellength-property.md",
+      "source_sha256": "f4df505f3ada2a23ea704b809ad1ba671a3f6bec6177d76553d80778061a9682",
+      "sha256": "ddde12ada78b39ec7063ab8a1e1411d535d1f02e38662108b39eb08cff1cd1e6",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.SelText.txt",
+      "source_path": "Language/Reference/User-Interface-Help/seltext-property.md",
+      "source_sha256": "8ddf012f170df2af979816f2a8249e9f403af0f392e48b2d3e4d7f0eb7b161cd",
+      "sha256": "6af12cf73843a6dcbffa8d9d40586f0d2e97145a3fd2d423921f9d5ccee6e443",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.TextBox.SetFocus.txt",
+      "source_path": "Language/Reference/User-Interface-Help/setfocus-method.md",
+      "source_sha256": "8039bf5d276142581b909f0a88052047f2035853e8a36a5801b4fce18c40b024",
+      "sha256": "6a72b5e1d958dbd2c6d834a081e2bf39ac233a8290f8a7fac99c3e37abfa8ae2",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.SetFocus.txt",
+      "source_path": "Language/Reference/User-Interface-Help/setfocus-method.md",
+      "source_sha256": "8039bf5d276142581b909f0a88052047f2035853e8a36a5801b4fce18c40b024",
+      "sha256": "6a72b5e1d958dbd2c6d834a081e2bf39ac233a8290f8a7fac99c3e37abfa8ae2",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.SetFocus.txt",
+      "source_path": "Language/Reference/User-Interface-Help/setfocus-method.md",
+      "source_sha256": "8039bf5d276142581b909f0a88052047f2035853e8a36a5801b4fce18c40b024",
+      "sha256": "6a72b5e1d958dbd2c6d834a081e2bf39ac233a8290f8a7fac99c3e37abfa8ae2",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Frame.SetFocus.txt",
+      "source_path": "Language/Reference/User-Interface-Help/setfocus-method.md",
+      "source_sha256": "8039bf5d276142581b909f0a88052047f2035853e8a36a5801b4fce18c40b024",
+      "sha256": "6a72b5e1d958dbd2c6d834a081e2bf39ac233a8290f8a7fac99c3e37abfa8ae2",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Control.SetFocus.txt",
+      "source_path": "Language/Reference/User-Interface-Help/setfocus-method.md",
+      "source_sha256": "8039bf5d276142581b909f0a88052047f2035853e8a36a5801b4fce18c40b024",
+      "sha256": "6a72b5e1d958dbd2c6d834a081e2bf39ac233a8290f8a7fac99c3e37abfa8ae2",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.AddItem.txt",
+      "source_path": "Language/Reference/User-Interface-Help/additem-method.md",
+      "source_sha256": "479c28ec94a41d05b0b0a2e9968f6f62024256330b8e6b9de12d1036d19c4a71",
+      "sha256": "aedb3df81bb21b5198186ace7b8667bb37f11b7dcf0f0c4127a6b3bc053c0de5",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.Clear.txt",
+      "source_path": "Language/Reference/User-Interface-Help/clear-method-microsoft-forms.md",
+      "source_sha256": "85b3638dd084b2d268bb04b11efd08f34697d5850d3f778a2d40b7fe37f3f5bf",
+      "sha256": "61dc8cac2d1841ab4ebc44130fa5649518fe7395618d6e9b082c7d8e880d8075",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ComboBox.ListCount.txt",
+      "source_path": "Language/Reference/User-Interface-Help/listcount-property.md",
+      "source_sha256": "7c7a230ad834cf71ccc82ebcf0a374cf3a454e02d43531e99fc98d5c33a019d9",
+      "sha256": "f2e80dd6169dd202e4b86368afa95031a211d797b820e3a1df7330c990dccb65",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.AddItem.txt",
+      "source_path": "Language/Reference/User-Interface-Help/additem-method.md",
+      "source_sha256": "479c28ec94a41d05b0b0a2e9968f6f62024256330b8e6b9de12d1036d19c4a71",
+      "sha256": "aedb3df81bb21b5198186ace7b8667bb37f11b7dcf0f0c4127a6b3bc053c0de5",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.Clear.txt",
+      "source_path": "Language/Reference/User-Interface-Help/clear-method-microsoft-forms.md",
+      "source_sha256": "85b3638dd084b2d268bb04b11efd08f34697d5850d3f778a2d40b7fe37f3f5bf",
+      "sha256": "61dc8cac2d1841ab4ebc44130fa5649518fe7395618d6e9b082c7d8e880d8075",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.ListCount.txt",
+      "source_path": "Language/Reference/User-Interface-Help/listcount-property.md",
+      "source_sha256": "7c7a230ad834cf71ccc82ebcf0a374cf3a454e02d43531e99fc98d5c33a019d9",
+      "sha256": "f2e80dd6169dd202e4b86368afa95031a211d797b820e3a1df7330c990dccb65",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.ListIndex.txt",
+      "source_path": "Language/Reference/User-Interface-Help/listindex-property.md",
+      "source_sha256": "72b8a23ad3af05eee9700b5865dbbbbcc2d202b7c7c31e614982ee1e9c3107da",
+      "sha256": "fdea4a3121a972cca1f781421cc6218eca3325ccc3407c266de1124e4d2712fe",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ListBox.Value.txt",
+      "source_path": "Language/Reference/User-Interface-Help/value-property-microsoft-forms.md",
+      "source_sha256": "329748b67ba46e5be3989b963a7ee4e56ee3d314e55c85d62f5729e6e3247537",
+      "sha256": "92bb7e4607f4977c96c135bf2b91f6ce336458e1d45a7d583978465dc9f15042",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.CheckBox.Value.txt",
+      "source_path": "Language/Reference/User-Interface-Help/value-property-microsoft-forms.md",
+      "source_sha256": "329748b67ba46e5be3989b963a7ee4e56ee3d314e55c85d62f5729e6e3247537",
+      "sha256": "92bb7e4607f4977c96c135bf2b91f6ce336458e1d45a7d583978465dc9f15042",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.OptionButton.Value.txt",
+      "source_path": "Language/Reference/User-Interface-Help/value-property-microsoft-forms.md",
+      "source_sha256": "329748b67ba46e5be3989b963a7ee4e56ee3d314e55c85d62f5729e6e3247537",
+      "sha256": "92bb7e4607f4977c96c135bf2b91f6ce336458e1d45a7d583978465dc9f15042",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ToggleButton.Value.txt",
+      "source_path": "Language/Reference/User-Interface-Help/value-property-microsoft-forms.md",
+      "source_sha256": "329748b67ba46e5be3989b963a7ee4e56ee3d314e55c85d62f5729e6e3247537",
+      "sha256": "92bb7e4607f4977c96c135bf2b91f6ce336458e1d45a7d583978465dc9f15042",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.ScrollBar.Value.txt",
+      "source_path": "Language/Reference/User-Interface-Help/value-property-microsoft-forms.md",
+      "source_sha256": "329748b67ba46e5be3989b963a7ee4e56ee3d314e55c85d62f5729e6e3247537",
+      "sha256": "92bb7e4607f4977c96c135bf2b91f6ce336458e1d45a7d583978465dc9f15042",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.SpinButton.Value.txt",
+      "source_path": "Language/Reference/User-Interface-Help/value-property-microsoft-forms.md",
+      "source_sha256": "329748b67ba46e5be3989b963a7ee4e56ee3d314e55c85d62f5729e6e3247537",
+      "sha256": "92bb7e4607f4977c96c135bf2b91f6ce336458e1d45a7d583978465dc9f15042",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.MultiPage.Value.txt",
+      "source_path": "Language/Reference/User-Interface-Help/value-property-microsoft-forms.md",
+      "source_sha256": "329748b67ba46e5be3989b963a7ee4e56ee3d314e55c85d62f5729e6e3247537",
+      "sha256": "92bb7e4607f4977c96c135bf2b91f6ce336458e1d45a7d583978465dc9f15042",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Controls.Add.txt",
+      "source_path": "Language/Reference/User-Interface-Help/add-method-microsoft-forms.md",
+      "source_sha256": "7761b903dd968e9bde30704bd8c33213c0aacb351f795df3dfb426a0676b3e7c",
+      "sha256": "965ad4ee126936f3f7e5aa5083a1378bdc962bbccdff99cba77fc3449c8799da",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Controls.Count.txt",
+      "source_path": "Language/Reference/User-Interface-Help/count-property-microsoft-forms.md",
+      "source_sha256": "2eb3fc3e23512b66430096cd69932d5d00a271fc5a5ba75f3dcfc1c5c26793e3",
+      "sha256": "3ca119566fd879fb10963cf0e286405c55d5adc79a689100fe8c41559b254e38",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.Controls.Clear.txt",
+      "source_path": "Language/Reference/User-Interface-Help/clear-method-microsoft-forms.md",
+      "source_sha256": "85b3638dd084b2d268bb04b11efd08f34697d5850d3f778a2d40b7fe37f3f5bf",
+      "sha256": "61dc8cac2d1841ab4ebc44130fa5649518fe7395618d6e9b082c7d8e880d8075",
+      "selection": "reference-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.UserForm.Show.txt",
+      "source_path": "Language/Reference/User-Interface-Help/show-method.md",
+      "source_sha256": "1718ba9fbb226d0e634a92a2355414b55aedd7dc26a2814feee4476fa241f823",
+      "sha256": "d8af393dc7238a6e4c0b00c63b4d9c3fa0f2d447a02e565c6b476698dd49e2d0",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/MSForms.UserForm.Hide.txt",
+      "source_path": "Language/Reference/User-Interface-Help/hide-method.md",
+      "source_sha256": "abfd5bd37bf6f72c5f631c9365b9419fa28c06cfa6f74bd517d748b01d49fc34",
+      "sha256": "d8c8a87f18a99207ca3b61e457c59f7d09310de5da45afc66668ca5de53f4dc6",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -505,13 +1423,14 @@
     "Existing bounded profile identities come from committed forms-reference-excel observations, not universal Office-version compatibility or saved-file inventory completeness.",
     "Documentation/wrapper generation never establishes typelib/generated confidence, private capture rights, VBE compilation, or runtime behavior.",
     "Legacy curated data and portable Office data keep catalog-provenance.json; Tier 2/3 are outside this slice.",
-    "vbNewLine/vbNullString and the Workbooks.Open disagreement retain their legacy declarations; no unknown parameter defaults/passing modes are invented."
+    "vbNewLine/vbNullString and the Workbooks.Open disagreement retain their legacy declarations; no unknown parameter defaults/passing modes are invented.",
+    "Forms initialization slice: generic properties are explicit reviewed projections, not inherited COM interfaces. Unannotated Count/ListCount and Add optional parameter scalar types stay Variant; ambiguous List arity, Font ownership, event wrappers and dynamic Control-specific members are not imported. No argument default values or version applicability are inferred."
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "7e7b283d05df01d30a1499a3572ca67f0885df9d873c9a4ec53c1c581f09cf58",
-    "types": 4,
-    "members": 12,
+    "sha256": "7191fd61bcacce1c472c06d2ce5ed82b739220b2fac1e97eed5e19c3394d5c1a",
+    "types": 19,
+    "members": 102,
     "constants": 241
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -3344,6 +4263,947 @@
       "member": {
         "name": "ShowDropButtonWhen",
         "return_type": "MSForms.fmShowDropButtonWhen"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Frame.type.txt",
+      "receiver": "MSForms.Frame",
+      "type_metadata": {},
+      "evidence": "# Frame control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.MultiPage.type.txt",
+      "receiver": "MSForms.MultiPage",
+      "type_metadata": {},
+      "evidence": "# MultiPage control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.Image.type.txt",
+      "receiver": "MSForms.Image",
+      "type_metadata": {},
+      "evidence": "# Image control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.TabStrip.type.txt",
+      "receiver": "MSForms.TabStrip",
+      "type_metadata": {},
+      "evidence": "# TabStrip control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.ListBox.type.txt",
+      "receiver": "MSForms.ListBox",
+      "type_metadata": {
+        "default_member": "Value",
+        "default_member_type": "Variant"
+      },
+      "evidence": "# ListBox control\nfm20.chm\ndefault property for a **ListBox** is the **Value** property"
+    },
+    {
+      "source": "inputs/MSForms.CheckBox.type.txt",
+      "receiver": "MSForms.CheckBox",
+      "type_metadata": {},
+      "evidence": "# CheckBox control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.OptionButton.type.txt",
+      "receiver": "MSForms.OptionButton",
+      "type_metadata": {},
+      "evidence": "# OptionButton control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.ToggleButton.type.txt",
+      "receiver": "MSForms.ToggleButton",
+      "type_metadata": {},
+      "evidence": "# ToggleButton control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.ScrollBar.type.txt",
+      "receiver": "MSForms.ScrollBar",
+      "type_metadata": {},
+      "evidence": "# ScrollBar control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.SpinButton.type.txt",
+      "receiver": "MSForms.SpinButton",
+      "type_metadata": {},
+      "evidence": "# SpinButton control\nfm20.chm"
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.type.txt",
+      "receiver": "MSForms.ComboBox",
+      "type_metadata": {
+        "default_member": "Value",
+        "default_member_type": "Variant"
+      },
+      "evidence": "# ComboBox control\ndefault property of a **ComboBox** is the **Value** property"
+    },
+    {
+      "source": "inputs/MSForms.Controls.type.txt",
+      "receiver": "MSForms.Controls",
+      "type_metadata": {
+        "collection": true,
+        "element_type": "MSForms.Control"
+      },
+      "evidence": "# Controls collection (Microsoft Forms)\nenumerate or count individual controls"
+    },
+    {
+      "source": "inputs/MSForms.Control.Height.txt",
+      "receiver": "MSForms.Control",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Control.Width.txt",
+      "receiver": "MSForms.Control",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Control.Enabled.txt",
+      "receiver": "MSForms.Control",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Control.Visible.txt",
+      "receiver": "MSForms.Control",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TextBox.Height.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TextBox.Width.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TextBox.Enabled.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TextBox.Visible.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.Height.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.Width.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.Enabled.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.Visible.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CommandButton.Height.txt",
+      "receiver": "MSForms.CommandButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CommandButton.Width.txt",
+      "receiver": "MSForms.CommandButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CommandButton.Enabled.txt",
+      "receiver": "MSForms.CommandButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CommandButton.Visible.txt",
+      "receiver": "MSForms.CommandButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Label.Height.txt",
+      "receiver": "MSForms.Label",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Label.Width.txt",
+      "receiver": "MSForms.Label",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Label.Enabled.txt",
+      "receiver": "MSForms.Label",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Label.Visible.txt",
+      "receiver": "MSForms.Label",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Frame.Height.txt",
+      "receiver": "MSForms.Frame",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Frame.Width.txt",
+      "receiver": "MSForms.Frame",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Frame.Enabled.txt",
+      "receiver": "MSForms.Frame",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Frame.Visible.txt",
+      "receiver": "MSForms.Frame",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.MultiPage.Height.txt",
+      "receiver": "MSForms.MultiPage",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.MultiPage.Width.txt",
+      "receiver": "MSForms.MultiPage",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.MultiPage.Enabled.txt",
+      "receiver": "MSForms.MultiPage",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.MultiPage.Visible.txt",
+      "receiver": "MSForms.MultiPage",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Image.Height.txt",
+      "receiver": "MSForms.Image",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Image.Width.txt",
+      "receiver": "MSForms.Image",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Image.Enabled.txt",
+      "receiver": "MSForms.Image",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Image.Visible.txt",
+      "receiver": "MSForms.Image",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TabStrip.Height.txt",
+      "receiver": "MSForms.TabStrip",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TabStrip.Width.txt",
+      "receiver": "MSForms.TabStrip",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TabStrip.Enabled.txt",
+      "receiver": "MSForms.TabStrip",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TabStrip.Visible.txt",
+      "receiver": "MSForms.TabStrip",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.Height.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.Width.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.Enabled.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.Visible.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CheckBox.Height.txt",
+      "receiver": "MSForms.CheckBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CheckBox.Width.txt",
+      "receiver": "MSForms.CheckBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CheckBox.Enabled.txt",
+      "receiver": "MSForms.CheckBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CheckBox.Visible.txt",
+      "receiver": "MSForms.CheckBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.OptionButton.Height.txt",
+      "receiver": "MSForms.OptionButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.OptionButton.Width.txt",
+      "receiver": "MSForms.OptionButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.OptionButton.Enabled.txt",
+      "receiver": "MSForms.OptionButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.OptionButton.Visible.txt",
+      "receiver": "MSForms.OptionButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ToggleButton.Height.txt",
+      "receiver": "MSForms.ToggleButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ToggleButton.Width.txt",
+      "receiver": "MSForms.ToggleButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ToggleButton.Enabled.txt",
+      "receiver": "MSForms.ToggleButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ToggleButton.Visible.txt",
+      "receiver": "MSForms.ToggleButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ScrollBar.Height.txt",
+      "receiver": "MSForms.ScrollBar",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ScrollBar.Width.txt",
+      "receiver": "MSForms.ScrollBar",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ScrollBar.Enabled.txt",
+      "receiver": "MSForms.ScrollBar",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ScrollBar.Visible.txt",
+      "receiver": "MSForms.ScrollBar",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.SpinButton.Height.txt",
+      "receiver": "MSForms.SpinButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.SpinButton.Width.txt",
+      "receiver": "MSForms.SpinButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/MSForms.SpinButton.Enabled.txt",
+      "receiver": "MSForms.SpinButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Enabled",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.SpinButton.Visible.txt",
+      "receiver": "MSForms.SpinButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TextBox.SelStart.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "SelStart",
+        "return_type": "Long"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TextBox.SelLength.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "SelLength",
+        "return_type": "Long"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TextBox.SelText.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "SelText",
+        "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.SelStart.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "SelStart",
+        "return_type": "Long"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.SelLength.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "SelLength",
+        "return_type": "Long"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.SelText.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "SelText",
+        "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/MSForms.TextBox.SetFocus.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "methods",
+      "member": {
+        "name": "SetFocus",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.SetFocus.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "methods",
+      "member": {
+        "name": "SetFocus",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.SetFocus.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "methods",
+      "member": {
+        "name": "SetFocus",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/MSForms.Frame.SetFocus.txt",
+      "receiver": "MSForms.Frame",
+      "member_kind": "methods",
+      "member": {
+        "name": "SetFocus",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/MSForms.Control.SetFocus.txt",
+      "receiver": "MSForms.Control",
+      "member_kind": "methods",
+      "member": {
+        "name": "SetFocus",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.AddItem.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "methods",
+      "member": {
+        "name": "AddItem",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Item",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "varIndex",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.Clear.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "methods",
+      "member": {
+        "name": "Clear",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/MSForms.ComboBox.ListCount.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "ListCount",
+        "return_type": "Variant",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.AddItem.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "methods",
+      "member": {
+        "name": "AddItem",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Item",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "varIndex",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.Clear.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "methods",
+      "member": {
+        "name": "Clear",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.ListCount.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "ListCount",
+        "return_type": "Variant",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.ListIndex.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "ListIndex",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ListBox.Value.txt",
+      "receiver": "MSForms.ListBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Value",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/MSForms.CheckBox.Value.txt",
+      "receiver": "MSForms.CheckBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "Value",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/MSForms.OptionButton.Value.txt",
+      "receiver": "MSForms.OptionButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Value",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ToggleButton.Value.txt",
+      "receiver": "MSForms.ToggleButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Value",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/MSForms.ScrollBar.Value.txt",
+      "receiver": "MSForms.ScrollBar",
+      "member_kind": "properties",
+      "member": {
+        "name": "Value",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/MSForms.SpinButton.Value.txt",
+      "receiver": "MSForms.SpinButton",
+      "member_kind": "properties",
+      "member": {
+        "name": "Value",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/MSForms.MultiPage.Value.txt",
+      "receiver": "MSForms.MultiPage",
+      "member_kind": "properties",
+      "member": {
+        "name": "Value",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/MSForms.Controls.Add.txt",
+      "receiver": "MSForms.Controls",
+      "member_kind": "methods",
+      "member": {
+        "name": "Add",
+        "return_type": "MSForms.Control",
+        "parameters": [
+          {
+            "name": "ProgID",
+            "type": "String"
+          },
+          {
+            "name": "Name",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "Visible",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/MSForms.Controls.Count.txt",
+      "receiver": "MSForms.Controls",
+      "member_kind": "properties",
+      "member": {
+        "name": "Count",
+        "return_type": "Variant",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/MSForms.Controls.Clear.txt",
+      "receiver": "MSForms.Controls",
+      "member_kind": "methods",
+      "member": {
+        "name": "Clear",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/MSForms.UserForm.Show.txt",
+      "receiver": "MSForms.UserForm",
+      "member_kind": "methods",
+      "member": {
+        "name": "Show",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "modal",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/MSForms.UserForm.Hide.txt",
+      "receiver": "MSForms.UserForm",
+      "member_kind": "methods",
+      "member": {
+        "name": "Hide",
+        "return_type": ""
       }
     }
   ],

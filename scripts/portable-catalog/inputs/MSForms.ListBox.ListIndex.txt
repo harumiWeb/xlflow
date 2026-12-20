@@ -1,0 +1,27 @@
+---
+title: ListIndex property
+keywords: fm20.chm2001430
+f1_keywords:
+- fm20.chm2001430
+api_name:
+- Office.ListIndex
+ms.assetid: ec6f8ad0-472b-18e3-6c56-bf2e94152504
+ms.date: 11/16/2018
+ms.localizationpriority: medium
+---
+
+
+# ListIndex property
+
+Identifies the currently selected item in a **[ListBox](listbox-control.md)** or **[ComboBox](combobox-control.md)**.
+
+## Syntax
+
+_object_.**ListIndex** [= _Variant_ ]
+
+The **ListIndex** property syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. A valid object.|
+| _Variant_|Optional. The currently selected item in the control.|

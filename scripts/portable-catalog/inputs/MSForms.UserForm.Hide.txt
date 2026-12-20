@@ -1,0 +1,22 @@
+---
+title: Hide method (Visual Basic for Applications)
+keywords: vblr6.chm916117
+f1_keywords:
+- vblr6.chm916117
+api_name:
+- Office.Hide
+ms.assetid: 24844c21-0181-24e9-10f6-2ac006f99cbe
+ms.date: 12/14/2018
+ms.localizationpriority: medium
+---
+
+
+# Hide method
+
+Hides an object but doesn't unload it.
+
+## Syntax
+
+_object_.**Hide**
+
+The _object_ placeholder represents an [object expression](../../Glossary/vbe-glossary.md#object-expression) that evaluates to an object in the **Applies To** list. If _object_ is omitted, the **[UserForm](userform-window.md)** with the [focus](../../Glossary/vbe-glossary.md#focus) is assumed to be _object_.

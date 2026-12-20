@@ -1,0 +1,26 @@
+---
+title: SetFocus method (Microsoft Forms)
+keywords: fm20.chm5224972
+f1_keywords:
+- fm20.chm5224972
+api_name:
+- Office.SetFocus
+ms.assetid: 430b2404-f11f-a0b6-e3b7-4bfe513c9258
+ms.date: 11/15/2018
+ms.localizationpriority: medium
+---
+
+
+# SetFocus method (Microsoft Forms)
+
+Moves the [focus](../../Glossary/vbe-glossary.md#focus) to this instance of an object.
+
+## Syntax
+
+_object_. **SetFocus**
+
+The **SetFocus** method syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. A valid object.|

@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Expand Office-free MSForms control declarations and initialization members, including list population, text selection, focus, dimensions, and documented default/collection hints; preserve scoped partial resolution.
+
 - Expand portable Office common enums and FileDialog metadata, plus unscoped Scripting API knowledge, from a separate licensed offline Tier 2 bundle; preserve partial coverage and keep unsupported Scripting profiles incomplete.
 
 - Expand Office-free VBA, Excel and MSForms positive symbol knowledge with a pinned, licensed documentation bundle and deterministic offline catalog generator; retain partial resolution and existing reference boundaries.

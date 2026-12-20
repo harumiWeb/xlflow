@@ -390,6 +390,17 @@ from two offline runs. See
 selection, licenses, commands, tests and known limitations. This slice does not
 complete #1023's unqualified typo-negative acceptance.
 
+Issue #1058 extends this pipeline with explicit reviewed type facts and 90 Forms
+initialization members. Ten standard control types, ComboBox/ListBox Value
+defaults, and the Controls collection/element hint reuse schema-v1 fields.
+The `reference-v1` source selection retains object/property remarks but excludes
+examples and rejects fenced code/comments. Type facts require source evidence;
+unknown metadata keys, conflicting hints and malformed default/collection
+combinations fail before output replacement. No inheritance or COM identity is
+inferred. Unspecified scalar types stay Variant, and ambiguous List arity,
+dynamic-receiver members and event wrapper types remain incomplete. This is
+catalog knowledge, independent of #1048 FormSpec persistence and #1046 inventory.
+
 The generator records an observed source-file hash at module initialization and
 uses that snapshot for `generator_sha256`. It checks for on-disk drift at the
 start and end of generation; detected changes or unreadable source stop before

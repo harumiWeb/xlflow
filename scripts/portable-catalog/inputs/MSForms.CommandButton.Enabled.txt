@@ -1,0 +1,34 @@
+---
+title: Enabled property (Microsoft Forms)
+keywords: fm20.chm5225035
+f1_keywords:
+- fm20.chm5225035
+ms.assetid: 7e0320e4-91fa-2d2d-c484-70e54831e33b
+ms.date: 11/16/2018
+ms.localizationpriority: medium
+---
+
+
+# Enabled property (Microsoft Forms)
+
+Specifies whether a control can receive the [focus](../../Glossary/vbe-glossary.md#focus) and respond to user-generated events.
+
+## Syntax
+
+_object_.**Enabled** [= _Boolean_ ]
+
+The **Enabled** property syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. A valid object.|
+| _Boolean_|Optional. Whether the object can respond to user-generated events.|
+
+## Settings
+
+The settings for _Boolean_ are:
+
+|Value|Description|
+|:-----|:-----|
+|**True**|The control can receive the focus and respond to user-generated events, and is accessible through code (default).|
+|**False**|The user cannot interact with the control by using the mouse, keystrokes, accelerators, or hotkeys. The control is generally still accessible through code.|
