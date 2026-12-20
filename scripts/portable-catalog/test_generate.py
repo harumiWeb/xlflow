@@ -156,6 +156,42 @@ class CatalogContract(unittest.TestCase):
         with self.assertRaisesRegex(generator.InvalidInput, "conflicting member signature"):
             generator.generate(self.root)
 
+    def test_casefolded_receiver_cannot_bypass_signature_conflicts(self):
+        original = next(item for item in self.lock["inputs"] if item.get("signature", {}).get("name") == "Find")
+        conflicting = copy.deepcopy(original)
+        conflicting["path"] = "inputs/case-conflicting.txt"
+        conflicting["receiver"] = "Excel.range"
+        conflicting["signature"]["return_type"] = "String"
+        (self.root / conflicting["path"]).write_bytes((self.root / original["path"]).read_bytes())
+        self.lock["inputs"].append(conflicting)
+        self.write_lock()
+        with self.assertRaisesRegex(generator.InvalidInput, "conflicting member signature"):
+            generator.generate(self.root)
+
+    def test_cross_category_member_conflict_is_rejected(self):
+        original = next(item for item in self.lock["inputs"] if item.get("signature", {}).get("name") == "Find")
+        conflicting = copy.deepcopy(original)
+        conflicting["path"] = "inputs/category-conflicting.txt"
+        conflicting["member_kind"] = "properties"
+        conflicting["signature"]["return_type"] = "String"
+        (self.root / conflicting["path"]).write_bytes((self.root / original["path"]).read_bytes())
+        self.lock["inputs"].append(conflicting)
+        self.write_lock()
+        with self.assertRaisesRegex(generator.InvalidInput, "conflicting member signature"):
+            generator.generate(self.root)
+
+    def test_equal_casefolded_cross_category_members_are_deduplicated(self):
+        expected = generator.generate(self.root)[generator.DATA_NAME]
+        original = next(item for item in self.lock["inputs"] if item.get("signature", {}).get("name") == "Find")
+        duplicate = copy.deepcopy(original)
+        duplicate["path"] = "inputs/equal-case-category.txt"
+        duplicate["receiver"] = "Excel.range"
+        duplicate["member_kind"] = "properties"
+        (self.root / duplicate["path"]).write_bytes((self.root / original["path"]).read_bytes())
+        self.lock["inputs"].append(duplicate)
+        self.write_lock()
+        self.assertEqual(generator.generate(self.root)[generator.DATA_NAME], expected)
+
     def test_invalid_bundle_never_touches_previous_outputs(self):
         output = Path(self.temporary.name) / "output"
         output.mkdir()

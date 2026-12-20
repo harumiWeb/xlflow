@@ -256,7 +256,7 @@ def generate(root):
                 facts.append({"source": item["path"], "constant": fact})
         elif item["kind"] == "signature":
             receiver = item["receiver"]
-            if not receiver.startswith(library + "."):
+            if not receiver.casefold().startswith(library.casefold() + "."):
                 raise InvalidInput("signature outside declaring library")
             if item.get("disposition") == "retain-legacy":
                 # A documented conflict must never silently weaken the old API.
@@ -264,16 +264,15 @@ def generate(root):
                     raise InvalidInput("retained legacy signature needs a reason")
                 facts.append({"source": item["path"], "disposition": "retain-legacy", "reason": item["reason"]})
                 continue
-            typ = types.setdefault(receiver, {"name": receiver, "library": library, "kind": item.get("type_kind", "class"), "confidence": "curated", "source": "xlflow"})
+            typ = types.setdefault(receiver.casefold(), {"name": receiver, "library": library, "kind": item.get("type_kind", "class"), "confidence": "curated", "source": "xlflow"})
             if item.get("global_namespace"):
                 typ["global_namespace"] = True
             member = signature_fact(item, text)
-            members = typ.setdefault(item["member_kind"], [])
-            existing = next((m for m in members if m["name"].lower() == member["name"].lower()), None)
+            existing = next((m for category in ("methods", "properties") for m in typ.get(category, []) if m["name"].lower() == member["name"].lower()), None)
             if existing and existing != member:
                 raise InvalidInput("conflicting member signature")
             if not existing:
-                members.append(member)
+                typ.setdefault(item["member_kind"], []).append(member)
             facts.append({"source": item["path"], "receiver": receiver, "member_kind": item["member_kind"], "member": member})
         else:
             raise InvalidInput("unsupported input kind")
