@@ -1,0 +1,10 @@
+|Name|Value|
+|:-----|:-----|
+| **xlBetween**|1|
+| **xlEqual**|3|
+| **xlGreater**|5|
+| **xlGreaterEqual**|7|
+| **xlLess**|6|
+| **xlLessEqual**|8|
+| **xlNotBetween**|2|
+| **xlNotEqual**|4|

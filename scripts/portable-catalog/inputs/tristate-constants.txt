@@ -1,0 +1,5 @@
+|Constant|Value|
+|:-----|:-----|
+|**vbTrue**|-1|
+|**vbFalse**|0|
+|**vbUseDefault**|-2|

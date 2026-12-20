@@ -1,0 +1,12 @@
+|Name|Value|
+|:-----|:-----|
+|**msoLightingBottom**|8|
+|**msoLightingBottomLeft**|7|
+|**msoLightingBottomRight**|9|
+|**msoLightingLeft**|4|
+|**msoLightingNone**|5|
+|**msoLightingRight**|6|
+|**msoLightingTop**|2|
+|**msoLightingTopLeft**|1|
+|**msoLightingTopRight**|3|
+|**msoPresetLightingDirectionMixed**|-2|

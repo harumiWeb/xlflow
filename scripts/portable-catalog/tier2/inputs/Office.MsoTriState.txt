@@ -1,0 +1,7 @@
+|Name|Value|
+|:-----|:-----|
+|**msoCTrue**|1|
+|**msoFalse**|0|
+|**msoTriStateMixed**|-2|
+|**msoTriStateToggle**|-3|
+|**msoTrue**|-1|

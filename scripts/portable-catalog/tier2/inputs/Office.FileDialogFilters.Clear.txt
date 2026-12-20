@@ -1,0 +1,23 @@
+---
+title: FileDialogFilters.Clear method (Office)
+keywords: vbaof11.chm255005
+f1_keywords:
+- vbaof11.chm255005
+api_name:
+- Office.FileDialogFilters.Clear
+ms.assetid: 1d5fa55e-6a61-d808-51a4-86116420f89f
+ms.date: 01/09/2019
+ms.localizationpriority: medium
+---
+
+
+# FileDialogFilters.Clear method (Office)
+
+Removes all filters currently applied in a file dialog box.
+
+
+## Syntax
+
+_expression_.**Clear**
+
+_expression_ A variable that represents a **[FileDialogFilters](Office.FileDialogFilters.md)** object.

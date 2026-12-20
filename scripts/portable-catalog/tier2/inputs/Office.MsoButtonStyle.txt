@@ -1,0 +1,10 @@
+|Name|Value|
+|:-----|:-----|
+|**msoButtonAutomatic**|0|
+|**msoButtonCaption**|2|
+|**msoButtonIcon**|1|
+|**msoButtonIconAndCaption**|3|
+|**msoButtonIconAndCaptionBelow**|11|
+|**msoButtonIconAndWrapCaption**|7|
+|**msoButtonIconAndWrapCaptionBelow**|15|
+|**msoButtonWrapCaption**|14|

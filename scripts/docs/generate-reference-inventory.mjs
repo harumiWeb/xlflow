@@ -126,6 +126,10 @@ const excludedErrorInventoryLiterals = new Set([
   "binding_note",
   "new_text", // Diagnostic-fix output metadata, not errors.
   "source_sha256",
+  "source_lock_sha256", // Portable catalog provenance fields, not error codes.
+  "generator_sha256",
+  "shared_generator_sha256", // Tier 2 producer provenance, not an error code.
+  "retained_constants",
   "result_sha256",
   "changed_file_count", // Multi-file diagnostic-fix summary, not errors.
   "edit_count",

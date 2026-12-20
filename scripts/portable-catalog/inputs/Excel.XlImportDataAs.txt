@@ -1,0 +1,4 @@
+|Name|Value|
+|:-----|:-----|
+| **xlPivotTableReport**|1|
+| **xlQueryTable**|0|

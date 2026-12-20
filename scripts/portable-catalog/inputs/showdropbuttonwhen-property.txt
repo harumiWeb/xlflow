@@ -1,0 +1,5 @@
+|Constant|Value|
+|:-----|:-----|
+| _fmShowDropButtonWhenNever_|0|
+| _fmShowDropButtonWhenFocus_|1|
+| _fmShowDropButtonWhenAlways_|2|

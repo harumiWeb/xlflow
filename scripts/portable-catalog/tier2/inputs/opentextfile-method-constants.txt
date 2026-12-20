@@ -1,0 +1,10 @@
+|Constant|Value|
+|:-----|:-----|
+|**ForReading**|1|
+|**ForWriting**|2|
+|**ForAppending**|8|
+|Constant|Value|
+|:-----|:-----|
+|**TristateUseDefault**|-2|
+|**TristateTrue**|-1|
+|**TristateFalse**| 0|

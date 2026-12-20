@@ -1,0 +1,23 @@
+---
+title: Range.Column property (Excel)
+keywords: vbaxl10.chm144099
+f1_keywords:
+- vbaxl10.chm144099
+api_name:
+- Excel.Range.Column
+ms.assetid: 4f540fae-fc9f-30de-5d71-f6496b78930b
+ms.date: 05/10/2019
+ms.localizationpriority: medium
+---
+
+
+# Range.Column property (Excel)
+
+Returns the number of the first column in the first area in the specified range. Read-only **Long**.
+
+
+## Syntax
+
+_expression_.**Column**
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.

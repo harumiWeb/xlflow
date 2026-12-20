@@ -1,0 +1,5 @@
+|Name|Value|
+|:-----|:-----|
+|**msoAutomationSecurityByUI**|2|
+|**msoAutomationSecurityForceDisable**|3|
+|**msoAutomationSecurityLow**|1|

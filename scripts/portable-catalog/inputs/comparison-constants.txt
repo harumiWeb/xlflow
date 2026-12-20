@@ -1,0 +1,6 @@
+|Constant|Value|
+|:-----|:-----|
+|**vbUseCompareOption**|-1|
+|**vbBinaryCompare**|0|
+|**vbTextCompare**|1|
+|**vbDatabaseCompare**|2|

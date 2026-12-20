@@ -1,0 +1,4 @@
+|Name|Value|
+|:-----|:-----|
+|**msoSegmentCurve**|1|
+|**msoSegmentLine**|0|

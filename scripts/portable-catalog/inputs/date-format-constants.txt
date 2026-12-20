@@ -1,0 +1,7 @@
+|Constant|Value|
+|:-----|:-----|
+|**vbGeneralDate**|0|
+|**vbLongDate**|1|
+|**vbShortDate**|2|
+|**vbLongTime**|3|
+|**vbShortTime**|4|

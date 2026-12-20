@@ -1,0 +1,27 @@
+---
+title: GetAbsolutePathName method (Visual Basic for Applications)
+keywords: vblr6.chm2182045
+f1_keywords:
+- vblr6.chm2182045
+api_name:
+- Office.GetAbsolutePathName
+ms.assetid: 49209a8f-6346-b32a-55d7-d72692b4defb
+ms.date: 12/14/2018
+ms.localizationpriority: medium
+---
+
+
+# GetAbsolutePathName method
+
+Returns a complete and unambiguous path from a provided path specification.
+
+## Syntax
+
+_object_.**GetAbsolutePathName** (_pathspec_)
+
+The **GetAbsolutePathName** method syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. Always the name of a **[FileSystemObject](filesystemobject-object.md)**.|
+| _pathspec_|Required. Path specification to change to a complete and unambiguous path.|

@@ -1,0 +1,8 @@
+|Name|Value|
+|:-----|:-----|
+|**msoBringForward**|2|
+|**msoBringInFrontOfText**|4|
+|**msoBringToFront**|0|
+|**msoSendBackward**|3|
+|**msoSendBehindText**|5|
+|**msoSendToBack**|1|

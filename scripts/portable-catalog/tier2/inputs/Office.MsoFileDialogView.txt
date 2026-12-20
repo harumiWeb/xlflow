@@ -1,0 +1,11 @@
+|Name|Value|
+|:-----|:-----|
+|**msoFileDialogViewDetails**|2|
+|**msoFileDialogViewLargeIcons**|6|
+|**msoFileDialogViewList**|1|
+|**msoFileDialogViewPreview**|4|
+|**msoFileDialogViewProperties**|3|
+|**msoFileDialogViewSmallIcons**|7|
+|**msoFileDialogViewThumbnail**|5|
+|**msoFileDialogViewTiles**|9|
+|**msoFileDialogViewWebView**|8|

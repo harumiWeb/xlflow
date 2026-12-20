@@ -1,0 +1,6 @@
+|Name|Value|
+|:-----|:-----|
+|**msoLightingBright**|3|
+|**msoLightingDim**|1|
+|**msoLightingNormal**|2|
+|**msoPresetLightingSoftnessMixed**|-2|

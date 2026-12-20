@@ -1,0 +1,13 @@
+|Constant|Equivalent|
+|:-----|:-----|
+|**vbCrLf**|Chr(**13**) + Chr(**10**)|
+|**vbCr**|Chr(**13**)|
+|**vbLf**|Chr(**10**)|
+|**vbNewLine**|Chr(**13**) + Chr(**10**) or, on the Macintosh, Chr(**13**)|
+|**vbNullChar**|Chr(**0**)|
+|**vbNullString**|String having value 0|
+|**vbObjectError**|-2147221504|
+|**vbTab**|Chr(**9**)|
+|**vbBack**|Chr(**8**)|
+|**vbFormFeed**|Chr(**12**)|
+|**vbVerticalTab**|Chr(**11**)|

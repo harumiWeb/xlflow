@@ -1,0 +1,4130 @@
+{
+  "catalog_revision": "portable-tier1-1",
+  "generator": "scripts/portable-catalog/generate.py",
+  "generator_version": 1,
+  "generator_sha256": "dd6a5c6cf5dca9426aa9e20a11881483905183a6b8239afdd953e046d37a1c8b",
+  "coverage": "partial-positive-only",
+  "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
+  "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
+  "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
+  "source_lock_sha256": "c63dcea9014961491796357459c49ada692e57e76ac81915910e439953a004ed",
+  "inputs": [
+    {
+      "path": "inputs/calendar-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/calendar-constants.md",
+      "source_sha256": "c46273f44d8b0ef98e506e1a5aef23773f5d5a75bbc4fe13370c74be12d60902",
+      "sha256": "0e7c54b2bac85a70f867c251ddc2870058440529f7ad2b6317c93953b4e8236b",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/calltype-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/calltype-constants.md",
+      "source_sha256": "bf9829f63b38b519d50ba9989aaee63bc9ac0b21710de61dc22efb045f0fc86e",
+      "sha256": "920f37c841aa7aa644d3b5257cbbe461b0ea29e248e7180c4b70c435e0503149",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/color-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/color-constants.md",
+      "source_sha256": "0af6bc92e3f3dd3a0ccb61a02466987b64afe1906986c1877a0f5a7b246c5e43",
+      "sha256": "1526b643ba7442f4f4db082d1820c12f7db0b3e54e0a1958a6cfc6b5e44442a0",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/comparison-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/comparison-constants.md",
+      "source_sha256": "3d4ab643aee4d973e252107099134a34063c6275be6db716afc951f45fbe47fa",
+      "sha256": "75d4e4c91ee03c80f5a450809b606eab0dddc406b9fd33a5882f068d702e1b7e",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/date-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/date-constants.md",
+      "source_sha256": "08342e472d3498825bfe5aa3207c6dd3af1e8c3fb361a7a8a244e0fb0a0ec890",
+      "sha256": "f0fea03c5c7646072a631a41781f4c43748b65b20b273583779c39fe06054e04",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/date-format-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/date-format-constants.md",
+      "source_sha256": "98744dc0099a2e4e279564b1d1e6adfe6a50e8ed65055f7344b61c7e5d6f624d",
+      "sha256": "652293dcca6d294d5fb30eff59c81f5ff62877d8a09b5f46d527c9677152f203",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/dir-getattr-and-setattr-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/dir-getattr-and-setattr-constants.md",
+      "source_sha256": "9fe685861809893ee6d6069e64377434abed11989a8a949a66dfe379253f9b34",
+      "sha256": "c0fce3d696f350399a4762311408133266d59ddb34b06c9b8cbf7e498b23a789",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/imestatus-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/imestatus-constants.md",
+      "source_sha256": "dcc7223c9b813fee051a598d4bc810543b421b9642766024fa274065f8e632a2",
+      "sha256": "6cfe587e80dc5a115a540a04ab7aed6ce3b839a4069c6a2014f8caea00dc5943",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/keycode-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/keycode-constants.md",
+      "source_sha256": "108426fce73780d89e143621d10353138bdfaf29c8510e9cbbf5ef4783473633",
+      "sha256": "96dec2b1f44e0d5ad266a8658a81bb3948c1f7cac07525646a8ba1885ded241f",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/msgbox-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/msgbox-constants.md",
+      "source_sha256": "0d54ff7728be20581b6325aba36725d35cc90c0c3117617af4a43ba65ae05e6f",
+      "sha256": "a9aae26ebbe1147ee7f8cb62c9598bc5b0f7c93fd579aa9ca347f79903d34229",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/queryclose-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/queryclose-constants.md",
+      "source_sha256": "ea5bec2df9c1eddbdfbd666d1f1c287c98a55314ca7e19357657f713d702bfb7",
+      "sha256": "ce314a2c0de3cf190283cea9789a56d0e10429a1afb834c7fb29cea1fec44fd4",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/shell-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/shell-constants.md",
+      "source_sha256": "bacfc0b5ef0147bdd4ba7bf49f554ae1c8f48655c8e647a3313751d83091ce12",
+      "sha256": "59f80752cbd34736ed87d584493d4ff9e1a64dbd05797deefa9fcfebf7cbc903",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/strconv-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/strconv-constants.md",
+      "source_sha256": "e1b2ace3b37eb1526e3b94bef3ee1309a2e0185abeff59e00b971c80283d0c07",
+      "sha256": "69e55040b3081618992af137f934428a8316db579db09303d1a7f36e474d9988",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/tristate-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/tristate-constants.md",
+      "source_sha256": "576bd904c05dd0f3cfafeae075ec7b8a81c0bf8a3a985f324eec7246b9eb8a12",
+      "sha256": "1f974134b4f31bbbf92314b945798d8fd074d97a24e56fe2f9c42159980bec34",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/form-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/form-constants.md",
+      "source_sha256": "1357c71141b77f6e8deebd768997d8c5f5a33ecf28597f55a2b1cda5845d8534",
+      "sha256": "871c710520b6e84f3c3146c32abf69a6162997c2000ff16cb47dd6e6241a9d0d",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/miscellaneous-constants.txt",
+      "source_path": "Language/Reference/User-Interface-Help/miscellaneous-constants.md",
+      "source_sha256": "a97d0ff3a7a013eb91ff5a0449dd39c8cbc652c49e66d848498c7ed2d96fd06b",
+      "sha256": "5dd7ea325fd9a8e153abc97b102f1df57292a28f9209fc56b53fb8a33346078f",
+      "selection": "constants-v1",
+      "library": "VBA",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlBordersIndex.txt",
+      "source_path": "api/Excel.XlBordersIndex.md",
+      "source_sha256": "e3b6c2fcd0e1af7f11ca80e04349965857b8c652fa1a11210efa95694978026d",
+      "sha256": "09e6e8d4a2461374a42d7bfb7ec055013e402268d18e557b636d3af2b694aa3b",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlCalculation.txt",
+      "source_path": "api/Excel.XlCalculation.md",
+      "source_sha256": "332a3a9d94f1f521e7dec8f1b2becbe608442b71a7cb879b7ed71723dce7acab",
+      "sha256": "ffee974ff88dcfc13c5f1231b48f52cc805e52e357d5a0b3fb546786849b667f",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlConditionValueTypes.txt",
+      "source_path": "api/Excel.XlConditionValueTypes.md",
+      "source_sha256": "fd1d7c5ae4e654064d1d043905ef48f2d17a184ce62e3c0fe4236a0de017ecb2",
+      "sha256": "3f5a6130726f1975874f3552ca83a0c3a7b1f4d52de0a1cacce67fe7da3ee3a1",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlCopyPictureFormat.txt",
+      "source_path": "api/Excel.XlCopyPictureFormat.md",
+      "source_sha256": "43b092d7264e3b82018e514a832af4655b5759bb1781f31ef599d419c6b777f2",
+      "sha256": "5c58e3ae6cec7085b27b10a0db78c3bf8c7f40b51ae052f8bf4f2c8c09017906",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlCorruptLoad.txt",
+      "source_path": "api/Excel.XlCorruptLoad.md",
+      "source_sha256": "bdff83ff304925b233c078997b9452655da00c6a1583c54d55d43ebe70b88ce5",
+      "sha256": "91f3b2bd5824e13aa95083d03070d6f30ea77ddbda6ed0ce334c53d4278be1a2",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlDirection.txt",
+      "source_path": "api/Excel.XlDirection.md",
+      "source_sha256": "ef185aa0893b4ff0e5120b99feaae70dfb985595819148da32b77dc2de3f2d43",
+      "sha256": "780662bcf81ad73b543bbe733f67cd424f1abba8539c4a9cfe109c13e15df4d4",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlFormatConditionOperator.txt",
+      "source_path": "api/Excel.XlFormatConditionOperator.md",
+      "source_sha256": "e97c07c8eed7a325be8c538d3f07c82ece4d3f091906a88cf36362fa4e2e069e",
+      "sha256": "a178b15820c11a3b48239b0d6a9150c8239660d220b6d2942bacdb461111ea8a",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlFormatConditionType.txt",
+      "source_path": "api/Excel.XlFormatConditionType.md",
+      "source_sha256": "19fee3498a980574c561fad1bbf52087b408aed01daee6db9ffe641bdac67646",
+      "sha256": "02acb0e0bcec9a932b15eed91769dcf25dc3e535f6339a1e9f54e4d49ded5539",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlImportDataAs.txt",
+      "source_path": "api/Excel.XlImportDataAs.md",
+      "source_sha256": "6ee31947813db6decee392b52e6ad022d85b427cb5e2dd1ba359582fb2801e8a",
+      "sha256": "652380ec3ba66ec0da02e55bf9eb8d9c13048300cfe4b5e2081d276befb0fc19",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlLineStyle.txt",
+      "source_path": "api/Excel.XlLineStyle.md",
+      "source_sha256": "ff562066a9ffce247feb042cc0aff0b59c4822b212c26a59b80f07ff8567e098",
+      "sha256": "21094f5e85d3ca0677cf92ccf06c81a6023a3bb77b5867e0bf3c139f2eff45f4",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlListObjectSourceType.txt",
+      "source_path": "api/Excel.XlListObjectSourceType.md",
+      "source_sha256": "e268e6c508e8e4ded9161c9c5813ee2953914c040f4d97946ac6cf944e3f0ebd",
+      "sha256": "531ea62d87e0eb385e59cb136aa718dcd94a7cbf021f34d8bc526c7a80d9932c",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlPictureAppearance.txt",
+      "source_path": "api/Excel.XlPictureAppearance.md",
+      "source_sha256": "a775a43a909b50c77b745e01742d722257ca446db2371010355abd327446cd95",
+      "sha256": "31ef7d3fc2db3dd06c3e5e506c0e922e1bd8a6549122d1337ea1bde8948b5d44",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlPictureConvertorType.txt",
+      "source_path": "api/Excel.XlPictureConvertorType.md",
+      "source_sha256": "d518be99ff6a6f3febd0a26d915b7296c78d8527391aca164da6a3dd46da38e3",
+      "sha256": "bcc36ca16c328dfc27378bf4379ebd35c072e58c97f581938ce27b6cd715a4c2",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlReferenceStyle.txt",
+      "source_path": "api/Excel.XlReferenceStyle.md",
+      "source_sha256": "654b4fbe48bc909ef6d604723fecc49a901d7f173992485c40d8e425c257f909",
+      "sha256": "6d7e1e44412aae64efb55d8e2894dfaa64e12bb32d5efd156b79180a1c89973f",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlSheetType.txt",
+      "source_path": "api/Excel.XlSheetType.md",
+      "source_sha256": "d5e3740c839fe3f9a83250e14f3c0cbee2196c987fe07c5f681a1992795ae7d6",
+      "sha256": "4f847a3cd3d64c624032fff16088163ddaf37f04db99d072977f6b2782cdddb4",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlSheetVisibility.txt",
+      "source_path": "api/Excel.XlSheetVisibility.md",
+      "source_sha256": "696f00cfc4ec0adf7c0c3288631d349eef36a788fd9539b609bb965665e53537",
+      "sha256": "a737d13904c9da67f735b0f28b122652471cbf464c817b17ee30ba40545a64a6",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlWindowState.txt",
+      "source_path": "api/Excel.XlWindowState.md",
+      "source_sha256": "40d08e6dd10d0d061bc3dd1678ef88b2b4f1f21814e007f8e1b753e851bf6842",
+      "sha256": "4a1f1239c77b6210941a5654fc219f587df37cfb8959a19909155369755b05f3",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlYesNoGuess.txt",
+      "source_path": "api/Excel.XlYesNoGuess.md",
+      "source_sha256": "bd15727326cfdb48ee7aea4aeb2e143ba7d89a33c13209a9be0c170e972de17b",
+      "sha256": "a3d470d08ee8826711b873748389ee26a394b4c2760f0352e524ce91be02cc2c",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/showdropbuttonwhen-property.txt",
+      "source_path": "Language/Reference/User-Interface-Help/showdropbuttonwhen-property.md",
+      "source_sha256": "3b33ce787c238afc254dbc29febe6181fed4b763a5c372612aa08c53f9051d93",
+      "sha256": "3f6c5398ea757abeb42add28a609d57b0bbba5098952ff5586f76b652b370a5d",
+      "selection": "constants-v1",
+      "library": "MSForms",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/scrollbars-property.txt",
+      "source_path": "Language/Reference/User-Interface-Help/scrollbars-property.md",
+      "source_sha256": "5a2346efd28ea7359b6b74c18fd4b89ab79198e7e19c09e7f4166a5e94a6c5b3",
+      "sha256": "0ae4fc86593c1eaf5bbdf6fcd010f7173856287ff41ce9fa43b697d88807e2cd",
+      "selection": "constants-v1",
+      "library": "MSForms",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.Range.Find-Excel-Range.txt",
+      "source_path": "api/Excel.Range.Find.md",
+      "source_sha256": "e14727bd0cb58dd7eea4eb83c24dd4f132ded5a9a8b19bcedc3cff7f4efa022c",
+      "sha256": "7405aa9430cdd122b108507e2d289ac1fce776ede8ee85f0686ee3d48a73beb6",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.Value-Excel-Range.txt",
+      "source_path": "api/Excel.Range.Value.md",
+      "source_sha256": "5d0efe35ce7e807ad9adfaa7b022c8fe50212c3702d6b56466d5e64b0ac57500",
+      "sha256": "742f09f99380d6eb5252f51a4bcd4535ddba0ea51da4f42d4c879c01979ecdd9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.Row-Excel-Range.txt",
+      "source_path": "api/Excel.Range.Row.md",
+      "source_sha256": "1afa1b23a5f046fe49191438c6ee64d67054e2550bf463df85bde4233770eaaa",
+      "sha256": "fa8c5868ffe40869b06a529b304e6380b59a4c7f8991a61870dad0d5bbd43714",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.Column-Excel-Range.txt",
+      "source_path": "api/Excel.Range.Column.md",
+      "source_sha256": "ebf5bd54ab3891fbee7347bb744f22f9b95d25b6abe492c2438199e250c034e2",
+      "sha256": "e246a4fc36749ec4cd03bb41c344a57b29f74a4e5a124cf1e252b890aeed8349",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Workbooks.Open-Excel-Workbooks.txt",
+      "source_path": "api/Excel.Workbooks.Open.md",
+      "source_sha256": "654d5c4d5381ca89bf49d55a78bc0a9126edc6df0d5a873396e8bdfdbc3224a1",
+      "sha256": "3b67d351fedf9d7984082119fb2dc6899a0b02bc3f170c94e9a802bd8e030f5e",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/abs-function-VBA-Global.txt",
+      "source_path": "Language/Reference/User-Interface-Help/abs-function.md",
+      "source_sha256": "9680b6537459df1e7ac6119cdafab110e973fadb19339b4806f91c27bdc456be",
+      "sha256": "781ecd46ced2397574cb436b0f0a2d3be0da3e57f8f7233f0169fa06668f6808",
+      "selection": "signature-v1",
+      "library": "VBA",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/len-function-VBA-Global.txt",
+      "source_path": "Language/Reference/User-Interface-Help/len-function.md",
+      "source_sha256": "854235a3c02b2f163b72fc80556bd9d918cddbdebfa3a9107754fa3b1f0e2211",
+      "sha256": "9115f276abdcbb43780c4cdca990bc0d91c25ca020c56055d0b6ff8e9cc5dd10",
+      "selection": "signature-v1",
+      "library": "VBA",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/dateserial-function-VBA-Global.txt",
+      "source_path": "Language/Reference/User-Interface-Help/dateserial-function.md",
+      "source_sha256": "3a5e8ebe95e5802db6d156af6dae074ef6aeabbfe06659559d911c01146d1892",
+      "sha256": "bee35a832dadc0c8d338671ff40a77eb8f612a8d34a30791e5a09ffc27b18b84",
+      "selection": "signature-v1",
+      "library": "VBA",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/multiline-property-MSForms-TextBox.txt",
+      "source_path": "Language/Reference/User-Interface-Help/multiline-property.md",
+      "source_sha256": "500df9386c52a6c3614a0b7fb8cbadfeb3b8b54f32012ada3855d257732f7d5f",
+      "sha256": "043ca9032a9565f0c636c0946f00bf228ff73286f3c51b2ae14e76b9f29ce5f7",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/enterkeybehavior-property-MSForms-TextBox.txt",
+      "source_path": "Language/Reference/User-Interface-Help/enterkeybehavior-property.md",
+      "source_sha256": "0b3952e9fdde3c65f0ada4b2fbc262c443bba9bb12bf5c8ec5c2cb43512f3372",
+      "sha256": "7e50b8561167b298adc90a9b4f90e083d648f73a8909d4cab198c4b56dc8eef1",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/wordwrap-property-MSForms-TextBox.txt",
+      "source_path": "Language/Reference/User-Interface-Help/wordwrap-property.md",
+      "source_sha256": "92951d03f45a6d97b084194de6d477a68d28b62193da29209a317a772ce38660",
+      "sha256": "f7ce07874774355446f23e58e75070d0c1e7cd302f32cb49e024ca0fdec8f542",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/scrollbars-property-MSForms-TextBox.txt",
+      "source_path": "Language/Reference/User-Interface-Help/scrollbars-property.md",
+      "source_sha256": "5a2346efd28ea7359b6b74c18fd4b89ab79198e7e19c09e7f4166a5e94a6c5b3",
+      "sha256": "5c444c0a0b29b305c8a039d8db5962ef1fc860fc9560a0c3ed0a78957cb55a3c",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/showdropbuttonwhen-property-MSForms-ComboBox.txt",
+      "source_path": "Language/Reference/User-Interface-Help/showdropbuttonwhen-property.md",
+      "source_sha256": "3b33ce787c238afc254dbc29febe6181fed4b763a5c372612aa08c53f9051d93",
+      "sha256": "169d954e636a805758762fc4e3d9f1dc4a90ff6562ae38e0593a130fc1685f6f",
+      "selection": "signature-v1",
+      "library": "MSForms",
+      "kind": "signature"
+    }
+  ],
+  "licenses": [
+    {
+      "source_path": "LICENSE",
+      "selection": "license-v1",
+      "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+      "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991",
+      "path": "inputs/LICENSE.txt"
+    },
+    {
+      "source_path": "LICENSE-CODE",
+      "selection": "license-v1",
+      "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+      "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0",
+      "path": "inputs/LICENSE-CODE.txt"
+    },
+    {
+      "source_path": "ThirdPartyNotices",
+      "selection": "license-v1",
+      "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+      "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+      "path": "inputs/ThirdPartyNotices.txt"
+    }
+  ],
+  "selection_profiles": [
+    {
+      "name": "VBA",
+      "libid": "{000204EF-0000-0000-C000-000000000046}",
+      "major": 4,
+      "minor": 2,
+      "lcid": 0
+    },
+    {
+      "name": "Excel",
+      "libid": "{00020813-0000-0000-C000-000000000046}",
+      "major": 1,
+      "minor": 9,
+      "lcid": 0
+    },
+    {
+      "name": "MSForms",
+      "libid": "{0D452EE1-E08F-101A-852E-02608C4D0BB4}",
+      "major": 2,
+      "minor": 0,
+      "lcid": 0
+    }
+  ],
+  "limits": [
+    "Partial positive-only documentation slice; no type/value namespace or per-type member completeness.",
+    "Existing bounded profile identities come from committed forms-reference-excel observations, not universal Office-version compatibility or saved-file inventory completeness.",
+    "Documentation/wrapper generation never establishes typelib/generated confidence, private capture rights, VBE compilation, or runtime behavior.",
+    "Legacy curated data and portable Office data keep catalog-provenance.json; Tier 2/3 are outside this slice.",
+    "vbNewLine/vbNullString and the Workbooks.Open disagreement retain their legacy declarations; no unknown parameter defaults/passing modes are invented."
+  ],
+  "output": {
+    "path": "zz-portable-tier1.json",
+    "sha256": "7e7b283d05df01d30a1499a3572ca67f0885df9d873c9a4ec53c1c581f09cf58",
+    "types": 4,
+    "members": 12,
+    "constants": 241
+  },
+  "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
+  "facts": [
+    {
+      "source": "inputs/calendar-constants.txt",
+      "constant": {
+        "name": "vbCalGreg",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/calendar-constants.txt",
+      "constant": {
+        "name": "vbCalHijri",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/calltype-constants.txt",
+      "constant": {
+        "name": "vbMethod",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/calltype-constants.txt",
+      "constant": {
+        "name": "vbGet",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/calltype-constants.txt",
+      "constant": {
+        "name": "vbLet",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/calltype-constants.txt",
+      "constant": {
+        "name": "vbSet",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "8"
+      }
+    },
+    {
+      "source": "inputs/color-constants.txt",
+      "constant": {
+        "name": "vbBlack",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/color-constants.txt",
+      "constant": {
+        "name": "vbRed",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "255"
+      }
+    },
+    {
+      "source": "inputs/color-constants.txt",
+      "constant": {
+        "name": "vbGreen",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "65280"
+      }
+    },
+    {
+      "source": "inputs/color-constants.txt",
+      "constant": {
+        "name": "vbYellow",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "65535"
+      }
+    },
+    {
+      "source": "inputs/color-constants.txt",
+      "constant": {
+        "name": "vbBlue",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16711680"
+      }
+    },
+    {
+      "source": "inputs/color-constants.txt",
+      "constant": {
+        "name": "vbMagenta",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16711935"
+      }
+    },
+    {
+      "source": "inputs/color-constants.txt",
+      "constant": {
+        "name": "vbCyan",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16776960"
+      }
+    },
+    {
+      "source": "inputs/color-constants.txt",
+      "constant": {
+        "name": "vbWhite",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16777215"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbUseSystem",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbSunday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbMonday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbTuesday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbWednesday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbThursday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "5"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbFriday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "6"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbSaturday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "7"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbUseSystem",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "VbUseSystemDayOfWeek",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "VbFirstJan1",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbFirstFourDays",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbFirstFullWeek",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbSunday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbMonday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbTuesday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbWednesday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbThursday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "5"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbFriday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "6"
+      }
+    },
+    {
+      "source": "inputs/date-constants.txt",
+      "constant": {
+        "name": "vbSaturday",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "7"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeNoControl",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeOn",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeOff",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeDisable",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeHiragana",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeKatakana",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "5"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeKatakanaHalf",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "6"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeAlphaFull",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "7"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeAlpha",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "8"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeNoControl",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeAlphaFull",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "7"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeAlpha",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "8"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeHangulFull",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "9"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeHangul",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "10"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeNoControl",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeOn",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/imestatus-constants.txt",
+      "constant": {
+        "name": "vbIMEModeOff",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyLButton",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyRButton",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyCancel",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyMButton",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyBack",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "8"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyTab",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "9"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyClear",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "12"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyReturn",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "13"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyShift",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyControl",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "17"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyMenu",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "18"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyPause",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "19"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyCapital",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "20"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyEscape",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "27"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeySpace",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "32"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyPageUp",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "33"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyPageDown",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "34"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyEnd",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "35"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyHome",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "36"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyLeft",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "37"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyUp",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "38"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyRight",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "39"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyDown",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "40"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeySelect",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "41"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyPrint",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "42"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyExecute",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "43"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeySnapshot",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "44"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyInsert",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "45"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyDelete",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "46"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyHelp",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "47"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumlock",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "144"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyA",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "65"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyB",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "66"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyC",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "67"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyD",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "68"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyE",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "69"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "70"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyG",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "71"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyH",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "72"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyI",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "73"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyJ",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "74"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyK",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "75"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyL",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "76"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyM",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "77"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyN",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "78"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyO",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "79"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyP",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "80"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyQ",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "81"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyR",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "82"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyS",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "83"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyT",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "84"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyU",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "85"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyV",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "86"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyW",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "87"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyX",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "88"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyY",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "89"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyZ",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "90"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey0",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "48"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey1",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "49"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey2",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "50"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey3",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "51"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey4",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "52"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey5",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "53"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey6",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "54"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey7",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "55"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey8",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "56"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKey9",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "57"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad0",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "96"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad1",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "97"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad2",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "98"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad3",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "99"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad4",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "100"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad5",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "101"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad6",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "102"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad7",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "103"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad8",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "104"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyNumpad9",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "105"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyMultiply",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "106"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyAdd",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "107"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeySeparator",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "108"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeySubtract",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "109"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyDecimal",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "110"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyDivide",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "111"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF1",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "112"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF2",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "113"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF3",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "114"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF4",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "115"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF5",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "116"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF6",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "117"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF7",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "118"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF8",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "119"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF9",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "120"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF10",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "121"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF11",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "122"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF12",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "123"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF13",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "124"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF14",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "125"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF15",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "126"
+      }
+    },
+    {
+      "source": "inputs/keycode-constants.txt",
+      "constant": {
+        "name": "vbKeyF16",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "127"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbMsgBoxHelpButton",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16384"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "VbMsgBoxSetForeground",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "65536"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbMsgBoxRight",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "524288"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbMsgBoxRtlReading",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1048576"
+      }
+    },
+    {
+      "source": "inputs/queryclose-constants.txt",
+      "constant": {
+        "name": "vbFormControlMenu",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/queryclose-constants.txt",
+      "constant": {
+        "name": "vbFormCode",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/queryclose-constants.txt",
+      "constant": {
+        "name": "vbAppWindows",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/queryclose-constants.txt",
+      "constant": {
+        "name": "vbAppTaskManager",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbUpperCase",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbLowerCase",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbProperCase",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbWide",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbNarrow",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "8"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbKatakana",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbHiragana",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "32"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbUnicode",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "64"
+      }
+    },
+    {
+      "source": "inputs/strconv-constants.txt",
+      "constant": {
+        "name": "vbFromUnicode",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "128"
+      }
+    },
+    {
+      "source": "inputs/form-constants.txt",
+      "constant": {
+        "name": "vbModeless",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/form-constants.txt",
+      "constant": {
+        "name": "vbModal",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlBordersIndex.txt",
+      "constant": {
+        "name": "xlDiagonalDown",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "XlBordersIndex"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlBordersIndex.txt",
+      "constant": {
+        "name": "xlDiagonalUp",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "XlBordersIndex"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlCalculation.txt",
+      "constant": {
+        "name": "xlCalculationSemiautomatic",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlCalculation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValueAutomaticMax",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValueAutomaticMin",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValueFormula",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValueHighestValue",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValueLowestValue",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValueNone",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-1",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValueNumber",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValuePercent",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlConditionValueTypes.txt",
+      "constant": {
+        "name": "xlConditionValuePercentile",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "XlConditionValueTypes"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlCopyPictureFormat.txt",
+      "constant": {
+        "name": "xlBitmap",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlCopyPictureFormat"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlCopyPictureFormat.txt",
+      "constant": {
+        "name": "xlPicture",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4147",
+        "enum_group": "XlCopyPictureFormat"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlCorruptLoad.txt",
+      "constant": {
+        "name": "xlExtractData",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlCorruptLoad"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlCorruptLoad.txt",
+      "constant": {
+        "name": "xlNormalLoad",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "XlCorruptLoad"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlCorruptLoad.txt",
+      "constant": {
+        "name": "xlRepairFile",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlCorruptLoad"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionOperator.txt",
+      "constant": {
+        "name": "xlBetween",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlFormatConditionOperator"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionOperator.txt",
+      "constant": {
+        "name": "xlEqual",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "XlFormatConditionOperator"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionOperator.txt",
+      "constant": {
+        "name": "xlGreater",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "XlFormatConditionOperator"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionOperator.txt",
+      "constant": {
+        "name": "xlGreaterEqual",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "XlFormatConditionOperator"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionOperator.txt",
+      "constant": {
+        "name": "xlLess",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "XlFormatConditionOperator"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionOperator.txt",
+      "constant": {
+        "name": "xlLessEqual",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "XlFormatConditionOperator"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionOperator.txt",
+      "constant": {
+        "name": "xlNotBetween",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlFormatConditionOperator"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionOperator.txt",
+      "constant": {
+        "name": "xlNotEqual",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlFormatConditionOperator"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlAboveAverageCondition",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlBlanksCondition",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlCellValue",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlColorScale",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlDataBar",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlErrorsCondition",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "16",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlExpression",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlIconSet",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlNoBlanksCondition",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlNoErrorsCondition",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "17",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlTextString",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlTimePeriod",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlTop10",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlFormatConditionType.txt",
+      "constant": {
+        "name": "xlUniqueValues",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "XlFormatConditionType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlImportDataAs.txt",
+      "constant": {
+        "name": "xlPivotTableReport",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlImportDataAs"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlImportDataAs.txt",
+      "constant": {
+        "name": "xlQueryTable",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "XlImportDataAs"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlLineStyle.txt",
+      "constant": {
+        "name": "xlDash",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4115",
+        "enum_group": "XlLineStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlLineStyle.txt",
+      "constant": {
+        "name": "xlDashDot",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlLineStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlLineStyle.txt",
+      "constant": {
+        "name": "xlDashDotDot",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "XlLineStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlLineStyle.txt",
+      "constant": {
+        "name": "xlDot",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4118",
+        "enum_group": "XlLineStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlLineStyle.txt",
+      "constant": {
+        "name": "xlDouble",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4119",
+        "enum_group": "XlLineStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlLineStyle.txt",
+      "constant": {
+        "name": "xlLineStyleNone",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4142",
+        "enum_group": "XlLineStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlLineStyle.txt",
+      "constant": {
+        "name": "xlSlantDashDot",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "XlLineStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlListObjectSourceType.txt",
+      "constant": {
+        "name": "xlSrcExternal",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "XlListObjectSourceType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlListObjectSourceType.txt",
+      "constant": {
+        "name": "xlSrcModel",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlListObjectSourceType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlListObjectSourceType.txt",
+      "constant": {
+        "name": "xlSrcQuery",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "XlListObjectSourceType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlListObjectSourceType.txt",
+      "constant": {
+        "name": "xlSrcRange",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlListObjectSourceType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlListObjectSourceType.txt",
+      "constant": {
+        "name": "xlSrcXml",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlListObjectSourceType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureAppearance.txt",
+      "constant": {
+        "name": "xlPrinter",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlPictureAppearance"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureAppearance.txt",
+      "constant": {
+        "name": "xlScreen",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlPictureAppearance"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlBMP",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlCGM",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlDRW",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlDXF",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlEPS",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlHGL",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlPCT",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlPCX",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlPIC",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlPLT",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlTIF",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlWMF",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPictureConvertorType.txt",
+      "constant": {
+        "name": "xlWPG",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "XlPictureConvertorType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlReferenceStyle.txt",
+      "constant": {
+        "name": "xlA1",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlReferenceStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlReferenceStyle.txt",
+      "constant": {
+        "name": "xlR1C1",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4150",
+        "enum_group": "XlReferenceStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSheetType.txt",
+      "constant": {
+        "name": "xlChart",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4109",
+        "enum_group": "XlSheetType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSheetType.txt",
+      "constant": {
+        "name": "xlDialogSheet",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4116",
+        "enum_group": "XlSheetType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSheetType.txt",
+      "constant": {
+        "name": "xlExcel4IntlMacroSheet",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlSheetType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSheetType.txt",
+      "constant": {
+        "name": "xlExcel4MacroSheet",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "XlSheetType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSheetType.txt",
+      "constant": {
+        "name": "xlWorksheet",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4167",
+        "enum_group": "XlSheetType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSheetVisibility.txt",
+      "constant": {
+        "name": "xlSheetHidden",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "XlSheetVisibility"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSheetVisibility.txt",
+      "constant": {
+        "name": "xlSheetVeryHidden",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlSheetVisibility"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSheetVisibility.txt",
+      "constant": {
+        "name": "xlSheetVisible",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-1",
+        "enum_group": "XlSheetVisibility"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlWindowState.txt",
+      "constant": {
+        "name": "xlMaximized",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4137",
+        "enum_group": "XlWindowState"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlWindowState.txt",
+      "constant": {
+        "name": "xlMinimized",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4140",
+        "enum_group": "XlWindowState"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlWindowState.txt",
+      "constant": {
+        "name": "xlNormal",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4143",
+        "enum_group": "XlWindowState"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlYesNoGuess.txt",
+      "constant": {
+        "name": "xlGuess",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "XlYesNoGuess"
+      }
+    },
+    {
+      "source": "inputs/scrollbars-property.txt",
+      "constant": {
+        "name": "fmScrollBarsNone",
+        "library": "MSForms",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "fmScrollBars"
+      }
+    },
+    {
+      "source": "inputs/scrollbars-property.txt",
+      "constant": {
+        "name": "fmScrollBarsHorizontal",
+        "library": "MSForms",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "fmScrollBars"
+      }
+    },
+    {
+      "source": "inputs/scrollbars-property.txt",
+      "constant": {
+        "name": "fmScrollBarsVertical",
+        "library": "MSForms",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "fmScrollBars"
+      }
+    },
+    {
+      "source": "inputs/scrollbars-property.txt",
+      "constant": {
+        "name": "fmScrollBarsBoth",
+        "library": "MSForms",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "fmScrollBars"
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.Find-Excel-Range.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "Find",
+        "return_type": "Excel.Range",
+        "parameters": [
+          {
+            "name": "What",
+            "type": "Variant"
+          },
+          {
+            "name": "After",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "LookIn",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "LookAt",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "SearchOrder",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "SearchDirection",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "MatchCase",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "MatchByte",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "SearchFormat",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.Value-Excel-Range.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "member": {
+        "name": "Value",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "RangeValueDataType",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.Row-Excel-Range.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "member": {
+        "name": "Row",
+        "return_type": "Long",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.Column-Excel-Range.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "member": {
+        "name": "Column",
+        "return_type": "Long",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Excel.Workbooks.Open-Excel-Workbooks.txt",
+      "disposition": "retain-legacy",
+      "reason": "Upstream marks FileName Optional/Variant; legacy requires Filename/String. Keep the existing signature rather than silently changing argument validation without VBE evidence."
+    },
+    {
+      "source": "inputs/abs-function-VBA-Global.txt",
+      "receiver": "VBA.Global",
+      "member_kind": "methods",
+      "member": {
+        "name": "Abs",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Number",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/len-function-VBA-Global.txt",
+      "receiver": "VBA.Global",
+      "member_kind": "methods",
+      "member": {
+        "name": "Len",
+        "return_type": "Long",
+        "parameters": [
+          {
+            "name": "Expression",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/dateserial-function-VBA-Global.txt",
+      "receiver": "VBA.Global",
+      "member_kind": "methods",
+      "member": {
+        "name": "DateSerial",
+        "return_type": "Date",
+        "parameters": [
+          {
+            "name": "Year",
+            "type": "Integer"
+          },
+          {
+            "name": "Month",
+            "type": "Integer"
+          },
+          {
+            "name": "Day",
+            "type": "Integer"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/multiline-property-MSForms-TextBox.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "MultiLine",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/enterkeybehavior-property-MSForms-TextBox.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "EnterKeyBehavior",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/wordwrap-property-MSForms-TextBox.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "WordWrap",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/scrollbars-property-MSForms-TextBox.txt",
+      "receiver": "MSForms.TextBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "ScrollBars",
+        "return_type": "MSForms.fmScrollBars"
+      }
+    },
+    {
+      "source": "inputs/showdropbuttonwhen-property-MSForms-ComboBox.txt",
+      "receiver": "MSForms.ComboBox",
+      "member_kind": "properties",
+      "member": {
+        "name": "ShowDropButtonWhen",
+        "return_type": "MSForms.fmShowDropButtonWhen"
+      }
+    }
+  ],
+  "retained_constants": [
+    {
+      "source": "inputs/comparison-constants.txt",
+      "constant": {
+        "name": "vbUseCompareOption",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "-1"
+      }
+    },
+    {
+      "source": "inputs/comparison-constants.txt",
+      "constant": {
+        "name": "vbBinaryCompare",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/comparison-constants.txt",
+      "constant": {
+        "name": "vbTextCompare",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/comparison-constants.txt",
+      "constant": {
+        "name": "vbDatabaseCompare",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/date-format-constants.txt",
+      "constant": {
+        "name": "vbGeneralDate",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/date-format-constants.txt",
+      "constant": {
+        "name": "vbLongDate",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/date-format-constants.txt",
+      "constant": {
+        "name": "vbShortDate",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/date-format-constants.txt",
+      "constant": {
+        "name": "vbLongTime",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/date-format-constants.txt",
+      "constant": {
+        "name": "vbShortTime",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/dir-getattr-and-setattr-constants.txt",
+      "constant": {
+        "name": "vbNormal",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/dir-getattr-and-setattr-constants.txt",
+      "constant": {
+        "name": "vbReadOnly",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/dir-getattr-and-setattr-constants.txt",
+      "constant": {
+        "name": "vbHidden",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/dir-getattr-and-setattr-constants.txt",
+      "constant": {
+        "name": "vbSystem",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/dir-getattr-and-setattr-constants.txt",
+      "constant": {
+        "name": "vbVolume",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "8"
+      }
+    },
+    {
+      "source": "inputs/dir-getattr-and-setattr-constants.txt",
+      "constant": {
+        "name": "vbDirectory",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16"
+      }
+    },
+    {
+      "source": "inputs/dir-getattr-and-setattr-constants.txt",
+      "constant": {
+        "name": "vbArchive",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "32"
+      }
+    },
+    {
+      "source": "inputs/dir-getattr-and-setattr-constants.txt",
+      "constant": {
+        "name": "vbAlias",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "64"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbOKOnly",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbOKCancel",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbAbortRetryIgnore",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbYesNoCancel",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbYesNo",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbRetryCancel",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "5"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbCritical",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "16"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbQuestion",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "32"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbExclamation",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "48"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbInformation",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "64"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbDefaultButton1",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbDefaultButton2",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "256"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbDefaultButton3",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "512"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbDefaultButton4",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "768"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbApplicationModal",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbSystemModal",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4096"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbOK",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbCancel",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbAbort",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbRetry",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbIgnore",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "5"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbYes",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "6"
+      }
+    },
+    {
+      "source": "inputs/msgbox-constants.txt",
+      "constant": {
+        "name": "vbNo",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "7"
+      }
+    },
+    {
+      "source": "inputs/shell-constants.txt",
+      "constant": {
+        "name": "vbHide",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/shell-constants.txt",
+      "constant": {
+        "name": "vbNormalFocus",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "1"
+      }
+    },
+    {
+      "source": "inputs/shell-constants.txt",
+      "constant": {
+        "name": "vbMinimizedFocus",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "2"
+      }
+    },
+    {
+      "source": "inputs/shell-constants.txt",
+      "constant": {
+        "name": "vbMaximizedFocus",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "3"
+      }
+    },
+    {
+      "source": "inputs/shell-constants.txt",
+      "constant": {
+        "name": "vbNormalNoFocus",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "4"
+      }
+    },
+    {
+      "source": "inputs/shell-constants.txt",
+      "constant": {
+        "name": "vbMinimizedNoFocus",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "6"
+      }
+    },
+    {
+      "source": "inputs/tristate-constants.txt",
+      "constant": {
+        "name": "vbTrue",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "-1"
+      }
+    },
+    {
+      "source": "inputs/tristate-constants.txt",
+      "constant": {
+        "name": "vbFalse",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "0"
+      }
+    },
+    {
+      "source": "inputs/tristate-constants.txt",
+      "constant": {
+        "name": "vbUseDefault",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "-2"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbCrLf",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "String",
+        "value": "\\r\\n"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbCr",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "String",
+        "value": "\\r"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbLf",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "String",
+        "value": "\\n"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbNullChar",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "String",
+        "value": "\\0"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbObjectError",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "Long",
+        "value": "-2147221504"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbTab",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "String",
+        "value": "\\t"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbBack",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "String",
+        "value": "\\b"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbFormFeed",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "String",
+        "value": "\\f"
+      }
+    },
+    {
+      "source": "inputs/miscellaneous-constants.txt",
+      "constant": {
+        "name": "vbVerticalTab",
+        "library": "VBA",
+        "kind": "constant",
+        "type": "String",
+        "value": "\\v"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlBordersIndex.txt",
+      "constant": {
+        "name": "xlEdgeBottom",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "XlBordersIndex"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlBordersIndex.txt",
+      "constant": {
+        "name": "xlEdgeLeft",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "XlBordersIndex"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlBordersIndex.txt",
+      "constant": {
+        "name": "xlEdgeRight",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "XlBordersIndex"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlBordersIndex.txt",
+      "constant": {
+        "name": "xlEdgeTop",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "XlBordersIndex"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlBordersIndex.txt",
+      "constant": {
+        "name": "xlInsideHorizontal",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "XlBordersIndex"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlBordersIndex.txt",
+      "constant": {
+        "name": "xlInsideVertical",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "XlBordersIndex"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlCalculation.txt",
+      "constant": {
+        "name": "xlCalculationAutomatic",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4105",
+        "enum_group": "XlCalculation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlCalculation.txt",
+      "constant": {
+        "name": "xlCalculationManual",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4135",
+        "enum_group": "XlCalculation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlDirection.txt",
+      "constant": {
+        "name": "xlDown",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4121",
+        "enum_group": "XlDirection"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlDirection.txt",
+      "constant": {
+        "name": "xlToLeft",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4159",
+        "enum_group": "XlDirection"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlDirection.txt",
+      "constant": {
+        "name": "xlToRight",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4161",
+        "enum_group": "XlDirection"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlDirection.txt",
+      "constant": {
+        "name": "xlUp",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4162",
+        "enum_group": "XlDirection"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlLineStyle.txt",
+      "constant": {
+        "name": "xlContinuous",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlLineStyle"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlYesNoGuess.txt",
+      "constant": {
+        "name": "xlNo",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlYesNoGuess"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlYesNoGuess.txt",
+      "constant": {
+        "name": "xlYes",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlYesNoGuess"
+      }
+    },
+    {
+      "source": "inputs/showdropbuttonwhen-property.txt",
+      "constant": {
+        "name": "fmShowDropButtonWhenNever",
+        "library": "MSForms",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "fmShowDropButtonWhen"
+      }
+    },
+    {
+      "source": "inputs/showdropbuttonwhen-property.txt",
+      "constant": {
+        "name": "fmShowDropButtonWhenFocus",
+        "library": "MSForms",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "fmShowDropButtonWhen"
+      }
+    },
+    {
+      "source": "inputs/showdropbuttonwhen-property.txt",
+      "constant": {
+        "name": "fmShowDropButtonWhenAlways",
+        "library": "MSForms",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "fmShowDropButtonWhen"
+      }
+    }
+  ]
+}

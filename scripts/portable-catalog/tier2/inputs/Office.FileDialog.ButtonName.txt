@@ -1,0 +1,23 @@
+---
+title: FileDialog.ButtonName property (Office)
+keywords: vbaof11.chm256005
+f1_keywords:
+- vbaof11.chm256005
+api_name:
+- Office.FileDialog.ButtonName
+ms.assetid: 9f9a4f26-bd96-6e8d-099d-df15ed5e585f
+ms.date: 01/09/2019
+ms.localizationpriority: medium
+---
+
+
+# FileDialog.ButtonName property (Office)
+
+Sets or gets a **String** representing the text that is displayed on the action button of a file dialog box. Read/write.
+
+
+## Syntax
+
+_expression_.**ButtonName**
+
+_expression_ A variable that represents a **[FileDialog](Office.FileDialog.md)** object.

@@ -1,0 +1,4 @@
+|Name|Value|
+|:-----|:-----|
+| **xlBitmap**|2|
+| **xlPicture**|-4147|

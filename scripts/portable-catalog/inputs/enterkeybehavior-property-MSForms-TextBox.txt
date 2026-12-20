@@ -1,0 +1,36 @@
+---
+title: EnterKeyBehavior property
+keywords: fm20.chm5225037
+f1_keywords:
+- fm20.chm5225037
+api_name:
+- Office.EnterKeyBehavior
+ms.assetid: 720a6b10-f021-e623-7f63-f52081bcafd1
+ms.date: 11/16/2018
+ms.localizationpriority: medium
+---
+
+
+# EnterKeyBehavior property
+
+Defines the effect of pressing ENTER in a **[TextBox](textbox-control.md)**.
+
+## Syntax
+
+_object_.**EnterKeyBehavior** [= _Boolean_ ]
+
+The **EnterKeyBehavior** property syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. A valid object.|
+| _Boolean_|Optional. Specifies the effect of pressing ENTER.|
+
+## Settings
+
+The settings for _Boolean_ are:
+
+|Value|Description|
+|:-----|:-----|
+|**True**|Pressing ENTER creates a new line.|
+|**False**|Pressing ENTER moves the focus to the next object in the tab order (default).|

@@ -1,0 +1,3655 @@
+{
+  "types": [
+    {
+      "name": "Office.FileDialog",
+      "library": "Office",
+      "kind": "interface",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "Application",
+          "return_type": "Object",
+          "read_only": true
+        },
+        {
+          "name": "Creator",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "DialogType",
+          "return_type": "Office.MsoFileDialogType",
+          "read_only": true
+        },
+        {
+          "name": "FilterIndex",
+          "return_type": "Long"
+        },
+        {
+          "name": "Filters",
+          "return_type": "Office.FileDialogFilters",
+          "read_only": true
+        },
+        {
+          "name": "InitialView",
+          "return_type": "Office.MsoFileDialogView"
+        }
+      ],
+      "methods": [
+        {
+          "name": "Execute",
+          "return_type": ""
+        }
+      ]
+    },
+    {
+      "name": "Office.FileDialogFilter",
+      "library": "Office",
+      "kind": "interface",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "Application",
+          "return_type": "Object",
+          "read_only": true
+        },
+        {
+          "name": "Creator",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "Description",
+          "return_type": "String",
+          "read_only": true
+        },
+        {
+          "name": "Extensions",
+          "return_type": "String",
+          "read_only": true
+        }
+      ]
+    },
+    {
+      "name": "Office.FileDialogFilters",
+      "library": "Office",
+      "kind": "collection",
+      "source": "xlflow",
+      "confidence": "curated",
+      "methods": [
+        {
+          "name": "Add",
+          "return_type": "Office.FileDialogFilter",
+          "parameters": [
+            {
+              "name": "Description",
+              "type": "String"
+            },
+            {
+              "name": "Extensions",
+              "type": "String"
+            },
+            {
+              "name": "Position",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Clear",
+          "return_type": ""
+        },
+        {
+          "name": "Delete",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "filter",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Item",
+          "return_type": "Office.FileDialogFilter",
+          "parameters": [
+            {
+              "name": "Index",
+              "type": "Variant"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "Application",
+          "return_type": "Object",
+          "read_only": true
+        },
+        {
+          "name": "Count",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "Creator",
+          "return_type": "Long",
+          "read_only": true
+        }
+      ]
+    },
+    {
+      "name": "Office.FileDialogSelectedItems",
+      "library": "Office",
+      "kind": "collection",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "Application",
+          "return_type": "Object",
+          "read_only": true
+        },
+        {
+          "name": "Creator",
+          "return_type": "Long",
+          "read_only": true
+        }
+      ]
+    },
+    {
+      "name": "Scripting.Dictionary",
+      "library": "Scripting",
+      "kind": "class",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "Key",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "key",
+              "type": "Variant"
+            }
+          ],
+          "write_only": true
+        }
+      ]
+    },
+    {
+      "name": "Scripting.FileSystemObject",
+      "library": "Scripting",
+      "kind": "class",
+      "source": "xlflow",
+      "confidence": "curated",
+      "methods": [
+        {
+          "name": "BuildPath",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "path",
+              "type": "Variant"
+            },
+            {
+              "name": "name",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "CopyFile",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "source",
+              "type": "String"
+            },
+            {
+              "name": "destination",
+              "type": "String"
+            },
+            {
+              "name": "overwrite",
+              "type": "Boolean",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "CopyFolder",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "source",
+              "type": "String"
+            },
+            {
+              "name": "destination",
+              "type": "String"
+            },
+            {
+              "name": "overwrite",
+              "type": "Boolean",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "CreateFolder",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "foldername",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "DeleteFile",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "filespec",
+              "type": "Variant"
+            },
+            {
+              "name": "force",
+              "type": "Boolean",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "DeleteFolder",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "folderspec",
+              "type": "Variant"
+            },
+            {
+              "name": "force",
+              "type": "Boolean",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "DriveExists",
+          "return_type": "Boolean",
+          "parameters": [
+            {
+              "name": "drivespec",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetAbsolutePathName",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "pathspec",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetBaseName",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "path",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetDrive",
+          "return_type": "Scripting.Drive",
+          "parameters": [
+            {
+              "name": "drivespec",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetDriveName",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "path",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetExtensionName",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "path",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetFile",
+          "return_type": "Scripting.File",
+          "parameters": [
+            {
+              "name": "filespec",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetFolder",
+          "return_type": "Scripting.Folder",
+          "parameters": [
+            {
+              "name": "folderspec",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetParentFolderName",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "path",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetSpecialFolder",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "folderspec",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "GetTempName",
+          "return_type": "Variant"
+        },
+        {
+          "name": "MoveFile",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "source",
+              "type": "Variant"
+            },
+            {
+              "name": "destination",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "MoveFolder",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "source",
+              "type": "Variant"
+            },
+            {
+              "name": "destination",
+              "type": "Variant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scripting.TextStream",
+      "library": "Scripting",
+      "kind": "class",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "AtEndOfLine",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "AtEndOfStream",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "Line",
+          "return_type": "Variant",
+          "read_only": true
+        }
+      ],
+      "methods": [
+        {
+          "name": "Read",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "characters",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "Skip",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "characters",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "SkipLine",
+          "return_type": ""
+        },
+        {
+          "name": "WriteBlankLines",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "lines",
+              "type": "Variant"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "constants": [
+    {
+      "name": "msoAutomationSecurityByUI",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoAutomationSecurity"
+    },
+    {
+      "name": "msoAutomationSecurityForceDisable",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoAutomationSecurity"
+    },
+    {
+      "name": "msoAutomationSecurityLow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoAutomationSecurity"
+    },
+    {
+      "name": "msoShape10pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "149",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape12pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "150",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape16pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "94",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape24pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "95",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape32pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "96",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape4pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "91",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape5pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "92",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape6pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "147",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape7pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "148",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShape8pointStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "93",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonBackorPrevious",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "129",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonBeginning",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "131",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonCustom",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "125",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonDocument",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "134",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonEnd",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "132",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonForwardorNext",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "130",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonHelp",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "127",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonHome",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "126",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonInformation",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "128",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonMovie",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "136",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonReturn",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "133",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeActionButtonSound",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "135",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeArc",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "25",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeBalloon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "137",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeBentArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "41",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeBentUpArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "44",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeBevel",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "15",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeBlockArc",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "20",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCan",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeChartPlus",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "182",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeChartStar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "181",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeChartX",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "180",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeChevron",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "52",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeChord",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "161",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCircularArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "60",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCloud",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "179",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCloudCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "108",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCorner",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "162",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCornerTabs",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "169",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCross",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCube",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "14",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCurvedDownArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "48",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCurvedDownRibbon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "100",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCurvedLeftArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "46",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCurvedRightArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "45",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCurvedUpArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "47",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeCurvedUpRibbon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "99",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDecagon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "144",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDiagonalStripe",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "141",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDiamond",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDodecagon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "146",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDonut",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "18",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDoubleBrace",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "27",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDoubleBracket",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "26",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDoubleWave",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "104",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDownArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "36",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDownArrowCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "56",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeDownRibbon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "98",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeExplosion1",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "89",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeExplosion2",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "90",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartAlternateProcess",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "62",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartCard",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "75",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartCollate",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "79",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartConnector",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "73",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartData",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "64",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartDecision",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "63",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartDelay",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "84",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartDirectAccessStorage",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "87",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartDisplay",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "88",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartDocument",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "67",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartExtract",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "81",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartInternalStorage",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "66",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartMagneticDisk",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "86",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartManualInput",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "71",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartManualOperation",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "72",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartMerge",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "82",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartMultidocument",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "68",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartOfflineStorage",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "139",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartOffpageConnector",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "74",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartOr",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "78",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartPredefinedProcess",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "65",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartPreparation",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "70",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartProcess",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "61",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartPunchedTape",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "76",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartSequentialAccessStorage",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "85",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartSort",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "80",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartStoredData",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "83",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartSummingJunction",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "77",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFlowchartTerminator",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "69",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFoldedCorner",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "16",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFrame",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "158",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeFunnel",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "174",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeGear6",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "172",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeGear9",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "173",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeHalfFrame",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "159",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeHeart",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "21",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeHeptagon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "145",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeHexagon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeHorizontalScroll",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "102",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeIsoscelesTriangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "34",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftArrowCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "54",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftBrace",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "31",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftBracket",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "29",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftCircularArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "176",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftRightArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "37",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftRightArrowCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "57",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftRightCircularArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "177",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftRightRibbon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "140",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftRightUpArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "40",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLeftUpArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "43",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLightningBolt",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "22",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout1",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "109",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout1AccentBar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "113",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout1BorderandAccentBar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "121",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout1NoBorder",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "117",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout2",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "110",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout2AccentBar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "114",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout2BorderandAccentBar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "122",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout2NoBorder",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "118",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout3",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "111",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout3AccentBar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "115",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout3BorderandAccentBar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "123",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout3NoBorder",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "119",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout4",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "112",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout4AccentBar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "116",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout4BorderandAccentBar",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "124",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineCallout4NoBorder",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "120",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeLineInverse",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "183",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeMathDivide",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "166",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeMathEqual",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "167",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeMathMinus",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "164",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeMathMultiply",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "165",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeMathNotEqual",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "168",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeMathPlus",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "163",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeMixed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeMoon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "24",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeNonIsoscelesTrapezoid",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "143",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeNoSymbol",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "19",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeNotchedRightArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "50",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeNotPrimitive",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "138",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeOctagon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeOval",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeOvalCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "107",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeParallelogram",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapePentagon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "51",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapePie",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "142",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapePieWedge",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "175",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapePlaque",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "28",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapePlaqueTabs",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "171",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeQuadArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "39",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeQuadArrowCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "59",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRectangularCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "105",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRegularPentagon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRightArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "33",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRightArrowCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "53",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRightBrace",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "32",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRightBracket",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "30",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRightTriangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRound1Rectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "151",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRound2DiagRectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "153",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRound2SameRectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "152",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRoundedRectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeRoundedRectangularCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "106",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeSmileyFace",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "17",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeSnip1Rectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "155",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeSnip2DiagRectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "157",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeSnip2SameRectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "156",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeSnipRoundRectangle",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "154",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeSquareTabs",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "170",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeStripedRightArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "49",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeSun",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "23",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeSwooshArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "178",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeTear",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "160",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeTrapezoid",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeUpArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "35",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeUpArrowCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "55",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeUpDownArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "38",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeUpDownArrowCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "58",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeUpRibbon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "97",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeUTurnArrow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "42",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeVerticalScroll",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "101",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoShapeWave",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "103",
+      "enum_group": "MsoAutoShapeType"
+    },
+    {
+      "name": "msoButtonAutomatic",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "name": "msoButtonCaption",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "name": "msoButtonIcon",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "name": "msoButtonIconAndCaption",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "name": "msoButtonIconAndCaptionBelow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "name": "msoButtonIconAndWrapCaption",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "name": "msoButtonIconAndWrapCaptionBelow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "15",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "name": "msoButtonWrapCaption",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "14",
+      "enum_group": "MsoButtonStyle"
+    },
+    {
+      "name": "msoControlActiveX",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "22",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlAutoCompleteCombo",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "26",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlButton",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlButtonDropdown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlButtonPopup",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlComboBox",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlCustom",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlDropdown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlEdit",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlExpandingGrid",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "16",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlGauge",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "19",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlGenericDropdown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlGraphicCombo",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "20",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlGraphicDropdown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlGraphicPopup",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlGrid",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "18",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlLabel",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "15",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlLabelEx",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "24",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlOCXDropdown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlPane",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "21",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlPopup",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlSpinner",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "23",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlSplitButtonMRUPopup",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "14",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlSplitButtonPopup",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlSplitDropdown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlSplitExpandingGrid",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "17",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoControlWorkPane",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "25",
+      "enum_group": "MsoControlType"
+    },
+    {
+      "name": "msoEditingAuto",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "MsoEditingType"
+    },
+    {
+      "name": "msoEditingCorner",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoEditingType"
+    },
+    {
+      "name": "msoEditingSmooth",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoEditingType"
+    },
+    {
+      "name": "msoEditingSymmetric",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoEditingType"
+    },
+    {
+      "name": "msoFileDialogFilePicker",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoFileDialogType"
+    },
+    {
+      "name": "msoFileDialogFolderPicker",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoFileDialogType"
+    },
+    {
+      "name": "msoFileDialogOpen",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoFileDialogType"
+    },
+    {
+      "name": "msoFileDialogSaveAs",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoFileDialogType"
+    },
+    {
+      "name": "msoFileDialogViewDetails",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoFileDialogViewLargeIcons",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoFileDialogViewList",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoFileDialogViewPreview",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoFileDialogViewProperties",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoFileDialogViewSmallIcons",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoFileDialogViewThumbnail",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoFileDialogViewTiles",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoFileDialogViewWebView",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "MsoFileDialogView"
+    },
+    {
+      "name": "msoCameraIsometricBottomDown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "23",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricBottomUp",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "22",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricLeftDown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "25",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricLeftUp",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "24",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis1Left",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "28",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis1Right",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "29",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis1Top",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "30",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis2Left",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "31",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis2Right",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "32",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis2Top",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "33",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis3Bottom",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "36",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis3Left",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "34",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis3Right",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "35",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis4Bottom",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "39",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis4Left",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "37",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricOffAxis4Right",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "38",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricRightDown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "27",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricRightUp",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "26",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricTopDown",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "21",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraIsometricTopUp",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "20",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueBottom",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueBottomLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueBottomRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueFront",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueTop",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueTopLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyObliqueTopRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveBottom",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "17",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveBottomLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "16",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveBottomRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "18",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveFront",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "14",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "15",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveTop",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveTopLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraLegacyPerspectiveTopRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraObliqueBottom",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "46",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraObliqueBottomLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "45",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraObliqueBottomRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "47",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraObliqueLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "43",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraObliqueRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "44",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraObliqueTop",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "41",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraObliqueTopLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "40",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraObliqueTopRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "42",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraOrthographicFront",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "19",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveAbove",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "51",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveAboveLeftFacing",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "53",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveAboveRightFacing",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "54",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveBelow",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "52",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveContrastingLeftFacing",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "55",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveContrastingRightFacing",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "56",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveFront",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "48",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveHeroicExtremeLeftFacing",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "59",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveHeroicExtremeRightFacing",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "60",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveHeroicLeftFacing",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "57",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveHeroicRightFacing",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "58",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "49",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveRelaxed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "61",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveRelaxedModerately",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "62",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoCameraPerspectiveRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "50",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoPresetCameraMixed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "MsoPresetCamera"
+    },
+    {
+      "name": "msoLightingBottom",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingBottomLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingBottomRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingNone",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingTop",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingTopLeft",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingTopRight",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoPresetLightingDirectionMixed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "MsoPresetLightingDirection"
+    },
+    {
+      "name": "msoLightingBright",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoPresetLightingSoftness"
+    },
+    {
+      "name": "msoLightingDim",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoPresetLightingSoftness"
+    },
+    {
+      "name": "msoLightingNormal",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoPresetLightingSoftness"
+    },
+    {
+      "name": "msoPresetLightingSoftnessMixed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "MsoPresetLightingSoftness"
+    },
+    {
+      "name": "msoMaterialClear",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialDarkEdge",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialFlat",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "14",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialMatte",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialMatte2",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialMetal",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialMetal2",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialPlastic",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialPlastic2",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialPowder",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialSoftEdge",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialSoftMetal",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "15",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialTranslucentPowder",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialWarmMatte",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoMaterialWireFrame",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoPresetMaterialMixed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "MsoPresetMaterial"
+    },
+    {
+      "name": "msoReflectionType1",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionType2",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionType3",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionType4",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionType5",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionType6",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionType7",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionType8",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionType9",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionTypeMixed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoReflectionTypeNone",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "MsoReflectionType"
+    },
+    {
+      "name": "msoSegmentCurve",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoSegmentType"
+    },
+    {
+      "name": "msoSegmentLine",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "MsoSegmentType"
+    },
+    {
+      "name": "mso3DModel",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "30",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoAutoShape",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoCallout",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoCanvas",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "20",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoChart",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoComment",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoContentApp",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "27",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoDiagram",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "21",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoEmbeddedOLEObject",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoFormControl",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoFreeform",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoGraphic",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "28",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoGroup",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoInk",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "22",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoInkComment",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "23",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoLine",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoLinked3DModel",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "31",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoLinkedGraphic",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "29",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoLinkedOLEObject",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoLinkedPicture",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoMedia",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "16",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoOLEControlObject",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoPicture",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoPlaceholder",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "14",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoScriptAnchor",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "18",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoShapeTypeMixed",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoSlicer",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "25",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoTable",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "19",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoTextBox",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "17",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoTextEffect",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "15",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoWebVideo",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "26",
+      "enum_group": "MsoShapeType"
+    },
+    {
+      "name": "msoSoftEdgeType1",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoSoftEdgeType"
+    },
+    {
+      "name": "msoSoftEdgeType2",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoSoftEdgeType"
+    },
+    {
+      "name": "msoSoftEdgeType3",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoSoftEdgeType"
+    },
+    {
+      "name": "msoSoftEdgeType4",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoSoftEdgeType"
+    },
+    {
+      "name": "msoSoftEdgeType5",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoSoftEdgeType"
+    },
+    {
+      "name": "msoSoftEdgeType6",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "MsoSoftEdgeType"
+    },
+    {
+      "name": "msoSoftEdgeTypeNone",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "MsoSoftEdgeType"
+    },
+    {
+      "name": "msoBringForward",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "MsoZOrderCmd"
+    },
+    {
+      "name": "msoBringInFrontOfText",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "MsoZOrderCmd"
+    },
+    {
+      "name": "msoBringToFront",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "MsoZOrderCmd"
+    },
+    {
+      "name": "msoSendBackward",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "MsoZOrderCmd"
+    },
+    {
+      "name": "msoSendBehindText",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "MsoZOrderCmd"
+    },
+    {
+      "name": "msoSendToBack",
+      "library": "Office",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "MsoZOrderCmd"
+    },
+    {
+      "name": "ForAppending",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "8"
+    },
+    {
+      "name": "ForReading",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "ForWriting",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "SystemFolder",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "1"
+    },
+    {
+      "name": "TemporaryFolder",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "2"
+    },
+    {
+      "name": "TristateFalse",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    },
+    {
+      "name": "TristateTrue",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "-1"
+    },
+    {
+      "name": "TristateUseDefault",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "-2"
+    },
+    {
+      "name": "WindowsFolder",
+      "library": "Scripting",
+      "kind": "constant",
+      "type": "Long",
+      "value": "0"
+    }
+  ]
+}
