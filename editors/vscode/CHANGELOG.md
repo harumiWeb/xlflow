@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep observed snapshot diagnostics and preview consistent for whitespace ProgIDs and noncanonical container names, while preserving legacy alignment metadata without promoting it into editable/native settings.
+
 - Report noncanonical observed property names and mismatched observed ProgIDs at exact source paths; clarify that CLI readers must be updated before the matching Designer consumes newly extracted practical fields.
 
 - Align raw FormSpec custom-ProgID diagnostics with compiler validation and retain snapshot-only practical observations without promoting them into editable property values.

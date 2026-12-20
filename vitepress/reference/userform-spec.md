@@ -152,6 +152,15 @@ Designer preview does not prove Excel rendering. No initialization VBA is genera
 Linux file round trips are verified; fresh Excel acceptance remains pending.
 See the [native evidence and boundaries](https://github.com/harumiWeb/xlflow/blob/main/docs/specs/userform-practical-properties.md).
 
+Snapshot metadata uses exactly `observed` and canonical child keys such as
+`multiLine`. Other spellings are explicitly rejected, including null inputs;
+some older readers accidentally accepted or discarded them. The five new
+concrete observed values keep the built-in ProgID applicability checks, treating
+whitespace-only ProgIDs as omitted. Legacy `observed.textAlign` can still be
+read under a custom ProgID as snapshot-only data, with its type/enum/control-type
+rules preserved. This does not allow an authored alignment override or new
+native custom-control support.
+
 #### Reader compatibility
 
 File pull can emit these fields from existing saved controls without an authoring

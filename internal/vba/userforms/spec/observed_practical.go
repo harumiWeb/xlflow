@@ -13,6 +13,13 @@ import (
 // They never override authored settings or introduce property removal.
 var observedPracticalProperties = []string{"textAlign", "multiLine", "enterKeyBehavior", "scrollBars", "wordWrap", "showDropButtonWhen"}
 
+// Legacy textAlign observations were accepted independently of the authoring
+// ProgID gate. Retain that metadata without allowing a native override. The
+// five new observed properties keep their concrete-value ProgID requirement.
+func observedPropertyRequiresProgID(name string) bool {
+	return name != "textAlign"
+}
+
 func canonicalObservedPracticalKey(key string) string {
 	for _, name := range observedPracticalProperties {
 		if strings.EqualFold(strings.TrimSpace(key), name) {

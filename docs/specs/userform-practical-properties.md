@@ -39,13 +39,24 @@ raw source diagnostics and typed compiler validation reject the same concrete
 fields. Validation errors retain `SpecError.Field` on new, template, topology
 and property-edit compiler paths instead of replacing it with a generic phase.
 
-The six tracked observed keys require canonical camelCase spelling in both
-raw source validation and DTO decoding. Noncanonical spellings such as
-`MultiLine` are rejected at their exact observed path, including null values;
-they are not accepted and then dropped. Concrete observed typed values also
-require a matching or omitted built-in ProgID. An explicit null supplies no
-concrete typed value and remains distinct from absence, without changing native
-intent.
+The source container must be exactly `observed`, even when its value is null or
+a canonical container is also present. Its six tracked child keys require
+canonical camelCase spelling in raw source validation and DTO decoding.
+Noncanonical spellings such as `Observed` or `MultiLine` are rejected at their
+exact paths, including null values; their spelling-specific diagnostic must not
+be replaced by a generic unsupported-property error. This intentionally rejects
+some noncanonical spellings that older readers accidentally accepted or dropped.
+
+The five new concrete observed values require a matching or omitted built-in
+ProgID; whitespace-only ProgIDs are omitted for this purpose, consistent with
+ControlProgID and authored validation. Legacy `observed.textAlign` remains
+accepted as snapshot-only metadata even under a custom ProgID, preserving the
+old read workflow. Its type, enum and control-type restrictions still apply.
+This exception does not permit authored textAlign or a new native custom-control
+override. A mixed snapshot rejects an invalid new value while retaining the
+legacy alignment boundary. Explicit null supplies no concrete typed value and
+remains distinct from absence, without changing native intent. Native custom
+control generation support is unchanged.
 
 ## Reader compatibility and rollback
 

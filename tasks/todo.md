@@ -1,3 +1,9 @@
+## PR 1059 observed-boundary review 6431908001
+
+- [x] Save the review/summary/architecture/threads and compare the three findings with current and fixed baseline controls; read the separate Astra report, harness and raw matrix.
+- [x] Align trimmed ProgID emptiness, reject noncanonical observed containers before nested lookup, retain spelling diagnostics after applicability classification and preserve legacy observed textAlign as snapshot-only metadata while keeping new/native overrides strict.
+- [x] Bounded JSON/YAML/LSP/compiler controls and actual docs build/check passed. Preserve normal hooks and validated English delivery readbacks with the private handoff; latest-head CI and independent acceptance remain separate gates.
+
 ## PR 1059 follow-up review 6431637316
 
 - [x] Save the full review/summary/architecture/outside/threads and reproduce both new observed-contract findings independently of the earlier five fixes.

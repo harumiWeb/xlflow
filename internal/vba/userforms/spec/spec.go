@@ -600,7 +600,7 @@ func ValidateFormSpecControlIssues(control FormSpecControl, path string) []Valid
 	issues := make([]ValidationIssue, 0)
 	issues = append(issues, validateTypedControl(control, path)...)
 	if observed := control.Observed; observed != nil {
-		issues = append(issues, validateTypedControl(FormSpecControl{
+		issues = append(issues, validateObservedTypedControl(FormSpecControl{
 			Type: control.Type, ProgID: control.ProgID, TextAlign: observed.TextAlign,
 			MultiLine: observed.MultiLine, EnterKeyBehavior: observed.EnterKeyBehavior,
 			ScrollBars: observed.ScrollBars, WordWrap: observed.WordWrap,
@@ -953,6 +953,13 @@ func validateRawControlProperties(controlMap map[string]any, controlType, progID
 	if builtInType {
 		markUnsupportedControlProperties(issues, controlType)
 	}
+	// The nested reader below uses the exact key, as does YAML decoding.
+	// Reject aliases even when a canonical parent is also present or null.
+	for _, key := range sortedMapKeys(controlMap) {
+		if contractKey(key) == "observed" && key != "observed" {
+			issues = append(issues, validationIssue("UFV001", SeverityError, fmt.Sprintf("%s.%s must use canonical spelling observed.", path, key), path+"."+key, "Use the canonical observed container key.", ""))
+		}
+	}
 	if strings.TrimSpace(controlType) != "" && strings.TrimSpace(progID) != "" {
 		if progControl, ok := LookupControlContractByProgID(progID); ok && !strings.EqualFold(strings.TrimSpace(controlType), progControl.Type) {
 			issues = append(issues, validationIssue("UFV012", SeverityError, fmt.Sprintf("%s.progId %q is for %s, not %s.", path, progID, progControl.Type, controlType), path+".progId", "Use the ProgID that matches type or change type to match the ProgID.", ""))
@@ -1053,14 +1060,9 @@ func validateRawObservedControlProperties(controlMap map[string]any, controlType
 		addGenericCustomControlProperties(allowed, SupportLevelCustomUnchecked)
 	}
 	issues := validateObjectProperties(controlMap, allowed, path, nil)
-	for _, key := range sortedMapKeys(controlMap) {
-		if err := checkObservedPracticalKey(key); err != nil {
-			issues = append(issues, validationIssue("UFV001", SeverityError, err.Error(), path+"."+key, "Use the canonical camelCase property name.", ""))
-		}
-	}
 	if _, builtIn := LookupControlContract(controlType); builtIn && strings.TrimSpace(progID) != "" && !ProgIDMatchesControlType(controlType, progID) {
 		for _, name := range observedPracticalProperties {
-			if value, present := lookupRawField(controlMap, name); present && value != nil {
+			if value, present := controlMap[name]; observedPropertyRequiresProgID(name) && present && value != nil {
 				if _, applicable := lookupProperty(allowed, name); applicable {
 					issues = append(issues, invalidControlPropertyIssue(path+"."+name, controlType))
 				}
@@ -1073,6 +1075,13 @@ func validateRawObservedControlProperties(controlMap map[string]any, controlType
 	issues = append(issues, validateRawSelectedIndex(controlMap, controlType, path)...)
 	if _, ok := LookupControlContract(controlType); ok {
 		markUnsupportedControlProperties(issues, controlType)
+	}
+	// Preserve spelling-specific diagnostics and suggestions; applicability
+	// reclassification must not replace them with generic UFV005 errors.
+	for _, key := range sortedMapKeys(controlMap) {
+		if err := checkObservedPracticalKey(key); err != nil {
+			issues = append(issues, validationIssue("UFV001", SeverityError, err.Error(), path+"."+key, "Use the canonical camelCase property name.", ""))
+		}
 	}
 	return issues
 }

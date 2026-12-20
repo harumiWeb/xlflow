@@ -199,6 +199,14 @@ func validateTypedForm(form FormSpecForm) []ValidationIssue {
 }
 
 func validateTypedControl(control FormSpecControl, path string) []ValidationIssue {
+	return validateTypedControlProperties(control, path, func(string) bool { return true })
+}
+
+func validateObservedTypedControl(control FormSpecControl, path string) []ValidationIssue {
+	return validateTypedControlProperties(control, path, observedPropertyRequiresProgID)
+}
+
+func validateTypedControlProperties(control FormSpecControl, path string, requiresProgID func(string) bool) []ValidationIssue {
 	issues := validateFont(control.Font, path+".font")
 	fields := typedControlProperties(control)
 	for _, name := range sortedMapKeys(fields) {
@@ -207,7 +215,7 @@ func validateTypedControl(control FormSpecControl, path string) []ValidationIssu
 			continue
 		}
 		contract, ok := LookupControlProperty(control.Type, name)
-		if !ok || (control.ProgID != "" && !ProgIDMatchesControlType(control.Type, control.ProgID)) {
+		if !ok || (requiresProgID(name) && strings.TrimSpace(control.ProgID) != "" && !ProgIDMatchesControlType(control.Type, control.ProgID)) {
 			issues = append(issues, invalidControlPropertyIssue(path+"."+name, control.Type))
 			continue
 		}

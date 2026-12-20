@@ -107,7 +107,8 @@ func TestFollowupObservedProgIDContract(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					wantError := prog == "Vendor.Custom.1" && v != "null"
+					// Legacy alignment is retained metadata, not a custom native override.
+					wantError := prog == "Vendor.Custom.1" && v != "null" && field != "textAlign"
 					for _, issues := range [][]ValidationIssue{raw, ValidateFormSpecStrict(doc)} {
 						if hasValidationErrors(issues) != wantError {
 							t.Fatalf("%s %s.%s prog=%s v=%s: %+v", format, kind, field, prog, v, issues)
