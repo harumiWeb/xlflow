@@ -1,0 +1,27 @@
+---
+title: SelStart property
+keywords: fm20.chm5225091
+f1_keywords:
+- fm20.chm5225091
+api_name:
+- Office.SelStart
+ms.assetid: ca0db01c-bea0-6827-376f-f2a41c4eb5ed
+ms.date: 11/16/2018
+ms.localizationpriority: medium
+---
+
+
+# SelStart property
+
+Indicates the starting point of selected text, or the insertion point if no text is selected.
+
+## Syntax
+
+_object_.**SelStart** [= _Long_ ]
+
+The **SelStart** property syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. A valid object.|
+| _Long_|Optional. A numeric expression specifying the starting point of text selected.<br/><br/>For **SelLength** and **SelStart**, the valid range of settings is 0 to the total number of characters in the edit area of a **[ComboBox](combobox-control.md)** or **[TextBox](textbox-control.md)**.<br/><br/>The default value is zero.|
