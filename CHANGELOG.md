@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep default-member value diagnostics active after file-number output statements containing quoted markers.
+
 - Preserve object context for colon-prefixed `Set` assignments and array targets containing named arguments or time literals in default-member diagnostics, preventing spurious implicit or unbound default-member findings.
 
 - Expand Office-free MSForms control declarations and initialization members, including list population, text selection, focus, dimensions, and documented default/collection hints; preserve scoped partial resolution.

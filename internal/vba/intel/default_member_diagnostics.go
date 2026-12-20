@@ -163,8 +163,9 @@ func defaultMemberAssignmentPrefix(text string) string {
 			continue
 		}
 		// A trailing # on a numeric literal or identifier is a type
-		// character, not the start of a date/time literal.
-		if ch == '#' && (inDate || i == 0 || !isIdentRune(rune(text[i-1]))) {
+		// character, not the start of a date/time literal. A file-number
+		// marker must not borrow its closing # from a string or expression.
+		if ch == '#' && (inDate || (i == 0 || !isIdentRune(rune(text[i-1]))) && defaultMemberDateDelimiter(text[i+1:])) {
 			inDate = !inDate
 			continue
 		}
@@ -185,6 +186,11 @@ func defaultMemberAssignmentPrefix(text string) string {
 		}
 	}
 	return text[start:]
+}
+
+func defaultMemberDateDelimiter(afterHash string) bool {
+	end := strings.IndexByte(afterHash, '#')
+	return end > 0 && !strings.ContainsAny(afterHash[:end], "\"'()\r\n")
 }
 
 func (a Analyzer) visibleCallableSymbolAtContext(doc Document, name string, offset int, ctx *documentTypeContext) bool {

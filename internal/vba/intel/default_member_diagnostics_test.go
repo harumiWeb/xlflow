@@ -192,6 +192,43 @@ func TestDefaultMemberDiagnosticsPreserveTargetColons(t *testing.T) {
 	}
 }
 
+func TestDefaultMemberDiagnosticsFileNumberPrefixKeepsValueContext(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, prefix := range []string{`Print #1, "#: Set result": `, `Write #1, "#: Set result": `, `Print #1, "escaped ""#: Set result": `} {
+		t.Run(prefix, func(t *testing.T) {
+			for _, rhs := range []string{"late", "item"} {
+				line := "    " + prefix + "value = " + rhs
+				doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal item As Widget, ByVal late As Object)\n    Dim value As Variant\n" + line + "\nEnd Sub\n"}
+				diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("rhs=%s actual diagnostics=%+v", rhs, diagnostics)
+				if len(diagnostics) != 1 {
+					t.Fatalf("value assignment lost diagnostic: got %d", len(diagnostics))
+				}
+				wantCode := "VBA254"
+				if rhs == "item" {
+					wantCode = "VBA253"
+				}
+				start := strings.LastIndex(line, rhs)
+				wantRange := Range{Start: Position{Line: 2, Character: start}, End: Position{Line: 2, Character: start + len(rhs)}}
+				if d := diagnostics[0]; d.Code != wantCode || d.Range != wantRange || d.DefaultMember == nil || d.DefaultMember.ExpectedContext != "value" {
+					t.Fatalf("changed value diagnostic: %+v, want %s at %+v", d, wantCode, wantRange)
+				}
+				objectDoc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal item As Widget, ByVal late As Object)\n    Dim result As Object\n    " + prefix + "Set result = " + rhs + "\nEnd Sub\n"}
+				objectDiagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), objectDoc)
+				if err != nil || len(objectDiagnostics) != 0 {
+					t.Fatalf("explicit object assignment changed: %+v, %v", objectDiagnostics, err)
+				}
+			}
+		})
+	}
+}
+
 func TestDefaultMemberDiagnosticsReportInitializedDefaultMemberCycle(t *testing.T) {
 	db := defaultMemberTestDB(t)
 	cfg := config.Default()

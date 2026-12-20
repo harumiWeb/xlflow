@@ -80,8 +80,11 @@ The non-indexed RHS coercion check preserves explicit `Set` object context when
 a `Case` clause, label, or preceding statement shares the logical line. Determine
 `Set` from that assignment's statement rather than the physical-line prefix;
 quoted/date-literal colons, named-argument colons, and colons within balanced
-target parentheses do not split statements. This boundary scan is local to the
-RHS coercion check; it does not alter recovery splitting on other surfaces.
+target parentheses do not split statements. A date delimiter must close before
+crossing quoted text, an expression parenthesis or a comment; a file-number
+marker such as `Print #1` cannot consume a `#` from its quoted output. This
+boundary scan is local to the RHS coercion check; it does not alter recovery
+splitting on other surfaces.
 This exclusion does not suppress genuine
 value assignments on comparable colon-prefixed lines.
 `member` is the resolved default member when one is known, and `depth` is the
