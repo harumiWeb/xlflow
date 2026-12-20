@@ -317,6 +317,12 @@ async function run() {
   const bars = targetTypeRoot.querySelector<HTMLSelectElement>(
     '[data-property-field="scrollBars"] select',
   )!;
+  assert.equal(bars.disabled, false, "delivered enum descriptor remains editable");
+  const unsetWrap = targetTypeRoot.querySelector<HTMLInputElement>(
+    '[data-property-field="wordWrap"] input',
+  )!;
+  assert.equal(unsetWrap.checked, false, "absent authored value does not synthesize a default");
+  assert.equal(unsetWrap.disabled, false, "absent value retains the delivered boolean editor");
   assert.deepEqual(
     Array.from(bars.options)
       .filter((option) => option.value !== "")

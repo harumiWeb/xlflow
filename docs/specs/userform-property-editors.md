@@ -28,6 +28,13 @@ must not materialize default values. Unknown or ambiguous source syntax must
 not produce guessed editable state. Custom ActiveX and individual Tab records
 do not acquire typed built-in editors.
 
+For a known built-in control, metadata and semantic edits treat an omitted,
+empty or whitespace-only ProgID equally, matching source/typed validation.
+A concrete matching ProgID is compared after trimming, case-insensitively;
+the source string is retained. Concrete custom ProgIDs do not gain typed
+built-in editors. Descriptor presence and absent authored values must survive
+the LSP wire boundary without materializing defaults in Designer.
+
 The Designer offers concrete values only, with no value-type or explicit-null
 selector in scalar rows or object editors. Existing source nulls and absent
 fields remain unchanged until the user confirms a concrete value for that

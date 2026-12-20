@@ -44,7 +44,7 @@ func EditableControlEditorProperties(typeName string) map[string]spec.PropertyCo
 }
 
 func editablePropertiesForControl(control spec.FormSpecControl, extended bool) map[string]spec.PropertyContract {
-	if extended && (control.ProgID == "" || spec.ProgIDMatchesControlType(control.Type, control.ProgID)) {
+	if extended && (strings.TrimSpace(control.ProgID) == "" || spec.ProgIDMatchesControlType(control.Type, control.ProgID)) {
 		return EditableControlEditorProperties(control.Type)
 	}
 	return EditableControlProperties(control.Type)

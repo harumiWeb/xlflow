@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Retain typed UserForm Property Grid descriptors and source editing for whitespace-only ProgIDs, consistently with validation; keep concrete custom ProgID restrictions.
+
 - Treat whitespace-only ProgIDs as omitted consistently, reject noncanonical observed containers before nested lookup, preserve canonical-key diagnostics and retain legacy observed alignment under custom ProgIDs without relaxing new-property or native authoring gates.
 
 - Reject noncanonical tracked observed UserForm keys and mismatched observed ProgIDs consistently; document the compatible-reader requirement, CLI/Designer update order and source-aware rollback for newly extracted schemaVersion-1 fields.

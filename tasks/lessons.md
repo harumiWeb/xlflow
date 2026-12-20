@@ -209,3 +209,7 @@
 - Check generation output digests in every reader and freshness API, including generated-only paths; a successful decode or existing file cannot substitute for the committed byte binding.
 - Keep source priority explicit within each reference rather than deriving constant winners from enum-name sorting, and use structurally valid GUIDs in positive identity fixtures so invalid-input rejection cannot mask the behavior under test.
 - Read preferred alias names from the preferred source, not merged declarations that may inherit lower-priority aliases. Resolve those names to merged canonical metadata separately, and contrast an alias-free overlay, an explicit-source collision and inherited fallback in the same regression.
+
+## UserForm ProgID consumers
+
+- When aligning omitted and whitespace-only ProgIDs, audit the metadata and edit consumers as well as raw/typed validation. Assert actual delivered descriptors, source-state defaults and editability; preview success alone does not prove a usable Property Grid.

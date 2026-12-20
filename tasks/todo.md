@@ -1,3 +1,9 @@
+## PR 1059 metadata consumer review 6432001924
+
+- [x] Save the complete formal review, summaries and all threads; verify the whitespace-only ProgID discrepancy in Property Grid descriptors, independently of the previous observed correction.
+- [x] Match the metadata consumer to trimmed ProgID validation while retaining custom ProgID restrictions and unchanged source spelling.
+- [x] Verify actual descriptors, absent defaults, enum options, source edits and LSP/Designer contracts in both formats; preserve ordinary hook logs and English delivery readbacks in the private handoff. Newest-head CI and independent acceptance remain separate gates.
+
 ## PR 1059 observed-boundary review 6431908001
 
 - [x] Save the review/summary/architecture/threads and compare the three findings with current and fixed baseline controls; read the separate Astra report, harness and raw matrix.
