@@ -5,6 +5,13 @@ MS-OFORMS and picture-asset specifications. ADR-0074 records the decisions.
 The running Go contract is authoritative for applicable fields and validation;
 a Webview registry maps editor kinds to UI components only.
 
+TextBox `multiLine`, `enterKeyBehavior`, `wordWrap` and `scrollBars`, plus ComboBox
+`showDropButtonWhen`, use the same version-1 descriptors and source states.
+Boolean/enum editors and named enum suggestions come from the Go contract;
+the Webview adds presentation labels/categories only. Native defaults and the
+pending real-Excel boundary are specified in
+[userform-practical-properties.md](userform-practical-properties.md).
+
 ## Negotiation and authored values
 
 The server advertises `capabilities.experimental.userFormPropertyEditors: 1`.

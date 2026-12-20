@@ -16,7 +16,7 @@ import (
 // Only these explicitly modeled properties accept editor payloads. In
 // particular, the unchecked properties bag is never an object-write API.
 func editorPropertyName(name string) bool {
-	return slices.Contains([]string{"font", "foreColor", "backColor", "picture", "textAlign", "borderStyle", "pictureAlignment", "pictureSizeMode"}, name)
+	return slices.Contains([]string{"font", "foreColor", "backColor", "picture", "textAlign", "borderStyle", "pictureAlignment", "pictureSizeMode", "multiLine", "enterKeyBehavior", "scrollBars", "wordWrap", "showDropButtonWhen"}, name)
 }
 
 func typedPropertyContract(name string, contract spec.PropertyContract) bool {
@@ -61,10 +61,12 @@ func propertyDescriptor(name string, contract spec.PropertyContract) PropertyDes
 		d.Editor = "enum"
 	}
 	labels := map[string][]string{
-		"textAlign":        {"Left", "Center", "Right"},
-		"borderStyle":      {"None", "Single"},
-		"pictureAlignment": {"TopLeft", "TopRight", "Center", "BottomLeft", "BottomRight"},
-		"pictureSizeMode":  {"Clip", "Stretch", "Zoom"},
+		"textAlign":          {"Left", "Center", "Right"},
+		"borderStyle":        {"None", "Single"},
+		"pictureAlignment":   {"TopLeft", "TopRight", "Center", "BottomLeft", "BottomRight"},
+		"pictureSizeMode":    {"Clip", "Stretch", "Zoom"},
+		"scrollBars":         {"None", "Horizontal", "Vertical", "Both"},
+		"showDropButtonWhen": {"Never", "Focus", "Always"},
 	}
 	if names := labels[name]; len(names) == len(d.AllowedValues) {
 		for i, value := range d.AllowedValues {

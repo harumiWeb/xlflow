@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Expose native TextBox multiline/Enter/wrap/scroll and ComboBox drop-button properties from CLI LSP metadata in the Property Grid. Approximate multiline/wrap/overflow and explicit Always drop buttons in preview; Focus has no runtime input focus, and omitted drop-button state uses the wire default Never. Fresh Excel acceptance remains pending.
+
 - Synchronize the generic native Save regression with its exact Designer tab and group, and observe its own Save callback/checkpoint with a decoy Designer focus control.
 
 - Fix VB029 read/write and label handling, whitespace gating and sibling procedure scope isolation; prevent Fast previews from replaying cached project-dependent VB029 errors.

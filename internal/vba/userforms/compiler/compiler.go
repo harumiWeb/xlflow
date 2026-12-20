@@ -205,6 +205,13 @@ func editedProperty(control *oforms.Control, name string) (any, bool) {
 		return nil, false
 	}
 	switch name {
+	case "MultiLine", "EnterKeyBehavior", "WordWrap":
+		if control.Record == nil || control.CLSIDCacheIndex != 23 {
+			return nil, false
+		}
+		bits, found := control.Record.Values["VariousPropertyBits"]
+		bit := map[string]int64{"MultiLine": 1 << 31, "EnterKeyBehavior": 1 << 20, "WordWrap": 1 << 23}[name]
+		return bits&bit != 0, found
 	case "Font":
 		font, err := oforms.ReadControlFont(control)
 		if err != nil || font == nil {
@@ -292,7 +299,7 @@ func normalizedCopy(input spec.FormSpec) (spec.FormSpec, error) {
 	}
 	for _, issue := range spec.ValidateFormSpecStrict(copied) {
 		if issue.Severity == spec.SeverityError {
-			return spec.FormSpec{}, fmt.Errorf("%s: %s", issue.Field, issue.Message)
+			return spec.FormSpec{}, &spec.SpecError{Field: issue.Field, Message: fmt.Sprintf("%s: %s", issue.Field, issue.Message)}
 		}
 	}
 	copied.Form = rawForm

@@ -395,8 +395,14 @@ func unsupportedControlProperties(control *oforms.Control, controlType string) [
 		projected["ListIndex"] = supportsSelectedIndex(controlType)
 		projected["Value"] = supportsControlValue(controlType)
 		projected["Position"] = supportsNumericControlValue(controlType)
-		for _, name := range []string{"BackColor", "ForeColor", "BorderStyle"} {
+		for _, name := range []string{"BackColor", "ForeColor", "BorderStyle", "ScrollBars", "ShowDropButtonWhen"} {
 			_, projected[name] = forms.LookupControlProperty(controlType, lowerFirst(name))
+		}
+		if value, found := control.Record.Values["ScrollBars"]; found && (value < 0 || value > 3) {
+			projected["ScrollBars"] = false
+		}
+		if value, found := control.Record.Values["ShowDropButtonWhen"]; found && (value < 0 || value > 2) {
+			projected["ShowDropButtonWhen"] = false
 		}
 		projected["BooleanProperties"] = isDefaultBooleanProperties(controlType, control.Record.Values["BooleanProperties"])
 		if strings.EqualFold(controlType, "Image") {
@@ -410,7 +416,11 @@ func unsupportedControlProperties(control *oforms.Control, controlType string) [
 		}
 		unsupported = append(unsupported, unsupportedRecordProperties(control.Record, projected)...)
 		if bits, ok := control.Record.Values["VariousPropertyBits"]; ok {
-			if defaultBits, known := defaultVariousPropertyBits(controlType); !known || bits&^int64(1<<1) != defaultBits&^int64(1<<1) {
+			modeledBits := int64(1 << 1)
+			if controlType == "TextBox" {
+				modeledBits |= 1<<31 | 1<<20 | 1<<23
+			}
+			if defaultBits, known := defaultVariousPropertyBits(controlType); !known || bits&^modeledBits != defaultBits&^modeledBits {
 				unsupported = append(unsupported, "variousPropertyBits")
 			}
 		}

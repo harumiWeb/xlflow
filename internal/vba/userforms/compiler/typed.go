@@ -127,6 +127,11 @@ func controlTypedFields(old, next, actual spec.FormSpecControl) []typedField {
 		{"borderStyle", old.BorderStyle, next.BorderStyle, actual.BorderStyle},
 		{"pictureAlignment", old.PictureAlignment, next.PictureAlignment, actual.PictureAlignment},
 		{"pictureSizeMode", old.PictureSizeMode, next.PictureSizeMode, actual.PictureSizeMode},
+		{"multiLine", old.MultiLine, next.MultiLine, actual.MultiLine},
+		{"enterKeyBehavior", old.EnterKeyBehavior, next.EnterKeyBehavior, actual.EnterKeyBehavior},
+		{"scrollBars", old.ScrollBars, next.ScrollBars, actual.ScrollBars},
+		{"wordWrap", old.WordWrap, next.WordWrap, actual.WordWrap},
+		{"showDropButtonWhen", old.ShowDropButtonWhen, next.ShowDropButtonWhen, actual.ShowDropButtonWhen},
 	}
 }
 
@@ -148,6 +153,11 @@ func typedValue(value any) (any, error) {
 			return nil, nil
 		}
 		return int64(*v), nil
+	case *bool:
+		if v == nil {
+			return nil, nil
+		}
+		return *v, nil
 	default:
 		return nil, fmt.Errorf("unknown typed property")
 	}
@@ -233,6 +243,21 @@ func overlayFont(old, desired *spec.FormSpecFont) *spec.FormSpecFont {
 }
 
 func overlayTypedControl(target *spec.FormSpecControl, desired spec.FormSpecControl) {
+	if desired.MultiLine != nil {
+		target.MultiLine = desired.MultiLine
+	}
+	if desired.EnterKeyBehavior != nil {
+		target.EnterKeyBehavior = desired.EnterKeyBehavior
+	}
+	if desired.ScrollBars != nil {
+		target.ScrollBars = desired.ScrollBars
+	}
+	if desired.WordWrap != nil {
+		target.WordWrap = desired.WordWrap
+	}
+	if desired.ShowDropButtonWhen != nil {
+		target.ShowDropButtonWhen = desired.ShowDropButtonWhen
+	}
 	target.Font = overlayFont(target.Font, desired.Font)
 	if desired.BackColor != nil {
 		target.BackColor = desired.BackColor

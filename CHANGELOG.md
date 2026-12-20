@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Persist the saved Excel-authored centered horizontal paragraph default when generating a new CommandButton, instead of wire-default Left. Retain existing-template placement and the rejection of public button alignment fields; runtime/vertical caption acceptance remains pending.
+
+- Add native FormSpec TextBox `multiLine`, `enterKeyBehavior`, `scrollBars`, `wordWrap` and ComboBox `showDropButtonWhen`, with shared validation/LSP metadata, Designer editing/approximate preview and Linux file round trips. Preserve omitted settings and unrelated native bits; unbound lists/selection and button caption alignment remain unsupported. Fresh Excel acceptance is pending.
+
 - Expand portable Office common enums and FileDialog metadata, plus unscoped Scripting API knowledge, from a separate licensed offline Tier 2 bundle; preserve partial coverage and keep unsupported Scripting profiles incomplete.
 
 - Expand Office-free VBA, Excel and MSForms positive symbol knowledge with a pinned, licensed documentation bundle and deterministic offline catalog generator; retain partial resolution and existing reference boundaries.

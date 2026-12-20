@@ -384,6 +384,52 @@ async function run() {
     const rendered = renderToString(<ControlGlyph control={control} />);
     assert.ok(rendered.includes(`<span class="combo-text">${expected}</span>`));
   }
+  for (const drop of [undefined, null, 0, 1, 2]) {
+    const control = designerDocument({
+      form: { name: "Main" },
+      controls: [{ id: "combo", name: "Combo", type: "ComboBox", showDropButtonWhen: drop }],
+    }).controls[0];
+    const before = JSON.stringify(control);
+    const html = renderToString(<ControlGlyph control={control} />);
+    assert.strictEqual(
+      html.includes('class="combo-arrow"'),
+      drop === 2,
+      "static preview uses explicit Always; Focus has no runtime focus",
+    );
+    assert.strictEqual(
+      JSON.stringify(control),
+      before,
+      "preview must not synthesize authored defaults",
+    );
+  }
+  for (const [multiLine, wordWrap, bars, whitespace, overflowX, overflowY] of [
+    [true, true, 3, "pre-wrap", "hidden", "auto"],
+    [true, false, 3, "pre", "auto", "auto"],
+    [false, true, 3, "pre", "auto", "hidden"],
+    [true, false, 0, "pre", "hidden", "hidden"],
+  ] as const) {
+    const control = designerDocument({
+      form: { name: "Main" },
+      controls: [
+        {
+          id: "text",
+          name: "Text",
+          type: "TextBox",
+          text: "first\r\nsecond",
+          multiLine,
+          wordWrap,
+          scrollBars: bars,
+        },
+      ],
+    }).controls[0];
+    render(<ControlGlyph control={control} />, root);
+    const span = root.querySelector<HTMLElement>(".textbox-text")!;
+    assert.strictEqual(span.style.whiteSpace, whitespace);
+    assert.strictEqual(span.style.overflowX, overflowX);
+    assert.strictEqual(span.style.overflowY, overflowY);
+    assert.strictEqual(span.textContent, multiLine ? "first\r\nsecond" : "firstsecond");
+    render(null, root);
+  }
   const types = [
     "Label",
     "TextBox",

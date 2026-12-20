@@ -164,6 +164,15 @@ In addition, since the state of the UserForm is saved in YAML format internally,
 
 ![UserForm Designer](/editors/vscode/images/userform_designer.gif)
 
+FormSpec supports TextBox `multiLine`, `enterKeyBehavior`, `wordWrap` (booleans)
+and `scrollBars` (0–3), plus ComboBox `showDropButtonWhen` (0 Never, 1 Focus,
+2 Always), through the native file backend and LSP-driven Property Grid. Request
+Always explicitly with `showDropButtonWhen: 2`: wire omission means Never,
+while omitted existing settings are preserved. Unbound list/selection and
+CommandButton caption alignment fields remain unsupported; newly generated buttons
+store the centered horizontal default observed in saved native fixtures. Preview is approximate;
+fresh Excel acceptance is pending. See the [FormSpec reference](vitepress/reference/userform-spec.md).
+
 ---
 
 ## Requirements

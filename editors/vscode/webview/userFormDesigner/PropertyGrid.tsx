@@ -33,7 +33,15 @@ const categories = {
     "controlTipText",
   ],
   layout: ["left", "top", "width", "height"],
-  behavior: ["enabled", "visible"],
+  behavior: [
+    "enabled",
+    "visible",
+    "multiLine",
+    "enterKeyBehavior",
+    "scrollBars",
+    "wordWrap",
+    "showDropButtonWhen",
+  ],
   navigation: ["tabIndex", "selectedIndex", "accelerator"],
   advanced: [],
 } as const;
@@ -314,6 +322,11 @@ function PropertyRow({ descriptor, ...props }: Props & { descriptor: PropertyDes
 }
 
 const objectLabels: Record<string, string> = {
+  multiLine: "MultiLine",
+  enterKeyBehavior: "EnterKeyBehavior",
+  scrollBars: "ScrollBars",
+  wordWrap: "WordWrap",
+  showDropButtonWhen: "ShowDropButtonWhen",
   font: "Font",
   foreColor: "ForeColor",
   backColor: "BackColor",

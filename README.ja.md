@@ -151,6 +151,15 @@ VSCode 拡張機能では、UserForm Designer も提供しています。
 
 ![UserForm Designer](/editors/vscode/images/userform_designer.gif)
 
+FormSpec は TextBox の `multiLine`・`enterKeyBehavior`・`wordWrap`（真偽値）、
+`scrollBars`（0～3）と、ComboBox の `showDropButtonWhen`（0 Never、1 Focus、
+2 Always）を native file backend と LSP 配信の Property Grid で扱えます。
+Always にする場合は `showDropButtonWhen: 2` を明示します。wire 上の省略時は Never
+ですが、既存フォームの編集で省略した設定は保持します。unbound list／選択 index と
+CommandButton の caption 配置フィールドは未対応です。新規生成ボタンの横配置既定値は保存済み
+native fixture に合わせて中央を明示します。プレビューは近似表示で、今回追加した
+設定の新規 Excel 実機 acceptance は未検証です。[FormSpec リファレンス](vitepress/reference/userform-spec.md)を参照してください。
+
 ---
 
 ## 動作要件

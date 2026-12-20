@@ -237,6 +237,111 @@ async function run() {
   }
   await act(() => render(null, targetTypeRoot));
 
+  // New native fields are supplied by the server. Deliberately narrower enum
+  // choices prove that the Webview does not replace delivered metadata.
+  const nativeCommits: [string, unknown][] = [];
+  const nativeTarget: PropertyTarget = {
+    descriptors: [
+      {
+        field: "multiLine",
+        valueType: "boolean",
+        required: false,
+        nullable: true,
+        editor: "boolean",
+      },
+      {
+        field: "enterKeyBehavior",
+        valueType: "boolean",
+        required: false,
+        nullable: true,
+        editor: "boolean",
+      },
+      {
+        field: "wordWrap",
+        valueType: "boolean",
+        required: false,
+        nullable: true,
+        editor: "boolean",
+      },
+      {
+        field: "scrollBars",
+        valueType: "integer",
+        required: false,
+        nullable: true,
+        editor: "enum",
+        allowedValues: ["0", "2"],
+        suggestions: [
+          { value: "0", label: "None" },
+          { value: "2", label: "Vertical" },
+        ],
+      },
+    ],
+    values: {
+      multiLine: { present: true, value: true },
+      enterKeyBehavior: { present: true, value: null },
+      wordWrap: { present: false, value: null },
+      scrollBars: { present: true, value: 2 },
+    },
+  };
+  await act(() =>
+    render(
+      <PropertyGrid
+        drafts={{ values: new Map(), replies: new Map() }}
+        target={nativeTarget}
+        title="Text1"
+        targetType="MSForms.TextBox"
+        version={1}
+        editable={true}
+        busy={false}
+        strings={designerStrings}
+        onCommit={(field: string, value: unknown) => {
+          nativeCommits.push([field, value]);
+          return undefined;
+        }}
+      />,
+      targetTypeRoot,
+    ),
+  );
+  assert.equal(nativeCommits.length, 0, "rendering metadata never writes defaults");
+  for (const field of ["multiLine", "enterKeyBehavior", "wordWrap", "scrollBars"]) {
+    assert.equal(
+      targetTypeRoot.querySelector(`[data-property-field="${field}"] > label`)?.textContent,
+      field[0].toUpperCase() + field.slice(1),
+    );
+  }
+  assert.equal(
+    targetTypeRoot.querySelector('[data-property-field="showDropButtonWhen"]'),
+    null,
+    "missing descriptor means missing editor",
+  );
+  const bars = targetTypeRoot.querySelector<HTMLSelectElement>(
+    '[data-property-field="scrollBars"] select',
+  )!;
+  assert.deepEqual(
+    Array.from(bars.options)
+      .filter((option) => option.value !== "")
+      .map((option) => option.value),
+    ["0", "2"],
+  );
+  await act(() => {
+    bars.value = "0";
+    bars.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  });
+  assert.deepEqual(
+    nativeCommits.at(-1),
+    ["scrollBars", 0],
+    "numeric zero comes from enum metadata",
+  );
+  const multiline = targetTypeRoot.querySelector<HTMLInputElement>(
+    '[data-property-field="multiLine"] input',
+  )!;
+  await act(() => {
+    multiline.checked = false;
+    multiline.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  });
+  assert.deepEqual(nativeCommits.at(-1), ["multiLine", false], "boolean false remains concrete");
+  await act(() => render(null, targetTypeRoot));
+
   // Metadata and existing concrete values select the editor. Null remains a
   // source state, never an authorable value or an instruction to infer a type.
   const scalarCases = [
