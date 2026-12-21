@@ -38,6 +38,11 @@ export interface PictureValue {
 }
 export type PropertyValue = ScalarValue | FontValue | ColorValue | PictureValue;
 export interface AppearanceProperties {
+  multiLine?: boolean | null;
+  enterKeyBehavior?: boolean | null;
+  scrollBars?: number | null;
+  wordWrap?: boolean | null;
+  showDropButtonWhen?: number | null;
   font?: FontValue | null;
   foreColor?: ColorValue | null;
   backColor?: ColorValue | null;

@@ -54,7 +54,28 @@ export function ControlGlyph({ control }: { control: DesignerControl }) {
     case "togglebutton":
       return <span>{caption}</span>;
     case "textbox":
-      return <span>{control.text ?? String(control.value ?? "")}</span>;
+      return (
+        <span
+          class="textbox-text"
+          style={{
+            whiteSpace: control.multiLine
+              ? control.wordWrap === false
+                ? "pre"
+                : "pre-wrap"
+              : "pre",
+            overflowWrap: control.multiLine && control.wordWrap !== false ? "anywhere" : "normal",
+            overflowX:
+              (control.scrollBars ?? 0) & 1 && (!control.multiLine || control.wordWrap === false)
+                ? "auto"
+                : "hidden",
+            overflowY: control.multiLine && (control.scrollBars ?? 0) & 2 ? "auto" : "hidden",
+          }}
+        >
+          {control.multiLine
+            ? (control.text ?? String(control.value ?? ""))
+            : (control.text ?? String(control.value ?? "")).replace(/[\r\n]/g, "")}
+        </span>
+      );
     case "checkbox":
       return <span>☐ {caption}</span>;
     case "optionbutton":
@@ -65,9 +86,12 @@ export function ControlGlyph({ control }: { control: DesignerControl }) {
           <span class="combo-text">
             {control.text ?? String(control.value ?? control.list?.[0] ?? "")}
           </span>
-          <span class="combo-arrow" aria-hidden="true">
-            <span class="combo-chevron" />
-          </span>
+          {/* Static design preview has no runtime input focus. Wire omission is Never. */}
+          {control.showDropButtonWhen === 2 && (
+            <span class="combo-arrow" aria-hidden="true">
+              <span class="combo-chevron" />
+            </span>
+          )}
         </>
       );
     case "listbox":

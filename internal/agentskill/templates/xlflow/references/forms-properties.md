@@ -21,7 +21,7 @@ needed to discover the supported fields.
 4. Use canonical camelCase keys and native YAML/JSON values. VBA property names,
    `fm*` constants and snake_case inspection keys are not FormSpec syntax.
 
-Do not invent `multiLine`, `wordWrap`, `default`, `cancel`, `groupName`, `min`
+Do not invent `default`, `cancel`, `groupName`, `min`
 or `max` from general MSForms knowledge: they are not modeled top-level fields
 in the current contract. `properties` is an unchecked compatibility bag, not
 a guarantee of pure-Go support. For a missing field, explain the limitation and
@@ -47,8 +47,9 @@ own ProgID and is outside pure-Go generation.
 | Explicit empty text            | `text: ""`                                   | Assuming omission clears text               |
 
 JSON uses the same hierarchy and keys, double-quoted strings, lowercase
-`true`/`false`, and numeric enums. Optional does not mean nullable: do not use
-`null` for removal. Use the explicit picture/collection actions below.
+`true`/`false`, and numeric enums. Optional null is accepted where the contract
+allows it, but does not mean removal/reset. Use the explicit picture/collection
+actions below.
 
 ## Geometry, Identity and Order
 
@@ -103,6 +104,32 @@ size. Empty collections normalize to `-1`. TabStrip `tabs` records require
 `visible`. Names must be unique ignoring case within that TabStrip. Page has
 its own caption, tooltip, tag and accelerator fields; they are not common fields
 for every control. Model hierarchy with `parentId`, not a grouping property.
+
+## Multiline TextBox and ComboBox Drop Button
+
+TextBox accepts boolean `multiLine`, `enterKeyBehavior`, `wordWrap` and numeric
+`scrollBars` (0 None, 1 Horizontal, 2 Vertical, 3 Both). For comments, use
+`multiLine: true`, `enterKeyBehavior: true`, `wordWrap: true`, `scrollBars: 2`.
+EnterKeyBehavior and WordWrap have their documented effects only when MultiLine
+is true; valid settings persist independently. Scrollbar visibility depends on
+content and layout, and the Designer preview is approximate.
+
+ComboBox accepts `showDropButtonWhen`: 0 Never, 1 Focus, 2 Always. Author 2
+explicitly to request the usual Excel-created appearance: the wire default when
+the field is absent is Never, unlike VBA's documented ComboBox creation default
+Always. Existing omitted FormSpecs retain their previous native behavior, and
+omission in an existing-form edit preserves its saved setting. Explicit false
+and zero are values. Optional null is not removal/reset. The static Designer
+has no runtime input focus, so Focus does not show an arrow there.
+
+Unbound ComboBox/ListBox `list` and `selectedIndex` remain unsupported: existing
+Excel16 saved evidence lost AddItem/ListIndex after reopen. Persisted ComboBox
+Value does not prove list persistence. Do not generate hidden initialization VBA
+or infer RowSource support. CommandButton has no supported `textAlign` or
+vertical-caption property. New buttons store the centered horizontal default from
+saved native fixtures; template edits retain existing placement. Centered preview
+captions do not prove Excel behavior.
+Fresh real-Excel acceptance of these new settings remains pending.
 
 ## Fonts
 

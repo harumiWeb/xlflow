@@ -83,7 +83,7 @@ func compileTemplate(base *oforms.Form, desired spec.FormSpec, codePage uint16, 
 
 	desired, err = normalizedCopy(desired)
 	if err != nil {
-		return nil, templateError(base, Invalid, "", "spec", err.Error())
+		return nil, templateError(base, Invalid, "", validationField(err, "spec"), err.Error())
 	}
 	if err := overlayTemplateForm(base, &after.Form, desired.Form); err != nil {
 		return nil, err

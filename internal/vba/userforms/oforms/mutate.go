@@ -370,6 +370,40 @@ func applyPersistenceEdit(form *Form, edit Edit, cp uint16, records map[*Record]
 	}
 	property := edit.Property
 	switch property {
+	case "MultiLine", "EnterKeyBehavior", "WordWrap":
+		if control == nil || control.CLSIDCacheIndex != 23 {
+			return ErrUnsupportedEdit
+		}
+		value, ok := edit.Value.(bool)
+		if !ok {
+			return ErrInvalidEdit
+		}
+		// MS-OFORMS 2.5.96.1: MultiLine bit31, EnterKeyBehavior bit20,
+		// WordWrap bit23. Preserve all other flags, including unknown bits.
+		bit := map[string]int64{"MultiLine": 1 << 31, "EnterKeyBehavior": 1 << 20, "WordWrap": 1 << 23}[property]
+		flags, found := r.Values["VariousPropertyBits"]
+		if !found {
+			flags, _ = DefaultVariousPropertyBits(control.CLSIDCacheIndex)
+		}
+		if value {
+			flags |= bit
+		} else {
+			flags &^= bit
+		}
+		property, edit.Value = "VariousPropertyBits", flags
+	case "ScrollBars", "ShowDropButtonWhen":
+		class := uint16(23)
+		maxValue := int64(3)
+		if property == "ShowDropButtonWhen" {
+			class, maxValue = 25, 2
+		}
+		if control == nil || control.CLSIDCacheIndex != class {
+			return ErrUnsupportedEdit
+		}
+		value, ok := editInteger(edit.Value)
+		if !ok || value < 0 || value > maxValue {
+			return ErrInvalidEdit
+		}
 	case "Width", "Height":
 		v, ok := edit.Value.(int32)
 		if !ok || v < 0 {

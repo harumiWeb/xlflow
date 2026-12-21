@@ -623,7 +623,7 @@ func isBuiltInControl(control spec.FormSpecControl) bool {
 	if !ok {
 		return false
 	}
-	if control.ProgID == "" {
+	if strings.TrimSpace(control.ProgID) == "" {
 		return true
 	}
 	progContract, known := spec.LookupControlContractByProgID(control.ProgID)

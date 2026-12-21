@@ -27,6 +27,16 @@ close the workbook/session before file push; use the existing session when live
 Excel is authoritative. Unsupported pure-Go operations fail before publication;
 do not silently switch to Excel or regenerate an unknown control.
 
+Before a first pull with the practical TextBox/ComboBox producer, save/version
+the older-compatible specs, sidecars and assets with the relevant workbook
+backup. Pull may emit the five new fields from existing controls without edits.
+Minimum reader capability is PR #1059's five-field contract and observed fixes;
+no release version is assigned yet. Upgrade all CLI readers in the workflow
+first, then the matching Designer extension and reload its LSP. Schema version 1
+does not guarantee old-reader compatibility. Rolling back only the binary leaves
+newer source unreadable; restore the saved older-compatible source as well.
+Do not strip new keys blindly or infer a lossless compatibility-export mode.
+
 ## Canonical Sources and Code Authority
 
 With the default source layout, keep these artifacts under version control:

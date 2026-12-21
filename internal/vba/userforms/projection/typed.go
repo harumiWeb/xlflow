@@ -37,6 +37,23 @@ func projectTypedControl(source *oforms.Control, target *forms.FormSpecControl) 
 	if r == nil {
 		return
 	}
+	if target.Type == "TextBox" {
+		// Project stored flags only. A missing field is wire omission, not
+		// evidence of the host application's control-creation defaults.
+		if bits, found := r.Values["VariousPropertyBits"]; found {
+			target.MultiLine = new(bits&(1<<31) != 0)
+			target.EnterKeyBehavior = new(bits&(1<<20) != 0)
+			target.WordWrap = new(bits&(1<<23) != 0)
+		}
+		if value, found := r.Values["ScrollBars"]; found && value >= 0 && value <= 3 {
+			target.ScrollBars = new(int(value))
+		}
+	}
+	if target.Type == "ComboBox" {
+		if value, found := r.Values["ShowDropButtonWhen"]; found && value >= 0 && value <= 2 {
+			target.ShowDropButtonWhen = new(int(value))
+		}
+	}
 	if source.MultiPage != nil && source.MultiPage.Hidden != nil {
 		r = source.MultiPage.Hidden.Record
 		if r == nil {

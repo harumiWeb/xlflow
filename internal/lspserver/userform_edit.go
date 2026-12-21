@@ -581,7 +581,7 @@ func validateDesignerControlAddition(control *spec.FormSpecControl) *userFormEdi
 	if len(control.Controls) != 0 || !known || contract.Type == "Page" {
 		return &userFormEditError{Code: compiler.Unsupported, Message: "Designer insertion supports only flat built-in controls other than Page"}
 	}
-	if control.ProgID != "" && !strings.EqualFold(control.ProgID, contract.ProgID) {
+	if !isDesignerBuiltInControl(*control) {
 		return &userFormEditError{Code: compiler.Unsupported, Message: "Designer insertion does not support custom ProgIDs"}
 	}
 	if strings.EqualFold(contract.Type, "TabStrip") && len(control.Tabs) != 0 {
@@ -779,7 +779,8 @@ func isDesignerBuiltInControl(control spec.FormSpecControl) bool {
 	if !ok {
 		return false
 	}
-	return control.ProgID == "" || strings.EqualFold(control.ProgID, contract.ProgID)
+	progID := strings.TrimSpace(control.ProgID)
+	return progID == "" || strings.EqualFold(progID, contract.ProgID)
 }
 
 func isDesignerFrame(control spec.FormSpecControl) bool {

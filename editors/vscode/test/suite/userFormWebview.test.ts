@@ -307,6 +307,7 @@ window.addEventListener("message", e => {
           id: "combo",
           type: "ComboBox",
           name: "Year",
+          showDropButtonWhen: 2,
           text: "2026",
           top: 110,
           width: 96,
