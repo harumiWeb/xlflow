@@ -51,6 +51,34 @@ expression have separate identities and denominators.
 
 ## Linux baseline and target
 
+The developer-only `bounded` entry point accepts a subset in the existing
+`gold.jsonl` site format. It preselects at most 32 sites / eight files / 256 KiB
+**before parsing**. It never discovers/materializes whole projects. Exact
+anchors with no canonical fact fail the run rather than disappearing from the
+denominator; same-range IR facts retain their multiplicity. Duplicate anchors
+are rejected. Manifest classifications retain document/form module kinds.
+
+```sh
+rtk go run -buildvcs=true ./scripts/dev/catalogmetrics bounded --root . --source-sha SOURCE_SHA --sites selected-sites.jsonl --cache-mode cold --out /tmp/selected-cold
+```
+
+Only selected-file declarations are available to the existing project resolver;
+`project_binding_complete` is always false. Known matches remain positives,
+unqualified external names can remain incomplete because project files were
+omitted, and absent outcomes are not promoted from partial project context.
+No separate binder or diagnostic evaluation is introduced. `gold-results.json`
+is empty (FP/FN unavailable); the fixed 200 lexical workload runs separately to
+retain the existing seal's actual lexical-stream digest contract.
+
+`cold` uses a fresh resolver per profile/project. `warm` performs an unrecorded
+selected-fact pass before the recorded pass on the same resolver. These labels
+describe resolver reuse, not controlled OS/page caches or statistical timings.
+The seal records mode/selection/reference hashes and selected document hashes;
+comparison refuses mismatched selection/mode/cache/reference contracts. Whole
+corpus inventory and source/snapshot hashes remain read-only provenance checks,
+not whole-corpus parsing. The stale-executable guard still requires a clean
+independent clone and the pinned runtime/collector objects described below.
+
 Use an independent native clone whose `.git` is a **directory**, not a linked
 worktree's `.git` file. Fetch both the pinned collector commit and each requested
 runtime/source commit into that clone before preparing the clean measurement

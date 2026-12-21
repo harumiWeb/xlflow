@@ -189,6 +189,9 @@ def compare(before, after):
                   "go_version", "goos", "goarch", "collector_tree_sha256"):
         if b[field] != a[field]:
             raise ValueError(f"unpaired comparison: {field}")
+    for field in ("collection_mode", "selection_sha256", "cache_mode", "reference_profiles_sha256"):
+        if b.get(field) != a.get(field):
+            raise ValueError(f"unpaired comparison: {field}")
     if b.get("python_version") != a.get("python_version"):
         raise ValueError("unpaired comparison: python_version")
     changes = []

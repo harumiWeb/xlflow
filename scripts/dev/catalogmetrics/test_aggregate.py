@@ -7,6 +7,19 @@ import aggregate
 
 
 class EvidenceComparisonTest(unittest.TestCase):
+    def test_bounded_selection_mode_and_reference_pairing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            contract = {"collection_mode": "bounded-canonical-selected-files", "selection_sha256": "fixed-sites",
+                        "cache_mode": "cold", "reference_profiles_sha256": "six-profiles"}
+            self.run_fixture(root / "before", [], **contract)
+            self.run_fixture(root / "same", [], **contract)
+            aggregate.compare(root / "before", root / "same")
+            for field in contract:
+                self.run_fixture(root / field, [], **dict(contract, **{field: "different"}))
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                    aggregate.compare(root / "before", root / field)
+
     def test_fp_gate_requires_evaluated_gold_and_preserves_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
