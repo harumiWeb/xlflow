@@ -1974,3 +1974,13 @@ CI or publication is claimed.
 - [x] Register known migration artifact rollback entries before each code/spec write attempt, retaining Existed semantics and success-only result bookkeeping without changing the broader rollback model.
 - [x] Verify owned-temp code/spec before-write, truncate/partial failure and success controls, existing modes/bytes, new-file cleanup, lease retention, overwrite/repair and later cancellation/commit-warning boundaries on Windows/Linux.
 - [x] Run bounded focused/CLI/vet and isolated Linux workflows, normal-hook commit/push and validated English inline/PR full readbacks; retain new CI/native/independent/formal as separate gates.
+
+# PR1061 configuration recovery and forms hierarchy (review 6439054221)
+
+- [x] Save formal/source attribution and owned-temp sequential admission/config-fault evidence without publishing or racing another writer.
+- [x] Preserve scalar formatting as a pure transformation and add migration-only verified same-handle update/recovery, with no create/truncate-before-verification and no blind pathname restoration.
+- [x] Cover before/partial/full/truncate/sync/close/restore failures, unknown bytes, identity/mode and success/cancel/lease boundaries; preserve the prior code/spec pre-write records.
+- [x] Verify the final Astra hierarchy decision, superseding the earlier workbook-only repair choice: acquire forms/config roots with shared ancestor intents, exclusive precedence and sorted non-waiting admission before workbook waiting; release all grants before rendering.
+- [x] Verify real file-pull admission interoperability, partial admission cleanup, existing workbook wait/recovery, both migration modes, terminal cleanup warnings, Windows unsupported forms refusal and bounded Windows/Linux CLI/related tests plus isolated Linux workflows.
+- [x] Complete local vet/docs checks and prepare normal-hook delivery with English review/PR readback, preserving fixed-460 source attribution and execution evidence.
+- [ ] Accept new-head CI/native/independent/formal results before merge; do not transfer fixed-460 native evidence to the new runtime.

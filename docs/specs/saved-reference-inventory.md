@@ -92,26 +92,39 @@ warning does not roll back a completed rename or change publication success;
 follow the shared-file coordination guide before any offline marker recovery.
 The same configuration-parent source-tree key also protects the scalar setting
 switch in `form migrate sidecar`. After local preflight, migration acquires
-source admission before the existing workbook lease. The acquisition sequence
-matches file push, but migration may wait for the workbook while holding the
-configuration parent. See the [cross-kind waiting rules](workbook-coordination.md#source-tree-resource-extension).
+the forms tree and its shared ancestors as well as the configuration
+parent and its ancestors before the existing workbook lease. Source requests
+never wait. Migration may wait for the workbook while holding these grants.
+See the [cross-kind waiting rules](workbook-coordination.md#source-tree-resource-extension).
 Both stay held from Designer capture through input revalidation,
 generation, the scalar switch and any rollback. Workbook then source admission
 are released before rendering either terminal result, including admission
 failure warnings. The existing workbook descriptor, wait/recovery policy and
 borrowed Runner grants remain in use without a second acquisition.
 Both configuration writers use the existing default manager without a local-only
-fallback when shared coordination is unsupported. Already-sidecar repair writes
-no TOML and takes only the existing workbook lease through capture, writes and
-rollback; it does not add the configuration parent's fixed-drive restriction.
-Cooperating repairs for the same workbook are excluded. External editors,
-configuration-file aliases and different workbooks sharing external output
-roots are not covered by this guarantee. Migration's tracked
+fallback when shared coordination is unsupported. Already-sidecar repair
+writes no TOML. It now takes the same forms hierarchy before workbook
+admission and holds both through writes and rollback. It does not separately
+require the configuration parent. The default manager must support the forms
+mapping. This excludes overlapping file pull trees, including external
+forms shared across workbooks. External editors and unrecognized aliases
+remain outside this guarantee. Migration's tracked
 artifact rollback is not a transaction spanning every filesystem write.
 The config scalar utility does not reacquire the lease. Cancellation before
 generation or the scalar switch rolls back recorded artifacts in reverse order;
 after a successful scalar switch, cancellation or cleanup warnings must not
-roll back generated artifacts alone. Each artifact's prior contents or new-file
+roll back generated artifacts alone. The migration-only configuration switch
+requires a regular non-symlink file opened read/write without creating or
+initially truncating it. It reads and updates the same verified file handle,
+truncates and syncs, verifies identity, mode and resulting bytes, then closes
+before reporting commit. On failure it restores the original bytes only when identity,
+mode and contents still match the original or a known result of its own writes.
+Close-error recovery reopens only the same verified generation without create
+flags. Unknown state is left untouched and reported with the original failure;
+restoration failure is also reported. Other scalar writers retain their existing
+write policy. This is best-effort in-place recovery, not ABA or ACL-change
+attestation or a filesystem transaction.
+Each artifact's prior contents or new-file
 state is registered before attempting its write, so truncation or partial-write
 errors participate in reverse rollback; success bookkeeping follows a successful
 write. This is still best-effort restoration, not filesystem atomicity:

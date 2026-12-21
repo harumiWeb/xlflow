@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -42,25 +44,62 @@ func (a *app) projectConfigLease(cmd *cobra.Command, root string, command coordi
 	return lease, nil
 }
 
-// The callback must not render: it retains workbook exclusion through rollback.
-// Admission failures use terminal cleanup to release the outer source grant
-// before draining warnings. Designer receives only the inner workbook grants.
-func (a *app) withMigrationAdmission(cmd *cobra.Command, cfg config.Config, run func()) error {
-	const id = "form.migrate.sidecar"
-	previous := a.activeLeases
-	defer func() { a.activeLeases = previous }()
+// Build the complete hierarchy before admission: no upgrades or duplicate keys.
+func migrationSourceRequests(root string, cfg config.Config) ([]coordination.AcquireRequest, error) {
+	roots := []string{workbookArgPath(root, cfg.Src.Forms)}
 	if cfg.UserForm.CodeSource != "sidecar" {
-		source, err := a.projectConfigLease(cmd, a.cwd, id)
-		if err != nil {
-			return a.writeFailure("form migrate sidecar", output.ExitEnvironment, "form_migrate_failed", err)
-		}
-		defer func() { _ = source.Release() }()
-		a.activeLeases = coordination.NewLeaseSet(source)
+		roots = append(roots, root)
 	}
-	return a.withWorkbookCoordination(cmd.Context(), id, []string{workbookArgPath(a.cwd, cfg.Excel.Path)}, func() error {
-		run()
-		return nil
-	})
+	requests := map[string]coordination.AcquireRequest{}
+	for _, path := range roots {
+		identity, err := coordination.NewSourceTreeIdentity(root, path)
+		if err != nil {
+			return nil, err
+		}
+		for i, key := range coordination.SourceTreeLockHierarchy(identity) {
+			if prior, ok := requests[key.LockID]; ok && !prior.Shared {
+				continue
+			}
+			requests[key.LockID] = coordination.AcquireRequest{Identity: key, Command: "form.migrate.sidecar", OperationKind: coordination.OperationMutate, ResourceScope: coordination.ResourceSourceTree, Shared: i != 0, Wait: false}
+		}
+	}
+	result := make([]coordination.AcquireRequest, 0, len(requests))
+	for _, id := range slices.Sorted(maps.Keys(requests)) {
+		result = append(result, requests[id])
+	}
+	return result, nil
+}
+
+func (a *app) releaseMigrationSources() {
+	for i := len(a.migrationSources) - 1; i >= 0; i-- {
+		_ = a.migrationSources[i].Release()
+	}
+	a.migrationSources = nil
+}
+
+// Keep ordered source grants separate from the workbook grants sent to Designer.
+// Admission failure rendering also releases these before draining warnings.
+func (a *app) withMigrationAdmission(cmd *cobra.Command, cfg config.Config, run func()) error {
+	fail := func(err error) error {
+		return a.writeFailure("form migrate sidecar", output.ExitEnvironment, "form_migrate_failed", err)
+	}
+	requests, err := migrationSourceRequests(a.cwd, cfg)
+	if err != nil {
+		return fail(err)
+	}
+	manager, err := a.coordinationManager()
+	if err != nil {
+		return fail(err)
+	}
+	defer a.releaseMigrationSources()
+	for _, req := range requests {
+		lease, err := manager.Acquire(cmd.Context(), req)
+		if err != nil {
+			return fail(fmt.Errorf("migration source admission for %s: %w", req.Identity.CanonicalPath, err))
+		}
+		a.migrationSources = append(a.migrationSources, lease)
+	}
+	return a.withWorkbookCoordination(cmd.Context(), "form.migrate.sidecar", []string{workbookArgPath(a.cwd, cfg.Excel.Path)}, func() error { run(); return nil })
 }
 
 func (a *app) commitPreparedSidecarsLocked(cmd *cobra.Command, original []byte, cfg config.Config, target string, items []formMigrationFile, overwrite bool) ([]string, []string, []string, error) {

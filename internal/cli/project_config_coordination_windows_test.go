@@ -50,3 +50,45 @@ func TestPreparedSidecarsWindowsUnsupportedMappingHasNoLocalFallback(t *testing.
 		t.Fatal("unsupported switch changed configuration", err)
 	}
 }
+
+func TestMigrationFormsRequestUnsupportedMappingHasNoLocalFallback(t *testing.T) {
+	a, cfg, _, items := migrationFixture(t, "sidecar")
+	t.Setenv("LOCALAPPDATA", t.TempDir())
+	manager, err := coordination.NewDefaultManager()
+	if err != nil {
+		t.Fatal(err)
+	}
+	requests, err := migrationSourceRequests(a.cwd, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	forms, err := coordination.NewSourceTreeIdentity(a.cwd, cfg.Src.Forms)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, req := range requests {
+		if req.Identity.LockID != forms.LockID {
+			continue
+		}
+		found = true
+		// Lexical rejection only: never resolve, contact or open this UNC name.
+		req.Identity.CanonicalPath = `\\uncontacted-test-host\share\forms`
+		lease, e := manager.Acquire(t.Context(), req)
+		if e == nil {
+			_ = lease.Release()
+			t.Fatal("unsupported forms mapping admitted")
+		}
+		if !strings.Contains(e.Error(), "local Windows drive path") || errors.Is(e, coordination.ErrSourceTreeBusy) {
+			t.Fatal(e)
+		}
+	}
+	if !found {
+		t.Fatal("forms request missing")
+	}
+	entries, err := os.ReadDir(manager.StateDir())
+	if err != nil || len(entries) != 0 {
+		t.Fatal("local fallback markers created", entries, err)
+	}
+	migrationNoOutputs(t, items)
+}

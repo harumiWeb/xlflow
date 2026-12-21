@@ -57,30 +57,35 @@ bounded retry; `form new` rejects waiting because it changes source files only.
 
 Because the Designer spec is captured from the configured workbook, migration refuses to run when source files are newer than the workbook. Run `xlflow push` to apply source-only UserForm edits first, or `xlflow pull` if the workbook should remain authoritative.
 
-For an `frm`-to-`sidecar` configuration switch, local preflight precedes the
-configuration parent's exclusive source-tree lease, followed by the existing
-workbook lease. Both stay held from Designer capture through publication and
-any rollback, then release in reverse order before terminal output. This is the
-same non-waiting source key used by `type db apply-references`; global `--wait`
-still applies to workbook admission, not source admission. Migration rechecks the original configuration,
-encoding, source freshness, candidates and output conflicts before generating
-files and changing the scalar setting. Changed inputs require a fresh retry.
-While migration waits for its workbook, another operation using the same
-configuration parent may encounter source-tree contention; the outer error code
-depends on that command's error envelope.
+After local preflight, migration and already-sidecar repair now lock the
+configured forms tree exclusively and take shared locks on its ancestors.
+The `frm` switch also locks the configuration parent exclusively using the
+same key as `type db apply-references`, with shared locks on its ancestors.
+Source contention fails without waiting. Global `--wait` still applies to
+the workbook while source locks are held. Overlapping file pulls and even
+a configuration writer on an ancestor can encounter contention during this
+wait. The outer error code depends on the command.
 
-The configuration switch is refused if project coordination is unavailable;
-there is no local-only fallback for unsupported shared mappings. On Windows the
-default manager requires a supported fixed local-drive project path, even when
-the inspected workbook itself is local. Already-sidecar repair does not rewrite
-configuration or require this new configuration lease or fixed-drive restriction.
-It retains the existing workbook lease through capture, writes and rollback,
-excluding cooperating repairs for the same workbook. A cleanup warning is reported after release without
-undoing a completed switch.
+Both modes require supported forms coordination. On Windows, UNC and non-fixed
+forms mappings are refused before writing, without a local-only fallback.
+This refusal precedes artifact/configuration writes; path resolution, preflight
+reads and coordination metadata operations can already have occurred.
+Repair previously locked only the workbook. It still writes no TOML and
+does not separately require a fixed-drive project when forms are external.
+The switch also requires supported project coordination. Workbook admission
+requirements are unchanged.
 
-This coordinates cooperating holders of the same configuration-parent key,
-not external editors, aliased configuration files, or different workbooks sharing
-external output roots. Tracked artifact writes are rolled back in reverse order on a failure or
+Workbook and source locks cover Designer capture, input revalidation, writes
+and rollback. Changed inputs require a fresh retry. Locks release in reverse
+order before terminal output. Cleanup warnings do not undo a completed
+switch. External editors and unrecognized aliases are outside coordination.
+For a configuration switch, `xlflow.toml` must be a regular non-symlink file
+supporting read/write access and sync. Migration retains its file identity and
+mode, and restores original bytes after a failed update only when the file
+still has verified identity, mode and known contents. Unknown replacements or
+contents are not overwritten by recovery. The error reports the original cause
+and any recovery failure; recovery is best-effort, not full filesystem atomicity.
+Tracked artifact writes are rolled back in reverse order on a failure or
 cancellation before the switch. It is not an atomic transaction across the
 Designer snapshot, all source files and TOML. Prior contents or new-file state
 are recorded before each artifact write, so a truncation or partial-write error

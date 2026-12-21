@@ -103,7 +103,8 @@ func TestMigrationWorkbookExclusionThroughPublication(t *testing.T) {
 					if grant == nil || a.excelRunnerForConfig(current).BorrowedLeases.Lease(id) != grant || !bookBusy("rollback") {
 						t.Fatal("Designer did not receive the tracked workbook grant")
 					}
-					if sourceBusy() != (mode == "frm") {
+					// Nested forms also hold a shared ancestor intent on this project.
+					if !sourceBusy() {
 						t.Fatal("wrong source-before-workbook admission")
 					}
 					captures++
@@ -249,6 +250,64 @@ func TestMigrationAdmissionTerminalAndPreflight(t *testing.T) {
 			after, e := os.ReadFile(filepath.Join(a.cwd, config.FileName))
 			if e != nil || scenario != "config-changed" && !bytes.Equal(after, original) {
 				t.Fatal("failed admission changed config", e)
+			}
+		})
+	}
+}
+
+func TestMigrationHierarchyWaitRetainsSources(t *testing.T) {
+	for _, mode := range []string{"frm", "sidecar"} {
+		t.Run(mode, func(t *testing.T) {
+			a, cfg, _, _ := migrationFixture(t, mode)
+			other, err := coordination.NewManager(a.coordination.StateDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			book, err := coordination.NewWorkbookIdentity(a.cwd, cfg.Excel.Path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			owner, err := other.Acquire(t.Context(), coordination.AcquireRequest{Identity: book, Command: "rollback", OperationKind: coordination.OperationMutate, ResourceScope: coordination.ResourceWorkbook})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() {
+				if err := owner.Release(); err != nil {
+					t.Error(err)
+				}
+			}()
+			waiting, captures := 0, 0
+			a.stdout = &bytes.Buffer{}
+			a.stderr = migrationTerminalWriter(func(data []byte) (int, error) {
+				if bytes.Contains(data, []byte("Waiting up to")) {
+					waiting++
+					forms, e := coordination.NewSourceTreeIdentity(a.cwd, cfg.Src.Forms)
+					if e != nil {
+						t.Fatal(e)
+					}
+					grant, e := other.Acquire(t.Context(), coordination.AcquireRequest{Identity: forms, Command: "pull", OperationKind: coordination.OperationMutate, ResourceScope: coordination.ResourceSourceTree})
+					if e == nil {
+						_ = grant.Release()
+						t.Fatal("forms source released during workbook wait")
+					}
+					if !errors.Is(e, coordination.ErrSourceTreeBusy) || len(a.migrationSources) == 0 {
+						t.Fatal("missing source admission", e)
+					}
+					if e = owner.Release(); e != nil {
+						t.Fatal(e)
+					}
+				}
+				return len(data), nil
+			})
+			args := []string{"--wait", "--wait-timeout", "2s", "form", "migrate", "sidecar"}
+			a.rawArgs = args
+			root := migrationRoot(t, a, func(_ config.Config, name string, _ bool, _ excel.CommandOptions) (forms.FormSpec, error) {
+				captures++
+				return fakeMigrationDesigner(name)
+			})
+			root.SetArgs(args)
+			if err := root.Execute(); err != nil || waiting != 1 || captures != 2 || len(a.migrationSources) != 0 || a.activeLeases != nil {
+				t.Fatal("wait command failed or leaked", err, waiting, captures)
 			}
 		})
 	}

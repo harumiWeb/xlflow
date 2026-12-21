@@ -82,6 +82,7 @@ type app struct {
 	checkDoctor      func(config.Config, excel.CommandOptions) (output.Envelope, int, error)
 	coordination     *coordination.Manager
 	activeLeases     *coordination.LeaseSet
+	migrationSources []*coordination.Lease
 }
 
 type preflightWaiver struct {
@@ -937,7 +938,7 @@ func (a *app) formMigrateSidecarCommandWithInspect(inspect func(config.Config, s
 	cmd := &cobra.Command{
 		Use:   "sidecar [FormName]",
 		Short: "Migrate frm-mode UserForms to sidecar code and Designer specs",
-		Long:  "Capture Designer specs before switching frm-mode UserForms to sidecar. After local preflight, the configuration switch acquires non-waiting source-tree coordination for the configuration parent before the existing workbook lease; unsupported project volumes/shared mappings are refused without a local fallback. Workbook exclusion covers Designer capture, writes and rollback until terminal output. Already-sidecar repair uses only the existing workbook lease without rewriting configuration or adding the configuration parent's fixed-drive restriction.",
+		Long:  "Capture Designer specs before switching frm-mode UserForms to sidecar. After local preflight, both modes now acquire the forms tree exclusively and shared ancestor intents without waiting before workbook admission. The frm switch also requires configuration-parent coordination. Only workbook admission honors --wait; locks cover capture, writes and rollback. Unsupported Windows forms mappings, including UNC and non-fixed drives, are refused before writing without local fallback. Repair leaves TOML unchanged and does not separately require a fixed-drive project when forms are external. A configuration switch requires a regular non-symlink config with read/write and sync support; failed writes restore only verified original file identity and known contents.",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			target := ""
@@ -7081,6 +7082,10 @@ func (a *app) writeUserFormSidecarMigrationContext(ctx context.Context, before s
 }
 
 func (a *app) writeUserFormSidecarMigrationWithWriters(ctx context.Context, before string, items []formMigrationFile, overwrite bool, writeCode func(string, []byte, os.FileMode) error, writeSpec func(forms.SnapshotOutput, forms.FormSpec) error) ([]string, []string, []string, error) {
+	return a.writeUserFormSidecarMigrationWithConfig(ctx, before, items, overwrite, writeCode, writeSpec, switchMigrationConfig)
+}
+
+func (a *app) writeUserFormSidecarMigrationWithConfig(ctx context.Context, before string, items []formMigrationFile, overwrite bool, writeCode func(string, []byte, os.FileMode) error, writeSpec func(forms.SnapshotOutput, forms.FormSpec) error, writeConfig func(context.Context, string) error) ([]string, []string, []string, error) {
 	created := make([]string, 0)
 	updated := make([]string, 0)
 	skipped := make([]string, 0)
@@ -7168,7 +7173,7 @@ func (a *app) writeUserFormSidecarMigrationWithWriters(ctx context.Context, befo
 		return fail(err)
 	}
 	if before != "sidecar" {
-		if err := config.UpdateUserFormCodeSource(filepath.Join(a.cwd, config.FileName), "sidecar"); err != nil {
+		if err := writeConfig(ctx, filepath.Join(a.cwd, config.FileName)); err != nil {
 			return fail(err)
 		}
 		updated = append(updated, config.FileName)
@@ -9187,6 +9192,7 @@ func (a *app) addConfigWarnings(env *output.Envelope) {
 	}
 	// Terminal results must expose cleanup failures before serialization.
 	a.activeLeases.Release()
+	a.releaseMigrationSources()
 	if a.coordination != nil {
 		env.Warnings = mergeWarningsUnique(env.Warnings, a.coordination.DrainCleanupWarnings())
 	}

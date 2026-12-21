@@ -4,9 +4,11 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Recover failed UserForm migration configuration updates through a verified existing file handle, refusing symlinks or unknown replacement/content state and reporting recovery failures without recreating the configuration. Other configuration scalar writers retain their existing write behavior.
+
 - Preserve migration artifact rollback state before code or Designer spec writes, restoring existing contents or removing recorded new artifacts after truncation or partial-write failures; success bookkeeping still follows successful writes.
 
-- Coordinate saved-reference apply and frm-to-sidecar configuration switching with the same project key. Admit source before workbook and retain workbook exclusion from Designer capture through publication or rollback; already-sidecar repair holds only the existing workbook lease without rewriting configuration. Revalidate prepared inputs and preserve cleanup warnings after commit.
+- Coordinate saved-reference apply and frm-to-sidecar configuration switching with the same project key. Admit source before workbook and retain workbook exclusion from Designer capture through publication or rollback; both modes now coordinate the forms tree with overlapping file pulls before workbook admission, refusing unsupported forms mappings without local fallback. Repair leaves configuration unchanged. Revalidate prepared inputs and preserve cleanup warnings after commit.
 
 - Preflight saved-reference configuration targets before source-tree admission and release the apply lease before rendering success or failure, preserving completed publication while surfacing cleanup warnings.
 
