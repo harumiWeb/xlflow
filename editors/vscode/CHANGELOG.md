@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Strengthen the registered Designer save test to wait for the current editable host preview before its next edit, retaining the existing native dirty assertions and timeout without changing runtime guards.
+
 - Clarify that complete tab-order lists include metadata-eligible custom children; strengthen source-preservation and placement contract checks without changing Designer runtime behavior.
 
 - With the matching CLI/LSP, keep group move, alignment and copy/paste usable for whitespace-only built-in ProgIDs, consistently with insertion and reparenting.

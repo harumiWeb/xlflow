@@ -1946,3 +1946,11 @@ CI or publication is claimed.
 - [x] Verify review 6435985185 and standard-library Unicode whitespace behavior; bound equivalence checks for leading/trailing whitespace, empty/invalid digits and date/time colons.
 - [x] Replace only the unnecessary right trim before the existing first-rune digit predicate, retaining all diagnostic/range controls and protected catalog/input/main paths.
 - [ ] Deliver normal hooks and exact-head isolated Linux production evidence; preserve current scope-warning and separate CI/independent/formal gates.
+
+## PR 1061 registered Webview post-save preview synchronization
+
+- [x] Preserve Astra's fixed-813 source/patch hashes and eight local controls; distinguish the plausible stale-preview gap from unconfirmed CI transport/guard/frequency causes.
+- [x] Validate the candidate against the actual predicate, capability mask and edit queue before applying a test-only post-save readiness condition. Retain the ten-second bound, native dirty assertions and production guards; add no retries or render-ACK claim.
+- [x] Merge main82 through normal hooks with both documentation sides retained; preserve main-owned catalog/diagnostic blobs and configuration-writer runtime, then repeat bounded Windows/Linux and Node controls on the integrated source.
+- [x] Complete local predicate controls, TypeScript checks/bundles and non-native Node harnesses; prepare normal-hook delivery with validated English PR readback.
+- [ ] Accept actual Extension Host behavior in new remote Linux CI plus new-head native/independent/formal gates, keeping fixed-813 native evidence separate.
