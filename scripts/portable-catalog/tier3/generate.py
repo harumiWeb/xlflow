@@ -49,6 +49,8 @@ def load_lock(root):
             raise InvalidInput("unsupported input assertion")
         if set(profile) - {"name", "return_type", "parameters", "parameters_from_parts", "read_only", "evidence"}:
             raise InvalidInput("unsupported signature assertion")
+        if name in METHODS | {"Lines"} and profile.get("parameters_from_parts") is not True:
+            raise InvalidInput("source parameter validation cannot be disabled")
         evidence = profile.get("evidence")
         if not isinstance(evidence, list) or not evidence or any(not isinstance(e, str) or not e.strip() for e in evidence):
             raise InvalidInput("reviewed evidence must be a nonempty list of nonempty strings")
@@ -74,7 +76,7 @@ def member_fact(item, text):
     profile = item["signature"]
     name = profile["name"]
     if name in {"CountOfDeclarationLines", "CountOfLines"}:
-        if profile.get("parameters") or profile.get("return_type") != "Long" or profile.get("read_only") is not True or "Read-only." not in text or not text.startswith("\n# " + name + "\n"):
+        if profile.get("parameters") or profile.get("return_type") != "Long" or profile.get("read_only") is not True or "Read-only." not in text or "Returns a Long containing" not in base.clean(text) or not text.startswith("\n# " + name + "\n"):
             raise InvalidInput("unsupported count property shape")
         return base.signature_fact(item, text)
     member = shared.validate_signature(item, text)

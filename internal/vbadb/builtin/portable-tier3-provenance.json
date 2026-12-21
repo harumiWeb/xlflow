@@ -1,7 +1,7 @@
 {
   "catalog_revision": "portable-tier3-codemodule-1",
   "generator": "scripts/portable-catalog/tier3/generate.py",
-  "generator_sha256": "3383012178cc79c3948b25ec5eb792cc409c356ca473993170eea9197e401586",
+  "generator_sha256": "463f8010f85c206ef4e932454997d016c9333ed78968e72be176d59d94c74578",
   "signature_validator_sha256": "920a63737b71a971fb5262e1d8d6a5e2a93afbc05442e8fe30bf7dbdb6e00d67",
   "shared_generator_sha256": "e059d8648378115a05e535d971d848e034aeb9755df39e8830e918a683b98a15",
   "source_lock_sha256": "7c886e380261f47138e3df378b34faa71435fb5a99e0735d7186714693489dde",

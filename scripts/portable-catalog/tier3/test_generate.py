@@ -46,10 +46,10 @@ class Tier3Contract(unittest.TestCase):
 
     def test_invalid_bundle_preserves_both_existing_outputs(self):
         original = copy.deepcopy(self.lock)
-        for mode in ("tampered", "missing", "missing allowlist entry", "license", "syntax", "empty evidence", "string evidence", "blank evidence", "category", "receiver", "profile", "type", "optional", "return", "default", "duplicate conflict"):
+        for mode in ("tampered", "missing", "missing allowlist entry", "license", "syntax", "empty evidence", "string evidence", "blank evidence", "category", "receiver", "profile", "type", "counter type", "optional", "validation disabled", "return", "default", "duplicate conflict"):
             with self.subTest(mode=mode):
                 self.lock = copy.deepcopy(original)
-                item = self.lock["inputs"][0]
+                item = next(i for i in self.lock["inputs"] if i["signature"]["name"] == "CountOfLines") if mode == "counter type" else self.lock["inputs"][0]
                 path = self.root / item["path"]
                 saved = (ROOT / item["path"]).read_bytes()
                 path.write_bytes(saved)
@@ -68,7 +68,13 @@ class Tier3Contract(unittest.TestCase):
                 elif mode == "receiver": item["receiver"] = "VBIDE.References"
                 elif mode == "profile": self.lock["applicability"] = "VBIDE 5.3 LCID 0"
                 elif mode == "type": item["signature"]["parameters"][0]["type"] = "Long"
+                elif mode == "counter type":
+                    changed = saved.replace(b"Long", b"Double")
+                    path.write_bytes(changed)
+                    item["sha256"] = g.base.sha(changed)
+                    item["signature"]["evidence"] = [e.replace("Long", "Double") for e in item["signature"]["evidence"]]
                 elif mode == "optional": item["signature"]["parameters"][0]["optional"] = True
+                elif mode == "validation disabled": item["signature"]["parameters_from_parts"] = False
                 elif mode == "return": item["signature"]["return_type"] = "Long"
                 elif mode == "default": item["signature"]["default"] = True
                 else:
@@ -84,6 +90,7 @@ class Tier3Contract(unittest.TestCase):
                 result = subprocess.run([sys.executable, str(ROOT / "generate.py"), "generate", "--inputs", str(self.root), "--output", str(out)], capture_output=True)
                 self.assertNotEqual(result.returncode, 0, mode)
                 for name in (g.DATA_NAME, g.PROVENANCE_NAME): self.assertEqual((out / name).read_bytes(), b"sentinel")
+                path.write_bytes(saved)
 
     def test_equal_duplicate_is_deduplicated(self):
         duplicate = copy.deepcopy(self.lock["inputs"][0])
