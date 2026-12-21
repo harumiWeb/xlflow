@@ -4,7 +4,7 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
-- Keep saved-reference text status free of reference names, paths, raw bytes and preview/warning details, including with protected `--out`. Full stdout evidence requires explicit JSON output; separate review files retain the complete inventory.
+- Keep successful saved-reference summary logs free of reference names, paths, raw bytes and preview/warning details, including with protected `--out`. Full stdout evidence requires explicit JSON output; separate review files retain the complete inventory. Failure diagnostics and other warnings may contain filesystem paths and still require private handling.
 
 - Keep Linux reference-configuration siblings private until ownership and labels match, then restore an existing access ACL directly without projecting its mask into ordinary group mode. Restore ordinary mode only after verified ACL absence, and refuse indeterminate metadata or restoration failures before copying settings.
 

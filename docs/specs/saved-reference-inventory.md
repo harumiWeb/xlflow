@@ -9,7 +9,7 @@ manifest schemas, captured snapshot APIs and Windows acquisition are unchanged.
 
 ```sh
 xlflow inspect references --path build/Book.xlsm --out references.json
-# Review the complete protected JSON file; default stdout is summary-only.
+# Review the complete protected JSON file; successful stdout is summary-only.
 # Explicit sensitive stdout inventory and TOML preview, if desired:
 xlflow inspect references --path build/Book.xlsm --json
 xlflow type db apply-references --inventory references.json --config xlflow.toml --json
@@ -20,13 +20,17 @@ These file-writing examples are supported on Windows/Linux. On Darwin, use
 review the inventory and TOML preview on stdout. Manage that output privately
 and manually edit the existing configuration from the reviewed preview.
 Use `--json` for the full inventory, including retained raw bytes and parse
-warnings. Default text emits only fixed status/counts and guidance, including
+warnings. On successful inspection, reference-summary text emits only fixed
+status/counts and guidance, including
 when `--out` is selected: no decoded names, identities, library/project paths,
 raw bytes, semantic preview or free-form reference warnings are logged. The
 summary also omits the distinction between unsupported-only records and a
 truly empty span. `--json` / `--format json` deliberately opt into detailed
 stdout; protect terminal/CI captures as well as any separate review file.
 `--out` retains the complete inventory but does not opt into detailed stdout.
+This is not redaction of every command diagnostic. Failure messages and shared
+warnings may include workbook, review-output or other filesystem paths. Keep
+stdout/stderr diagnostic captures private even without explicit JSON output.
 Darwin `--out` and `apply-references` return explicit unsupported errors before
 creating review/sibling files or modifying configuration, including ordinary
 ACL-free files. Pure Go cannot establish the required ACL protection there;

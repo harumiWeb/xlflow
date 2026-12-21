@@ -30,7 +30,7 @@ type referenceOwnedFile struct {
 func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command {
 	var path, out string
 	cmd := &cobra.Command{Use: "references", Short: "Review saved VBA references without Excel or library acquisition", Args: cobra.NoArgs,
-		Long: "Review saved VBA references without Excel or library acquisition. Default text shows nonsensitive counts/status only. Use --json or --format json to emit the full inventory, paths, raw bytes, warnings and semantic TOML preview to stdout; manage detailed output privately. --out writes the complete inventory separately without enabling detailed stdout.",
+		Long: "Review saved VBA references without Excel or library acquisition. On success, reference-summary text shows nonsensitive counts/status only. Failure diagnostics and other warnings may include filesystem paths; keep diagnostic captures private even without --json. Use --json or --format json to emit the full inventory, paths, raw bytes, warnings and semantic TOML preview to stdout; manage detailed output privately. --out writes the complete inventory separately without enabling detailed stdout.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			format, err := validateInspectFormat(flags.format)
 			if err != nil {

@@ -43,9 +43,9 @@
 
 ネイティブ Linux と macOS では、対応する保存済みの `.xlsm` を Excel のインストールなしで扱えます。閉じたブックから VBA を抽出し、ソースを編集して静的に検証したあと、作業コピーに書き戻すか、別のマクロ有効ブック（`.xlsm`）として出力できます。[ネイティブ Linux (x86-64) のインストール手順](#ネイティブ-linux-x86-64)を参照してください。
 
-`xlflow inspect references --path build/Book.xlsm --out references.json` で保存済みの参照情報を確認し、`xlflow type db apply-references --inventory references.json` で意味解析の参照範囲を明示的に設定できます。既定の text は非機微な件数・状態だけを表示し、`--out` は完全な inventory を別の保護ファイルへ保存します。明示的な `--json` / `--format json` は全 evidence・パス・名前・warnings・TOML preview を stdout に出すため、その出力は非公開に管理してください。このファイルのみの処理は保存されたバージョンを維持し、参照一覧を不完全として扱います。ホストの暗黙参照やインストール済みライブラリの検出は行いません。[参照情報の確認](https://harumiweb.github.io/xlflow/commands/inspect)を参照してください。
+`xlflow inspect references --path build/Book.xlsm --out references.json` で保存済みの参照情報を確認し、`xlflow type db apply-references --inventory references.json` で意味解析の参照範囲を明示的に設定できます。成功時の既定の参照概要ログは非機微な件数・状態だけを表示し、`--out` は完全な inventory を別の保護ファイルへ保存します。失敗時の診断やその他の警告にはファイルシステムのパスが含まれ得るため、`--json` なしでも診断の記録は非公開に管理してください。明示的な `--json` / `--format json` は全 evidence・パス・名前・warnings・TOML preview を stdout に出すため、その出力も非公開に管理してください。このファイルのみの処理は保存されたバージョンを維持し、参照一覧を不完全として扱います。ホストの暗黙参照やインストール済みライブラリの検出は行いません。[参照情報の確認](https://harumiweb.github.io/xlflow/commands/inspect)を参照してください。
 
-macOS では `xlflow inspect references --path build/Book.xlsm --json` を `--out` なしで実行して完全な inventory と TOML preview を確認し、その出力を自分で非公開に管理して既存設定へ手動反映してください。JSON は標準の text 要約が省略する raw bytes と parse warnings も保持します。Pure Go では必要な ACL 保護を検証できないため、保存済み参照のファイル出力と自動適用は明示的に非対応です。
+macOS では `xlflow inspect references --path build/Book.xlsm --json` を `--out` なしで実行して完全な inventory と TOML preview を確認し、その出力を自分で非公開に管理して既存設定へ手動反映してください。JSON は成功時の text 要約が省略する raw bytes と parse warnings も保持します。Pure Go では必要な ACL 保護を検証できないため、保存済み参照のファイル出力と自動適用は明示的に非対応です。
 
 Windows デスクトップ版 Excel があれば、Excel 上の `.xlsm`、`.xlam`、`.xlsb` の操作や、VBE での VBA のコンパイル、マクロの実行とテストもコマンドラインから行えます。
 

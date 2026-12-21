@@ -69,9 +69,13 @@ xlflow inspect symbols --path src/modules --include-private
 platform. `--path` defaults to the configured workbook; an explicit path needs
 no project. It returns ordered REGISTERED/PROJECT/ORIGINAL/CONTROL information,
 raw bytes, unknown reasons and an existing-schema semantic TOML preview when
-explicit JSON stdout is selected. Default text shows only nonsensitive
-counts/status and guidance, with no reference names, identities, paths, raw
+explicit JSON stdout is selected. On successful inspection, the default
+reference-summary text shows only nonsensitive counts/status and guidance,
+with no reference names, identities, paths, raw
 bytes, preview or free-form reference warnings.
+Failure diagnostics and other warnings may include filesystem paths, including
+workbook or output paths. Keep stdout/stderr diagnostic captures private even
+without `--json`; the summary policy does not redact every command diagnostic.
 `--out` writes separate review JSON to a **new** file; existing files are refused.
 It retains the full inventory without enabling detailed stdout. Use `--json`
 or `--format json` deliberately for full stdout evidence and the TOML preview;

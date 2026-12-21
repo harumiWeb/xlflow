@@ -1,5 +1,11 @@
 # Captured inventory adapter correction
 
+## PR 1061 successful-summary documentation boundary
+
+- [x] Validate formal 6434932884/inline4997043506 and shared failure/warning rendering against eight synthetic successful/failed CLI captures on each of Linux and Windows.
+- [x] Qualify only matching privacy claims in README English/Japanese, specification, command/config guidance and help text. Keep execution behavior/security/schema unchanged and explain private handling of diagnostic paths.
+- [x] Prepare checked documentation for normal-hook publication to the existing PR, with an individual English inline disposition and full validator/readback evidence. Attribute prior native hashes to 4a only; new-head CI/independent gates stay separate.
+
 ## PR 1061 explicit saved-reference stdout evidence
 
 - [x] Validate formal 6434488211/run e6880752, all outside/thread bodies and the actual default renderer using synthetic registered/project/duplicate/unknown/empty controls.
