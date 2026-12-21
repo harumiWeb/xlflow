@@ -36,7 +36,10 @@ All actual generator inputs come from Microsoft Corporation and contributors'
 `sources.lock.json` records each upstream path and SHA-256, its bounded selection
 transform, the checked-in selected input and hash, and the reviewed projection.
 The `.txt` inputs retain constant identifier/value table cells or introductions,
-syntax, parameter, and return sections before remarks/examples. Generated symbol
+syntax, parameter, and return sections before remarks/examples. `reference-v1`
+also retains reviewed object/property remarks needed for default/collection/RW
+facts, stops before examples/See also, and rejects fenced code or HTML comments.
+Generated symbol
 metadata excludes explanatory prose and code examples. These selections and
 transformations are modifications of the upstream documentation; no endorsement
 is implied. Selected text uses LF and trims trailing whitespace. The original
@@ -79,6 +82,24 @@ conflicting bare values across enum groups fail. Hexadecimal values normalize to
 signed-Long-compatible decimal strings, and character constants retain the
 database's existing escaped-string convention.
 
+The #1058 Forms initialization slice adds ten standard control types and 90
+member declarations (102 member/function signatures in total). It covers
+ListBox/ComboBox list population, TextBox/ComboBox selection, focus, control
+dimensions/interactivity, Controls Add/Count/Clear and UserForm Show/Hide.
+ComboBox/ListBox explicitly expose their documented Value default; Controls keeps
+legacy Item indexing and gains a reviewed collection/element hint. These use the
+existing runtime schema; no COM interfaces or inheritance are synthesized.
+
+Type/default/collection projections require literal evidence in pinned selected
+text. Unknown hint keys, conflicting hints, missing evidence and invalid
+collection/default combinations fail before publication. Generic control
+properties are projected onto an explicit reviewed receiver list, not inferred
+from dynamic corpus receivers. Count/ListCount and unannotated optional scalar
+arguments conservatively remain Variant; their documentation does not establish
+a precise COM scalar signature. Default argument values are not represented.
+Ambiguous List arity, Font ownership, ReturnInteger/ReturnBoolean event wrappers,
+custom helpers such as ResizeAsTarget, and Control.ListCount stay unavailable.
+
 Receiver identity and member names are compared without case. Equal member
 duplicates keep the first spelling and category; differing signatures fail even
 across methods/properties. Only `methods` and `properties` are supported member
@@ -99,7 +120,8 @@ and run offline `check` in a stable checkout, then review and commit both output
 VBA documentation table titles are not enum declarations. Their constants do not
 invent enum types or enum-qualified spellings. Excel enum names and MSForms
 settings use their explicitly reviewed enum identities. Existing types, aliases,
-collection/default-member hints, and other signatures remain in the legacy data.
+other signatures remain in the legacy data. Explicit reviewed Forms
+default/collection hints extend those legacy positives without proving absence.
 
 `Range.Value` gains its optional `RangeValueDataType` parameter; `Range.Find`
 retains its reviewed optional parameters/return. `Range.Row`/`Column` retain
@@ -126,7 +148,8 @@ namespace coverage, exhaustive value-name guards, VBE compilation, or runtime
 behavior. The existing Resolved/Absent/Incomplete contract and reference priority
 apply. A partial miss, including `fmShowDropButtonAlways`, remains Incomplete.
 
-Tier 2 Office/Scripting and Tier 3 VBIDE/ADODB/MSXML belong to follow-up #1045.
+Tier 2 Office/Scripting shipped separately; remaining Tier 3 VBIDE/ADODB/MSXML
+source/applicability work belongs to follow-up #1045.
 The semantic corpus collector/gold ledger belongs to #1044; lexical catalog hit
 counts are not a substitute for its scoped semantic and FP/FN measurements.
 

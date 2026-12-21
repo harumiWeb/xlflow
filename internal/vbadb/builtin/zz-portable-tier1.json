@@ -83,6 +83,35 @@
       ]
     },
     {
+      "name": "MSForms.CheckBox",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Value",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
       "name": "MSForms.ComboBox",
       "library": "MSForms",
       "kind": "class",
@@ -90,8 +119,455 @@
       "source": "xlflow",
       "properties": [
         {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "ListCount",
+          "return_type": "Variant",
+          "read_only": true
+        },
+        {
+          "name": "SelLength",
+          "return_type": "Long"
+        },
+        {
+          "name": "SelStart",
+          "return_type": "Long"
+        },
+        {
+          "name": "SelText",
+          "return_type": "String"
+        },
+        {
           "name": "ShowDropButtonWhen",
           "return_type": "MSForms.fmShowDropButtonWhen"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ],
+      "default_member": "Value",
+      "default_member_type": "Variant",
+      "methods": [
+        {
+          "name": "AddItem",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Item",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "varIndex",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Clear",
+          "return_type": ""
+        },
+        {
+          "name": "SetFocus",
+          "return_type": ""
+        }
+      ]
+    },
+    {
+      "name": "MSForms.CommandButton",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.Control",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ],
+      "methods": [
+        {
+          "name": "SetFocus",
+          "return_type": ""
+        }
+      ]
+    },
+    {
+      "name": "MSForms.Controls",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "collection": true,
+      "element_type": "MSForms.Control",
+      "methods": [
+        {
+          "name": "Add",
+          "return_type": "MSForms.Control",
+          "parameters": [
+            {
+              "name": "ProgID",
+              "type": "String"
+            },
+            {
+              "name": "Name",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Visible",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Clear",
+          "return_type": ""
+        }
+      ],
+      "properties": [
+        {
+          "name": "Count",
+          "return_type": "Variant",
+          "read_only": true
+        }
+      ]
+    },
+    {
+      "name": "MSForms.Frame",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ],
+      "methods": [
+        {
+          "name": "SetFocus",
+          "return_type": ""
+        }
+      ]
+    },
+    {
+      "name": "MSForms.Image",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.Label",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.ListBox",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "default_member": "Value",
+      "default_member_type": "Variant",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "ListCount",
+          "return_type": "Variant",
+          "read_only": true
+        },
+        {
+          "name": "ListIndex",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Value",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ],
+      "methods": [
+        {
+          "name": "AddItem",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Item",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "varIndex",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Clear",
+          "return_type": ""
+        },
+        {
+          "name": "SetFocus",
+          "return_type": ""
+        }
+      ]
+    },
+    {
+      "name": "MSForms.MultiPage",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Value",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.OptionButton",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Value",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.ScrollBar",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Value",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.SpinButton",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Value",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.TabStrip",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
         }
       ]
     },
@@ -103,8 +579,16 @@
       "source": "xlflow",
       "properties": [
         {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
           "name": "EnterKeyBehavior",
           "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
         },
         {
           "name": "MultiLine",
@@ -115,8 +599,87 @@
           "return_type": "MSForms.fmScrollBars"
         },
         {
+          "name": "SelLength",
+          "return_type": "Long"
+        },
+        {
+          "name": "SelStart",
+          "return_type": "Long"
+        },
+        {
+          "name": "SelText",
+          "return_type": "String"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        },
+        {
           "name": "WordWrap",
           "return_type": "Boolean"
+        }
+      ],
+      "methods": [
+        {
+          "name": "SetFocus",
+          "return_type": ""
+        }
+      ]
+    },
+    {
+      "name": "MSForms.ToggleButton",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Enabled",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Value",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
+      "name": "MSForms.UserForm",
+      "library": "MSForms",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "methods": [
+        {
+          "name": "Hide",
+          "return_type": ""
+        },
+        {
+          "name": "Show",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "modal",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
         }
       ]
     },

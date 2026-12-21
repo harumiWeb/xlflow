@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vbadb"
@@ -108,19 +110,31 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 			}
 		}
 
-		assignment := assignmentOperatorIndex(logicalLine.Text)
+		_, codeEnd := defaultMemberStatementBounds(logicalLine.Text)
+		code := strings.TrimRight(logicalLine.Text[:codeEnd], " \t:")
+		assignment := assignmentOperatorIndex(code)
 		if assignment < 0 {
 			continue
 		}
-		setUsed, _ := assignmentLHSExpression(logicalLine.Text[:assignment])
+		// A Case clause, label or preceding statement may share this line.
+		// Only statement separators end the prefix; argument and literal
+		// colons inside an array target must not hide its explicit Set.
+		lhs := strings.TrimSpace(defaultMemberAssignmentPrefix(code[:assignment]))
+		setUsed := len(lhs) > 3 && strings.EqualFold(lhs[:3], "set") &&
+			(lhs[3] == ' ' || lhs[3] == '\t')
 		if setUsed {
 			continue
 		}
-		rhs := strings.TrimSpace(logicalLine.Text[assignment+1:])
+		rhs := strings.TrimSpace(code[assignment+1:])
+		// Keep the selected simple RHS when file output follows it.
+		// Do not search for additional assignments on the logical line.
+		if first, tail, ok := strings.Cut(rhs, ":"); ok && defaultMemberFileOutput(tail) && !disallowedValueAssignmentLHS(lhs) {
+			rhs = strings.TrimSpace(first)
+		}
 		if !implicitValueCandidate(rhs) {
 			continue
 		}
-		rhsStart := strings.Index(logicalLine.Text[assignment+1:], rhs)
+		rhsStart := strings.Index(code[assignment+1:], rhs)
 		if rhsStart < 0 {
 			continue
 		}
@@ -141,6 +155,122 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 		}
 	}
 	return out, ctx.Err()
+}
+
+func defaultMemberAssignmentPrefix(text string) string {
+	start, _ := defaultMemberStatementBounds(text)
+	return text[start:]
+}
+
+func defaultMemberStatementBounds(text string) (int, int) {
+	start, depth := 0, 0
+	inString, inDate := false, false
+	for i := 0; i < len(text); i++ {
+		ch := text[i]
+		if ch == '"' && !inDate {
+			if inString && i+1 < len(text) && text[i+1] == '"' {
+				i++
+				continue
+			}
+			inString = !inString
+			continue
+		}
+		if inString {
+			continue
+		}
+		// A trailing # on a numeric literal or identifier is a type
+		// character, not the start of a date/time literal. A file-number
+		// marker must not borrow its closing # from a string or expression.
+		if ch == '#' && (inDate || (i == 0 || !isIdentRune(rune(text[i-1]))) && defaultMemberDateDelimiter(text[i+1:])) {
+			inDate = !inDate
+			continue
+		}
+		if inDate {
+			continue
+		}
+		switch ch {
+		case '(':
+			depth++
+		case ')':
+			if depth > 0 {
+				depth--
+			}
+		case ':':
+			if depth == 0 && (i+1 == len(text) || text[i+1] != '=') {
+				start = i + 1
+			}
+		default:
+			if depth != 0 || !isIdentStartRune(rune(ch)) || i > 0 && (isIdentRune(rune(text[i-1])) || text[i-1] == '.' || text[i-1] == '[') {
+				continue
+			}
+			end := i + 1
+			for end < len(text) && isIdentRune(rune(text[end])) {
+				end++
+			}
+			switch strings.ToLower(text[i:end]) {
+			case "rem":
+				if strings.TrimSpace(text[start:i]) == "" {
+					return start, i
+				}
+			case "then", "else":
+				previous := i - 1
+				for previous >= 0 && (text[previous] == ' ' || text[previous] == '\t') {
+					previous--
+				}
+				if previous >= 0 && text[previous] == '.' && !defaultMemberDecimalPoint(text[:previous]) {
+					// A reserved member name may follow a dot across whitespace.
+					// It does not begin a conditional statement's next branch.
+					break
+				}
+				// With dictionary access and continued receivers may have
+				// whitespace before "!". A Single suffix in "1! Else" cannot.
+				if previous > start && text[previous] == '!' && (text[previous-1] == ' ' || text[previous-1] == '\t') {
+					break
+				}
+				start = end
+			}
+			i = end - 1
+		}
+	}
+	return start, len(text)
+}
+
+// In "1. Else" the dot belongs to a floating-point literal. Only
+// inspect adjacent decimal digits, preserving names such as holder1.
+func defaultMemberDecimalPoint(prefix string) bool {
+	before := strings.TrimRight(prefix, "0123456789")
+	if len(before) == len(prefix) {
+		return false
+	}
+	r, _ := lastRune(before)
+	// Preserve possible non-ASCII identifiers conservatively.
+	return before == "" || (r < utf8.RuneSelf && !isIdentStartRune(r))
+}
+
+func defaultMemberFileOutput(text string) bool {
+	text = strings.TrimSpace(text)
+	return len(text) > 5 && (strings.EqualFold(text[:5], "Print") || strings.EqualFold(text[:5], "Write")) &&
+		strings.HasPrefix(strings.TrimSpace(text[5:]), "#")
+}
+
+func defaultMemberDateDelimiter(afterHash string) bool {
+	end := strings.IndexByte(afterHash, '#')
+	if end <= 0 || strings.ContainsAny(afterHash[:end], "\"'()\r\n") {
+		return false
+	}
+	// A time separator must precede decimal minutes or seconds.
+	// A file marker cannot pair across ": Rem" with a comment hash.
+	body := afterHash[:end]
+	for {
+		_, rest, found := strings.Cut(body, ":")
+		if !found {
+			return true
+		}
+		if !nextRuneIsDigit(strings.TrimLeftFunc(rest, unicode.IsSpace)) {
+			return false
+		}
+		body = rest
+	}
 }
 
 func (a Analyzer) visibleCallableSymbolAtContext(doc Document, name string, offset int, ctx *documentTypeContext) bool {

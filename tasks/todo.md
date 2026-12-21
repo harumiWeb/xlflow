@@ -1,3 +1,17 @@
+# PR 1060 Set whitespace review
+
+- [x] Preserve review 6432523381 and full scope warning; compare c57 and 493 with actual rule ranges for literal-tab Set and keyword/value controls.
+- [x] Audit the shared LHS helper's callers and correct only the default-member keyword gate; retain previous context controls and catalog bytes.
+- [x] Verify focused controls and prepare normal delivery with bounded final-head Linux production smoke. Preserve scope-warning evidence and split options for coordinator decision without reorganizing the branch.
+- [ ] Coordinator acceptance remains separate: new-head CI/review, scope-warning disposition and the owner-only Issue 1044 Development unlink.
+
+# PR 1060 comment and conditional assignment review
+
+- [x] Save review 6432297934, summary, outside comments and all threads; reproduce both observations on the previous baseline and aeb5 with actual diagnostic ranges and positive/negative controls.
+- [x] Correct only the local RHS comment/conditional context; preserve file-number controls and keep indexed-access Issue 1063 separate. Reuse the existing boundary scan rather than changing shared recovery consumers.
+- [x] Verify focused/shared consumers and define the bounded final-head public-archive Linux smoke and unchanged-catalog checks. Retain normal hooks and private delivery evidence; do not relabel historical measurements.
+- [ ] Coordinator acceptance gates remain separate: final CI/review and the owner-only Issue 1044 Development unlink.
+
 ## PR 1059 current-main integration
 
 - [x] Fix the pre-merge head and current origin/main, then perform an ordinary merge without rebasing or rewriting history.
@@ -1818,3 +1832,45 @@ CI or publication is claimed.
 
 - [x] Read back the e422 review/summary and all threads; distinguish one new documentation overstatement from accepted namespace and bounded-capture limitations.
 - [x] Qualify portable-member retention by overlay applicability; confirm partial/types-only/values-only alias targets with pure metadata controls and retain prior acceptance evidence without repeating capture or full regressions.
+
+## PR1060 spaced reserved-member correction (before 5437a7c)
+
+- [x] Preserve the actual-rule c57/5437 evidence and add focused failing controls for space/tab before Then/Else members, known/late Set and full-range value positives.
+- [x] Protect only a dot across local horizontal whitespace in the default-member statement scanner; retain conditional/comment/literal/file-number boundaries and leave shared helpers, indexed access and multi-statement enumeration unchanged.
+- [ ] Verify focused consumers, 264 protected catalog paths and exact-head isolated Linux production smoke; deliver through normal hooks and preserve scope-warning/manual-unlink gates for coordinator acceptance.
+
+## PR1060 trailing decimal dot correction (before d0f711f)
+
+- [x] Verify Astra's patch against MS-VBAL number tokens and local identifier/UTF-8 helpers; preserve its fixed-version raw evidence and reproduce focused failure before applying the runtime correction.
+- [x] Exclude only adjacent decimal digits from the local member-dot guard; verify decimal/operator, Unicode/receiver, exponent/type-suffix and existing conditional/member boundaries without broad lexer or all-statement changes.
+- [ ] Deliver with normal hooks and exact-head isolated Linux production checks; preserve 264 protected catalog paths, scope warning and the automatic closing-reference recheck gate after the normal main retarget.
+
+## PR1060 dictionary assignment boundary (before 6f647fb)
+
+- [x] Verify Astra evidence and public dictionary/With grammar, preserving non-reproducing formal examples and 168 unsupported spaced-receiver observations separately.
+- [x] Reproduce the confirmed With/continuation Set regression and protect only a horizontally separated bang in the local conditional scanner; retain numeric Single branches, VBA255 and all prior controls.
+- [ ] Deliver with normal hooks, 264 protected-path proof and exact-head isolated Linux production checks; hand off CI/independent review and preserve unresolved scope/automatic-reference gates.
+
+## PR1060 normal main integration (before 60ba2d9)
+
+- [x] Record fresh head/main/source ancestry and 264 protected hashes, then merge origin/main normally and retain both sides of any conflict.
+- [x] Verify parser v0.18.0 integration with focused consumers and the 1882 supported/old 1514 controls, preserving unsupported observations and all catalog provenance.
+- [ ] Deliver through normal hooks and exact-head isolated Linux production checks; hand off fresh CI, independent and actual-formal gates without claiming old-head acceptance.
+
+## PR1060 practical-forms main integration (before 0edc3b6)
+
+- [x] Record fresh main 89507b9 and preserve both conflict sides in CHANGELOG/tasks, retaining all FormSpec and catalog entries through a normal merge.
+- [x] Verify protected catalog/runtime and exact main-owned form paths, then run affected bounded consumers/docs and normal hooks.
+- [ ] Validate formal review 6435322854's file-number/Rem observation separately; preserve old-head coverage and hand off any unresolved valid finding before coordinator merge.
+
+## PR1060 file-number / Rem correction (before 14dd124)
+
+- [x] Verify the pinned Astra patch and reproduce the comment-hash finding before changing runtime, distinguishing the new Set false positive from the existing value-range error.
+- [x] Preserve the selected simple RHS only before Print/Write file output; verify compound/string/date/parenthesis boundaries and retain prior 1514/2050 controls and unsupported observations separately.
+- [ ] Deliver normal hooks and exact-head isolated Linux production evidence with 264 catalog/source-input protection; hand off new CI, independent and actual-formal gates.
+
+## PR1060 left-only date-colon whitespace check (before 429e252)
+
+- [x] Verify review 6435985185 and standard-library Unicode whitespace behavior; bound equivalence checks for leading/trailing whitespace, empty/invalid digits and date/time colons.
+- [x] Replace only the unnecessary right trim before the existing first-rune digit predicate, retaining all diagnostic/range controls and protected catalog/input/main paths.
+- [ ] Deliver normal hooks and exact-head isolated Linux production evidence; preserve current scope-warning and separate CI/independent/formal gates.
