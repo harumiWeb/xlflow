@@ -57,11 +57,12 @@ bounded retry; `form new` rejects waiting because it changes source files only.
 
 Because the Designer spec is captured from the configured workbook, migration refuses to run when source files are newer than the workbook. Run `xlflow push` to apply source-only UserForm edits first, or `xlflow pull` if the workbook should remain authoritative.
 
-For an `frm`-to-`sidecar` configuration switch, Designer inspection completes
-and its workbook lease is released before migration takes the configuration
-parent's exclusive source-tree lease. This is the same non-waiting key used by
-`type db apply-references`; global `--wait` still applies to workbook admission,
-not this configuration phase. Migration rechecks the original configuration,
+For an `frm`-to-`sidecar` configuration switch, local preflight precedes the
+configuration parent's exclusive source-tree lease, followed by the existing
+workbook lease. Both stay held from Designer capture through publication and
+any rollback, then release in reverse order before terminal output. This is the
+same non-waiting source key used by `type db apply-references`; global `--wait`
+still applies to workbook admission, not source admission. Migration rechecks the original configuration,
 encoding, source freshness, candidates and output conflicts before generating
 files and changing the scalar setting. Changed inputs require a fresh retry.
 
@@ -69,13 +70,14 @@ The configuration switch is refused if project coordination is unavailable;
 there is no local-only fallback for unsupported shared mappings. On Windows the
 default manager requires a supported fixed local-drive project path, even when
 the inspected workbook itself is local. Already-sidecar repair does not rewrite
-configuration or require this new configuration lease; concurrent repairs are
-outside its guarantees. A cleanup warning is reported after release without
+configuration or require this new configuration lease or fixed-drive restriction.
+It retains the existing workbook lease through capture, writes and rollback,
+excluding cooperating repairs for the same workbook. A cleanup warning is reported after release without
 undoing a completed switch.
 
 This coordinates cooperating holders of the same configuration-parent key,
-not external editors, aliased configuration files, or every external source
-root. Tracked artifact writes are rolled back in reverse order on a failure or
+not external editors, aliased configuration files, or different workbooks sharing
+external output roots. Tracked artifact writes are rolled back in reverse order on a failure or
 cancellation before the switch. It is not an atomic transaction across the
 Designer snapshot, all source files and TOML: hard kills, partial write errors,
 untracked directories and a failed rollback remain separate failure cases.

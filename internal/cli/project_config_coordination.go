@@ -12,14 +12,21 @@ import (
 
 	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/coordination"
+	"github.com/harumiWeb/xlflow/internal/output"
 	"github.com/harumiWeb/xlflow/internal/vba/sourceencoding"
 )
-
-type projectConfigLeaseAcquirer func(*cobra.Command, string, coordination.CommandID) (func(), error)
 
 // Coordinate exactly the selected configuration's parent, not its workbook or
 // forms directory. Production acquisition never falls back to a local manager.
 func (a *app) acquireProjectConfigLease(cmd *cobra.Command, root string, command coordination.CommandID) (func(), error) {
+	lease, err := a.projectConfigLease(cmd, root, command)
+	if err != nil {
+		return nil, err
+	}
+	return func() { _ = lease.Release() }, nil
+}
+
+func (a *app) projectConfigLease(cmd *cobra.Command, root string, command coordination.CommandID) (*coordination.Lease, error) {
 	manager, err := a.coordinationManager()
 	if err != nil {
 		return nil, err
@@ -32,29 +39,32 @@ func (a *app) acquireProjectConfigLease(cmd *cobra.Command, root string, command
 	if err != nil {
 		return nil, err
 	}
-	return func() { _ = lease.Release() }, nil
+	return lease, nil
 }
 
-func (a *app) commitPreparedSidecars(cmd *cobra.Command, original []byte, cfg config.Config, target string, items []formMigrationFile, overwrite bool) ([]string, []string, []string, error) {
-	return a.commitPreparedSidecarsWithAcquire(cmd, original, cfg, target, items, overwrite, a.acquireProjectConfigLease)
-}
-
-func (a *app) commitPreparedSidecarsWithAcquire(cmd *cobra.Command, original []byte, cfg config.Config, target string, items []formMigrationFile, overwrite bool, acquire projectConfigLeaseAcquirer) ([]string, []string, []string, error) {
-	ctx := cmd.Context()
-	if err := ctx.Err(); err != nil {
-		return nil, nil, nil, err
-	}
-	// Designer inspection has finished. The CLI wrapper can still own a
-	// workbook lease: end it before source admission to avoid reverse nesting
-	// against file push's source-then-workbook publication order.
-	a.activeLeases.Release()
+// The callback must not render: it retains workbook exclusion through rollback.
+// Admission failures use terminal cleanup to release the outer source grant
+// before draining warnings. Designer receives only the inner workbook grants.
+func (a *app) withMigrationAdmission(cmd *cobra.Command, cfg config.Config, run func()) error {
+	const id = "form.migrate.sidecar"
+	previous := a.activeLeases
+	defer func() { a.activeLeases = previous }()
 	if cfg.UserForm.CodeSource != "sidecar" {
-		release, err := acquire(cmd, a.cwd, "form.migrate.sidecar")
+		source, err := a.projectConfigLease(cmd, a.cwd, id)
 		if err != nil {
-			return nil, nil, nil, err
+			return a.writeFailure("form migrate sidecar", output.ExitEnvironment, "form_migrate_failed", err)
 		}
-		defer release()
+		defer func() { _ = source.Release() }()
+		a.activeLeases = coordination.NewLeaseSet(source)
 	}
+	return a.withWorkbookCoordination(cmd.Context(), id, []string{workbookArgPath(a.cwd, cfg.Excel.Path)}, func() error {
+		run()
+		return nil
+	})
+}
+
+func (a *app) commitPreparedSidecarsLocked(cmd *cobra.Command, original []byte, cfg config.Config, target string, items []formMigrationFile, overwrite bool) ([]string, []string, []string, error) {
+	ctx := cmd.Context()
 	if err := ctx.Err(); err != nil {
 		return nil, nil, nil, err
 	}

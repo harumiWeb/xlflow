@@ -1900,7 +1900,7 @@ CI or publication is claimed.
 ## PR 1061 configuration writer coordination review 6436194322
 
 - [x] Preserve and verify Astra's 11 raw hashes, fresh formal review and the actual apply/migration/outer workbook lease paths; do not treat private draft tests as product acceptance.
-- [x] Share the configuration-parent source lease for semantic apply and frm-to-sidecar switching. Finish Designer inspection and release workbook leases first; revalidate raw config, bridge-override reload, encoding, stale state, candidates and output conflicts under the source lease, including cancellation and reverse rollback before commit.
+- [x] Share the configuration-parent source lease for semantic apply and frm-to-sidecar switching. The initial capture-then-release admission order was superseded by review 6437078209 below; retain raw-config, bridge-override, encoding, stale-state, candidate and output-conflict revalidation plus cancellation/reverse rollback.
 - [x] Retain already-sidecar repairs that do not write configuration, document their narrower guarantees and safe refusal of unsupported project coordination, and add owned-temp/private-manager controls for contention, stale snapshots, release warnings, cancellation, overwrite and aliases.
 - [x] Complete bounded Windows/Linux tests and isolated Linux workflows; prepare normal-hook delivery with validated English GitHub readbacks.
 - [ ] Accept new-head CI/native, independent correction review and actual formal coverage separately before the owner-authorized PR merge.
@@ -1954,3 +1954,10 @@ CI or publication is claimed.
 - [x] Merge main82 through normal hooks with both documentation sides retained; preserve main-owned catalog/diagnostic blobs and configuration-writer runtime, then repeat bounded Windows/Linux and Node controls on the integrated source.
 - [x] Complete local predicate controls, TypeScript checks/bundles and non-native Node harnesses; prepare normal-hook delivery with validated English PR readback.
 - [ ] Accept actual Extension Host behavior in new remote Linux CI plus new-head native/independent/formal gates, keeping fixed-813 native evidence separate.
+
+# PR1061 Designer-to-publication admission correction (review 6437078209)
+
+- [x] Verify Astra raw hashes, fresh review coverage, source/workbook lock order and the real migration/wrapper paths; keep its private draft controls distinct from product acceptance.
+- [x] Admit frm migration under config-parent source then the existing workbook descriptor before Designer capture, holding through revalidation, generation, scalar write and rollback; retain workbook-only admission for nonwriting repair and release before rendering.
+- [x] Exercise real command wrapping with a synthetic Designer, both modes/success/cancel milestones, busy/wait/recovery/borrowed grants, terminal cleanup warnings and existing revalidation/rollback controls without COM or shared-storage interference.
+- [x] Synchronize help/spec/docs, run bounded Windows/Linux checks and isolated Linux workflow, then normal-hook commit/push and validated English review/PR full readbacks; new CI/native/independent/formal coverage remain separate gates.

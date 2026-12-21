@@ -153,45 +153,25 @@ func TestProjectConfigLeaseSerializesBothWriters(t *testing.T) {
 	release()
 }
 
-func TestPreparedSidecarsEndDesignerWorkbookLeaseBeforeSourceAdmission(t *testing.T) {
-	a, cfg, original, _ := migrationFixture(t, "frm")
-	cmd := migrationCommand(t)
-	id, err := coordination.NewWorkbookIdentity(a.cwd, cfg.Excel.Path)
-	if err != nil {
-		t.Fatal(err)
+// Commit-only tests supply admission; command integration is tested separately.
+func (a *app) commitPreparedSidecars(cmd *cobra.Command, original []byte, cfg config.Config, target string, items []formMigrationFile, overwrite bool) ([]string, []string, []string, error) {
+	return a.commitPreparedSidecarsWithAcquire(cmd, original, cfg, target, items, overwrite, a.acquireProjectConfigLease)
+}
+
+type projectConfigLeaseAcquirer func(*cobra.Command, string, coordination.CommandID) (func(), error)
+
+func (a *app) commitPreparedSidecarsWithAcquire(cmd *cobra.Command, original []byte, cfg config.Config, target string, items []formMigrationFile, overwrite bool, acquire projectConfigLeaseAcquirer) ([]string, []string, []string, error) {
+	if err := cmd.Context().Err(); err != nil {
+		return nil, nil, nil, err
 	}
-	book, err := a.coordination.Acquire(t.Context(), coordination.AcquireRequest{Identity: id, Command: "form.migrate.sidecar", OperationKind: coordination.OperationDesigner, ResourceScope: coordination.ResourceWorkbook})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = book.Release() }()
-	a.activeLeases = coordination.NewLeaseSet(book)
-	inspections := 0
-	items, err := a.prepareUserFormSidecarMigrationWithInspect(cfg, "", false, func(name string) (forms.FormSpec, error) {
-		inspections++
-		// No source lease is held while the synthetic Designer snapshot is read.
-		release, err := a.acquireSavedReferenceLease(cmd, a.cwd)
+	if cfg.UserForm.CodeSource != "sidecar" {
+		release, err := acquire(cmd, a.cwd, "form.migrate.sidecar")
 		if err != nil {
-			t.Fatal(err)
+			return nil, nil, nil, err
 		}
-		release()
-		return fakeMigrationDesigner(name)
-	})
-	if err != nil {
-		t.Fatal(err)
+		defer release()
 	}
-	acquired := 0
-	_, _, _, err = a.commitPreparedSidecarsWithAcquire(cmd, original, cfg, "", items, false, func(cmd *cobra.Command, root string, command coordination.CommandID) (func(), error) {
-		acquired++
-		probe, err := a.coordination.Probe(t.Context(), id)
-		if err != nil || probe.Busy || inspections != 2 || root != a.cwd || command != "form.migrate.sidecar" {
-			t.Fatalf("reverse nested lease or wrong scope: %+v %v", probe, err)
-		}
-		return a.acquireProjectConfigLease(cmd, root, command)
-	})
-	if err != nil || acquired != 1 {
-		t.Fatalf("commit: %v acquisitions=%d", err, acquired)
-	}
+	return a.commitPreparedSidecarsLocked(cmd, original, cfg, target, items, overwrite)
 }
 
 func TestPreparedSidecarsRevalidateInputsBeforeGeneration(t *testing.T) {

@@ -226,3 +226,8 @@
 - Validate an existing usable configuration before acquiring a shared source-tree key, then revalidate identity/bytes/security and cancellation under the lease. Finish release before serializing either terminal result so cleanup warnings survive without relabeling a completed publication as rolled back.
 - When adding a configuration writer, coordinate every participating read/modify/publish path with the same configuration-parent key. Finish and release Designer/workbook admission before source admission; revalidate provisional inputs under that lease and never roll back generated files alone after the configuration switch has committed.
 - In registered Webview tests, saved source/disk and a clean native tab do not establish a current editable host preview. Wait for the latest relevant current-version document and completed save/reconciliation within the existing bound, while retaining invalid/unavailable precedence and runtime generation/version guards; do not equate host postMessage observation with a DOM render acknowledgement.
+
+# Preserve workbook admission independently of configuration writes
+
+- A repair that does not write TOML can still publish or roll back workbook-derived artifacts. Keep its existing workbook exclusion from capture through writes and rollback; absence of a configuration write is not permission to shorten that scope.
+- When adding a source-tree key around an existing workbook operation, establish source-before-workbook admission before capture and preserve borrowed grants, wait/recovery and terminal warning draining. Verify the actual command wrapper, including both writing migration and nonwriting repair.

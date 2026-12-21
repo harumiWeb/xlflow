@@ -183,8 +183,13 @@ read policy, while `push` uses workbook mutate policy. All nine operations use
 the same canonical workbook identity and therefore conflict with Designer,
 execution, test, synchronization, and other workbook operations on that file.
 
-The CLI lease surrounds the complete leaf handler. For migration and snapshot
-this includes Designer inspection plus sidecar/spec writes; for build and push
+The CLI lease surrounds the complete leaf handler, except migration's local
+preflight before explicit admission. Migration takes its configuration source
+key first when switching modes, then the existing workbook lease; a repair
+that writes no configuration takes only the workbook lease. In both cases
+workbook exclusion covers Designer inspection, sidecar/spec writes and rollback
+until reverse release before terminal output. For snapshot it includes Designer
+inspection plus spec writes; for build and push
 it includes VBIDE mutation, `.frm`/`.frx` synchronization, save/restore, and
 cleanup. Direct Runner calls for `form-write`, `inspect-form`,
 `form-export-image`, list/forms, pull, and push resolve the same central

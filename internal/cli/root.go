@@ -928,12 +928,16 @@ func (a *app) formMigrateCommand() *cobra.Command {
 }
 
 func (a *app) formMigrateSidecarCommand() *cobra.Command {
+	return a.formMigrateSidecarCommandWithInspect(a.inspectUserFormSpecForMigration)
+}
+
+func (a *app) formMigrateSidecarCommandWithInspect(inspect func(config.Config, string, bool, excel.CommandOptions) (forms.FormSpec, error)) *cobra.Command {
 	var overwrite bool
 	var session bool
 	cmd := &cobra.Command{
 		Use:   "sidecar [FormName]",
 		Short: "Migrate frm-mode UserForms to sidecar code and Designer specs",
-		Long:  "Capture Designer specs before switching frm-mode UserForms to sidecar. The configuration switch requires non-waiting source-tree coordination for the configuration parent; unsupported project volumes/shared mappings are refused without a local fallback. Already-sidecar repair does not rewrite configuration and retains its existing narrower coordination boundary.",
+		Long:  "Capture Designer specs before switching frm-mode UserForms to sidecar. After local preflight, the configuration switch acquires non-waiting source-tree coordination for the configuration parent before the existing workbook lease; unsupported project volumes/shared mappings are refused without a local fallback. Workbook exclusion covers Designer capture, writes and rollback until terminal output. Already-sidecar repair uses only the existing workbook lease without rewriting configuration or adding the configuration parent's fixed-drive restriction.",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			target := ""
@@ -962,7 +966,33 @@ func (a *app) formMigrateSidecarCommand() *cobra.Command {
 			if err := a.rejectStaleSourceForFormMigration(cfg); err != nil {
 				return a.writeFailure("form migrate sidecar", output.ExitValidation, "form_migrate_conflict", err)
 			}
-			result, err := a.prepareUserFormSidecarMigration(cfg, target, overwrite, session, buildCommandOptions(a.stderrWriter()))
+			var result []formMigrationFile
+			var created, updated, skipped []string
+			if admissionErr := a.withMigrationAdmission(cmd, cfg, func() {
+				if err = cmd.Context().Err(); err != nil {
+					return
+				}
+				latest, readErr := os.ReadFile(configPath)
+				if readErr != nil {
+					err = readErr
+					return
+				}
+				if !bytes.Equal(latest, original) {
+					err = fmt.Errorf("%w: configuration changed before inspection", errFormMigrateConflict)
+					return
+				}
+				if err = a.rejectStaleSourceForFormMigration(cfg); err != nil {
+					return
+				}
+				result, err = a.prepareUserFormSidecarMigrationWithInspect(cfg, target, overwrite, func(name string) (forms.FormSpec, error) {
+					return inspect(cfg, name, session, buildCommandOptions(a.stderrWriter()))
+				})
+				if err == nil {
+					created, updated, skipped, err = a.commitPreparedSidecarsLocked(cmd, original, cfg, target, result, overwrite)
+				}
+			}); admissionErr != nil {
+				return admissionErr
+			}
 			if err != nil {
 				if errors.Is(err, errFormMigrateArgs) {
 					return a.writeFailure("form migrate sidecar", output.ExitConfig, "form_migrate_args_invalid", err)
@@ -972,13 +1002,6 @@ func (a *app) formMigrateSidecarCommand() *cobra.Command {
 				}
 				if errors.Is(err, errFormMigrateInspect) {
 					return a.writeFailure("form migrate sidecar", output.ExitEnvironment, "form_migrate_inspect_failed", err)
-				}
-				return a.writeFailure("form migrate sidecar", output.ExitEnvironment, "form_migrate_failed", err)
-			}
-			created, updated, skipped, err := a.commitPreparedSidecars(cmd, original, cfg, target, result, overwrite)
-			if err != nil {
-				if errors.Is(err, errFormMigrateConflict) {
-					return a.writeFailure("form migrate sidecar", output.ExitValidation, "form_migrate_conflict", err)
 				}
 				return a.writeFailure("form migrate sidecar", output.ExitEnvironment, "form_migrate_failed", err)
 			}
@@ -6895,12 +6918,6 @@ func (a *app) readSidecarCandidates(cfg config.Config, target string, overwrite 
 		}
 	}
 	return candidates, nil
-}
-
-func (a *app) prepareUserFormSidecarMigration(cfg config.Config, target string, overwrite bool, session bool, commandOpts excel.CommandOptions) ([]formMigrationFile, error) {
-	return a.prepareUserFormSidecarMigrationWithInspect(cfg, target, overwrite, func(name string) (forms.FormSpec, error) {
-		return a.inspectUserFormSpecForMigration(cfg, name, session, commandOpts)
-	})
 }
 
 func (a *app) prepareUserFormSidecarMigrationWithInspect(cfg config.Config, target string, overwrite bool, inspect func(string) (forms.FormSpec, error)) ([]formMigrationFile, error) {
