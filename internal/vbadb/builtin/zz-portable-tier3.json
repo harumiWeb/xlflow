@@ -1,0 +1,107 @@
+{
+  "types": [
+    {
+      "name": "VBIDE.CodeModule",
+      "library": "VBIDE",
+      "kind": "class",
+      "source": "xlflow",
+      "confidence": "curated",
+      "methods": [
+        {
+          "name": "AddFromFile",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "filename",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "CreateEventProc",
+          "return_type": "Long",
+          "parameters": [
+            {
+              "name": "eventname",
+              "type": "String"
+            },
+            {
+              "name": "objectname",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "DeleteLines",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "startline",
+              "type": "Long"
+            },
+            {
+              "name": "count",
+              "type": "Long",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "InsertLines",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "line",
+              "type": "Long"
+            },
+            {
+              "name": "code",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "ReplaceLine",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "line",
+              "type": "Long"
+            },
+            {
+              "name": "code",
+              "type": "String"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "CountOfDeclarationLines",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "CountOfLines",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "Lines",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "startline",
+              "type": "Long"
+            },
+            {
+              "name": "count",
+              "type": "Long"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "constants": []
+}

@@ -2015,3 +2015,11 @@ CI or publication is claimed.
 - [x] Reuse the existing supported-Windows-host fixture in the synthetic-Designer matrix and independently add migration to the Darwin refusal command table; change no runtime/workflow/timeout/skip policy.
 - [x] Preserve before17FAIL/new17PASS platform-model evidence and pass bounded Windows294/Linux299 prerequisite/outcome/image/lease/wait/release and Darwin guard/CLI checks plus vet/docs; prepare normal-hook delivery and English PR full readback.
 - [ ] Accept new-head remote Darwin/native full hashes, independent2test review and actualformal separately; retain failedfce incomplete evidence and old5225 native attribution.
+
+## Issue1045 Tier3 bounded VBIDE source slice
+
+- [x] Verify fresh main bd873721, shipped Tier1/Tier2 slices, existing partial profiles, pinned eligible sources and lexical-only demand without touching corpus/metrics ownership.
+- [x] Resolve the source/applicability boundary: approved historical unscoped positives only; public VBIDE GUID/5.3 evidence does not establish independent LCID qualification. No new scoped profile or automatic references.
+- [x] Generate eight reviewed CodeModule members with existing schema, immutable attribution, offline source controls and preserved incomplete/reference/shadowing boundaries; defer ambiguous AddFromString/procedure-kind/out-parameter facts.
+- [x] Verify bounded TypeDB/vbadb/semanticrefs/editor consumers; configured scopes do not receive unscoped VBIDE additions, and explicit metadata stands alone.
+- [ ] Complete exact-commit Win/Linux generation and isolated Linux CLI/stdio evidence, then independent/latest-head CI review before eligible merge; no diagnostic promotion, COM/private capture or release.

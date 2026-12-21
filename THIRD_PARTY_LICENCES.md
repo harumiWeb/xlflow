@@ -109,6 +109,8 @@ CC BY 3.0. Preserve the upstream attribution when packaging the extension.
 
 ### Embedded portable reference metadata
 
+The Tier 3 VBIDE CodeModule documentation bundle uses the same pinned VBA-Docs revision and CC BY 4.0 terms. Original notices are retained in scripts/portable-catalog/tier3/inputs; the source lock and embedded portable-tier3-provenance.json record attribution, transformations and hashes. It adds curated partial positives only to historical unscoped use, with no new COM profile. See the [Tier 3 guide](scripts/portable-catalog/tier3/README.md).
+
 The separate Tier 2 Office/Scripting documentation bundle uses that same pinned
 VBA-Docs revision `98410e36dbec545ad507cbca370a13c1b948b881` under CC BY 4.0.
 Original notices are retained in `scripts/portable-catalog/tier2/inputs`, with
