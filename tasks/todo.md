@@ -1,3 +1,9 @@
+## PR 1059 formsedit classifier review 6433756442
+
+- [x] Save the complete review, inline, summary and threads; audit formsedit selection, parent and clipboard root/subtree classifier consumers against the Designer trim contract.
+- [x] Reproduce group move, align, copy and paste in JSON/YAML with positive and custom/wrong-kind/unknown controls, then trim only the shared classifier empty check.
+- [x] Retain the existing metadata/structure/observed/native boundaries, run focused Go/LSP/CLI and required docs checks, and preserve ordinary hook logs plus validated English delivery readbacks in the private handoff. Newest-head CI and independent acceptance remain separate gates.
+
 ## PR 1059 structural ProgID review 6432818224
 
 - [x] Save the formal review, summary and all threads; inspect the insertion/reparent guards and prior actual documentation-build evidence.

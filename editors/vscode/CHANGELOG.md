@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- With the matching CLI/LSP, keep group move, alignment and copy/paste usable for whitespace-only built-in ProgIDs, consistently with insertion and reparenting.
+
 - With the matching CLI/LSP, accept whitespace-only and padded matching built-in ProgIDs for insertion and reparenting; keep custom controls outside these Designer operations.
 
 - Keep typed Property Grid editors available for whitespace-only ProgIDs with a compatible CLI/LSP, without inventing authored defaults or exposing built-in overrides for custom controls.

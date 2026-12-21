@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep formsedit productivity and clipboard operations available for whitespace-only built-in ProgIDs without changing source spelling or custom-control restrictions.
+
 - Align Designer insertion and reparenting with trimmed built-in ProgIDs while retaining custom-control restrictions and separate native generation limits.
 
 - Retain typed UserForm Property Grid descriptors and source editing for whitespace-only ProgIDs, consistently with validation; keep concrete custom ProgID restrictions.
