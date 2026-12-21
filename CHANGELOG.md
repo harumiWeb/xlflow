@@ -24,6 +24,26 @@ All notable changes to xlflow will be documented in this file.
 
 - Add pure-Go saved-workbook reference inspection and explicit reviewed semantic TOML application; preserve wire identities and raw groups, keep project coverage incomplete, and require explicit replacement of authored reference settings.
 
+- Avoid repeated trailing-whitespace scans in the local date-colon check while preserving Unicode whitespace and diagnostic behavior.
+
+- Prevent file-number markers from pairing with Rem-comment hashes while retaining the selected real value assignment before Print or Write output.
+
+- Preserve Set context for dictionary members in With expressions and continued receivers without hiding Single-suffix conditional branches.
+
+- Distinguish trailing decimal points from member dots when preserving conditional Set context.
+
+- Preserve explicit Set context for Then/Else member names separated from their dot by spaces or tabs.
+
+- Recognize tab-separated Set keywords in the local default-member object-context check.
+
+- Exclude Rem comment equations and preserve single-line conditional Set context in default-member diagnostics.
+
+- Keep default-member value diagnostics active after file-number output statements containing quoted markers.
+
+- Preserve object context for colon-prefixed `Set` assignments and array targets containing named arguments or time literals in default-member diagnostics, preventing spurious implicit or unbound default-member findings.
+
+- Expand Office-free MSForms control declarations and initialization members, including list population, text selection, focus, dimensions, and documented default/collection hints; preserve scoped partial resolution.
+
 - Clarify metadata-eligible custom controls in complete tab-order lists and strengthen raw source-state and expected-placement regression checks, without changing runtime behavior.
 
 - Keep formsedit productivity and clipboard operations available for whitespace-only built-in ProgIDs without changing source spelling or custom-control restrictions.

@@ -99,6 +99,12 @@ def select_source(body, selection):
         if "```" in selected or "<!--" in selected or "## Syntax" not in selected:
             raise InvalidInput("unreviewed signature section shape")
         return selected.rstrip().encode("utf-8") + b"\n"
+    if selection == "reference-v1":
+        # Keep reviewed object/property remarks, never fenced examples.
+        selected = re.split(r"^## (?:Example|Examples|See also)\b", text, maxsplit=1, flags=re.M)[0]
+        if "```" in selected or "<!--" in selected or "\n# " not in selected:
+            raise InvalidInput("unreviewed reference section shape")
+        return selected.rstrip().encode("utf-8") + b"\n"
     raise InvalidInput("unsupported selection: " + selection)
 
 
@@ -122,7 +128,7 @@ def load_lock(root):
             raise InvalidInput("duplicate input path")
         paths.add(item["path"])
         confined(root, item["path"])
-        if item["selection"] not in ("constants-v1", "signature-v1", "license-v1"):
+        if item["selection"] not in ("constants-v1", "signature-v1", "reference-v1", "license-v1"):
             raise InvalidInput("unsupported selection")
     if not lock.get("attribution") or lock.get("license") != "CC-BY-4.0":
         raise InvalidInput("license/attribution is missing")
@@ -227,6 +233,47 @@ def signature_fact(item, text):
     return member
 
 
+def receiver_type(types, item):
+    receiver, library = item["receiver"], item["library"]
+    if not receiver.casefold().startswith(library.casefold() + "."):
+        raise InvalidInput("signature outside declaring library")
+    profile = (item.get("type_kind", "class"), bool(item.get("global_namespace")))
+    typ = types.get(receiver.casefold())
+    if typ is None:
+        typ = types[receiver.casefold()] = {"name": receiver, "library": library, "kind": profile[0], "confidence": "curated", "source": "xlflow"}
+        if profile[1]:
+            typ["global_namespace"] = True
+    elif (typ["kind"], typ.get("global_namespace", False)) != profile:
+        raise InvalidInput("conflicting type profile: " + receiver)
+    return typ
+
+
+def type_fact(item, text, typ):
+    evidence = item.get("evidence", [])
+    if not isinstance(evidence, list) or not evidence or any(not isinstance(fragment, str) or not fragment.strip() or fragment not in text for fragment in evidence):
+        raise InvalidInput("reviewed type evidence missing")
+    metadata = item.get("type_metadata", {})
+    allowed = {"default_member", "default_member_type", "element_type", "collection"}
+    if set(metadata) - allowed:
+        raise InvalidInput("unsupported type metadata")
+    for key, value in metadata.items():
+        if key == "collection":
+            if not isinstance(value, bool):
+                raise InvalidInput("collection hint must be boolean")
+        elif not isinstance(value, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z][A-Za-z0-9]*)?", value):
+            raise InvalidInput("unsupported type hint syntax")
+        elif "." in value and not value.casefold().startswith(item["library"].casefold() + "."):
+            raise InvalidInput("type hint outside declaring library")
+        if key in typ and str(typ[key]).casefold() != str(value).casefold():
+            raise InvalidInput("conflicting type metadata: " + key)
+        typ.setdefault(key, value)
+    if typ.get("collection") and not typ.get("element_type"):
+        raise InvalidInput("collection hint needs reviewed element type")
+    if typ.get("default_member_type") and not typ.get("default_member"):
+        raise InvalidInput("default member type needs reviewed member")
+    return {"receiver": item["receiver"], "type_metadata": metadata, "evidence": "\n".join(evidence)}
+
+
 def generate(root):
     verify_generator_snapshot()
     lock, lock_sha256 = load_lock(root)
@@ -263,6 +310,9 @@ def generate(root):
                     fact = min(fact, other, key=lambda c: c["name"])
                 constants[key] = fact
                 facts.append({"source": item["path"], "constant": fact})
+        elif item["kind"] == "type":
+            typ = receiver_type(types, item)
+            facts.append({"source": item["path"], **type_fact(item, text, typ)})
         elif item["kind"] == "signature":
             receiver = item["receiver"]
             if not receiver.casefold().startswith(library.casefold() + "."):
@@ -275,14 +325,7 @@ def generate(root):
                     raise InvalidInput("retained legacy signature needs a reason")
                 facts.append({"source": item["path"], "disposition": "retain-legacy", "reason": item["reason"]})
                 continue
-            profile = (item.get("type_kind", "class"), bool(item.get("global_namespace")))
-            typ = types.get(receiver.casefold())
-            if typ is None:
-                typ = types[receiver.casefold()] = {"name": receiver, "library": library, "kind": profile[0], "confidence": "curated", "source": "xlflow"}
-                if profile[1]:
-                    typ["global_namespace"] = True
-            elif (typ["kind"], typ.get("global_namespace", False)) != profile:
-                raise InvalidInput("conflicting type profile: " + receiver)
+            typ = receiver_type(types, item)
             member = signature_fact(item, text)
             existing = next((m for category in ("methods", "properties") for m in typ.get(category, []) if m["name"].lower() == member["name"].lower()), None)
             if existing and existing != {**member, "name": existing["name"]}:

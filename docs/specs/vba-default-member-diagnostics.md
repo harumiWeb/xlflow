@@ -75,6 +75,53 @@ complete negative proof; that value is not emitted by `VBA253` through
 `expected_context` is `value` in the initial diagnostic surface. Object and
 procedure uses remain unclassified until their call-context contract is backed
 by focused VBE evidence.
+
+The non-indexed RHS coercion check preserves explicit `Set` object context when
+a `Case` clause, label, or preceding statement shares the logical line. Determine
+`Set` from that assignment's statement rather than the physical-line prefix;
+quoted/date-literal colons, named-argument colons, and colons within balanced
+target parentheses do not split statements. A date delimiter must close before
+crossing quoted text, an expression parenthesis or a comment; a file-number
+marker such as `Print #1` cannot consume a `#` from its quoted output. This
+boundary scan is local to the RHS coercion check; it does not alter recovery
+splitting on other surfaces.
+A paired date/time candidate cannot cross a colon unless its remaining text
+starts with decimal minutes or seconds after whitespace. Date commas remain
+allowed. Ignore only leading Unicode whitespace for that first-rune check;
+trailing whitespace cannot change the result and must not be rescanned for
+each time colon. This preserves the existing Unicode-space classification.
+This necessary condition keeps a file marker from borrowing a hash
+after `: Rem`; it is not full date validation. When the already selected
+assignment is followed immediately by `Print`/`Write` file output and `#`, keep
+its simple RHS before that statement colon. The ordinary RHS filter still
+rejects compound expressions and colons inside quoted/date/parenthesized values;
+do not search for additional assignments or generalize this to other statements.
+This exclusion does not suppress genuine
+value assignments on comparable colon-prefixed lines.
+Before selecting the non-indexed RHS assignment, exclude a `Rem` comment at a
+statement boundary and retain real code preceding it. Match complete keyword
+tokens rather than identifiers or member/bracketed names. `Then` and `Else`
+introduce assignment contexts within single-line conditionals; their quoted,
+date-literal and parenthesized occurrences do not establish a boundary.
+The same keywords used as member names after a dot do not establish a boundary,
+including an ASCII space or horizontal tab between the dot and the member.
+That member-dot exclusion does not apply to a trailing decimal point such as
+`1. Else`. Check only immediately adjacent ASCII digits and their identifier
+boundary, preserving possible Unicode identifiers conservatively; never skip
+whitespace before the dot to reinterpret a receiver as a number. This local
+check is not a complete numeric lexer or a change to exponent/type-suffix rules.
+An immediately preceding bang separated from its left context by an ASCII space
+or tab also protects dictionary-access member names in the local scan, including
+With expressions and normalized line continuations. A numeric Single suffix
+such as `1! Else` retains its real conditional boundary. This scan does not prove
+With scope or continuation provenance; unsupported plain `holder! Else` spacing
+is not evidence of valid VBA. The independent VBA255 path remains unchanged.
+This local exclusion follows the MS-VBAL lexical-token, unrestricted-name and
+member-access grammar; focused analyzer controls do not constitute a VBE
+compilation observation or complete parser acceptance evidence.
+The local `Set` gate accepts a complete keyword followed by an ASCII space or
+horizontal tab, including mixed whitespace. Identifiers such as `SetValue`
+remain value-assignment candidates. Other LHS diagnostic helpers are unchanged.
 `member` is the resolved default member when one is known, and `depth` is the
 number of default-member hops in the resolved chain. The context is additive
 to batch and internal realtime findings; the stable rule ID, severity, source

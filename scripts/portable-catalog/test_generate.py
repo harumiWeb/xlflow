@@ -93,6 +93,58 @@ class CatalogContract(unittest.TestCase):
         manifest = json.loads(outputs[generator.PROVENANCE_NAME])
         self.assertEqual(manifest["generator_sha256"], generator.sha(path.read_bytes()))
 
+    def test_reviewed_forms_types_defaults_and_collection_are_partial(self):
+        data = json.loads(generator.generate(self.root)[generator.DATA_NAME])
+        types = {t["name"]: t for t in data["types"]}
+        for name in ("Frame", "MultiPage", "Image", "TabStrip", "ListBox", "CheckBox", "OptionButton", "ToggleButton", "ScrollBar", "SpinButton"):
+            self.assertEqual(types["MSForms." + name]["confidence"], "curated")
+        for name in ("ComboBox", "ListBox"):
+            self.assertEqual(types["MSForms." + name]["default_member"], "Value")
+            self.assertEqual(types["MSForms." + name]["default_member_type"], "Variant")
+        self.assertTrue(types["MSForms.Controls"]["collection"])
+        self.assertEqual(types["MSForms.Controls"]["element_type"], "MSForms.Control")
+
+    def test_invalid_reviewed_type_metadata_preserves_outputs(self):
+        item = next(i for i in self.lock["inputs"] if i.get("receiver") == "MSForms.Frame" and i["kind"] == "type")
+        for metadata in ({"namespace_coverage": True}, {"collection": "yes"}, {"collection": True}, {"default_member_type": "Variant"}, {"element_type": "Excel.Range"}):
+            with self.subTest(metadata=metadata):
+                item["type_metadata"] = metadata
+                self.write_lock()
+                self.assert_rejected_before_publication()
+
+    def test_conflicting_type_hints_preserve_previous_outputs(self):
+        original = next(i for i in self.lock["inputs"] if i.get("receiver") == "MSForms.ListBox" and i["kind"] == "type")
+        duplicate = copy.deepcopy(original)
+        duplicate["path"] = "inputs/conflicting-listbox-type.txt"
+        duplicate["type_metadata"]["default_member"] = "Item"
+        (self.root / duplicate["path"]).write_bytes((self.root / original["path"]).read_bytes())
+        self.lock["inputs"].append(duplicate)
+        self.write_lock()
+        self.assert_rejected_before_publication()
+
+    def test_missing_type_evidence_preserves_previous_outputs(self):
+        item = next(i for i in self.lock["inputs"] if i["kind"] == "type")
+        item["evidence"] = ["Unreviewed claim absent from pinned text"]
+        self.write_lock()
+        self.assert_rejected_before_publication()
+
+    def test_type_evidence_requires_nonempty_list_of_nonempty_strings(self):
+        item = next(i for i in self.lock["inputs"] if i.get("receiver") == "MSForms.Frame" and i["kind"] == "type")
+        item["type_metadata"] = {"default_member": "Invented", "default_member_type": "String"}
+        for evidence in ([""], "-", [], None, [None], [1], [" ", ""], {}):
+            with self.subTest(evidence=evidence):
+                item["evidence"] = evidence
+                self.write_lock()
+                self.assert_rejected_before_publication()
+
+    def test_reference_selection_retains_remarks_but_excludes_examples(self):
+        body = b"---\ntitle: reviewed\n---\n# Reviewed object\n## Remarks\nread-only\n## Example\n```vb\nunreviewed example\n```\n"
+        selected = generator.select_source(body, "reference-v1")
+        self.assertIn(b"read-only", selected)
+        self.assertNotIn(b"example", selected)
+        with self.assertRaisesRegex(generator.InvalidInput, "reference section"):
+            generator.select_source(body.replace(b"## Example", b"## More remarks"), "reference-v1")
+
     def test_receiver_type_profiles_must_agree_before_publication(self):
         saved = copy.deepcopy(self.lock)
         for name, field, value in (("Find", "type_kind", "interface"), ("Find", "global_namespace", True), ("Abs", "type_kind", "class"), ("Abs", "global_namespace", False)):

@@ -1,0 +1,28 @@
+---
+title: AddItem method (Microsoft Forms)
+keywords: fm20.chm2000260
+f1_keywords:
+- fm20.chm2000260
+api_name:
+- Office.AddItem
+ms.assetid: cd8ce314-7ba2-5930-5747-4eb89c649630
+ms.date: 11/15/2018
+ms.localizationpriority: medium
+---
+
+
+# AddItem method (Microsoft Forms)
+
+For a single-column list box or combo box, adds an item to the list. For a multicolumn list box or combo box, adds a row to the list.
+
+## Syntax
+
+_Variant_ = _object_. **AddItem** [ _item_ [, _varIndex_ ]]
+
+The **AddItem** method syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. A valid object.|
+| _Item_|Optional. Specifies the item or row to add. The number of the first item or row is 0; the number of the second item or row is 1, and so on.|
+| _varIndex_|Optional. Integer specifying the position within the object where the new item or row is placed.|
