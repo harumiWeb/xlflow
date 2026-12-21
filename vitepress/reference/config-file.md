@@ -36,7 +36,10 @@ missing LCID is unknown, rather than the exact locale `0`. Do not restore
 completeness after dropping an unknown or unavailable reference.
 
 Saved-workbook discovery is available through `xlflow inspect references --out
-references.json`. Review its TOML preview and explicitly apply the separate JSON
+references.json`. Review the separate complete JSON; explicitly select `--json`
+for full stdout evidence and the TOML preview, and manage that output privately.
+Default text shows only nonsensitive counts/status, even with `--out`.
+Explicitly apply the separate JSON
 using `xlflow type db apply-references --inventory references.json`. This always
 keeps `references_complete = false`, selects exact supported REGISTERED records,
 and preserves unrelated authored settings. Existing semantic settings require

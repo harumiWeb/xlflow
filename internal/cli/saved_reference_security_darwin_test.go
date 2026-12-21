@@ -89,6 +89,21 @@ func TestSavedReferencesDarwinRefusesWritesAndRetainsStdout(t *testing.T) {
 			if env.Inspect.Inventory.Complete || len(env.Inspect.Inventory.References) != 2 || !strings.Contains(env.Inspect.Preview, "references_complete = false") {
 				t.Fatal(out)
 			}
+			text, err := savedReferenceCommand(t, root, "inspect", "references", "--path", book)
+			if err != nil || !strings.Contains(text, "saved references: 2") || !strings.Contains(text, "--json") || strings.Contains(text, `"raw"`) {
+				t.Fatalf("private summary contract changed: %s %v", text, err)
+			}
+			for _, ref := range env.Inspect.Inventory.References {
+				privateValues := []string{ref.Name}
+				if ref.Stored != nil {
+					privateValues = append(privateValues, ref.Stored.Path)
+				}
+				for _, private := range privateValues {
+					if private != "" && strings.Contains(text, private) {
+						t.Fatal("text summary exposed reference evidence", text)
+					}
+				}
+			}
 			// Test-authored input, not a product review-file export. Its validity
 			// ensures apply refusal is the OS policy, not malformed inventory.
 			body, err := json.Marshal(env.Inspect.Inventory)

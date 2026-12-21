@@ -1,5 +1,12 @@
 # Captured inventory adapter correction
 
+## PR 1061 explicit saved-reference stdout evidence
+
+- [x] Validate formal 6434488211/run e6880752, all outside/thread bodies and the actual default renderer using synthetic registered/project/duplicate/unknown/empty controls.
+- [x] Restrict default reference status/logs to fixed nonsensitive summaries; retain full inventory/preview/warnings only for explicit JSON stdout and complete protected review files. Preserve exit codes, raw/unknown contracts and OS write guards.
+- [x] Verify sentinel absence across text stdout/stderr/logs with and without export, positive JSON/file evidence, Windows/Linux focused/vet and the final isolated Linux CLI workflow: 82/62 tests/subtests, 30 CLI cases on each OS and 28 isolated workflow commands pass. Update help/spec/English-Japanese guidance; keep native hashed acceptance a new-head CI gate.
+- [x] Prepare normal-hook publication to the existing PR with English disposition/body validation and full readback; retain private Japanese raw/hash evidence separately.
+
 ## PR 1061 Linux access-ACL preparation order
 
 - [x] Verify formal 6434071143/run d5fdbbf9, Astra source hashes and Linux primary ACL/xattr authority; record the original ACL mask versus group-permission mismatch without exercising another principal or widening actual access.

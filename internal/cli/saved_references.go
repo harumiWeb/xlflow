@@ -30,6 +30,7 @@ type referenceOwnedFile struct {
 func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command {
 	var path, out string
 	cmd := &cobra.Command{Use: "references", Short: "Review saved VBA references without Excel or library acquisition", Args: cobra.NoArgs,
+		Long: "Review saved VBA references without Excel or library acquisition. Default text shows nonsensitive counts/status only. Use --json or --format json to emit the full inventory, paths, raw bytes, warnings and semantic TOML preview to stdout; manage detailed output privately. --out writes the complete inventory separately without enabling detailed stdout.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			format, err := validateInspectFormat(flags.format)
 			if err != nil {
@@ -73,27 +74,36 @@ func (a *app) inspectReferencesCommand(flags *inspectSharedFlags) *cobra.Command
 					return a.writeFailure("inspect references", output.ExitEnvironment, "saved_references_output_failed", err)
 				}
 			}
-			env := output.New("inspect references")
-			env.Inspect = map[string]any{"target": "references", "source": "saved-workbook", "inventory": inventory, "semantic_toml": preview}
-			env.Logs = []string{fmt.Sprintf("saved references: %d; project inventory incomplete", len(inventory.References))}
-			for _, r := range inventory.References {
-				identity, _ := json.Marshal(r)
-				env.Logs = append(env.Logs, string(identity))
-			}
-			env.Logs = append(env.Logs, "Semantic TOML preview:\n"+preview)
-			for _, warning := range warnings {
-				env.Warnings = appendObjectMessages(env.Warnings, []map[string]any{{"code": "saved_references_incomplete", "message": warning}})
-			}
-			if out != "" {
-				env.Logs = append(env.Logs, "review inventory written to "+quoteReferenceHintPath(out)+"; apply explicitly with xlflow type db apply-references --inventory "+quoteReferenceHintPath(out))
-			}
 			opts := a.outputOptions()
 			opts.JSON = opts.JSON || format == "json"
+			env := output.New("inspect references")
+			env.Logs = []string{fmt.Sprintf("saved references: %d; project inventory incomplete", len(inventory.References))}
+			if opts.JSON {
+				env.Inspect = map[string]any{"target": "references", "source": "saved-workbook", "inventory": inventory, "semantic_toml": preview}
+				for _, r := range inventory.References {
+					identity, _ := json.Marshal(r)
+					env.Logs = append(env.Logs, string(identity))
+				}
+				env.Logs = append(env.Logs, "Semantic TOML preview:\n"+preview)
+				for _, warning := range warnings {
+					env.Warnings = appendObjectMessages(env.Warnings, []map[string]any{{"code": "saved_references_incomplete", "message": warning}})
+				}
+				if out != "" {
+					env.Logs = append(env.Logs, "review inventory written to "+quoteReferenceHintPath(out)+"; apply explicitly with xlflow type db apply-references --inventory "+quoteReferenceHintPath(out))
+				}
+			} else {
+				// Names, paths, retained bytes and even warning/preview text can
+				// carry private evidence. A protected --out is not stdout consent.
+				env.Logs = append(env.Logs, "Use --json for full reference evidence and TOML preview; manage that sensitive output privately.")
+				if out != "" {
+					env.Logs = append(env.Logs, "review inventory written; apply the reviewed file explicitly with xlflow type db apply-references --inventory <review-file>")
+				}
+			}
 			return a.writeWithOutputOptions(env, output.ExitSuccess, opts)
 		},
 	}
 	cmd.Flags().StringVar(&path, "path", "", "saved OOXML workbook (defaults to configured workbook); only xl/vbaProject.bin is read")
-	cmd.Flags().StringVar(&out, "out", "", "write reviewable inventory JSON to a new file; unsupported on Darwin (use --json stdout and manage privately); existing files are never overwritten")
+	cmd.Flags().StringVar(&out, "out", "", "write complete inventory JSON to a new file without enabling detailed stdout; unsupported on Darwin (use --json stdout and manage privately); existing files are never overwritten")
 	return cmd
 }
 

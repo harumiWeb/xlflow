@@ -13,7 +13,7 @@ Windows/Linux.
 
 ```bash
 xlflow inspect workbook
-xlflow inspect references --path build/Book.xlsm --out references.json --json
+xlflow inspect references --path build/Book.xlsm --out references.json
 xlflow inspect sheets
 xlflow inspect range --sheet <sheet> --address <range>
 xlflow inspect range --sheet <sheet> --address <range> --session
@@ -68,8 +68,14 @@ xlflow inspect symbols --path src/modules --include-private
 `inspect references` reads saved VBA reference groups with pure Go on every
 platform. `--path` defaults to the configured workbook; an explicit path needs
 no project. It returns ordered REGISTERED/PROJECT/ORIGINAL/CONTROL information,
-raw bytes, unknown reasons and an existing-schema semantic TOML preview.
+raw bytes, unknown reasons and an existing-schema semantic TOML preview when
+explicit JSON stdout is selected. Default text shows only nonsensitive
+counts/status and guidance, with no reference names, identities, paths, raw
+bytes, preview or free-form reference warnings.
 `--out` writes separate review JSON to a **new** file; existing files are refused.
+It retains the full inventory without enabling detailed stdout. Use `--json`
+or `--format json` deliberately for full stdout evidence and the TOML preview;
+manage that output and terminal/CI captures privately.
 Use text or JSON (`--format json` or `--json`); Markdown and live sessions are
 unsupported for this subcommand. No Excel, registry, library loading or network
 is used, and reference paths are never followed.

@@ -24,7 +24,9 @@ Windows/Linux.
 
 This local, pure-Go operation changes semantic scope without importing TypeLib
 metadata. First run `xlflow inspect references --path build/Book.xlsm --out
-references.json --json` and review the inventory and TOML preview. Then run the
+references.json` and review the complete separate inventory. Explicitly add
+`--json` for full stdout evidence and the TOML preview; manage that sensitive
+output privately. Default text remains a nonsensitive summary. Then run the
 `apply-references` example above. Use the separate JSON file, not the CLI envelope.
 The command reparses its raw reference bytes and rejects inconsistent edits.
 It does not reopen the workbook or dereference reference paths.
