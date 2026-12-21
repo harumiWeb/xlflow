@@ -111,8 +111,12 @@ artifact rollback is not a transaction spanning every filesystem write.
 The config scalar utility does not reacquire the lease. Cancellation before
 generation or the scalar switch rolls back recorded artifacts in reverse order;
 after a successful scalar switch, cancellation or cleanup warnings must not
-roll back generated artifacts alone. Partial writes, directories, hard kills
-and failed rollback retain their existing limits. Revalidation does not attest
+roll back generated artifacts alone. Each artifact's prior contents or new-file
+state is registered before attempting its write, so truncation or partial-write
+errors participate in reverse rollback; success bookkeeping follows a successful
+write. This is still best-effort restoration, not filesystem atomicity:
+directories, hard kills and failed rollback retain their existing limits.
+Revalidation does not attest
 every FRM/FRX/Designer byte or prevent an uncooperative writer or ABA change.
 Publication uses
 a flushed sibling temporary file and rename. On Windows and Linux it reads

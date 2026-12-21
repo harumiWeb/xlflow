@@ -229,5 +229,7 @@
 
 # Preserve workbook admission independently of configuration writes
 
+- Register an artifact's captured original contents or new-file state before attempting a potentially truncating write; a returned error does not imply that the file is unchanged. Keep success bookkeeping after the write and test pre-write, truncation and partial failures for both existing and new code/spec artifacts under owned admission.
+
 - A repair that does not write TOML can still publish or roll back workbook-derived artifacts. Keep its existing workbook exclusion from capture through writes and rollback; absence of a configuration write is not permission to shorten that scope.
 - For frm migration's explicit source-before-workbook exception, establish admission before capture and preserve borrowed grants, wait/recovery and terminal warning draining. Verify the actual command wrapper, including both writing migration and nonwriting repair; do not generalize that order to new cross-kind waits without auditing the complete wait graph.

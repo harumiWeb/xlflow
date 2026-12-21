@@ -82,8 +82,10 @@ This coordinates cooperating holders of the same configuration-parent key,
 not external editors, aliased configuration files, or different workbooks sharing
 external output roots. Tracked artifact writes are rolled back in reverse order on a failure or
 cancellation before the switch. It is not an atomic transaction across the
-Designer snapshot, all source files and TOML: hard kills, partial write errors,
-untracked directories and a failed rollback remain separate failure cases.
+Designer snapshot, all source files and TOML. Prior contents or new-file state
+are recorded before each artifact write, so a truncation or partial-write error
+also participates in reverse rollback. Hard kills, untracked directories and
+errors during rollback remain separate failure cases.
 
 ## Examples
 

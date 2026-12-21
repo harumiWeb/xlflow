@@ -1967,3 +1967,10 @@ CI or publication is claimed.
 - [x] Match Astra's 19 archived source files and manifest to fixed 17552abe; verify fail-fast reverse source admission, borrowed Designer grants and the limited wait graph without runtime execution.
 - [x] Document the migration exception and future cross-kind waiting review requirement, synchronize the matching-file-push phrase, busy guidance and obsolete lesson, preserving runtime and test blobs.
 - [x] Run documentation/parser/format/lint checks, normal-hook commit/push and validated English PR full readback; retain 17552-only execution attribution and separate new-head CI/native/independent/formal gates.
+
+# PR1061 migration partial-write rollback (review 6438020000)
+
+- [x] Save the complete formal review and verify main82/current attribution; classify the write-before-registration order as pre-existing, not a cancellation regression.
+- [x] Register known migration artifact rollback entries before each code/spec write attempt, retaining Existed semantics and success-only result bookkeeping without changing the broader rollback model.
+- [x] Verify owned-temp code/spec before-write, truncate/partial failure and success controls, existing modes/bytes, new-file cleanup, lease retention, overwrite/repair and later cancellation/commit-warning boundaries on Windows/Linux.
+- [x] Run bounded focused/CLI/vet and isolated Linux workflows, normal-hook commit/push and validated English inline/PR full readbacks; retain new CI/native/independent/formal as separate gates.

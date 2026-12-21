@@ -7077,6 +7077,10 @@ func (a *app) writeUserFormSidecarMigration(before string, items []formMigration
 // The command's prepared-commit scope owns configuration admission. Keep the
 // scalar read/modify/write and rollback inside that scope, without reacquiring.
 func (a *app) writeUserFormSidecarMigrationContext(ctx context.Context, before string, items []formMigrationFile, overwrite bool) ([]string, []string, []string, error) {
+	return a.writeUserFormSidecarMigrationWithWriters(ctx, before, items, overwrite, os.WriteFile, forms.WriteSnapshot)
+}
+
+func (a *app) writeUserFormSidecarMigrationWithWriters(ctx context.Context, before string, items []formMigrationFile, overwrite bool, writeCode func(string, []byte, os.FileMode) error, writeSpec func(forms.SnapshotOutput, forms.FormSpec) error) ([]string, []string, []string, error) {
 	created := make([]string, 0)
 	updated := make([]string, 0)
 	skipped := make([]string, 0)
@@ -7121,10 +7125,11 @@ func (a *app) writeUserFormSidecarMigrationContext(ctx context.Context, before s
 			if err := ctx.Err(); err != nil {
 				return fail(err)
 			}
-			if err := os.WriteFile(item.CodePath, []byte(body), 0o644); err != nil {
+			// A failed write can already have truncated or changed this artifact.
+			rollback = append(rollback, formMigrationRollback{Path: item.CodePath, Existed: existed, Body: oldBody})
+			if err := writeCode(item.CodePath, []byte(body), 0o644); err != nil {
 				return fail(err)
 			}
-			rollback = append(rollback, formMigrationRollback{Path: item.CodePath, Existed: existed, Body: oldBody})
 			if existed {
 				updated = append(updated, displayPath(a.cwd, item.CodePath))
 			} else {
@@ -7149,10 +7154,10 @@ func (a *app) writeUserFormSidecarMigrationContext(ctx context.Context, before s
 		if err := ctx.Err(); err != nil {
 			return fail(err)
 		}
-		if err := forms.WriteSnapshot(specOutput, item.Spec); err != nil {
+		rollback = append(rollback, formMigrationRollback{Path: item.SpecPath, Existed: specExisted, Body: oldSpecBody})
+		if err := writeSpec(specOutput, item.Spec); err != nil {
 			return fail(err)
 		}
-		rollback = append(rollback, formMigrationRollback{Path: item.SpecPath, Existed: specExisted, Body: oldSpecBody})
 		if specExisted {
 			updated = append(updated, displayPath(a.cwd, item.SpecPath))
 		} else {

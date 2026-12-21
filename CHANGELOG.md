@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve migration artifact rollback state before code or Designer spec writes, restoring existing contents or removing recorded new artifacts after truncation or partial-write failures; success bookkeeping still follows successful writes.
+
 - Coordinate saved-reference apply and frm-to-sidecar configuration switching with the same project key. Admit source before workbook and retain workbook exclusion from Designer capture through publication or rollback; already-sidecar repair holds only the existing workbook lease without rewriting configuration. Revalidate prepared inputs and preserve cleanup warnings after commit.
 
 - Preflight saved-reference configuration targets before source-tree admission and release the apply lease before rendering success or failure, preserving completed publication while surfacing cleanup warnings.
