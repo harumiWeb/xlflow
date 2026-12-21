@@ -16,6 +16,32 @@ type referenceFileSecurity struct {
 	attrs    map[string][]byte
 }
 
+const referenceAccessACLName = "system.posix_acl_access"
+
+// Probe directly: attribute-list omission is not proof that an access ACL is
+// absent. Only ENODATA establishes absence; unreadable/empty values fail closed.
+func readReferenceLinuxAccessACL(get func([]byte) (int, error)) ([]byte, bool, error) {
+	size, err := get(nil)
+	if err == unix.ENODATA {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	if size <= 0 || size > 64<<10 {
+		return nil, false, fmt.Errorf("invalid access ACL size")
+	}
+	value := make([]byte, size)
+	n, err := get(value)
+	if err != nil {
+		return nil, false, err
+	}
+	if n <= 0 || n > len(value) {
+		return nil, false, fmt.Errorf("access ACL changed while reading")
+	}
+	return value[:n], true, nil
+}
+
 func captureReferenceSecurity(f *os.File) (referenceFileSecurity, error) {
 	var result referenceFileSecurity
 	fd := int(f.Fd())
@@ -45,7 +71,9 @@ func captureReferenceSecurity(f *os.File) (referenceFileSecurity, error) {
 	result.attrs = map[string][]byte{}
 	for _, name := range strings.Split(string(names[:count]), "\x00") {
 		switch name {
-		case "system.posix_acl_access", "security.selinux", "security.SMACK64":
+		case referenceAccessACLName:
+			continue // Read independently of listing below.
+		case "security.selinux", "security.SMACK64":
 		default:
 			if strings.HasPrefix(name, "security.") || strings.HasPrefix(name, "system.") {
 				return result, fmt.Errorf("unsupported access-control attribute %s", name)
@@ -68,6 +96,15 @@ func captureReferenceSecurity(f *os.File) (referenceFileSecurity, error) {
 			return result, fmt.Errorf("security attribute changed")
 		}
 		result.attrs[name] = value[:n]
+	}
+	acl, present, err := readReferenceLinuxAccessACL(func(value []byte) (int, error) {
+		return unix.Fgetxattr(fd, referenceAccessACLName, value)
+	})
+	if err != nil {
+		return result, err
+	}
+	if present {
+		result.attrs[referenceAccessACLName] = acl
 	}
 	return result, nil
 }
@@ -118,6 +155,12 @@ func createPrivateReferenceReview(path string) (*os.File, error) {
 }
 
 func (s referenceFileSecurity) newSibling(path string) (*referenceOwnedFile, error) {
+	return s.newSiblingWithPreparation(path, func(f *os.File) error {
+		return prepareReferenceLinuxSibling(s, referenceLinuxOperations(f), uint32(os.Geteuid()))
+	})
+}
+
+func (s referenceFileSecurity) newSiblingWithPreparation(path string, prepare func(*os.File) error) (*referenceOwnedFile, error) {
 	f, err := os.CreateTemp(filepath.Dir(path), ".xlflow-references-*.tmp")
 	if err != nil {
 		return nil, err
@@ -127,42 +170,136 @@ func (s referenceFileSecurity) newSibling(path string) (*referenceOwnedFile, err
 		_ = f.Close()
 		return nil, err
 	}
-	fd := int(f.Fd())
-	current, err := captureReferenceSecurity(f)
-	if err == nil && (s.uid != current.uid || s.gid != current.gid) {
-		err = f.Chown(int(s.uid), int(s.gid))
-	}
-	// Clear inherited access ACL before restoring mode, so chmod cannot widen
-	// a previously masked inherited named-user entry.
-	if err == nil {
-		err = unix.Fremovexattr(fd, "system.posix_acl_access")
-		if err == unix.ENODATA {
-			err = nil
-		}
-	}
-	if err == nil {
-		err = f.Chmod(os.FileMode(s.mode))
-	}
-	for name, value := range s.attrs {
-		if err != nil {
-			break
-		}
-		if name != "system.posix_acl_access" && bytes.Equal(current.attrs[name], value) {
-			continue
-		}
-		err = unix.Fsetxattr(fd, name, value, 0)
-	}
-	var actual referenceFileSecurity
-	if err == nil {
-		actual, err = captureReferenceSecurity(f)
-	}
-	if err == nil && !s.equal(actual) {
-		err = fmt.Errorf("new configuration cannot reproduce uid/gid/mode/ACL/labels")
-	}
-	if err != nil {
+	if err := prepare(f); err != nil {
 		_ = f.Close()
 		removeOwnedReferenceFile(f.Name(), info)
 		return nil, err
 	}
 	return &referenceOwnedFile{File: f, owned: info}, nil
+}
+
+// Per-invocation operations allow tests to reject unsafe ordering before a real
+// chmod. No global hooks, another principal, or permission-broadening probe.
+type referenceLinuxPreparationOps struct {
+	capture   func() (referenceFileSecurity, error)
+	chmod     func(os.FileMode) error
+	chown     func(uint32, uint32) error
+	setattr   func(string, []byte) error
+	removeACL func() error
+}
+
+func referenceLinuxOperations(f *os.File) referenceLinuxPreparationOps {
+	fd := int(f.Fd())
+	return referenceLinuxPreparationOps{
+		capture:   func() (referenceFileSecurity, error) { return captureReferenceSecurity(f) },
+		chmod:     f.Chmod,
+		chown:     func(uid, gid uint32) error { return f.Chown(int(uid), int(gid)) },
+		setattr:   func(name string, value []byte) error { return unix.Fsetxattr(fd, name, value, 0) },
+		removeACL: func() error { return unix.Fremovexattr(fd, referenceAccessACLName) },
+	}
+}
+
+func prepareReferenceLinuxSibling(want referenceFileSecurity, ops referenceLinuxPreparationOps, creator uint32) error {
+	current, err := ops.capture()
+	if err != nil {
+		return err
+	}
+	if current.uid != creator || current.mode&0077 != 0 {
+		return fmt.Errorf("created configuration sibling is not private to its creator")
+	}
+	transferred := want.uid != current.uid
+	if transferred {
+		// Otherwise owner read/write permissions could transfer to a different
+		// uid before its original ACL/labels are established.
+		if err := ops.chmod(0); err != nil {
+			return err
+		}
+		limited, err := ops.capture()
+		if err != nil {
+			return err
+		}
+		if limited.uid != current.uid || limited.gid != current.gid || limited.mode != 0 {
+			return fmt.Errorf("cannot prove private ownership transfer")
+		}
+	}
+	if want.uid != current.uid || want.gid != current.gid {
+		if err := ops.chown(want.uid, want.gid); err != nil {
+			return err
+		}
+	}
+	private := func(s referenceFileSecurity) bool {
+		return s.uid == want.uid && s.gid == want.gid && s.mode&0077 == 0 && (!transferred || s.mode == 0)
+	}
+	current, err = ops.capture()
+	if err != nil {
+		return err
+	}
+	if !private(current) {
+		return fmt.Errorf("configuration ownership preparation is not private")
+	}
+	// Labels are deterministic and complete before access rights are restored.
+	// Never iterate labels and the access ACL through the same unordered map.
+	for _, name := range []string{"security.selinux", "security.SMACK64"} {
+		expected, expectedPresent := want.attrs[name]
+		observed, observedPresent := current.attrs[name]
+		if !expectedPresent && observedPresent {
+			return fmt.Errorf("unexpected configuration security label %s", name)
+		}
+		if expectedPresent && (!observedPresent || !bytes.Equal(expected, observed)) {
+			if err := ops.setattr(name, expected); err != nil {
+				return err
+			}
+		}
+	}
+	current, err = ops.capture()
+	if err != nil {
+		return err
+	}
+	if !private(current) || !referenceLinuxLabelsEqual(want, current) {
+		return fmt.Errorf("configuration labels/ownership could not be prepared privately")
+	}
+	if acl, present := want.attrs[referenceAccessACLName]; present {
+		if len(acl) == 0 {
+			return fmt.Errorf("empty original access ACL")
+		}
+		// ACL_MASK is not ACL_GROUP_OBJ. Replace directly while private; never
+		// project its group mode bits onto an ACL-free intermediate file.
+		if err := ops.setattr(referenceAccessACLName, acl); err != nil {
+			return err
+		}
+	} else {
+		if err := ops.removeACL(); err != nil && err != unix.ENODATA {
+			return err
+		}
+		current, err = ops.capture() // Includes a direct ENODATA/present ACL probe.
+		if err != nil {
+			return err
+		}
+		_, present := current.attrs[referenceAccessACLName]
+		if present || !private(current) || !referenceLinuxLabelsEqual(want, current) {
+			return fmt.Errorf("cannot prove private access ACL absence")
+		}
+		if err := ops.chmod(os.FileMode(want.mode)); err != nil {
+			return err
+		}
+	}
+	actual, err := ops.capture()
+	if err != nil {
+		return err
+	}
+	if !want.equal(actual) {
+		return fmt.Errorf("new configuration cannot reproduce uid/gid/mode/ACL/labels")
+	}
+	return nil
+}
+
+func referenceLinuxLabelsEqual(a, b referenceFileSecurity) bool {
+	for _, name := range []string{"security.selinux", "security.SMACK64"} {
+		av, ap := a.attrs[name]
+		bv, bp := b.attrs[name]
+		if ap != bp || !bytes.Equal(av, bv) {
+			return false
+		}
+	}
+	return true
 }

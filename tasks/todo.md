@@ -1,5 +1,12 @@
 # Captured inventory adapter correction
 
+## PR 1061 Linux access-ACL preparation order
+
+- [x] Verify formal 6434071143/run d5fdbbf9, Astra source hashes and Linux primary ACL/xattr authority; record the original ACL mask versus group-permission mismatch without exercising another principal or widening actual access.
+- [x] Keep the empty sibling private through uid/gid/label verification, directly replace an existing access ACL without an original-mode chmod, and only restore ordinary mode after proven ACL absence. Preserve identity/cleanup/final-security/publication guards.
+- [x] Validate operation ordering and individual preparation failures through local fake syscalls/owned empty fixtures, including ACL mask-r/group-none mode0640, inherited masked metadata, 0600/0644, owner-transfer refusal, source preservation and no body/rename on failure.
+- [x] Run focused Windows/Linux controls and isolated Linux workflow: 33/53 tests/subtests, eight private publisher fault controls and 28 isolated CLI commands pass without selected skips. Retain normal hooks, English full review/body readback and private Japanese evidence during publication. New-runtime native/CI/independent gates remain separate from ff177216 evidence.
+
 ## PR 1061 remaining formal inline/outside findings
 
 - [x] Save and read reviews 6432948907/6433099068, current summary/outside/all threads; verify U+201A against the primary lexer and parser-only exact-argument controls, plus unknown-only text/JSON output and unchanged normal controls.

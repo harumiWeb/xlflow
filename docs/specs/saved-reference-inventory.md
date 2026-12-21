@@ -97,9 +97,28 @@ audit SACL, central policy, alternate-stream or encryption preservation. See
 and [SetSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setsecurityinfo).
 
 Linux preserves uid/gid, ordinary mode, POSIX access ACL and observed SELinux/
-SMACK labels. Inherited masked ACL entries are removed before restoring mode,
-so chmod cannot expose a named-user grant. Attribute listing/reads are bounded
-to 64 KiB and errors are not treated as absence. Unknown security/system
+SMACK labels. Configuration siblings start with requested mode 0600 and must
+verify creator ownership and disabled group/other access. Ownership and labels
+are prepared while private; changing uid first limits owner permissions to
+0000 and verifies that restriction before transferring ownership. If private
+preparation cannot be established, the operation fails before copying settings.
+
+An existing access ACL is replaced directly on the same fd after uid/gid/labels
+match. This branch never restores the original mode with chmod: when an ACL
+mask exists, its group mode bits need not be the owning group's actual rights.
+Only the ACL-absent branch removes inherited access ACL metadata while private,
+directly confirms absence, then applies the original ordinary mode once. Both
+branches require strict final uid/gid/mode/ACL/label equality. There is no chmod
+repair after failed ACL restoration. See [Linux acl(5)](https://man7.org/linux/man-pages/man5/acl.5.html),
+[xattr(7)](https://man7.org/linux/man-pages/man7/xattr.7.html), and the pinned
+[ACL-derived mode update](https://github.com/torvalds/linux/blob/v6.12/fs/posix_acl.c)
+and [ext4 ACL setter](https://github.com/torvalds/linux/blob/v6.12/fs/ext4/acl.c).
+Single-attribute replacement does not imply a transaction across all syscalls
+or identical behavior on every filesystem/LSM.
+
+Attribute listing/reads are bounded to 64 KiB. Access ACL capture probes the
+attribute directly, regardless of listing; only ENODATA establishes absence.
+Unreadable, empty or indeterminate ACL values fail closed. Unknown security/system
 attributes, special mode bits, failed restoration or unequal recapture reject
 before confidential data is copied. Arbitrary user xattrs are not preserved;
 capability/IMA/EVM metadata is not mechanically copied. A failed operation
