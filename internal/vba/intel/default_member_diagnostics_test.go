@@ -583,3 +583,64 @@ func TestDefaultMemberDiagnosticsDictionaryAssignment(t *testing.T) {
 		}
 	}
 }
+
+func TestDefaultMemberDiagnosticsFileOutputKeepsCompoundRHS(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, expression := range []string{
+		`"prefix: Print #1"`,
+		`late & ": Print #1"`,
+		`"prefix " & late & ": Write #1"`,
+		`#January 1, 2020#: Print #1, 1`,
+		`#12:00:00#: Write #1, 1`,
+		`(1 + 2): Print #1, 1`,
+		`1 + 2: Write #1, 1`,
+	} {
+		doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal late As Object)\n    Dim value As Variant\n    value = " + expression + "\nEnd Sub\n"}
+		diagnostics, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+		if err != nil || len(diagnostics) != 0 {
+			t.Fatalf("compound RHS shortened into a simple object: %q: %+v, %v", expression, diagnostics, err)
+		}
+	}
+}
+
+func TestDefaultMemberDiagnosticsFileNumberBeforeRem(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	cfg.Analyze.DetectImplicitDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, tail := range []string{
+		": Print #1, 1: Rem # value = late",
+		": Write #1, 1: rEm\t# ignored = late",
+		": Print #1, 1: Rem ignored = late",
+		": Print #1, #12:00:00#: Rem # ignored = late",
+		": Print #1, 1 ' # ignored = late",
+	} {
+		for _, rhs := range []string{"late", "item"} {
+			for _, lhs := range []string{"Set result", "value"} {
+				line := "    " + lhs + " = " + rhs + tail
+				doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal late As Object, ByVal item As Widget)\n    Dim result As Object, value As Variant\n" + line + "\nEnd Sub\n"}
+				ds, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if lhs == "Set result" {
+					if len(ds) != 0 {
+						t.Fatalf("%q: unexpected diagnostics %+v", line, ds)
+					}
+					continue
+				}
+				code := "VBA254"
+				if rhs == "item" {
+					code = "VBA253"
+				}
+				start := strings.Index(line, rhs)
+				want := Range{Start: Position{Line: 2, Character: start}, End: Position{Line: 2, Character: start + len(rhs)}}
+				if len(ds) != 1 || ds[0].Code != code || ds[0].Range != want {
+					t.Fatalf("%q: got %+v, want %s at %+v", line, ds, code, want)
+				}
+			}
+		}
+	}
+}

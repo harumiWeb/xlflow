@@ -125,6 +125,11 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 			continue
 		}
 		rhs := strings.TrimSpace(code[assignment+1:])
+		// Keep the selected simple RHS when file output follows it.
+		// Do not search for additional assignments on the logical line.
+		if first, tail, ok := strings.Cut(rhs, ":"); ok && defaultMemberFileOutput(tail) && !disallowedValueAssignmentLHS(lhs) {
+			rhs = strings.TrimSpace(first)
+		}
 		if !implicitValueCandidate(rhs) {
 			continue
 		}
@@ -241,9 +246,30 @@ func defaultMemberDecimalPoint(prefix string) bool {
 	return before == "" || (r < utf8.RuneSelf && !isIdentStartRune(r))
 }
 
+func defaultMemberFileOutput(text string) bool {
+	text = strings.TrimSpace(text)
+	return len(text) > 5 && (strings.EqualFold(text[:5], "Print") || strings.EqualFold(text[:5], "Write")) &&
+		strings.HasPrefix(strings.TrimSpace(text[5:]), "#")
+}
+
 func defaultMemberDateDelimiter(afterHash string) bool {
 	end := strings.IndexByte(afterHash, '#')
-	return end > 0 && !strings.ContainsAny(afterHash[:end], "\"'()\r\n")
+	if end <= 0 || strings.ContainsAny(afterHash[:end], "\"'()\r\n") {
+		return false
+	}
+	// A time separator must precede decimal minutes or seconds.
+	// A file marker cannot pair across ": Rem" with a comment hash.
+	body := afterHash[:end]
+	for {
+		_, rest, found := strings.Cut(body, ":")
+		if !found {
+			return true
+		}
+		if !nextRuneIsDigit(strings.TrimSpace(rest)) {
+			return false
+		}
+		body = rest
+	}
 }
 
 func (a Analyzer) visibleCallableSymbolAtContext(doc Document, name string, offset int, ctx *documentTypeContext) bool {

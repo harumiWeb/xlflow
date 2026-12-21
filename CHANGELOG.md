@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Prevent file-number markers from pairing with Rem-comment hashes while retaining the selected real value assignment before Print or Write output.
+
 - Preserve Set context for dictionary members in With expressions and continued receivers without hiding Single-suffix conditional branches.
 
 - Distinguish trailing decimal points from member dots when preserving conditional Set context.

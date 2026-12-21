@@ -1862,3 +1862,9 @@ CI or publication is claimed.
 - [x] Record fresh main 89507b9 and preserve both conflict sides in CHANGELOG/tasks, retaining all FormSpec and catalog entries through a normal merge.
 - [x] Verify protected catalog/runtime and exact main-owned form paths, then run affected bounded consumers/docs and normal hooks.
 - [ ] Validate formal review 6435322854's file-number/Rem observation separately; preserve old-head coverage and hand off any unresolved valid finding before coordinator merge.
+
+## PR1060 file-number / Rem correction (before 14dd124)
+
+- [x] Verify the pinned Astra patch and reproduce the comment-hash finding before changing runtime, distinguishing the new Set false positive from the existing value-range error.
+- [x] Preserve the selected simple RHS only before Print/Write file output; verify compound/string/date/parenthesis boundaries and retain prior 1514/2050 controls and unsupported observations separately.
+- [ ] Deliver normal hooks and exact-head isolated Linux production evidence with 264 catalog/source-input protection; hand off new CI, independent and actual-formal gates.
