@@ -952,7 +952,6 @@ func TestUserFormEditDesignerAdditionProgIDValidation(t *testing.T) {
 				progID string
 			}{
 				{name: "custom", progID: "Vendor.Control"},
-				{name: "whitespace-padded built-in", progID: " " + builtInProgID + " "},
 			} {
 				t.Run("reject "+invalid.name+" ProgID at Designer boundary", func(t *testing.T) {
 					control := &spec.FormSpecControl{ID: "new", Name: "NewLabel", Type: "Label", ProgID: invalid.progID}
@@ -977,10 +976,15 @@ func TestUserFormEditDesignerAdditionProgIDValidation(t *testing.T) {
 			}
 
 			for _, variant := range []struct {
-				name   string
-				progID *string
+				name              string
+				progID            *string
+				nativeUnsupported bool
 			}{
 				{name: "omitted"},
+				{name: "empty", progID: new("")},
+				{name: "space", progID: new(" "), nativeUnsupported: true},
+				{name: "whitespace", progID: new(" \t\r\n "), nativeUnsupported: true},
+				{name: "padded matching", progID: new(" " + builtInProgID + " "), nativeUnsupported: true},
 				{name: "exact", progID: &builtInProgID},
 				{name: "case-insensitive", progID: new(strings.ToLower(builtInProgID))},
 			} {
@@ -1004,8 +1008,10 @@ func TestUserFormEditDesignerAdditionProgIDValidation(t *testing.T) {
 					if variant.progID != nil && document.Controls[0].ProgID != *variant.progID {
 						t.Errorf("parsed ProgID = %q, want %q", document.Controls[0].ProgID, *variant.progID)
 					}
-					if _, err := compiler.CompileNew(document, 932); err != nil {
-						t.Fatalf("CompileNew: %v", err)
+					// Source editing and native generation have separate contracts.
+					// This correction does not relax the generator's literal ProgID gate.
+					if _, err := compiler.CompileNew(document, 932); (err != nil) != variant.nativeUnsupported {
+						t.Fatalf("CompileNew error=%v, want nativeUnsupported=%v", err, variant.nativeUnsupported)
 					}
 				})
 			}

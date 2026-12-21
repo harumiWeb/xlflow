@@ -31,7 +31,7 @@ func CompileEdits(base *oforms.Form, before, after spec.FormSpec, codePage uint1
 	}
 	old, err := normalizedCopy(before)
 	if err != nil {
-		return nil, templateError(base, Invalid, "", "before", err.Error())
+		return nil, templateError(base, Invalid, "", validationField(err, "before"), err.Error())
 	}
 	candidate, err := cloneFormSpec(after)
 	if err != nil {
@@ -63,7 +63,7 @@ func CompileEdits(base *oforms.Form, before, after spec.FormSpec, codePage uint1
 	omitUnchangedSelection(candidate.Controls)
 	next, err := normalizedCopy(candidate)
 	if err != nil {
-		return nil, templateError(base, Invalid, "", "after", err.Error())
+		return nil, templateError(base, Invalid, "", validationField(err, "after"), err.Error())
 	}
 	actual, err := projection.Project(base)
 	if err != nil {

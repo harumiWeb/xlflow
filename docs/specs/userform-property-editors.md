@@ -5,6 +5,13 @@ MS-OFORMS and picture-asset specifications. ADR-0074 records the decisions.
 The running Go contract is authoritative for applicable fields and validation;
 a Webview registry maps editor kinds to UI components only.
 
+TextBox `multiLine`, `enterKeyBehavior`, `wordWrap` and `scrollBars`, plus ComboBox
+`showDropButtonWhen`, use the same version-1 descriptors and source states.
+Boolean/enum editors and named enum suggestions come from the Go contract;
+the Webview adds presentation labels/categories only. Native defaults and the
+pending real-Excel boundary are specified in
+[userform-practical-properties.md](userform-practical-properties.md).
+
 ## Negotiation and authored values
 
 The server advertises `capabilities.experimental.userFormPropertyEditors: 1`.
@@ -20,6 +27,27 @@ strings, false and zero. Optional null is not deletion, and opening an editor
 must not materialize default values. Unknown or ambiguous source syntax must
 not produce guessed editable state. Custom ActiveX and individual Tab records
 do not acquire typed built-in editors.
+
+For a known built-in control, metadata and semantic edits treat an omitted,
+empty or whitespace-only ProgID equally, matching source/typed validation.
+A concrete matching ProgID is compared after trimming, case-insensitively;
+the source string is retained. Concrete custom ProgIDs do not gain typed
+built-in editors. Descriptor presence and absent authored values must survive
+the LSP wire boundary without materializing defaults in Designer.
+
+Designer insertion and reparenting use the same trimmed built-in ProgID
+classification, including the moved control and its source/destination
+containers. These are source-edit guarantees; native compiler/generator checks
+remain separate and may reject literal ProgID spellings retained by an edit.
+
+The formsedit classifier uses that same whitespace-only rule for productivity
+selections and their parents, and clipboard roots and descendants. Copy/paste
+retains the original ProgID spelling; concrete custom and unknown controls
+remain outside built-in-only layout selections and clipboard operations.
+`setTabOrder` is a separate contract: it includes every eligible immediate child
+whose metadata exposes `tabIndex`, including custom controls. Excluding such a
+child rejects the incomplete list. The existing Form/Frame/Page parent rules
+still apply; this exception does not enable custom-control layout or copying.
 
 The Designer offers concrete values only, with no value-type or explicit-null
 selector in scalar rows or object editors. Existing source nulls and absent

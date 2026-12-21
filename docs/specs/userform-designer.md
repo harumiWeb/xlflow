@@ -485,6 +485,16 @@ Excel values. An omitted axis uses the preview default and remains approximate.
 ComboBox display prefers
 explicit text, then value (including empty strings), then the first list item.
 
+TextBox preview uses `multiLine`/`wordWrap` to approximate line layout and
+`scrollBars` to allow content-dependent overflow (vertical only for multiline;
+horizontal when wrapping is inactive). It does not simulate Enter key behavior.
+ComboBox shows a drop arrow for explicit `showDropButtonWhen: 2`; the static
+preview has no runtime input focus, so 1 Focus is hidden. Omitted/null uses the
+wire default 0 Never instead of the former unconditional arrow. Source states
+and native creation defaults are unchanged by rendering. See
+[native practical properties](userform-practical-properties.md) for evidence and
+the pending Excel acceptance gate.
+
 The extension host supplies localized UI strings through a `localization`
 message when the Webview reports readiness. These are rendered as text; parser
 diagnostics and workspace-authored captions retain their original wording.
