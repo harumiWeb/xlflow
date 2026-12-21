@@ -117,7 +117,14 @@ roll back generated artifacts alone. The migration-only configuration switch
 requires a regular non-symlink file opened read/write without creating or
 initially truncating it. It reads and updates the same verified file handle,
 truncates and syncs, verifies identity, mode and resulting bytes, then closes
-before reporting commit. On failure it restores the original bytes only when identity,
+before reporting commit. For a shorter render, the single write image is padded
+with ASCII spaces to the original length, so a completed write does not retain
+old TOML suffix bytes before truncation. Write counts and known partial-write
+recovery use that same image; final bytes must still equal the unpadded render.
+Padding adds temporary memory proportional to the original size when shrinking.
+This does not make partial writes, interrupted recovery or the whole operation
+crash-atomic, and does not establish durability before sync.
+On failure it restores the original bytes only when identity,
 mode and contents still match the original or a known result of its own writes.
 Close-error recovery reopens only the same verified generation without create
 flags. Unknown state is left untouched and reported with the original failure;

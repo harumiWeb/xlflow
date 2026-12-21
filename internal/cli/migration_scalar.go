@@ -66,11 +66,17 @@ func switchMigrationConfigWithOpen(ctx context.Context, path string, open func(s
 	if err = ctx.Err(); err != nil {
 		return finishUnchanged(err)
 	}
-	n, cause := f.WriteAt(after, 0)
-	if n < 0 || n > len(after) {
+	// A completed write must not leave a stale TOML suffix before truncate.
+	// The padding is part of the known write image, including on short writes.
+	image := after
+	if gap := len(before) - len(after); gap > 0 {
+		image = append(image, bytes.Repeat([]byte{' '}, gap)...)
+	}
+	n, cause := f.WriteAt(image, 0)
+	if n < 0 || n > len(image) {
 		cause = errors.Join(cause, errors.New("invalid config write count"))
 	}
-	if cause == nil && n != len(after) {
+	if cause == nil && n != len(image) {
 		cause = io.ErrShortWrite
 	}
 	truncateAttempted := false
@@ -109,7 +115,7 @@ func switchMigrationConfigWithOpen(ctx context.Context, path string, open func(s
 		}
 	}
 	rollback := func() error {
-		if n < 0 || n > len(after) || !same(f) {
+		if n < 0 || n > len(image) || !same(f) {
 			return errors.New("config rollback refused: identity or mode changed")
 		}
 		current, e := readImage()
@@ -123,7 +129,7 @@ func switchMigrationConfigWithOpen(ctx context.Context, path string, open func(s
 		if n > len(written) {
 			written = append(written, make([]byte, n-len(written))...)
 		}
-		copy(written, after[:n])
+		copy(written, image[:n])
 		if !bytes.Equal(current, written) && (!truncateAttempted || !bytes.Equal(current, after)) {
 			return errors.New("config rollback refused: unknown contents")
 		}

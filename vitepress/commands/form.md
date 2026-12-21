@@ -85,6 +85,11 @@ mode, and restores original bytes after a failed update only when the file
 still has verified identity, mode and known contents. Unknown replacements or
 contents are not overwritten by recovery. The error reports the original cause
 and any recovery failure; recovery is best-effort, not full filesystem atomicity.
+Shorter settings are written once with trailing ASCII-space padding before
+truncation to the exact result, avoiding a stale suffix after a complete write.
+This uses additional temporary memory proportional to the original settings
+size and does not guarantee partial-write recovery after termination or
+durability before sync.
 Tracked artifact writes are rolled back in reverse order on a failure or
 cancellation before the switch. It is not an atomic transaction across the
 Designer snapshot, all source files and TOML. Prior contents or new-file state

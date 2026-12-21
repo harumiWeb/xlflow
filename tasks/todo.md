@@ -1984,3 +1984,11 @@ CI or publication is claimed.
 - [x] Verify real file-pull admission interoperability, partial admission cleanup, existing workbook wait/recovery, both migration modes, terminal cleanup warnings, Windows unsupported forms refusal and bounded Windows/Linux CLI/related tests plus isolated Linux workflows.
 - [x] Complete local vet/docs checks and prepare normal-hook delivery with English review/PR readback, preserving fixed-460 source attribution and execution evidence.
 - [ ] Accept new-head CI/native/independent/formal results before merge; do not transfer fixed-460 native evidence to the new runtime.
+
+# PR1061 completed scalar write image (review 6440032285)
+
+- [x] Verify Astra's pinned report/patch/raw manifest and fixed ff23/main82 source attribution; preserve the synthetic pre-Truncate observation separately from actual termination or crash evidence.
+- [x] Pad only a shorter rendered configuration with ASCII spaces to the original length for one WriteAt; use that same image for write counts and known partial-write recovery, retaining exact final truncation and original-byte restoration.
+- [x] Verify completed-image TOML meaning and no extra keys for LF/CRLF/no-final-newline, padding-partial/full faults, unknown suffix/id/mode refusal, existing sync/close/restore/cancel/commit-warning and forms hierarchy/wait contracts on Windows/Linux.
+- [x] Complete bounded CLI/config/related checks, isolated Linux workflows and docs/vet; prepare normal-hook delivery and validated English review/PR readbacks.
+- [ ] Accept new-head CI/native/independent/actualformal results before merge; keep fixed ff23 execution evidence attributed to ff23.

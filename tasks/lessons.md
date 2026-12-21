@@ -233,3 +233,7 @@
 
 - A repair that does not write TOML can still publish or roll back workbook-derived artifacts. Keep its existing workbook exclusion from capture through writes and rollback; absence of a configuration write is not permission to shorten that scope.
 - For migration and repair's explicit source-before-workbook exception, establish admission before capture and preserve borrowed grants, wait/recovery and terminal warning draining. Verify the actual command wrapper, including both the configuration switch and artifact-only repair; do not generalize that order to new cross-kind waits without auditing the complete wait graph.
+
+# Verify complete write images before final truncation
+
+- When a verified in-place configuration update can shrink, test the full-write/pre-truncation image as well as final bytes and caught-error rollback. Use one padding image for write counts and known partial-write recovery; check parsed fields and absence of extra keys without claiming crash atomicity or durability before sync.
