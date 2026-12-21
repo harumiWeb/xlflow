@@ -11,3 +11,15 @@ Base: bd8737214dd6728ef4b8b7c034fcb41e84b870f6. Parser is now v0.18.0; old v0.15
 - Inspect existing 1199-procedure timeout artifacts/harness before proposing one bounded diagnostic; retain the acceptance blocker if exact stacks/profiles are unavailable. Do not extend timeouts or skip the original test as a fix.
 
 Unmet acceptance stays explicit: whole-project binding for selected-file research, lint/analyze/LSP gold recollection, authoritative corpus reference inventories, language oracle, statistical cost comparisons (ten serial samples/mode), and retained timeout disposition.
+
+## Implemented control (2026-12-22)
+
+Producer `522ded7fbb04dae43216380e3c865e175ed6f483` runs three existing pinned sites in two source files across six profiles. Linux Go1.27.5/parser0.18.0 executes exact runtime bd873721 for both sides of a same-runtime control: two cold passes and one resolver-warm pass have identical 18-row SHA256 `58c3fc4301895b04d8bdfb9bb938de4ef01567e9e5088cc1964e47436c56ef89`. Twelve project positives and six explicit incomplete/unknown rows remain. All 497 corpus file hashes, covering 16 licensed projects / 378 VBA sources plus snapshots/provenance, are unchanged. Private raw is retained under `tmp_workspaces/issue1044-bounded-20261222/`.
+
+This is not a catalog before/after, full semantic gold, or performance comparison. The current runner also retains the separate actual 200-query lexical stream required by its seal contract. Missing exact canonical anchors fail the run; this initial implementation does not claim all 24 historical gold sites or all candidate expressions are supported.
+
+## Issue1049 retained timeout: bounded diagnosis plan only
+
+The issue records Windows/Linux five-minute timeouts at old 76faeba0/7e13fec4 before the edit/reuse assertion. The exact retained stack/profile raw paths could not be located by this lane or the coordinator. The available 90-second reference-fixture retry stack belongs to another test and must not substitute for them. Cause remains unknown.
+
+Current `TestIssue494BodyEditReuses1199ProcedureArtifacts` constructs 1200 procedures (1199 reuses after one edit) and calls initial `DiagnosticsContext(context.Background())` before edit/reuse checks. The harness also has an independent checkpoint-cancellation control. A future isolated diagnostic should mark fixture/index/initial-diagnostics/edit phases, first validate cancellation and stack capture with a small controlled source, and allow one precompiled-process initial-phase probe with a hard short budget and stack capture at expiration. Record cancellation/timeout as infrastructure evidence, not a passing reuse assertion. Do not run this plan now, raise the original timeout, skip the retained test as a fix, or claim regression neutrality; schedule exact original-case diagnosis separately only after the bounded capture path is validated.
