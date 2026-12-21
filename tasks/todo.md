@@ -1796,3 +1796,9 @@ CI or publication is claimed.
 - [x] Verify Astra's patch against MS-VBAL number tokens and local identifier/UTF-8 helpers; preserve its fixed-version raw evidence and reproduce focused failure before applying the runtime correction.
 - [x] Exclude only adjacent decimal digits from the local member-dot guard; verify decimal/operator, Unicode/receiver, exponent/type-suffix and existing conditional/member boundaries without broad lexer or all-statement changes.
 - [ ] Deliver with normal hooks and exact-head isolated Linux production checks; preserve 264 protected catalog paths, scope warning and the automatic closing-reference recheck gate after the normal main retarget.
+
+## PR1060 dictionary assignment boundary (before 6f647fb)
+
+- [x] Verify Astra evidence and public dictionary/With grammar, preserving non-reproducing formal examples and 168 unsupported spaced-receiver observations separately.
+- [x] Reproduce the confirmed With/continuation Set regression and protect only a horizontally separated bang in the local conditional scanner; retain numeric Single branches, VBA255 and all prior controls.
+- [ ] Deliver with normal hooks, 264 protected-path proof and exact-head isolated Linux production checks; hand off CI/independent review and preserve unresolved scope/automatic-reference gates.

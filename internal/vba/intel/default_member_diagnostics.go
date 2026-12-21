@@ -216,6 +216,11 @@ func defaultMemberStatementBounds(text string) (int, int) {
 					// It does not begin a conditional statement's next branch.
 					break
 				}
+				// With dictionary access and continued receivers may have
+				// whitespace before "!". A Single suffix in "1! Else" cannot.
+				if previous > start && text[previous] == '!' && (text[previous-1] == ' ' || text[previous-1] == '\t') {
+					break
+				}
 				start = end
 			}
 			i = end - 1

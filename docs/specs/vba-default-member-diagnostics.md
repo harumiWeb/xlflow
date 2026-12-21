@@ -99,6 +99,12 @@ That member-dot exclusion does not apply to a trailing decimal point such as
 boundary, preserving possible Unicode identifiers conservatively; never skip
 whitespace before the dot to reinterpret a receiver as a number. This local
 check is not a complete numeric lexer or a change to exponent/type-suffix rules.
+An immediately preceding bang separated from its left context by an ASCII space
+or tab also protects dictionary-access member names in the local scan, including
+With expressions and normalized line continuations. A numeric Single suffix
+such as `1! Else` retains its real conditional boundary. This scan does not prove
+With scope or continuation provenance; unsupported plain `holder! Else` spacing
+is not evidence of valid VBA. The independent VBA255 path remains unchanged.
 This local exclusion follows the MS-VBAL lexical-token, unrestricted-name and
 member-access grammar; focused analyzer controls do not constitute a VBE
 compilation observation or complete parser acceptance evidence.

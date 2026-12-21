@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve Set context for dictionary members in With expressions and continued receivers without hiding Single-suffix conditional branches.
+
 - Distinguish trailing decimal points from member dots when preserving conditional Set context.
 
 - Preserve explicit Set context for Then/Else member names separated from their dot by spaces or tabs.

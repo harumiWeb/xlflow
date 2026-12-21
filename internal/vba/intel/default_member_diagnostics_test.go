@@ -542,3 +542,44 @@ func defaultMemberTestDB(t *testing.T) *vbadb.DB {
 	}
 	return db
 }
+
+func TestDefaultMemberDiagnosticsDictionaryAssignment(t *testing.T) {
+	cfg := config.Default()
+	cfg.Analyze.DetectUnboundDefaultMemberAccess = true
+	analyzer := Analyzer{Config: cfg, DB: defaultMemberTestDB(t)}
+	for _, tc := range []struct {
+		code  string
+		value bool
+	}{
+		{"Set holder!Else = late", false},
+		{"Set holder!Then = late", false},
+		{"holder!Else = late", true},
+		{"With holder\n    Set ! Else = late\nEnd With", false},
+		{"With holder\n    Set !\tThen = late\nEnd With", false},
+		{"With holder\n    ! Else = late\nEnd With", true},
+		{"Set holder _\n    ! _\n    Else = late", false},
+		{"holder _\n    ! _\n    Then = late", true},
+		{"If False Then Debug.Print 1! Else Set result = late", false},
+		{"If False Then Debug.Print 1! Else value = late", true},
+		{"If 1! Then Set result = late", false},
+		{"If 1! Then value = late", true},
+	} {
+		doc := Document{Path: "Main.bas", Source: "Public Sub Run(ByVal holder As Object, ByVal late As Object)\nDim result As Object, value As Variant\n" + tc.code + "\nEnd Sub\n"}
+		ds, err := analyzer.DefaultMemberDiagnosticsContext(t.Context(), doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !tc.value {
+			if len(ds) != 0 {
+				t.Fatalf("%q: unexpected diagnostics %+v", tc.code, ds)
+			}
+			continue
+		}
+		prefix := doc.Source[:strings.LastIndex(doc.Source, "late")]
+		line, col := strings.Count(prefix, "\n"), len(prefix)-strings.LastIndex(prefix, "\n")-1
+		want := Range{Start: Position{Line: line, Character: col}, End: Position{Line: line, Character: col + 4}}
+		if len(ds) != 1 || ds[0].Code != "VBA254" || ds[0].Range != want {
+			t.Fatalf("%q: got %+v, want VBA254 at %+v", tc.code, ds, want)
+		}
+	}
+}
