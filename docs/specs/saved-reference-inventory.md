@@ -131,6 +131,18 @@ flags. Unknown state is left untouched and reported with the original failure;
 restoration failure is also reported. Other scalar writers retain their existing
 write policy. This is best-effort in-place recovery, not ABA or ACL-change
 attestation or a filesystem transaction.
+The operation error is separate from the observed configuration outcome. After
+recovery/close, a bounded read-only reopen under the lease checks the original
+file identity/mode and the handle/path before and after reading, including the
+path after close. Only exact original bytes selecting `frm` authorize artifact
+rollback. Exact rendered or padded-image bytes selecting `sidecar` retain all
+generated outputs; unknown bytes, generation/mode changes or unreadable state
+also retain them. Both cases still fail with `form_migrate_failed` and require
+manual comparison of `xlflow.toml` and forms before retrying. Initial open/read
+failure without verified original state now conservatively retains outputs too.
+This includes overwritten outputs and does not create a new backup. A visible
+old/new image is not proof of sync durability or a successful operation; primary
+and restoration errors remain observable even if original bytes are readable.
 Each artifact's prior contents or new-file
 state is registered before attempting its write, so truncation or partial-write
 errors participate in reverse rollback; success bookkeeping follows a successful

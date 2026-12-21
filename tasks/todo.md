@@ -1992,3 +1992,11 @@ CI or publication is claimed.
 - [x] Verify completed-image TOML meaning and no extra keys for LF/CRLF/no-final-newline, padding-partial/full faults, unknown suffix/id/mode refusal, existing sync/close/restore/cancel/commit-warning and forms hierarchy/wait contracts on Windows/Linux.
 - [x] Complete bounded CLI/config/related checks, isolated Linux workflows and docs/vet; prepare normal-hook delivery and validated English review/PR readbacks.
 - [ ] Accept new-head CI/native/independent/actualformal results before merge; keep fixed ff23 execution evidence attributed to ff23.
+
+# PR1061 failed configuration outcome (review 6441194727)
+
+- [x] Verify formal/main attribution and Astra's pinned design/raw files; preserve the observed17PASS/required4-leaf failure baseline separately from corrected acceptance.
+- [x] Separate configuration failure causes from bounded verified original/sidecar/unknown observations under the existing lease, restoring artifacts only for exact original frm and retaining generated files with explicit failure/reconciliation guidance otherwise.
+- [x] Cover recovery Sync versus pre-restoration failure, both errors.Is causes, shorter padded images, unknown/mixed/id/mode/read/open failures, repair, cancellation, actual Cobra text/JSON output and existing hierarchy/wait/reverse release/warnings with owned fixtures.
+- [x] Complete Windows/Linux focused/CLI/related, isolated Linux and vet/docs checks; prepare normal-hook delivery and English full readback.
+- [ ] Accept new-head CI/native/independent/actualformal results before merge, without transferring fixed770d evidence.

@@ -938,7 +938,7 @@ func (a *app) formMigrateSidecarCommandWithInspect(inspect func(config.Config, s
 	cmd := &cobra.Command{
 		Use:   "sidecar [FormName]",
 		Short: "Migrate frm-mode UserForms to sidecar code and Designer specs",
-		Long:  "Capture Designer specs before switching frm-mode UserForms to sidecar. After local preflight, both modes now acquire the forms tree exclusively and shared ancestor intents without waiting before workbook admission. The frm switch also requires configuration-parent coordination. Only workbook admission honors --wait; locks cover capture, writes and rollback. Unsupported Windows forms mappings, including UNC and non-fixed drives, are refused before writing without local fallback. Repair leaves TOML unchanged and does not separately require a fixed-drive project when forms are external. A configuration switch requires a regular non-symlink config with read/write and sync support; failed writes restore only verified original file identity and known contents.",
+		Long:  "Capture Designer specs before switching frm-mode UserForms to sidecar. After local preflight, both modes now acquire the forms tree exclusively and shared ancestor intents without waiting before workbook admission. The frm switch also requires configuration-parent coordination. Only workbook admission honors --wait; locks cover capture, writes and rollback. Unsupported Windows forms mappings, including UNC and non-fixed drives, are refused before writing without local fallback. Repair leaves TOML unchanged and does not separately require a fixed-drive project when forms are external. A configuration switch requires a regular non-symlink config with read/write and sync support; failed writes restore only verified original file identity and known contents. After a failed switch, generated files are rolled back only when the exact original frm configuration is verified. If sidecar or unknown state is observed, including an initial open/read failure, generated and overwritten outputs are retained and the command fails: verify xlflow.toml and forms before retrying. Observation does not prove durability; no new backup is created.",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			target := ""
@@ -7174,7 +7174,16 @@ func (a *app) writeUserFormSidecarMigrationWithConfig(ctx context.Context, befor
 	}
 	if before != "sidecar" {
 		if err := writeConfig(ctx, filepath.Join(a.cwd, config.FileName)); err != nil {
-			return fail(err)
+			var failure *migrationConfigFailure
+			if errors.As(err, &failure) {
+				switch failure.observed {
+				case migrationOriginal:
+					return fail(err)
+				case migrationSidecar:
+					return nil, nil, nil, fmt.Errorf("sidecar observed after failed configuration switch, generated files retained for manual recovery. Verify xlflow.toml and forms before retrying: %w", err)
+				}
+			}
+			return nil, nil, nil, fmt.Errorf("configuration state unknown, generated files retained for manual recovery. Verify xlflow.toml and forms before retrying: %w", err)
 		}
 		updated = append(updated, config.FileName)
 	}

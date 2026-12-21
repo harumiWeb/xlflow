@@ -237,3 +237,7 @@
 # Verify complete write images before final truncation
 
 - When a verified in-place configuration update can shrink, test the full-write/pre-truncation image as well as final bytes and caught-error rollback. Use one padding image for write counts and known partial-write recovery; check parsed fields and absence of extra keys without claiming crash atomicity or durability before sync.
+
+# Separate write failures from observed configuration outcome
+
+- A failed configuration write or restoration does not establish that the old setting remains. Preserve both error causes, verify same-file/mode/exact bytes under admission, and authorize artifact rollback only for verified original frm state; observed sidecar or unknown state must retain outputs and report reconciliation without claiming success, durability or new backups.

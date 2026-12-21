@@ -243,7 +243,20 @@ func TestMigrationScalarArtifactCommitBoundary(t *testing.T) {
 				if !errors.Is(err, state.fault) {
 					t.Fatal(err)
 				}
-				migrationNoOutputs(t, items)
+				if stage == "restore-write" {
+					if !strings.Contains(err.Error(), "configuration state unknown") {
+						t.Fatal(err)
+					}
+					for _, item := range items {
+						for _, path := range []string{item.CodePath, item.SpecPath} {
+							if _, e := os.Stat(path); e != nil {
+								t.Fatal("unknown state lost artifacts", e)
+							}
+						}
+					}
+				} else {
+					migrationNoOutputs(t, items)
+				}
 				if stage != "restore-write" && !bytes.Equal(got, before) {
 					t.Fatal("failed config not restored")
 				}

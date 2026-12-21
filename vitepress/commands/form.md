@@ -90,8 +90,16 @@ truncation to the exact result, avoiding a stale suffix after a complete write.
 This uses additional temporary memory proportional to the original settings
 size and does not guarantee partial-write recovery after termination or
 durability before sync.
+After a failed configuration switch, generated files are rolled back only when
+the same original file, mode and exact `frm` contents can be verified. If
+`sidecar` is visible or the state is unknown, the command still fails and retains
+all generated outputs, including overwritten files. Initial open/read failures
+without verified original state also retain outputs. Compare `xlflow.toml` and
+forms manually before retrying; this does not create a new backup or prove
+durability by rereading the file.
 Tracked artifact writes are rolled back in reverse order on a failure or
-cancellation before the switch. It is not an atomic transaction across the
+cancellation before the configuration-switch attempt, or after its failure when
+the original `frm` configuration is verified. It is not an atomic transaction across the
 Designer snapshot, all source files and TOML. Prior contents or new-file state
 are recorded before each artifact write, so a truncation or partial-write error
 also participates in reverse rollback. Hard kills, untracked directories and

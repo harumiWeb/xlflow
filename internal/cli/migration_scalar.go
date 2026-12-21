@@ -8,6 +8,8 @@ import (
 	"io"
 	"os"
 
+	"github.com/BurntSushi/toml"
+
 	"github.com/harumiWeb/xlflow/internal/config"
 )
 
@@ -26,9 +28,61 @@ func switchMigrationConfig(ctx context.Context, path string) error {
 	})
 }
 
+type migrationConfigObservation uint8
+
+const (
+	migrationUnknown migrationConfigObservation = iota
+	migrationOriginal
+	migrationSidecar
+)
+
+type migrationConfigFailure struct {
+	cause    error
+	observed migrationConfigObservation
+}
+
+func (e *migrationConfigFailure) Error() string { return e.cause.Error() }
+func (e *migrationConfigFailure) Unwrap() error { return e.cause }
+
+// A read after recovery describes visible state, never durability or commit.
+func observeMigrationConfig(path string, before, after, image []byte, pathMatches func() bool, same func(migrationConfigFile) bool) migrationConfigObservation {
+	if !pathMatches() {
+		return migrationUnknown
+	}
+	reader, e := os.Open(path)
+	if e != nil {
+		return migrationUnknown
+	}
+	if !same(reader) {
+		_ = reader.Close()
+		return migrationUnknown
+	}
+	body, e := io.ReadAll(io.NewSectionReader(reader, 0, int64(len(image))+1))
+	verified := e == nil && same(reader)
+	if reader.Close() != nil || !verified || !pathMatches() {
+		return migrationUnknown
+	}
+	original := bytes.Equal(body, before)
+	rendered := bytes.Equal(body, after) || bytes.Equal(body, image)
+	if !original && !rendered {
+		return migrationUnknown
+	}
+	cfg := config.Default()
+	if _, e = toml.Decode(string(body), &cfg); e != nil {
+		return migrationUnknown
+	}
+	if original && cfg.UserForm.CodeSource == "frm" {
+		return migrationOriginal
+	}
+	if rendered && cfg.UserForm.CodeSource == "sidecar" {
+		return migrationSidecar
+	}
+	return migrationUnknown
+}
+
 // Recovery never creates a pathname or overwrites an unverified generation.
 // Admission belongs to the caller; successful close is the commit boundary.
-func switchMigrationConfigWithOpen(ctx context.Context, path string, open func(string) (migrationConfigFile, error)) error {
+func switchMigrationConfigWithOpen(ctx context.Context, path string, open func(string) (migrationConfigFile, error)) (result error) {
 	info, err := os.Lstat(path)
 	if err != nil {
 		return err
@@ -63,14 +117,19 @@ func switchMigrationConfigWithOpen(ctx context.Context, path string, open func(s
 		return finishUnchanged(errors.New("migration config changed during read"))
 	}
 	after := config.WithSidecarCodeSource(before)
-	if err = ctx.Err(); err != nil {
-		return finishUnchanged(err)
-	}
 	// A completed write must not leave a stale TOML suffix before truncate.
 	// The padding is part of the known write image, including on short writes.
 	image := after
 	if gap := len(before) - len(after); gap > 0 {
 		image = append(image, bytes.Repeat([]byte{' '}, gap)...)
+	}
+	defer func() {
+		if result != nil {
+			result = &migrationConfigFailure{cause: result, observed: observeMigrationConfig(path, before, after, image, pathMatches, same)}
+		}
+	}()
+	if err = ctx.Err(); err != nil {
+		return finishUnchanged(err)
 	}
 	n, cause := f.WriteAt(image, 0)
 	if n < 0 || n > len(image) {

@@ -8,6 +8,7 @@ All notable changes to xlflow will be documented in this file.
 
 - Preserve migration artifact rollback state before code or Designer spec writes, restoring existing contents or removing recorded new artifacts after truncation or partial-write failures; success bookkeeping still follows successful writes.
 - Pad shorter migration configuration writes with ASCII spaces in one write image, preventing a completed write from retaining stale TOML suffixes before final truncation while preserving verified partial-write recovery.
+- Separate failed UserForm configuration switches from their verified final state: restore generated artifacts only for exact original `frm` settings; retain generated/overwritten outputs and report manual reconciliation when `sidecar` or unknown state remains, including unverified initial open/read failures.
 
 - Coordinate saved-reference apply and frm-to-sidecar configuration switching with the same project key. Admit source before workbook and retain workbook exclusion from Designer capture through publication or rollback; both modes now coordinate the forms tree with overlapping file pulls before workbook admission, refusing unsupported forms mappings without local fallback. Repair leaves configuration unchanged. Revalidate prepared inputs and preserve cleanup warnings after commit.
 
