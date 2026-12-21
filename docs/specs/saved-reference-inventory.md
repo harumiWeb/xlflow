@@ -81,7 +81,16 @@ map are compared before publication. Unsupported alternate layouts fail closed
 and require manual editing from the preview. It never rewrites other settings
 with the general configuration renderer. An empty usable candidate is refused.
 
-A source-tree lease protects cooperating project mutations. Publication uses
+A source-tree lease protects cooperating project mutations. Before admission,
+application reads and validates the existing regular configuration and checks
+the semantic replacement policy. Missing, invalid or conflicting targets do
+not acquire a source-tree key. Under the lease, it revalidates the preflight
+identity, bytes and security and checks cancellation before publication.
+The lease is released before rendering either success or failure, so queued
+`coordination_cleanup_failed` warnings reach that terminal result. A cleanup
+warning does not roll back a completed rename or change publication success;
+follow the shared-file coordination guide before any offline marker recovery.
+Publication uses
 a flushed sibling temporary file and rename. On Windows and Linux it reads
 original contents and security from the same handle, creates an empty sibling
 with equivalent security, and verifies that security before writing any

@@ -1875,3 +1875,10 @@ CI or publication is claimed.
 
 - [x] Read back the e422 review/summary and all threads; distinguish one new documentation overstatement from accepted namespace and bounded-capture limitations.
 - [x] Qualify portable-member retention by overlay applicability; confirm partial/types-only/values-only alias targets with pure metadata controls and retain prior acceptance evidence without repeating capture or full regressions.
+
+## PR 1061 apply coordination review 6435503454
+
+- [x] Preserve the full formal review and current coordination/rendering contracts; confirm both findings with bounded local controls.
+- [x] Preflight the existing usable target before lease acquisition, retain identity/bytes/security/cancellation revalidation under the lease, and release before rendering success or failure without changing publication success.
+- [x] Verify local fake-lease cleanup warnings and invalid-target admission, Windows/Linux saved-reference controls and isolated Linux workflow; prepare normal-hook delivery and validated English GitHub readbacks.
+- [ ] Accept new-head CI/native artifacts and independent correction review separately before the authorized PR merge.

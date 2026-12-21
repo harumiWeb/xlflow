@@ -138,6 +138,26 @@ func writeNewReviewFileWithinLimit(path string, body []byte, limit int64) error 
 }
 
 func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
+	return a.typeDBApplyReferencesCommandWithAcquire(a.acquireSavedReferenceLease)
+}
+
+func (a *app) acquireSavedReferenceLease(cmd *cobra.Command, root string) (func(), error) {
+	manager, err := a.coordinationManager()
+	if err != nil {
+		return nil, err
+	}
+	identity, err := coordination.NewSourceTreeIdentity(root, root)
+	if err != nil {
+		return nil, err
+	}
+	lease, err := manager.Acquire(cmd.Context(), coordination.AcquireRequest{Identity: identity, Command: "type.db.apply-references", OperationKind: coordination.OperationMutate, ResourceScope: coordination.ResourceSourceTree})
+	if err != nil {
+		return nil, err
+	}
+	return func() { _ = lease.Release() }, nil
+}
+
+func (a *app) typeDBApplyReferencesCommandWithAcquire(acquire func(*cobra.Command, string) (func(), error)) *cobra.Command {
 	var inventoryPath, configPath string
 	var replace bool
 	cmd := &cobra.Command{Use: "apply-references", Short: "Explicitly apply reviewed saved references to semantic TOML; no TypeLib import", Args: cobra.NoArgs,
@@ -179,20 +199,8 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 			if filepath.Base(target) != config.FileName {
 				return fail(fmt.Errorf("--config must select an existing %s", config.FileName))
 			}
-			manager, err := a.coordinationManager()
-			if err != nil {
-				return fail(err)
-			}
 			root := filepath.Dir(target)
-			identity, err := coordination.NewSourceTreeIdentity(root, root)
-			if err != nil {
-				return fail(err)
-			}
-			lease, err := manager.Acquire(cmd.Context(), coordination.AcquireRequest{Identity: identity, Command: "type.db.apply-references", OperationKind: coordination.OperationMutate, ResourceScope: coordination.ResourceSourceTree})
-			if err != nil {
-				return fail(err)
-			}
-			defer func() { _ = lease.Release() }()
+			// Reject unusable targets before reserving a shared source-tree key.
 			info, err := os.Lstat(target)
 			if err != nil {
 				return fail(err)
@@ -211,7 +219,23 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 			if err != nil {
 				return fail(err)
 			}
-			if err := publishReferenceConfigWithSecurity(cmd, target, original, updated, info, security, readReferenceFile); err != nil {
+			release, err := acquire(cmd, root)
+			if err != nil {
+				return fail(err)
+			}
+			// Finish lease cleanup before either terminal envelope drains warnings.
+			// A cleanup warning does not undo an already completed rename.
+			err = func() error {
+				defer release()
+				if err := cmd.Context().Err(); err != nil {
+					return err
+				}
+				if err := verifyReferenceConfig(target, info, original, security, readReferenceFile); err != nil {
+					return err
+				}
+				return publishReferenceConfigWithSecurity(cmd, target, original, updated, info, security, readReferenceFile)
+			}()
+			if err != nil {
 				return fail(err)
 			}
 			env := output.New("type db apply-references")
