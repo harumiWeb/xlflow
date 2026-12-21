@@ -56,6 +56,9 @@ export class XlflowUpdateService implements vscode.Disposable {
   }
 
   async checkAutomatic(availability: XlflowCliAvailability | undefined): Promise<void> {
+    if (readConfig().lspPortableOnly) {
+      return;
+    }
     if (availability === undefined || !availability.ok) {
       this.setStatus({ kind: "unknown" });
       return;
@@ -69,7 +72,7 @@ export class XlflowUpdateService implements vscode.Disposable {
       executable: availability.executable,
       currentVersionHint,
     });
-    if (status.kind === "available") {
+    if (status.kind === "available" && !readConfig().lspPortableOnly) {
       await this.showUpdateAvailable(status.info, availability.executable);
     }
   }

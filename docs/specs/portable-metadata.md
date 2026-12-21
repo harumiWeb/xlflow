@@ -4,6 +4,31 @@ Issue #1023 supplies portable positive symbol knowledge and an explicit absence
 contract for Issue #1022. Analysis loads pure-Go embedded JSON, with no runtime
 Excel, COM, network, registration, paid service or account dependency.
 
+## Explicit portable-only LSP startup
+
+`lsp --portable-only` selects embedded metadata for both `--check` and `--stdio`
+before bootstrap. It never resolves or reads generated cache files, including
+current compatible caches, and never invokes TypeLib acquisition, registry or
+Windows probes, a native bridge, WSL delegation or network acquisition. WSL
+opt-in conflicts fail before probes; `--wsl=false` is an explicit local override.
+Normal startup retains best-effort migration and applicable generated precedence;
+explicit `type db init/refresh` retain their existing trust/publication contract.
+
+With a project inventory, the embedded loader reuses exact identity, reference
+order and partial namespace rules below. Without one it preserves compatibility
+embedded positives but cannot prove absence. Missing, broken, inapplicable or
+partial metadata remains incomplete, with nonblocking warnings. Check output
+identifies `embedded-only` and omits generated-cache status rather than suggesting
+that ignored local metadata was used.
+
+The VS Code default-false `xlflow.lsp.portableOnly` sends this selection to both
+launch and Check Environment. Unknown flags fail closed without an unprotected
+retry. Automatic update checks are suppressed while selected; manual updates
+remain explicit. The update service has no cancellation API for a process
+already started before selection, so selection is not an in-flight network kill;
+its automatic result prompt is suppressed. These are startup/metadata contracts,
+not a whole-editor sandbox or a VBE/native execution guarantee.
+
 ## Loading and compatibility
 
 Applicable generated values are indexed before retained portable values,

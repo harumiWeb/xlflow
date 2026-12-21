@@ -8,6 +8,7 @@ import {
 } from "vscode-languageclient/node";
 import type { XlflowCliAvailabilityService } from "./cliAvailability";
 import { readConfig, TraceServer, XlflowConfig } from "./config";
+import { lspPolicyArgs, portableLspFailure } from "./lspPolicy";
 import { XlflowChannels } from "./logging";
 import { readFormsRootFromToml } from "./sidebar";
 import {
@@ -549,6 +550,9 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
       }
       startAttemptTelemetry?.mark("languageClientStartFailed", { outcome: "error" });
       this.channels.output.error(`Failed to start xlflow lsp --stdio: ${String(error)}`);
+      if (config.lspPortableOnly) {
+        throw new Error(`${portableLspFailure} ${String(error)}`);
+      }
       throw error;
     }
   }
@@ -660,17 +664,23 @@ export function declarationPriorityInitializationOptions(): {
 }
 
 export async function lspServerArgs(
-  config: Pick<XlflowConfig, "lspLogFile" | "lspLogFileConfigured" | "lspPerformanceLogging">,
+  config: Pick<
+    XlflowConfig,
+    "lspLogFile" | "lspLogFileConfigured" | "lspPerformanceLogging" | "lspPortableOnly"
+  >,
   folder: vscode.WorkspaceFolder | undefined,
 ): Promise<string[]> {
   return lspServerArgsForProject(config, await hasXlflowConfig(folder));
 }
 
 export function lspServerArgsForProject(
-  config: Pick<XlflowConfig, "lspLogFile" | "lspLogFileConfigured" | "lspPerformanceLogging">,
+  config: Pick<
+    XlflowConfig,
+    "lspLogFile" | "lspLogFileConfigured" | "lspPerformanceLogging" | "lspPortableOnly"
+  >,
   xlflowProject: boolean,
 ): string[] {
-  const args = ["lsp", "--stdio"];
+  const args = ["lsp", "--stdio", ...lspPolicyArgs(config)];
   if (config.lspLogFileConfigured || xlflowProject) {
     args.push("--log-file", config.lspLogFile);
   }

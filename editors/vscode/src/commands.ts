@@ -7,6 +7,7 @@ import {
 } from "./cliAvailability";
 import { XlflowLanguageClientManager } from "./client";
 import { readConfig } from "./config";
+import { lspCheckArgs, portableLspFailure } from "./lspPolicy";
 import { checkVbaLanguageAssociation } from "./languageAssociation";
 import { XlflowChannels } from "./logging";
 import { XlflowProjectStateService } from "./projectState";
@@ -200,11 +201,20 @@ export function registerCommands(
       await clientManager.restart();
     }),
     vscode.commands.registerCommand("xlflow.checkEnvironment", async () => {
-      await runXlflowCommand(["lsp", "--check"], "xlflow environment check", channels.output, {
-        requireWorkspace: false,
-        showOutput: true,
-        uiLabel: vscode.l10n.t("xlflow environment check"),
-      });
+      const config = readConfig();
+      const code = await runXlflowCommand(
+        lspCheckArgs(config),
+        "xlflow environment check",
+        channels.output,
+        {
+          requireWorkspace: false,
+          showOutput: true,
+          uiLabel: vscode.l10n.t("xlflow environment check"),
+        },
+      );
+      if (code !== 0 && config.lspPortableOnly) {
+        vscode.window.showWarningMessage(vscode.l10n.t(portableLspFailure));
+      }
     }),
     vscode.commands.registerCommand("xlflow.openInstallGuide", async () => {
       await openInstallGuide();

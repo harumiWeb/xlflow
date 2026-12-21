@@ -62,6 +62,7 @@ type BuildInfo struct {
 }
 
 type Options struct {
+	PortableOnly   bool
 	RootDir        string
 	Config         config.Config
 	Build          BuildInfo
@@ -197,7 +198,7 @@ type diagnosticState struct {
 }
 
 func Check(opts Options) error {
-	result, err := semanticrefs.Load(opts.TypeDBDir, opts.Config.Semantic)
+	result, err := semanticrefs.LoadWithPolicy(opts.TypeDBDir, opts.Config.Semantic, opts.PortableOnly)
 	if err != nil {
 		return err
 	}
@@ -262,7 +263,7 @@ func (s *Server) serveStdio(rwc io.ReadWriteCloser) error {
 }
 
 func New(opts Options) (*Server, func(), error) {
-	typeDB, err := semanticrefs.Load(opts.TypeDBDir, opts.Config.Semantic)
+	typeDB, err := semanticrefs.LoadWithPolicy(opts.TypeDBDir, opts.Config.Semantic, opts.PortableOnly)
 	if err != nil {
 		return nil, nil, err
 	}

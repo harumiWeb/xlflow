@@ -1,3 +1,14 @@
+# Issue 1051 explicit portable LSP startup
+
+- [x] Confirm merged main bd8737214dd6728ef4b8b7c034fcb41e84b870f6 and no open PRs; create issue-1051-portable-only-lsp from origin/main; read Issues 1051, 1023 and 1049.
+- [x] Trace CLI check/stdio bootstrap, scoped metadata loading, root WSL pre-run, VS Code launch/check/configuration and existing test seams without invoking Windows production LSP or native acquisition.
+- [x] Owner selected strict embedded-only: add --portable-only and xlflow.lsp.portableOnly default false, never read generated caches, suppress extension automatic update checks while selected, preserve manual updates and ordinary defaults. Never retry an older server without the selected protection. Reject conflicting WSL opt-in before probing. Already-running update cancellation is a separate bounded observation, not a guaranteed network kill.
+- [x] Use one startup policy for check and stdio; prevent importer/bridge/probe/WSL/network entry before bootstrap while retaining ordinary defaults and explicit type db init/refresh safety. Conflicting WSL environment/flag opt-in fails before probes; explicit local override remains supported.
+- [x] Verify empty/stale/current synthetic metadata, reference ordering/exact version and LCID, truthful incomplete warnings and no new absence proofs; failing fakes assert acquisition/cache-reader/WSL entry exclusion and zero cache publication. Unknown metadata remains incomplete.
+- [x] Verify VS Code check and launch argument parity, default compatibility, restart and older-server fail-closed behavior in a non-native harness. Automatic/manual/in-flight update controls, focused Go/CLI/LSP tests, docs, type check, bundle and vet passed.
+- [x] Run production stdio/check in isolated Linux with empty home/config/cache and disabled network; retain initialize/completion/hover/Fast/Full diagnostics and close/reopen evidence. Windows uses fake hosts only. Initial small-file smoke expected Fast incorrectly; preserve that failed attempt and use the existing large-file threshold fixture without runtime/timeout changes. Host simulation is not native execution evidence.
+- [ ] Document selected cache semantics and acquisition boundaries; preserve normal hooks and English PR validator/full readback. New-head CI, independent review and actual review remain separate coordinator acceptance gates; broader Issues 1023/1049 remain incomplete.
+
 # PR 1060 Set whitespace review
 
 - [x] Preserve review 6432523381 and full scope warning; compare c57 and 493 with actual rule ranges for literal-tab Set and keyword/value controls.

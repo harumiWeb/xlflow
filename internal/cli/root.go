@@ -83,6 +83,8 @@ type app struct {
 	coordination     *coordination.Manager
 	activeLeases     *coordination.LeaseSet
 	migrationSources []*coordination.Lease
+	lspBootstrap     func()
+	lspRunStdio      func(lspserver.Options) error
 }
 
 type preflightWaiver struct {
@@ -8058,6 +8060,7 @@ func (a *app) lintCommand() *cobra.Command {
 }
 
 func (a *app) lspCommand() *cobra.Command {
+	var portableOnly bool
 	var stdio bool
 	var check bool
 	var showVersion bool
@@ -8093,8 +8096,9 @@ func (a *app) lspCommand() *cobra.Command {
 				return err
 			}
 			opts := lspserver.Options{
-				RootDir: a.cwd,
-				Config:  cfg,
+				PortableOnly: portableOnly,
+				RootDir:      a.cwd,
+				Config:       cfg,
 				Build: lspserver.BuildInfo{
 					Version: a.buildInfo.withDefaults().Version,
 					Commit:  a.buildInfo.withDefaults().Commit,
@@ -8105,12 +8109,19 @@ func (a *app) lspCommand() *cobra.Command {
 				Stderr:         a.stderrWriter(),
 			}
 			if check {
-				a.ensureLSPTypeDBGenerated()
+				a.prepareLSPStartup(portableOnly)
 				if err := lspserver.Check(opts); err != nil {
 					return a.writeFailure("lsp", output.ExitEnvironment, "lsp_check_failed", err)
 				}
-				typeDBStatus, statusErr := typedb.StatusFor(typedb.Options{})
+				var typeDBStatus typedb.Status
+				var statusErr error
+				if !portableOnly {
+					typeDBStatus, statusErr = typedb.StatusFor(typedb.Options{})
+				}
 				typeDatabase := "builtin"
+				if portableOnly {
+					typeDatabase = "embedded-only"
+				}
 				if statusErr == nil && typeDBStatus.ManifestExists && !typeDBStatus.Stale {
 					typeDatabase = "builtin+global_generated"
 				}
@@ -8121,14 +8132,18 @@ func (a *app) lspCommand() *cobra.Command {
 					"type_database": typeDatabase,
 					"sync":          "full",
 				}
-				if statusErr == nil {
+				if !portableOnly && statusErr == nil {
 					env.TypeDB = typeDBStatus
 				}
 				env.Logs = []string{"lsp pre-launch check passed"}
 				return a.write(env, output.ExitSuccess)
 			}
-			opts.BeforeStart = a.ensureLSPTypeDBGenerated
-			err = lspserver.RunStdio(opts)
+			opts.BeforeStart = func() { a.prepareLSPStartup(portableOnly) }
+			runStdio := a.lspRunStdio
+			if runStdio == nil {
+				runStdio = lspserver.RunStdio
+			}
+			err = runStdio(opts)
 			if errors.Is(err, lspserver.ErrExitWithoutShutdown) {
 				return output.WithExitCode(output.ExitValidation, err)
 			}
@@ -8140,7 +8155,19 @@ func (a *app) lspCommand() *cobra.Command {
 	cmd.Flags().BoolVar(&showVersion, "version", false, "show LSP server version and exit")
 	cmd.Flags().StringVar(&logFile, "log-file", "", "write LSP logs to this file instead of stderr")
 	cmd.Flags().BoolVar(&performanceLog, "performance-log", false, "log LSP operation performance metrics")
+	cmd.Flags().BoolVar(&portableOnly, "portable-only", false, "use embedded metadata only; disable generated cache reads and native acquisition")
 	return cmd
+}
+
+func (a *app) prepareLSPStartup(portableOnly bool) {
+	if portableOnly {
+		return
+	}
+	if a.lspBootstrap != nil {
+		a.lspBootstrap()
+		return
+	}
+	a.ensureLSPTypeDBGenerated()
 }
 
 func (a *app) ensureLSPTypeDBGenerated() {
