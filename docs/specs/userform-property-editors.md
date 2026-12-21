@@ -43,7 +43,11 @@ remain separate and may reject literal ProgID spellings retained by an edit.
 The formsedit classifier uses that same whitespace-only rule for productivity
 selections and their parents, and clipboard roots and descendants. Copy/paste
 retains the original ProgID spelling; concrete custom and unknown controls
-remain outside the built-in productivity and clipboard contract.
+remain outside built-in-only layout selections and clipboard operations.
+`setTabOrder` is a separate contract: it includes every eligible immediate child
+whose metadata exposes `tabIndex`, including custom controls. Excluding such a
+child rejects the incomplete list. The existing Form/Frame/Page parent rules
+still apply; this exception does not enable custom-control layout or copying.
 
 The Designer offers concrete values only, with no value-type or explicit-null
 selector in scalar rows or object editors. Existing source nulls and absent

@@ -19,10 +19,12 @@ func TestFormseditProgIDProductivityRPC(t *testing.T) {
 			kind = "Frame"
 		}
 		for _, variant := range []struct {
-			name, progID   string
+			name           string
+			progID         any
 			present, valid bool
 		}{
 			{"omitted", "", false, true}, {"empty", "", true, true},
+			{"null", nil, true, true},
 			{"space", " ", true, true}, {"whitespace", " \t\r\n ", true, true},
 			{"matching", "Forms." + kind + ".1", true, true},
 			{"padded-casefold", " forms." + kind + ".1 \t", true, true},
@@ -95,7 +97,7 @@ func TestFormseditProgIDProductivityRPC(t *testing.T) {
 									ownerID = "newFrame"
 								}
 							}
-							assertProductivitySnapshotState(t, specInput, []byte(updated), ownerID, textID, variant.progID)
+							assertProductivitySnapshotState(t, specInput, []byte(updated), ownerID, textID, variant.progID, variant.present, op.Type)
 						})
 					}
 					// Copy uses its own RPC method; copying the parent also exercises descendant classification.
@@ -116,7 +118,10 @@ func TestFormseditProgIDProductivityRPC(t *testing.T) {
 							if copied.Snapshot == nil || copied.Snapshot.Text != snapshot.Text {
 								t.Fatal("copy source/RPC snapshot mismatch")
 							}
-							assertProductivitySnapshotState(t, specInput, []byte(snapshot.Text), owner["id"].(string), "a", variant.progID)
+							if len(copied.Snapshot.ControlIDs) != 1 || copied.Snapshot.ControlIDs[0] != "frame" {
+								t.Fatal("copy root order changed")
+							}
+							assertProductivitySnapshotState(t, specInput, []byte(snapshot.Text), owner["id"].(string), "a", variant.progID, variant.present, "copy")
 						}
 					})
 				})
@@ -125,14 +130,35 @@ func TestFormseditProgIDProductivityRPC(t *testing.T) {
 	}
 }
 
-func assertProductivitySnapshotState(t *testing.T, input spec.SpecInput, source []byte, ownerID, textID, progID string) {
+func assertProductivitySnapshotState(t *testing.T, input spec.SpecInput, source []byte, ownerID, textID string, progID any, present bool, operation formsedit.OperationType) {
 	t.Helper()
 	document, err := spec.ParseFormSpec(input, source)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if controlByID(t, document, ownerID).ProgID != progID {
+	wantProgID, _ := progID.(string)
+	if controlByID(t, document, ownerID).ProgID != wantProgID {
 		t.Fatal("source ProgID rewritten")
+	}
+	// Decode original syntax, not the DTO where absent/null/empty all become "".
+	var raw struct {
+		Controls []map[string]any `yaml:"controls"`
+	}
+	if err := yaml.Unmarshal(source, &raw); err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, control := range raw.Controls {
+		if control["id"] == ownerID {
+			value, exists := control["progId"]
+			if exists != present || (exists && value != progID) {
+				t.Fatalf("raw progId state changed: present=%v value=%#v, want %v/%#v", exists, value, present, progID)
+			}
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("raw owner missing")
 	}
 	text := controlByID(t, document, textID)
 	if text.Text == nil || *text.Text != "" || text.Visible == nil || *text.Visible || text.TabIndex == nil || *text.TabIndex != 0 || text.Observed == nil || text.Observed.TextAlign == nil || *text.Observed.TextAlign != 2 || text.TextAlign != nil || text.Observed.Properties["Vendor"] != "keep" {
@@ -141,5 +167,27 @@ func assertProductivitySnapshotState(t *testing.T, input spec.SpecInput, source 
 	grid, err := formsedit.PropertyGrid(input, source, 1)
 	if err != nil || !grid.Controls[textID].Values["multiLine"].Present || grid.Controls[textID].Values["multiLine"].Value != nil {
 		t.Fatalf("explicit null lost: %v", err)
+	}
+	type expectedControl struct {
+		id, parent               string
+		left, top, width, height float64
+	}
+	want := []expectedControl{{"frame", "", 10, 10, 200, 150}, {"a", "frame", 10, 10, 30, 18}, {"b", "frame", 80, 20, 30, 18}}
+	switch operation {
+	case formsedit.MoveControls:
+		want[1].left, want[2].left = 18, 88
+	case formsedit.AlignControls:
+		want[2].left = 10
+	case formsedit.PasteControls:
+		want = append(want, expectedControl{"newFrame", "", 18, 18, 200, 150}, expectedControl{"newA", "newFrame", 10, 10, 30, 18}, expectedControl{"newB", "newFrame", 80, 20, 30, 18})
+	}
+	if len(document.Controls) != len(want) {
+		t.Fatalf("unexpected control count: %d", len(document.Controls))
+	}
+	for index, expected := range want {
+		control := document.Controls[index]
+		if control.ID != expected.id || control.ParentID != expected.parent || control.Left == nil || *control.Left != expected.left || control.Top == nil || *control.Top != expected.top || control.Width == nil || *control.Width != expected.width || control.Height == nil || *control.Height != expected.height {
+			t.Fatalf("%s expected geometry/order %+v, got %+v", operation, expected, control)
+		}
 	}
 }

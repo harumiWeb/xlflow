@@ -1,3 +1,9 @@
+## PR 1059 documentation/assertion review 6434159553
+
+- [x] Save the formal review, summary and all threads; verify tab-order eligibility and the current raw-presence/geometry assertion gaps against source.
+- [x] Clarify the custom-control tab-order exception and strengthen the existing RPC matrix with raw absent/null/empty presence and explicit expected geometry, without runtime changes.
+- [x] Use bounded private output mutations to demonstrate the old assertion gaps, retain existing contracts, and preserve normal hooks plus English delivery readbacks in the private handoff. Newest-head CI and independent acceptance remain separate gates.
+
 ## PR 1059 formsedit classifier review 6433756442
 
 - [x] Save the complete review, inline, summary and threads; audit formsedit selection, parent and clipboard root/subtree classifier consumers against the Designer trim contract.

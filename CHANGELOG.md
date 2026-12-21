@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Clarify metadata-eligible custom controls in complete tab-order lists and strengthen raw source-state and expected-placement regression checks, without changing runtime behavior.
+
 - Keep formsedit productivity and clipboard operations available for whitespace-only built-in ProgIDs without changing source spelling or custom-control restrictions.
 
 - Align Designer insertion and reparenting with trimmed built-in ProgIDs while retaining custom-control restrictions and separate native generation limits.

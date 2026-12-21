@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clarify that complete tab-order lists include metadata-eligible custom children; strengthen source-preservation and placement contract checks without changing Designer runtime behavior.
+
 - With the matching CLI/LSP, keep group move, alignment and copy/paste usable for whitespace-only built-in ProgIDs, consistently with insertion and reparenting.
 
 - With the matching CLI/LSP, accept whitespace-only and padded matching built-in ProgIDs for insertion and reparenting; keep custom controls outside these Designer operations.
