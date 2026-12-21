@@ -92,8 +92,10 @@ warning does not roll back a completed rename or change publication success;
 follow the shared-file coordination guide before any offline marker recovery.
 The same configuration-parent source-tree key also protects the scalar setting
 switch in `form migrate sidecar`. After local preflight, migration acquires
-source admission before the existing workbook lease, matching file push's lock
-order. Both stay held from Designer capture through input revalidation,
+source admission before the existing workbook lease. The acquisition sequence
+matches file push, but migration may wait for the workbook while holding the
+configuration parent. See the [cross-kind waiting rules](workbook-coordination.md#source-tree-resource-extension).
+Both stay held from Designer capture through input revalidation,
 generation, the scalar switch and any rollback. Workbook then source admission
 are released before rendering either terminal result, including admission
 failure warnings. The existing workbook descriptor, wait/recovery policy and

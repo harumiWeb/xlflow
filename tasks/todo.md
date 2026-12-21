@@ -1961,3 +1961,9 @@ CI or publication is claimed.
 - [x] Admit frm migration under config-parent source then the existing workbook descriptor before Designer capture, holding through revalidation, generation, scalar write and rollback; retain workbook-only admission for nonwriting repair and release before rendering.
 - [x] Exercise real command wrapping with a synthetic Designer, both modes/success/cancel milestones, busy/wait/recovery/borrowed grants, terminal cleanup warnings and existing revalidation/rollback controls without COM or shared-storage interference.
 - [x] Synchronize help/spec/docs, run bounded Windows/Linux checks and isolated Linux workflow, then normal-hook commit/push and validated English review/PR full readbacks; new CI/native/independent/formal coverage remain separate gates.
+
+# PR1061 migration cross-kind waiting documentation (17552abe)
+
+- [x] Match Astra's 19 archived source files and manifest to fixed 17552abe; verify fail-fast reverse source admission, borrowed Designer grants and the limited wait graph without runtime execution.
+- [x] Document the migration exception and future cross-kind waiting review requirement, synchronize the matching-file-push phrase, busy guidance and obsolete lesson, preserving runtime and test blobs.
+- [x] Run documentation/parser/format/lint checks, normal-hook commit/push and validated English PR full readback; retain 17552-only execution attribution and separate new-head CI/native/independent/formal gates.

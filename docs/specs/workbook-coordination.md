@@ -829,11 +829,25 @@ when waiting is requested. The bridge runs the same native delete-pending reader
 control against its existing implementation; Unix reader-probe semantics remain
 unchanged.
 
-Global acquisition order is resource kind first (`workbook`, then
-`source_tree`) and LockID second. Release order is reversed. A future command
-that waits for both kinds must follow this order. File push may already hold
-source roots only because its subsequent workbook acquisition never waits;
-contention aborts and releases its source roots rather than creating a cycle.
+The default Go acquisition order is resource kind first (`workbook`, then
+`source_tree`) and LockID second within each kind. Release order is reversed.
+File push may acquire source roots first because its subsequent workbook
+request never waits; contention aborts and releases its source roots.
+
+For an `frm`-to-`sidecar` switch, `form migrate sidecar` exclusively acquires
+the configuration parent without waiting, then may wait for its workbook under
+`--wait` while holding that parent. Both remain held through Designer capture,
+publication and rollback. Already-sidecar repair takes only the workbook lease.
+
+While this exception exists, a workbook holder must not wait or retry while
+holding the workbook for any source key that can conflict with migration,
+including a shared ancestor request. Windows Excel pull and push make one
+non-waiting source admission attempt per key and unwind on contention. Designer
+inspection borrows the workbook grant and requests no source key. Before adding
+any new cross-kind wait, audit the complete wait graph, including bridge
+requests; following the default acquisition order alone is insufficient.
+Non-waiting describes resource-contention retry policy, not an immediate or
+bounded completion guarantee for every filesystem I/O or cleanup operation.
 
 ## Out of Scope for This Version
 

@@ -65,6 +65,9 @@ same non-waiting source key used by `type db apply-references`; global `--wait`
 still applies to workbook admission, not source admission. Migration rechecks the original configuration,
 encoding, source freshness, candidates and output conflicts before generating
 files and changing the scalar setting. Changed inputs require a fresh retry.
+While migration waits for its workbook, another operation using the same
+configuration parent may encounter source-tree contention; the outer error code
+depends on that command's error envelope.
 
 The configuration switch is refused if project coordination is unavailable;
 there is no local-only fallback for unsupported shared mappings. On Windows the
