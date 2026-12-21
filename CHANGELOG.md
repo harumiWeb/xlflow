@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Coordinate saved-reference apply and frm-to-sidecar configuration switching with the same project key. Finish Designer inspection before source admission, revalidate prepared migration inputs, and preserve rollback before commit plus cleanup warnings after commit; already-sidecar repair keeps its existing no-config-write path.
+
 - Preflight saved-reference configuration targets before source-tree admission and release the apply lease before rendering success or failure, preserving completed publication while surfacing cleanup warnings.
 
 - Keep successful saved-reference summary logs free of reference names, paths, raw bytes and preview/warning details, including with protected `--out`. Full stdout evidence requires explicit JSON output; separate review files retain the complete inventory. Failure diagnostics and other warnings may contain filesystem paths and still require private handling.

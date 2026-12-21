@@ -12,7 +12,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/harumiWeb/xlflow/internal/config"
-	"github.com/harumiWeb/xlflow/internal/coordination"
 	"github.com/harumiWeb/xlflow/internal/output"
 	"github.com/harumiWeb/xlflow/internal/pack/vbaproject"
 	"github.com/harumiWeb/xlflow/internal/semanticrefs"
@@ -142,19 +141,7 @@ func (a *app) typeDBApplyReferencesCommand() *cobra.Command {
 }
 
 func (a *app) acquireSavedReferenceLease(cmd *cobra.Command, root string) (func(), error) {
-	manager, err := a.coordinationManager()
-	if err != nil {
-		return nil, err
-	}
-	identity, err := coordination.NewSourceTreeIdentity(root, root)
-	if err != nil {
-		return nil, err
-	}
-	lease, err := manager.Acquire(cmd.Context(), coordination.AcquireRequest{Identity: identity, Command: "type.db.apply-references", OperationKind: coordination.OperationMutate, ResourceScope: coordination.ResourceSourceTree})
-	if err != nil {
-		return nil, err
-	}
-	return func() { _ = lease.Release() }, nil
+	return a.acquireProjectConfigLease(cmd, root, "type.db.apply-references")
 }
 
 func (a *app) typeDBApplyReferencesCommandWithAcquire(acquire func(*cobra.Command, string) (func(), error)) *cobra.Command {

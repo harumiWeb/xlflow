@@ -90,6 +90,21 @@ The lease is released before rendering either success or failure, so queued
 `coordination_cleanup_failed` warnings reach that terminal result. A cleanup
 warning does not roll back a completed rename or change publication success;
 follow the shared-file coordination guide before any offline marker recovery.
+The same configuration-parent source-tree key also protects the scalar setting
+switch in `form migrate sidecar`. Migration finishes Designer inspection and
+releases its workbook lease first, then revalidates the raw configuration and
+prepared candidates under source admission. Both use the existing default
+manager without a local-only fallback when shared coordination is unsupported.
+Already-sidecar repair writes no TOML and retains its narrower existing path;
+concurrent repairs, external editors, configuration-file aliases and unrelated
+external roots are not covered by this shared-key guarantee. Migration's tracked
+artifact rollback is not a transaction spanning every filesystem write.
+The config scalar utility does not reacquire the lease. Cancellation before
+generation or the scalar switch rolls back recorded artifacts in reverse order;
+after a successful scalar switch, cancellation or cleanup warnings must not
+roll back generated artifacts alone. Partial writes, directories, hard kills
+and failed rollback retain their existing limits. Revalidation does not attest
+every FRM/FRX/Designer byte or prevent an uncooperative writer or ABA change.
 Publication uses
 a flushed sibling temporary file and rename. On Windows and Linux it reads
 original contents and security from the same handle, creates an empty sibling

@@ -1882,3 +1882,11 @@ CI or publication is claimed.
 - [x] Preflight the existing usable target before lease acquisition, retain identity/bytes/security/cancellation revalidation under the lease, and release before rendering success or failure without changing publication success.
 - [x] Verify local fake-lease cleanup warnings and invalid-target admission, Windows/Linux saved-reference controls and isolated Linux workflow; prepare normal-hook delivery and validated English GitHub readbacks.
 - [ ] Accept new-head CI/native artifacts and independent correction review separately before the authorized PR merge.
+
+## PR 1061 configuration writer coordination review 6436194322
+
+- [x] Preserve and verify Astra's 11 raw hashes, fresh formal review and the actual apply/migration/outer workbook lease paths; do not treat private draft tests as product acceptance.
+- [x] Share the configuration-parent source lease for semantic apply and frm-to-sidecar switching. Finish Designer inspection and release workbook leases first; revalidate raw config, bridge-override reload, encoding, stale state, candidates and output conflicts under the source lease, including cancellation and reverse rollback before commit.
+- [x] Retain already-sidecar repairs that do not write configuration, document their narrower guarantees and safe refusal of unsupported project coordination, and add owned-temp/private-manager controls for contention, stale snapshots, release warnings, cancellation, overwrite and aliases.
+- [x] Complete bounded Windows/Linux tests and isolated Linux workflows; prepare normal-hook delivery with validated English GitHub readbacks.
+- [ ] Accept new-head CI/native, independent correction review and actual formal coverage separately before the owner-authorized PR merge.

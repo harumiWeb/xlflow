@@ -933,6 +933,7 @@ func (a *app) formMigrateSidecarCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "sidecar [FormName]",
 		Short: "Migrate frm-mode UserForms to sidecar code and Designer specs",
+		Long:  "Capture Designer specs before switching frm-mode UserForms to sidecar. The configuration switch requires non-waiting source-tree coordination for the configuration parent; unsupported project volumes/shared mappings are refused without a local fallback. Already-sidecar repair does not rewrite configuration and retains its existing narrower coordination boundary.",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			target := ""
@@ -941,6 +942,11 @@ func (a *app) formMigrateSidecarCommand() *cobra.Command {
 			}
 			if target != "" && !isBareComponentName(target) {
 				return a.writeFailure("form migrate sidecar", output.ExitConfig, "form_migrate_args_invalid", fmt.Errorf("form name must be a bare VBA component name"))
+			}
+			configPath := filepath.Join(a.cwd, config.FileName)
+			original, err := os.ReadFile(configPath)
+			if err != nil {
+				return a.writeFailure("form migrate sidecar", output.ExitConfig, "config_error", err)
 			}
 			cfg, err := a.loadConfig("form migrate sidecar")
 			if err != nil {
@@ -969,7 +975,7 @@ func (a *app) formMigrateSidecarCommand() *cobra.Command {
 				}
 				return a.writeFailure("form migrate sidecar", output.ExitEnvironment, "form_migrate_failed", err)
 			}
-			created, updated, skipped, err := a.writeUserFormSidecarMigration(before, result, overwrite)
+			created, updated, skipped, err := a.commitPreparedSidecars(cmd, original, cfg, target, result, overwrite)
 			if err != nil {
 				if errors.Is(err, errFormMigrateConflict) {
 					return a.writeFailure("form migrate sidecar", output.ExitValidation, "form_migrate_conflict", err)
@@ -6862,7 +6868,7 @@ func collectSourceUserFormNames(formsDir string) []string {
 	return result
 }
 
-func (a *app) prepareUserFormSidecarMigration(cfg config.Config, target string, overwrite bool, session bool, commandOpts excel.CommandOptions) ([]formMigrationFile, error) {
+func (a *app) readSidecarCandidates(cfg config.Config, target string, overwrite bool) ([]formMigrationFile, error) {
 	formsDir := workbookArgPath(a.cwd, cfg.Src.Forms)
 	candidates, err := collectUserFormMigrationCandidates(a.cwd, formsDir, target)
 	if err != nil {
@@ -6888,8 +6894,22 @@ func (a *app) prepareUserFormSidecarMigration(cfg config.Config, target string, 
 			return nil, err
 		}
 	}
+	return candidates, nil
+}
+
+func (a *app) prepareUserFormSidecarMigration(cfg config.Config, target string, overwrite bool, session bool, commandOpts excel.CommandOptions) ([]formMigrationFile, error) {
+	return a.prepareUserFormSidecarMigrationWithInspect(cfg, target, overwrite, func(name string) (forms.FormSpec, error) {
+		return a.inspectUserFormSpecForMigration(cfg, name, session, commandOpts)
+	})
+}
+
+func (a *app) prepareUserFormSidecarMigrationWithInspect(cfg config.Config, target string, overwrite bool, inspect func(string) (forms.FormSpec, error)) ([]formMigrationFile, error) {
+	candidates, err := a.readSidecarCandidates(cfg, target, overwrite)
+	if err != nil {
+		return nil, err
+	}
 	for i := range candidates {
-		spec, err := a.inspectUserFormSpecForMigration(cfg, candidates[i].Name, session, commandOpts)
+		spec, err := inspect(candidates[i].Name)
 		if err != nil {
 			return nil, err
 		}
@@ -7034,6 +7054,12 @@ func (a *app) inspectUserFormSpecForMigration(cfg config.Config, name string, se
 }
 
 func (a *app) writeUserFormSidecarMigration(before string, items []formMigrationFile, overwrite bool) ([]string, []string, []string, error) {
+	return a.writeUserFormSidecarMigrationContext(context.Background(), before, items, overwrite)
+}
+
+// The command's prepared-commit scope owns configuration admission. Keep the
+// scalar read/modify/write and rollback inside that scope, without reacquiring.
+func (a *app) writeUserFormSidecarMigrationContext(ctx context.Context, before string, items []formMigrationFile, overwrite bool) ([]string, []string, []string, error) {
 	created := make([]string, 0)
 	updated := make([]string, 0)
 	skipped := make([]string, 0)
@@ -7045,6 +7071,9 @@ func (a *app) writeUserFormSidecarMigration(before string, items []formMigration
 		return nil, nil, nil, err
 	}
 	for _, item := range items {
+		if err := ctx.Err(); err != nil {
+			return fail(err)
+		}
 		if err := os.MkdirAll(filepath.Dir(item.CodePath), 0o755); err != nil {
 			return fail(err)
 		}
@@ -7072,6 +7101,9 @@ func (a *app) writeUserFormSidecarMigration(before string, items []formMigration
 			if err := sourceencoding.Validate(item.CodePath, []byte(body)); err != nil {
 				return fail(err)
 			}
+			if err := ctx.Err(); err != nil {
+				return fail(err)
+			}
 			if err := os.WriteFile(item.CodePath, []byte(body), 0o644); err != nil {
 				return fail(err)
 			}
@@ -7097,6 +7129,9 @@ func (a *app) writeUserFormSidecarMigration(before string, items []formMigration
 		if specExisted && !overwrite {
 			return fail(fmt.Errorf("%w: refusing to overwrite existing Designer spec %s", errFormMigrateConflict, item.SpecPath))
 		}
+		if err := ctx.Err(); err != nil {
+			return fail(err)
+		}
 		if err := forms.WriteSnapshot(specOutput, item.Spec); err != nil {
 			return fail(err)
 		}
@@ -7106,6 +7141,9 @@ func (a *app) writeUserFormSidecarMigration(before string, items []formMigration
 		} else {
 			created = append(created, displayPath(a.cwd, item.SpecPath))
 		}
+	}
+	if err := ctx.Err(); err != nil {
+		return fail(err)
 	}
 	if before != "sidecar" {
 		if err := config.UpdateUserFormCodeSource(filepath.Join(a.cwd, config.FileName), "sidecar"); err != nil {
