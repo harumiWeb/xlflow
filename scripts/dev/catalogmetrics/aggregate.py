@@ -29,11 +29,19 @@ def file_digest(path):
 def verify_run(root):
     seal = read_json(root / "seal.json")
     if "evidence_contract" in seal:
-        if seal["evidence_contract"] != 1:
+        if seal["evidence_contract"] not in (1, 2):
             raise ValueError("unsupported evidence contract")
         for field in ("lexical_results_sha256", "gold_ledger_sha256", "gold_results_sha256"):
             if not seal.get(field):
                 raise ValueError(f"current evidence contract missing {field}")
+        if seal["evidence_contract"] == 2:
+            if seal.get("collection_mode") != "bounded-canonical-selected-files":
+                raise ValueError("bounded contract 2 requires its collection mode")
+            for field in ("selection_sha256", "reference_profiles_sha256", "cache_mode"):
+                if not seal.get(field):
+                    raise ValueError(f"bounded contract 2 missing {field}")
+            if seal["cache_mode"] not in ("cold", "warm"):
+                raise ValueError("bounded contract 2 requires cold/warm cache mode")
     if file_digest(root / "sites.jsonl") != seal["raw_sha256"]:
         raise ValueError("raw digest mismatch")
     if "gold_results_sha256" in seal and file_digest(root / "gold-results.json") != seal["gold_results_sha256"]:
@@ -56,6 +64,10 @@ def measurement_row(source):
     value queries deliberately do not enter this correction path.
     """
     if source.get("fact") != "call" or source.get("canonical_binding") != "external":
+        return source
+    if source["state"] == "incomplete" and source["library"] == "unknown":
+        # Correctly classified producer rows already distinguish omitted bounded
+        # files from actual conditional/recovered syntax. Preserve sealed reasons.
         return source
     result = dict(source)
     result["state"] = "incomplete"
@@ -163,6 +175,8 @@ def aggregate(root):
 
 def compare(before, after):
     b, a = verify_run(before), verify_run(after)
+    if 2 in (b.get("evidence_contract"), a.get("evidence_contract")) and b.get("evidence_contract") != a.get("evidence_contract"):
+        raise ValueError("unpaired comparison: evidence_contract")
     if b.get("gold_ledger_sha256") != a.get("gold_ledger_sha256"):
         raise ValueError("unpaired gold ledger input")
     gold_before, gold_after = [], []

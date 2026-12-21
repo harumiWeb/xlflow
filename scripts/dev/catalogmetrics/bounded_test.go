@@ -106,3 +106,31 @@ func TestBoundedMissingAnchorFailsInsteadOfDroppingDenominator(t *testing.T) {
 		t.Fatalf("missing site silently dropped: %v", err)
 	}
 }
+
+func TestBoundedCanonicalFileIdentity(t *testing.T) {
+	root := t.TempDir()
+	body := []byte("Public Sub Main()\nEnd Sub\n")
+	if err := os.WriteFile(filepath.Join(root, "Main.bas"), body, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	manifest := corpus.Manifest{Projects: []corpus.Project{{ID: "fixture", Path: ".", Enabled: true}}}
+	first := goldSite{ID: "first", Project: "fixture", File: "Main.bas", SourceSHA256: digest(body), SourceRange: span{1, 12, 1, 16}}
+	alias := first
+	alias.ID = "alias"
+	alias.File = "./Main.bas"
+	if _, err := preselect(root, manifest, []goldSite{first, alias}); err == nil || !strings.Contains(err.Error(), "canonical") {
+		t.Fatalf("equivalent file alias was not rejected before parsing: %v", err)
+	}
+	duplicate := first
+	duplicate.ID = "duplicate"
+	if _, err := preselect(root, manifest, []goldSite{first, duplicate}); err == nil {
+		t.Fatal("same canonical anchor accepted twice")
+	}
+	other := first
+	other.ID = "other-range"
+	other.SourceRange = span{2, 1, 2, 4}
+	inputs, err := preselect(root, manifest, []goldSite{first, other})
+	if err != nil || len(inputs) != 1 {
+		t.Fatalf("distinct ranges did not retain a single canonical document: %d %v", len(inputs), err)
+	}
+}

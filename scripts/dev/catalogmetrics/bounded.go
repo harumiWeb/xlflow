@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"runtime"
 	"sort"
@@ -22,6 +23,33 @@ type selectedDocument struct {
 	project    corpus.Project
 	path, kind string
 	body       []byte
+}
+
+// Reject aliases instead of rewriting the pinned selection before hashing.
+// Exact directory-entry spelling also rejects case aliases on Windows.
+func requireCanonicalSelectedFile(root, file string) error {
+	if file == "." || file == ".." || strings.HasPrefix(file, "../") || path.IsAbs(file) ||
+		strings.ContainsAny(file, "\\:") || path.Clean(file) != file {
+		return fmt.Errorf("selected file must use canonical slash-relative spelling: %s", file)
+	}
+	for _, part := range strings.Split(file, "/") {
+		entries, err := os.ReadDir(root)
+		if err != nil {
+			return err
+		}
+		found := false
+		for _, entry := range entries {
+			if entry.Name() == part {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return fmt.Errorf("selected file must match canonical directory spelling: %s", file)
+		}
+		root = filepath.Join(root, part)
+	}
+	return nil
 }
 
 // Preflight all selected inputs and hard budgets before the first parser call.
@@ -43,6 +71,9 @@ func preselect(corpusRoot string, manifest corpus.Manifest, sites []goldSite) ([
 		p, ok := projects[site.Project]
 		if !ok {
 			return nil, fmt.Errorf("selected site targets disabled/unknown project: %s", site.ID)
+		}
+		if err := requireCanonicalSelectedFile(filepath.Join(corpusRoot, p.Path), site.File); err != nil {
+			return nil, err
 		}
 		key := site.Project + "/" + site.File
 		anchor := fmt.Sprintf("%s|%v", key, site.SourceRange)
@@ -260,7 +291,7 @@ func runBounded(args []string) (resultErr error) {
 		return err
 	}
 	seal := map[string]any{
-		"evidence_contract": 1, "source_sha": sha, "compiled_revision": compiled, "collector_head_sha": head,
+		"evidence_contract": 2, "source_sha": sha, "compiled_revision": compiled, "collector_head_sha": head,
 		"collection_mode": "bounded-canonical-selected-files", "cache_mode": *cache,
 		"selection_sha256": digest(ledger), "gold_ledger_sha256": digest(ledger), "gold_sites": 0,
 		"site_rows": len(rows), "raw_sha256": digest(raw), "parser": parser,

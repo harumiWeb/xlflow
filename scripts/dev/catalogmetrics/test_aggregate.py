@@ -1,12 +1,77 @@
 import json
+import importlib.util
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 
 import aggregate
 
 
 class EvidenceComparisonTest(unittest.TestCase):
+    def bounded_fixture(self, root, mode="cold", version=2):
+        self.run_fixture(root, [], evidence_contract=version, collection_mode="bounded-canonical-selected-files",
+                         selection_sha256="selection", gold_ledger_sha256="selection",
+                         reference_profiles_sha256="profiles", cache_mode=mode)
+        self.write_gold(root, [])
+        lexical = root / "lexical-results.json"
+        lexical.write_text('{"rows": []}', encoding="utf-8")
+        seal = aggregate.read_json(root / "seal.json")
+        seal["lexical_results_sha256"] = aggregate.file_digest(lexical)
+        (root / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+
+    def test_bounded_contract_boundary_and_historical_compatibility(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old_path = root / "merge_base_aggregate.py"
+            old_path.write_bytes(subprocess.check_output([
+                "git", "show", "bd8737214dd6728ef4b8b7c034fcb41e84b870f6:scripts/dev/catalogmetrics/aggregate.py"]))
+            spec = importlib.util.spec_from_file_location("merge_base_aggregate", old_path)
+            old_reader = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(old_reader)
+            for name, mode, version in (("cold-a", "cold", 2), ("cold-b", "cold", 2), ("warm", "warm", 2),
+                                        ("legacy-cold", "cold", 1), ("legacy-warm", "warm", 1), ("legacy-cold-b", "cold", 1)):
+                self.bounded_fixture(root / name, mode, version)
+            # Demonstrates the architecture finding without altering retained artifacts.
+            old_reader.compare(root / "legacy-cold", root / "legacy-warm")
+            for name in ("cold-a", "warm"):
+                with self.subTest(old_reader=name), self.assertRaisesRegex(ValueError, "unsupported evidence contract"):
+                    old_reader.verify_run(root / name)
+            result = aggregate.compare(root / "cold-a", root / "cold-b")
+            self.assertTrue(result["new_false_positive_gate"].startswith("unavailable"))
+            for name in ("warm", "legacy-cold"):
+                with self.subTest(new_reader=name), self.assertRaises(ValueError):
+                    aggregate.compare(root / "cold-a", root / name)
+            aggregate.compare(root / "legacy-cold", root / "legacy-cold-b")
+            full = root / "full-v1"
+            self.bounded_fixture(full, version=1)
+            seal = aggregate.read_json(full / "seal.json")
+            for field in ("collection_mode", "selection_sha256", "cache_mode", "reference_profiles_sha256"):
+                del seal[field]
+            (full / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+            aggregate.verify_run(full)
+            old_reader.verify_run(full)
+
+    def test_correct_external_reasons_survive_aggregation_and_legacy_is_repaired(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "bounded"
+            common = {"profile": "portable-only", "demand_library": "unknown", "kind": "method-or-property",
+                      "fact": "call", "measurement": "canonical-call-binding", "project": "fixture",
+                      "file": "Main.bas", "project_binding_complete": False, "canonical_binding": "external",
+                      "name": "Application.UnknownMethod", "state": "incomplete", "library": "unknown"}
+            current = dict(common, id="bounded", reason="unverified-external-or-host-binding")
+            syntax = dict(common, id="syntax", reason="conditional-or-recovered-syntax")
+            legacy = dict(common, id="legacy", state="resolved", library="project", reason="external-binding")
+            self.run_fixture(root, [current, syntax, legacy])
+            original = (root / "sites.jsonl").read_bytes()
+            result = aggregate.aggregate(root)
+            reasons = {r["reason"]: r["occurrences"] for r in result["unresolved_reasons"]}
+            self.assertEqual(reasons, {"unverified-external-or-host-binding": 1, "conditional-or-recovered-syntax": 2})
+            self.assertEqual(result["aggregation_classification"]["derived_reclassified_occurrences"], 1)
+            self.assertEqual(aggregate.measurement_row(current), current)
+            self.assertEqual(aggregate.measurement_row(legacy)["library"], "unknown")
+            self.assertEqual((root / "sites.jsonl").read_bytes(), original)
+
     def test_bounded_selection_mode_and_reference_pairing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

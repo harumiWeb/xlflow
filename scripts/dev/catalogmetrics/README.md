@@ -56,7 +56,11 @@ The developer-only `bounded` entry point accepts a subset in the existing
 **before parsing**. It never discovers/materializes whole projects. Exact
 anchors with no canonical fact fail the run rather than disappearing from the
 denominator; same-range IR facts retain their multiplicity. Duplicate anchors
-are rejected. Manifest classifications retain document/form module kinds.
+are rejected. File paths must already use canonical slash-relative spelling
+and exact directory-entry case; aliases such as `./Main.bas` are rejected,
+not rewritten before hashing. Selection digest, duplicate keys, and row matching
+therefore use the same accepted identity. Distinct ranges in one file remain
+valid. Manifest classifications retain document/form module kinds.
 
 ```sh
 rtk go run -buildvcs=true ./scripts/dev/catalogmetrics bounded --root . --source-sha SOURCE_SHA --sites selected-sites.jsonl --cache-mode cold --out /tmp/selected-cold
@@ -78,6 +82,17 @@ comparison refuses mismatched selection/mode/cache/reference contracts. Whole
 corpus inventory and source/snapshot hashes remain read-only provenance checks,
 not whole-corpus parsing. The stale-executable guard still requires a clean
 independent clone and the pinned runtime/collector objects described below.
+
+Bounded producers now emit **evidence contract 2**. The merge-base contract-1
+reader rejects this version rather than certifying an unsupported cold/warm
+pair. Current readers require bounded mode/selection/reference/cache fields,
+accept compatible contract-2 pairs, and reject mixed versions or cache modes.
+Full-corpus production stays on contract 1. Historical unversioned/full-1 and
+retained bounded-1 artifacts remain readable without rewriting their seals;
+retained bounded-1 pairs still require the updated reader's pairing checks.
+Aggregation preserves already-incomplete/unknown external-call producer reasons,
+including bounded context versus actual syntax recovery; the historical repair
+of misclassified resolved/project external calls remains active.
 
 Use an independent native clone whose `.git` is a **directory**, not a linked
 worktree's `.git` file. Fetch both the pinned collector commit and each requested
@@ -162,7 +177,7 @@ the reference-profile count remains zero rather than being fabricated.
 
 ## Derived correction of earlier evidence
 
-Current producers write `evidence_contract: 1` seals with the supplied ledger's
+Full-corpus producers write `evidence_contract: 1` seals with the supplied ledger's
 `gold_ledger_sha256` (or explicit `no-ledger` identity) and a
 `lexical_results_sha256`. The ledger digest covers the exact bytes parsed.
 Current artifacts require these fields and both result streams; a missing or
