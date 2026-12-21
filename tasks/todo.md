@@ -1802,3 +1802,9 @@ CI or publication is claimed.
 - [x] Verify Astra evidence and public dictionary/With grammar, preserving non-reproducing formal examples and 168 unsupported spaced-receiver observations separately.
 - [x] Reproduce the confirmed With/continuation Set regression and protect only a horizontally separated bang in the local conditional scanner; retain numeric Single branches, VBA255 and all prior controls.
 - [ ] Deliver with normal hooks, 264 protected-path proof and exact-head isolated Linux production checks; hand off CI/independent review and preserve unresolved scope/automatic-reference gates.
+
+## PR1060 normal main integration (before 60ba2d9)
+
+- [x] Record fresh head/main/source ancestry and 264 protected hashes, then merge origin/main normally and retain both sides of any conflict.
+- [x] Verify parser v0.18.0 integration with focused consumers and the 1882 supported/old 1514 controls, preserving unsupported observations and all catalog provenance.
+- [ ] Deliver through normal hooks and exact-head isolated Linux production checks; hand off fresh CI, independent and actual-formal gates without claiming old-head acceptance.

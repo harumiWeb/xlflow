@@ -1,0 +1,2902 @@
+[
+  {
+    "kind": "constant",
+    "name": "ADODB.adLockOptimistic",
+    "library": "ADODB",
+    "occurrences": 4,
+    "evidence": {
+      "project": "better-access-charts",
+      "path": "testdata/static-analysis-corpus/projects/third_party/better-access-charts/Modules/BAC_Helper.cls",
+      "line": 128,
+      "token": "adLockOptimistic",
+      "library": "ADODB",
+      "group": "LockTypeEnum",
+      "name": "adLockOptimistic",
+      "value": "3",
+      "source": "Source/ADODB/Enums/LockTypeEnum.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "ADODB.adOpenDynamic",
+    "library": "ADODB",
+    "occurrences": 4,
+    "evidence": {
+      "project": "better-access-charts",
+      "path": "testdata/static-analysis-corpus/projects/third_party/better-access-charts/Modules/BAC_Helper.cls",
+      "line": 127,
+      "token": "adOpenDynamic",
+      "library": "ADODB",
+      "group": "CursorTypeEnum",
+      "name": "adOpenDynamic",
+      "value": "2",
+      "source": "Source/ADODB/Enums/CursorTypeEnum.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "ADODB.adSaveCreateOverWrite",
+    "library": "ADODB",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 716,
+      "token": "adSaveCreateOverWrite",
+      "library": "ADODB",
+      "group": "SaveOptionsEnum",
+      "name": "adSaveCreateOverWrite",
+      "value": "2",
+      "source": "Source/ADODB/Enums/SaveOptionsEnum.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "ADODB.adTypeBinary",
+    "library": "ADODB",
+    "occurrences": 2,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 709,
+      "token": "adTypeBinary",
+      "library": "ADODB",
+      "group": "StreamTypeEnum",
+      "name": "adTypeBinary",
+      "value": "1",
+      "source": "Source/ADODB/Enums/StreamTypeEnum.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoAutoShape",
+    "library": "Office",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Utils.bas",
+      "line": 594,
+      "token": "msoAutoShape",
+      "library": "Office",
+      "group": "MsoShapeType",
+      "name": "msoAutoShape",
+      "value": "1",
+      "source": "Source/Office/Enums/MsoShapeType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoBringToFront",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1702,
+      "token": "msoBringToFront",
+      "library": "Office",
+      "group": "MsoZOrderCmd",
+      "name": "msoBringToFront",
+      "value": "0",
+      "source": "Source/Office/Enums/MsoZOrderCmd.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoButtonIconAndCaption",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 86,
+      "token": "msoButtonIconAndCaption",
+      "library": "Office",
+      "group": "MsoButtonStyle",
+      "name": "msoButtonIconAndCaption",
+      "value": "3",
+      "source": "Source/Office/Enums/MsoButtonStyle.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoChart",
+    "library": "Office",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdExcelLibraries/stdXLEvents.cls",
+      "line": 165,
+      "token": "msoChart",
+      "library": "Office",
+      "group": "MsoShapeType",
+      "name": "msoChart",
+      "value": "3",
+      "source": "Source/Office/Enums/MsoShapeType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoControlButton",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 81,
+      "token": "msoControlButton",
+      "library": "Office",
+      "group": "MsoControlType",
+      "name": "msoControlButton",
+      "value": "1",
+      "source": "Source/Office/Enums/MsoControlType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoEditingAuto",
+    "library": "Office",
+    "occurrences": 4,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Utils.bas",
+      "line": 862,
+      "token": "msoEditingAuto",
+      "library": "Office",
+      "group": "MsoEditingType",
+      "name": "msoEditingAuto",
+      "value": "0",
+      "source": "Source/Office/Enums/MsoEditingType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoEditingCorner",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Utils.bas",
+      "line": 861,
+      "token": "msoEditingCorner",
+      "library": "Office",
+      "group": "MsoEditingType",
+      "name": "msoEditingCorner",
+      "value": "1",
+      "source": "Source/Office/Enums/MsoEditingType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoFalse",
+    "library": "Office",
+    "occurrences": 16,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 719,
+      "token": "msoFalse",
+      "library": "Office",
+      "name": "msoFalse",
+      "value": "0",
+      "source": "api\\Office.MsoTriState.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoFileDialogFilePicker",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Utils.bas",
+      "line": 269,
+      "token": "msoFileDialogFilePicker",
+      "library": "Office",
+      "group": "MsoFileDialogType",
+      "name": "msoFileDialogFilePicker",
+      "value": "3",
+      "source": "Source/Office/Enums/MsoFileDialogType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoFileDialogFolderPicker",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Utils.bas",
+      "line": 299,
+      "token": "msoFileDialogFolderPicker",
+      "library": "Office",
+      "group": "MsoFileDialogType",
+      "name": "msoFileDialogFolderPicker",
+      "value": "4",
+      "source": "Source/Office/Enums/MsoFileDialogType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoGroup",
+    "library": "Office",
+    "occurrences": 18,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 543,
+      "token": "msoGroup",
+      "library": "Office",
+      "group": "MsoShapeType",
+      "name": "msoGroup",
+      "value": "6",
+      "source": "Source/Office/Enums/MsoShapeType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoLine",
+    "library": "Office",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Utils.bas",
+      "line": 677,
+      "token": "msoLine",
+      "library": "Office",
+      "group": "MsoShapeType",
+      "name": "msoLine",
+      "value": "9",
+      "source": "Source/Office/Enums/MsoShapeType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoPicture",
+    "library": "Office",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Macros.bas",
+      "line": 427,
+      "token": "msoPicture",
+      "library": "Office",
+      "group": "MsoShapeType",
+      "name": "msoPicture",
+      "value": "13",
+      "source": "Source/Office/Enums/MsoShapeType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoPlaceholder",
+    "library": "Office",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Utils.bas",
+      "line": 593,
+      "token": "msoPlaceholder",
+      "library": "Office",
+      "group": "MsoShapeType",
+      "name": "msoPlaceholder",
+      "value": "14",
+      "source": "Source/Office/Enums/MsoShapeType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoPresetCameraMixed",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1783,
+      "token": "msoPresetCameraMixed",
+      "library": "Office",
+      "group": "MsoPresetCamera",
+      "name": "msoPresetCameraMixed",
+      "value": "-2",
+      "source": "Source/Office/Enums/MsoPresetCamera.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoPresetLightingDirectionMixed",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1774,
+      "token": "msoPresetLightingDirectionMixed",
+      "library": "Office",
+      "group": "MsoPresetLightingDirection",
+      "name": "msoPresetLightingDirectionMixed",
+      "value": "-2",
+      "source": "Source/Office/Enums/MsoPresetLightingDirection.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoPresetLightingSoftnessMixed",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1777,
+      "token": "msoPresetLightingSoftnessMixed",
+      "library": "Office",
+      "group": "MsoPresetLightingSoftness",
+      "name": "msoPresetLightingSoftnessMixed",
+      "value": "-2",
+      "source": "Source/Office/Enums/MsoPresetLightingSoftness.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoPresetMaterialMixed",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1780,
+      "token": "msoPresetMaterialMixed",
+      "library": "Office",
+      "group": "MsoPresetMaterial",
+      "name": "msoPresetMaterialMixed",
+      "value": "-2",
+      "source": "Source/Office/Enums/MsoPresetMaterial.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoReflectionTypeNone",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1728,
+      "token": "msoReflectionTypeNone",
+      "library": "Office",
+      "group": "MsoReflectionType",
+      "name": "msoReflectionTypeNone",
+      "value": "0",
+      "source": "Source/Office/Enums/MsoReflectionType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoSegmentLine",
+    "library": "Office",
+    "occurrences": 4,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Utils.bas",
+      "line": 862,
+      "token": "msoSegmentLine",
+      "library": "Office",
+      "group": "MsoSegmentType",
+      "name": "msoSegmentLine",
+      "value": "0",
+      "source": "Source/Office/Enums/MsoSegmentType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoSendBackward",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1704,
+      "token": "msoSendBackward",
+      "library": "Office",
+      "group": "MsoZOrderCmd",
+      "name": "msoSendBackward",
+      "value": "3",
+      "source": "Source/Office/Enums/MsoZOrderCmd.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoShapeDiamond",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 561,
+      "token": "msoShapeDiamond",
+      "library": "Office",
+      "group": "MsoAutoShapeType",
+      "name": "msoShapeDiamond",
+      "value": "4",
+      "source": "Source/Office/Enums/MsoAutoShapeType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoSoftEdgeTypeNone",
+    "library": "Office",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1736,
+      "token": "msoSoftEdgeTypeNone",
+      "library": "Office",
+      "group": "MsoSoftEdgeType",
+      "name": "msoSoftEdgeTypeNone",
+      "value": "0",
+      "source": "Source/Office/Enums/MsoSoftEdgeType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.msoTrue",
+    "library": "Office",
+    "occurrences": 24,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 641,
+      "token": "msoTrue",
+      "library": "Office",
+      "name": "msoTrue",
+      "value": "-1",
+      "source": "api\\Office.MsoTriState.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbArchive",
+    "library": "VBA",
+    "occurrences": 5,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 735,
+      "token": "vbArchive",
+      "library": "VBA",
+      "name": "vbArchive",
+      "value": "32",
+      "source": "Language\\Reference\\User-Interface-Help\\dir-getattr-and-setattr-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbBack",
+    "library": "VBA",
+    "occurrences": 8,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebJsonConverter.cls",
+      "line": 604,
+      "token": "vbBack",
+      "library": "VBA",
+      "name": "vbBack",
+      "value": "Chr(**8**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbBinaryCompare",
+    "library": "VBA",
+    "occurrences": 60,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_700_Create_Filelist_frm.cls",
+      "line": 319,
+      "token": "vbBinaryCompare",
+      "library": "VBA",
+      "name": "vbBinaryCompare",
+      "value": "0",
+      "source": "Language\\Reference\\User-Interface-Help\\comparison-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbBlack",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_301_Roulette_frm.cls",
+      "line": 118,
+      "token": "vbBlack",
+      "library": "VBA",
+      "name": "vbBlack",
+      "value": "0x0",
+      "source": "Language\\Reference\\User-Interface-Help\\color-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbBlue",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 113,
+      "token": "vbBlue",
+      "library": "VBA",
+      "name": "vbBlue",
+      "value": "0xFF0000",
+      "source": "Language\\Reference\\User-Interface-Help\\color-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbCr",
+    "library": "VBA",
+    "occurrences": 48,
+    "evidence": {
+      "project": "json",
+      "path": "testdata/static-analysis-corpus/projects/third_party/json/package/JSON.cls",
+      "line": 2068,
+      "token": "vbCr",
+      "library": "VBA",
+      "name": "vbCr",
+      "value": "Chr(**13**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbCritical",
+    "library": "VBA",
+    "occurrences": 18,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_004_DSN_Password_frm.cls",
+      "line": 162,
+      "token": "vbCritical",
+      "library": "VBA",
+      "name": "vbCritical",
+      "value": "16",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbCrLf",
+    "library": "VBA",
+    "occurrences": 1154,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_004_DSN_Password_frm.cls",
+      "line": 161,
+      "token": "vbCrLf",
+      "library": "VBA",
+      "name": "vbCrLf",
+      "value": "Chr(**13**) + Chr(**10**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbCyan",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 114,
+      "token": "vbCyan",
+      "library": "VBA",
+      "name": "vbCyan",
+      "value": "0xFFFF00",
+      "source": "Language\\Reference\\User-Interface-Help\\color-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbDatabaseCompare",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Dictionary.cls",
+      "line": 50,
+      "token": "vbDatabaseCompare",
+      "library": "VBA",
+      "name": "vbDatabaseCompare",
+      "value": "2",
+      "source": "Language\\Reference\\User-Interface-Help\\comparison-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbDefaultButton2",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_005_Access_Security_frm.cls",
+      "line": 108,
+      "token": "vbDefaultButton2",
+      "library": "VBA",
+      "name": "vbDefaultButton2",
+      "value": "256",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbDirectory",
+    "library": "VBA",
+    "occurrences": 11,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_700_Create_Filelist_frm.cls",
+      "line": 169,
+      "token": "vbDirectory",
+      "library": "VBA",
+      "name": "vbDirectory",
+      "value": "16",
+      "source": "Language\\Reference\\User-Interface-Help\\dir-getattr-and-setattr-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbExclamation",
+    "library": "VBA",
+    "occurrences": 6,
+    "evidence": {
+      "project": "better-access-charts",
+      "path": "testdata/static-analysis-corpus/projects/third_party/better-access-charts/Modules/BAC_DataSource.cls",
+      "line": 167,
+      "token": "vbExclamation",
+      "library": "VBA",
+      "name": "vbExclamation",
+      "value": "48",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbFormControlMenu",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/ErrorForm.frm",
+      "line": 90,
+      "token": "vbFormControlMenu",
+      "library": "VBA",
+      "name": "vbFormControlMenu",
+      "value": "0",
+      "source": "Language\\Reference\\User-Interface-Help\\queryclose-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbFormFeed",
+    "library": "VBA",
+    "occurrences": 12,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebJsonConverter.cls",
+      "line": 607,
+      "token": "vbFormFeed",
+      "library": "VBA",
+      "name": "vbFormFeed",
+      "value": "Chr(**12**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbFromUnicode",
+    "library": "VBA",
+    "occurrences": 41,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 516,
+      "token": "vbFromUnicode",
+      "library": "VBA",
+      "name": "vbFromUnicode",
+      "value": "128",
+      "source": "Language\\Reference\\User-Interface-Help\\strconv-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbGet",
+    "library": "VBA",
+    "occurrences": 37,
+    "evidence": {
+      "project": "ronecone",
+      "path": "testdata/static-analysis-corpus/projects/third_party/ronecone/ROneCOne.cls",
+      "line": 5514,
+      "token": "VbGet",
+      "library": "VBA",
+      "name": "vbGet",
+      "value": "2",
+      "source": "Language\\Reference\\User-Interface-Help\\calltype-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbGreen",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 115,
+      "token": "vbGreen",
+      "library": "VBA",
+      "name": "vbGreen",
+      "value": "0xFF00",
+      "source": "Language\\Reference\\User-Interface-Help\\color-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbHidden",
+    "library": "VBA",
+    "occurrences": 8,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 735,
+      "token": "vbHidden",
+      "library": "VBA",
+      "name": "vbHidden",
+      "value": "2",
+      "source": "Language\\Reference\\User-Interface-Help\\dir-getattr-and-setattr-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbHide",
+    "library": "VBA",
+    "occurrences": 4,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebCapabilities.cls",
+      "line": 219,
+      "token": "vbHide",
+      "library": "VBA",
+      "name": "vbHide",
+      "value": "0",
+      "source": "Language\\Reference\\User-Interface-Help\\shell-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbInformation",
+    "library": "VBA",
+    "occurrences": 19,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_004_DSN_Password_frm.cls",
+      "line": 60,
+      "token": "vbInformation",
+      "library": "VBA",
+      "name": "vbInformation",
+      "value": "64",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbKeyPageDown",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/modCalendar.bas",
+      "line": 1173,
+      "token": "vbKeyPageDown",
+      "library": "VBA",
+      "name": "vbKeyPageDown",
+      "value": "0x22",
+      "source": "Language\\Reference\\User-Interface-Help\\keycode-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbKeyPageUp",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/modCalendar.bas",
+      "line": 1173,
+      "token": "vbKeyPageUp",
+      "library": "VBA",
+      "name": "vbKeyPageUp",
+      "value": "0x21",
+      "source": "Language\\Reference\\User-Interface-Help\\keycode-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbLet",
+    "library": "VBA",
+    "occurrences": 12,
+    "evidence": {
+      "project": "ronecone",
+      "path": "testdata/static-analysis-corpus/projects/third_party/ronecone/ROneCOne.cls",
+      "line": 5554,
+      "token": "VbLet",
+      "library": "VBA",
+      "name": "vbLet",
+      "value": "4",
+      "source": "Language\\Reference\\User-Interface-Help\\calltype-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbLf",
+    "library": "VBA",
+    "occurrences": 78,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Defaults.bas",
+      "line": 17,
+      "token": "vbLf",
+      "library": "VBA",
+      "name": "vbLf",
+      "value": "Chr(**10**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbMagenta",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 116,
+      "token": "vbMagenta",
+      "library": "VBA",
+      "name": "vbMagenta",
+      "value": "0xFF00FF",
+      "source": "Language\\Reference\\User-Interface-Help\\color-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbMaximizedFocus",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 544,
+      "token": "vbMaximizedFocus",
+      "library": "VBA",
+      "name": "vbMaximizedFocus",
+      "value": "3",
+      "source": "Language\\Reference\\User-Interface-Help\\shell-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbMethod",
+    "library": "VBA",
+    "occurrences": 50,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MacUtils.bas",
+      "line": 101,
+      "token": "VbMethod",
+      "library": "VBA",
+      "name": "vbMethod",
+      "value": "1",
+      "source": "Language\\Reference\\User-Interface-Help\\calltype-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbMinimizedFocus",
+    "library": "VBA",
+    "occurrences": 3,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/ShellWait.bas",
+      "line": 89,
+      "token": "vbMinimizedFocus",
+      "library": "VBA",
+      "name": "vbMinimizedFocus",
+      "value": "2",
+      "source": "Language\\Reference\\User-Interface-Help\\shell-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbMinimizedNoFocus",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebCapabilities.cls",
+      "line": 219,
+      "token": "vbMinimizedNoFocus",
+      "library": "VBA",
+      "name": "vbMinimizedNoFocus",
+      "value": "6",
+      "source": "Language\\Reference\\User-Interface-Help\\shell-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbModal",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/ExternalEditorForm.frm",
+      "line": 60,
+      "token": "vbModal",
+      "library": "VBA",
+      "name": "vbModal",
+      "value": "1",
+      "source": "Language\\Reference\\User-Interface-Help\\form-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbModeless",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1491,
+      "token": "vbModeless",
+      "library": "VBA",
+      "name": "vbModeless",
+      "value": "0",
+      "source": "Language\\Reference\\User-Interface-Help\\form-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbMonday",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdDate.cls",
+      "line": 352,
+      "token": "vbMonday",
+      "library": "VBA",
+      "name": "vbMonday",
+      "value": "2",
+      "source": "Language\\Reference\\User-Interface-Help\\date-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbNewLine",
+    "library": "VBA",
+    "occurrences": 204,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 285,
+      "token": "vbNewLine",
+      "library": "VBA",
+      "name": "vbNewLine",
+      "value": "Chr(**13**) + Chr(**10**) or, on the Macintosh, Chr(**13**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbNormal",
+    "library": "VBA",
+    "occurrences": 3,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MacFileSystemObject.cls",
+      "line": 44,
+      "token": "vbNormal",
+      "library": "VBA",
+      "name": "vbNormal",
+      "value": "0",
+      "source": "Language\\Reference\\User-Interface-Help\\dir-getattr-and-setattr-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbNormalFocus",
+    "library": "VBA",
+    "occurrences": 3,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/ExternalEditorForm.frm",
+      "line": 85,
+      "token": "vbNormalFocus",
+      "library": "VBA",
+      "name": "vbNormalFocus",
+      "value": "1",
+      "source": "Language\\Reference\\User-Interface-Help\\shell-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbNormalNoFocus",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 548,
+      "token": "vbNormalNoFocus",
+      "library": "VBA",
+      "name": "vbNormalNoFocus",
+      "value": "4",
+      "source": "Language\\Reference\\User-Interface-Help\\shell-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbNullChar",
+    "library": "VBA",
+    "occurrences": 65,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/modFileFunctions.bas",
+      "line": 187,
+      "token": "vbNullChar",
+      "library": "VBA",
+      "name": "vbNullChar",
+      "value": "Chr(**0**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbNullString",
+    "library": "VBA",
+    "occurrences": 430,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/clsMonthCal.cls",
+      "line": 543,
+      "token": "vbNullString",
+      "library": "VBA",
+      "name": "vbNullString",
+      "value": "String having value 0",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbObjectError",
+    "library": "VBA",
+    "occurrences": 178,
+    "evidence": {
+      "project": "better-access-charts",
+      "path": "testdata/static-analysis-corpus/projects/third_party/better-access-charts/Modules/BAC_Data.cls",
+      "line": 135,
+      "token": "vbObjectError",
+      "library": "VBA",
+      "name": "vbObjectError",
+      "value": "-2147221504",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbOK",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_980_Data_Dictionary_frm.cls",
+      "line": 66,
+      "token": "vbOK",
+      "library": "VBA",
+      "name": "vbOK",
+      "value": "1",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbOKCancel",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_980_Data_Dictionary_frm.cls",
+      "line": 66,
+      "token": "vbOKCancel",
+      "library": "VBA",
+      "name": "vbOKCancel",
+      "value": "1",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbOKOnly",
+    "library": "VBA",
+    "occurrences": 3,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_005_Access_Security_frm.cls",
+      "line": 410,
+      "token": "vbOKOnly",
+      "library": "VBA",
+      "name": "vbOKOnly",
+      "value": "0",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbQuestion",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_005_Access_Security_frm.cls",
+      "line": 108,
+      "token": "vbQuestion",
+      "library": "VBA",
+      "name": "vbQuestion",
+      "value": "32",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbReadOnly",
+    "library": "VBA",
+    "occurrences": 7,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 735,
+      "token": "vbReadOnly",
+      "library": "VBA",
+      "name": "vbReadOnly",
+      "value": "1",
+      "source": "Language\\Reference\\User-Interface-Help\\dir-getattr-and-setattr-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbRed",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 117,
+      "token": "vbRed",
+      "library": "VBA",
+      "name": "vbRed",
+      "value": "0xFF",
+      "source": "Language\\Reference\\User-Interface-Help\\color-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbRetry",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_800_Link_Manager_frm.cls",
+      "line": 835,
+      "token": "vbRetry",
+      "library": "VBA",
+      "name": "vbRetry",
+      "value": "4",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbRetryCancel",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_800_Link_Manager_frm.cls",
+      "line": 835,
+      "token": "vbRetryCancel",
+      "library": "VBA",
+      "name": "vbRetryCancel",
+      "value": "5",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbSet",
+    "library": "VBA",
+    "occurrences": 5,
+    "evidence": {
+      "project": "ronecone",
+      "path": "testdata/static-analysis-corpus/projects/third_party/ronecone/ROneCOne.cls",
+      "line": 14806,
+      "token": "VbSet",
+      "library": "VBA",
+      "name": "vbSet",
+      "value": "8",
+      "source": "Language\\Reference\\User-Interface-Help\\calltype-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbSunday",
+    "library": "VBA",
+    "occurrences": 3,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/modDate.bas",
+      "line": 342,
+      "token": "vbSunday",
+      "library": "VBA",
+      "name": "vbSunday",
+      "value": "1",
+      "source": "Language\\Reference\\User-Interface-Help\\date-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbSystem",
+    "library": "VBA",
+    "occurrences": 5,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 735,
+      "token": "vbSystem",
+      "library": "VBA",
+      "name": "vbSystem",
+      "value": "4",
+      "source": "Language\\Reference\\User-Interface-Help\\dir-getattr-and-setattr-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbTab",
+    "library": "VBA",
+    "occurrences": 62,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_005_Access_Security_frm.cls",
+      "line": 406,
+      "token": "vbTab",
+      "library": "VBA",
+      "name": "vbTab",
+      "value": "Chr(**9**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbTextCompare",
+    "library": "VBA",
+    "occurrences": 69,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/Dictionary.cls",
+      "line": 49,
+      "token": "vbTextCompare",
+      "library": "VBA",
+      "name": "vbTextCompare",
+      "value": "1",
+      "source": "Language\\Reference\\User-Interface-Help\\comparison-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbUnicode",
+    "library": "VBA",
+    "occurrences": 7,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdDLL/inspiration/cUniversalDLLCalls.cls",
+      "line": 242,
+      "token": "vbUnicode",
+      "library": "VBA",
+      "name": "vbUnicode",
+      "value": "64",
+      "source": "Language\\Reference\\User-Interface-Help\\strconv-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbUseDefault",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdSentry.cls",
+      "line": 135,
+      "token": "vbUseDefault",
+      "library": "VBA",
+      "name": "vbUseDefault",
+      "value": "-2",
+      "source": "Language\\Reference\\User-Interface-Help\\tristate-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbVerticalTab",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdLambda.cls",
+      "line": 1833,
+      "token": "vbVerticalTab",
+      "library": "VBA",
+      "name": "vbVerticalTab",
+      "value": "Chr(**11**)",
+      "source": "Language\\Reference\\User-Interface-Help\\miscellaneous-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbWhite",
+    "library": "VBA",
+    "occurrences": 4,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/clsMonthCal.cls",
+      "line": 1615,
+      "token": "vbWhite",
+      "library": "VBA",
+      "name": "vbWhite",
+      "value": "0xFFFFFF",
+      "source": "Language\\Reference\\User-Interface-Help\\color-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbYellow",
+    "library": "VBA",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 118,
+      "token": "vbYellow",
+      "library": "VBA",
+      "name": "vbYellow",
+      "value": "0xFFFF",
+      "source": "Language\\Reference\\User-Interface-Help\\color-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbYes",
+    "library": "VBA",
+    "occurrences": 2,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_005_Access_Security_frm.cls",
+      "line": 112,
+      "token": "vbYes",
+      "library": "VBA",
+      "name": "vbYes",
+      "value": "6",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "VBA.vbYesNo",
+    "library": "VBA",
+    "occurrences": 3,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/Form_005_Access_Security_frm.cls",
+      "line": 108,
+      "token": "vbYesNo",
+      "library": "VBA",
+      "name": "vbYesNo",
+      "value": "4",
+      "source": "Language\\Reference\\User-Interface-Help\\msgbox-constants.md"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlA1",
+    "library": "Excel",
+    "occurrences": 8,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/tests/stdLambdaTests.bas",
+      "line": 11,
+      "token": "xlA1",
+      "library": "Excel",
+      "group": "XlReferenceStyle",
+      "name": "xlA1",
+      "value": "1",
+      "source": "Source/Excel/Enums/XlReferenceStyle.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlBitmap",
+    "library": "Excel",
+    "occurrences": 5,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 480,
+      "token": "xlBitmap",
+      "library": "Excel",
+      "group": "XlCopyPictureFormat",
+      "name": "xlBitmap",
+      "value": "2",
+      "source": "Source/Excel/Enums/XlCopyPictureFormat.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlCalculationAutomatic",
+    "library": "Excel",
+    "occurrences": 3,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 612,
+      "token": "xlCalculationAutomatic",
+      "library": "Excel",
+      "group": "XlCalculation",
+      "name": "xlCalculationAutomatic",
+      "value": "-4105",
+      "source": "Source/Excel/Enums/XlCalculation.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlCalculationManual",
+    "library": "Excel",
+    "occurrences": 3,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 606,
+      "token": "xlCalculationManual",
+      "library": "Excel",
+      "group": "XlCalculation",
+      "name": "xlCalculationManual",
+      "value": "-4135",
+      "source": "Source/Excel/Enums/XlCalculation.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlCellValue",
+    "library": "Excel",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/tests/lib/Test.cls",
+      "line": 120,
+      "token": "xlCellValue",
+      "library": "Excel",
+      "group": "XlFormatConditionType",
+      "name": "xlCellValue",
+      "value": "1",
+      "source": "Source/Excel/Enums/XlFormatConditionType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlChart",
+    "library": "Excel",
+    "occurrences": 3,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdImage.cls",
+      "line": 720,
+      "token": "xlChart",
+      "library": "Excel",
+      "group": "XlSheetType",
+      "name": "xlChart",
+      "value": "-4109",
+      "source": "Source/Excel/Enums/XlSheetType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlConditionValueFormula",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 699,
+      "token": "xlConditionValueFormula",
+      "library": "Excel",
+      "group": "XlConditionValueTypes",
+      "name": "xlConditionValueFormula",
+      "value": "4",
+      "source": "Source/Excel/Enums/XlConditionValueTypes.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlConditionValueLowestValue",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 687,
+      "token": "xlConditionValueLowestValue",
+      "library": "Excel",
+      "group": "XlConditionValueTypes",
+      "name": "xlConditionValueLowestValue",
+      "value": "1",
+      "source": "Source/Excel/Enums/XlConditionValueTypes.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlConditionValuePercentile",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 692,
+      "token": "xlConditionValuePercentile",
+      "library": "Excel",
+      "group": "XlConditionValueTypes",
+      "name": "xlConditionValuePercentile",
+      "value": "5",
+      "source": "Source/Excel/Enums/XlConditionValueTypes.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlContinuous",
+    "library": "Excel",
+    "occurrences": 6,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 564,
+      "token": "xlContinuous",
+      "library": "Excel",
+      "group": "XlLineStyle",
+      "name": "xlContinuous",
+      "value": "1",
+      "source": "Source/Excel/Enums/XlLineStyle.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlDown",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "webxcel",
+      "path": "testdata/static-analysis-corpus/projects/third_party/webxcel/src/Classes/WorksheetTable.cls",
+      "line": 77,
+      "token": "xlDown",
+      "library": "Excel",
+      "group": "XlDirection",
+      "name": "xlDown",
+      "value": "-4121",
+      "source": "Source/Excel/Enums/XlDirection.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlEdgeBottom",
+    "library": "Excel",
+    "occurrences": 4,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 574,
+      "token": "xlEdgeBottom",
+      "library": "Excel",
+      "group": "XlBordersIndex",
+      "name": "xlEdgeBottom",
+      "value": "9",
+      "source": "Source/Excel/Enums/XlBordersIndex.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlEdgeLeft",
+    "library": "Excel",
+    "occurrences": 4,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 564,
+      "token": "xlEdgeLeft",
+      "library": "Excel",
+      "group": "XlBordersIndex",
+      "name": "xlEdgeLeft",
+      "value": "7",
+      "source": "Source/Excel/Enums/XlBordersIndex.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlEdgeRight",
+    "library": "Excel",
+    "occurrences": 4,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 579,
+      "token": "xlEdgeRight",
+      "library": "Excel",
+      "group": "XlBordersIndex",
+      "name": "xlEdgeRight",
+      "value": "10",
+      "source": "Source/Excel/Enums/XlBordersIndex.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlEdgeTop",
+    "library": "Excel",
+    "occurrences": 4,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 569,
+      "token": "xlEdgeTop",
+      "library": "Excel",
+      "group": "XlBordersIndex",
+      "name": "xlEdgeTop",
+      "value": "8",
+      "source": "Source/Excel/Enums/XlBordersIndex.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlEqual",
+    "library": "Excel",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/tests/lib/Test.cls",
+      "line": 120,
+      "token": "xlEqual",
+      "library": "Excel",
+      "group": "XlFormatConditionOperator",
+      "name": "xlEqual",
+      "value": "3",
+      "source": "Source/Excel/Enums/XlFormatConditionOperator.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlExpression",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/tests/lib/Test.cls",
+      "line": 114,
+      "token": "xlExpression",
+      "library": "Excel",
+      "group": "XlFormatConditionType",
+      "name": "xlExpression",
+      "value": "2",
+      "source": "Source/Excel/Enums/XlFormatConditionType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlInsideHorizontal",
+    "library": "Excel",
+    "occurrences": 4,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 589,
+      "token": "xlInsideHorizontal",
+      "library": "Excel",
+      "group": "XlBordersIndex",
+      "name": "xlInsideHorizontal",
+      "value": "12",
+      "source": "Source/Excel/Enums/XlBordersIndex.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlInsideVertical",
+    "library": "Excel",
+    "occurrences": 4,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 584,
+      "token": "xlInsideVertical",
+      "library": "Excel",
+      "group": "XlBordersIndex",
+      "name": "xlInsideVertical",
+      "value": "11",
+      "source": "Source/Excel/Enums/XlBordersIndex.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlMaximized",
+    "library": "Excel",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/tests/stdWindowTests.bas",
+      "line": 114,
+      "token": "xlMaximized",
+      "library": "Excel",
+      "group": "XlWindowState",
+      "name": "xlMaximized",
+      "value": "-4137",
+      "source": "Source/Excel/Enums/XlWindowState.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlMinimized",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/tests/stdWindowTests.bas",
+      "line": 112,
+      "token": "xlMinimized",
+      "library": "Excel",
+      "group": "XlWindowState",
+      "name": "xlMinimized",
+      "value": "-4140",
+      "source": "Source/Excel/Enums/XlWindowState.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlPIC",
+    "library": "Excel",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 480,
+      "token": "xlPic",
+      "library": "Excel",
+      "group": "XlPictureConvertorType",
+      "name": "xlPIC",
+      "value": "11",
+      "source": "Source/Excel/Enums/XlPictureConvertorType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlPicture",
+    "library": "Excel",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 467,
+      "token": "xlPicture",
+      "library": "Excel",
+      "group": "XlCopyPictureFormat",
+      "name": "xlPicture",
+      "value": "-4147",
+      "source": "Source/Excel/Enums/XlCopyPictureFormat.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlRepairFile",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdExcelLibraries/stdExcelWorkbook.cls",
+      "line": 33,
+      "token": "xlRepairFile",
+      "library": "Excel",
+      "group": "XlCorruptLoad",
+      "name": "xlRepairFile",
+      "value": "1",
+      "source": "Source/Excel/Enums/XlCorruptLoad.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlScreen",
+    "library": "Excel",
+    "occurrences": 3,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 467,
+      "token": "xlScreen",
+      "library": "Excel",
+      "group": "XlPictureAppearance",
+      "name": "xlScreen",
+      "value": "1",
+      "source": "Source/Excel/Enums/XlPictureAppearance.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlSheetVeryHidden",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdSettings.cls",
+      "line": 83,
+      "token": "xlSheetVeryHidden",
+      "library": "Excel",
+      "group": "XlSheetVisibility",
+      "name": "xlSheetVeryHidden",
+      "value": "2",
+      "source": "Source/Excel/Enums/XlSheetVisibility.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlSrcRange",
+    "library": "Excel",
+    "occurrences": 3,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdSettings.cls",
+      "line": 97,
+      "token": "xlSrcRange",
+      "library": "Excel",
+      "group": "XlListObjectSourceType",
+      "name": "xlSrcRange",
+      "value": "1",
+      "source": "Source/Excel/Enums/XlListObjectSourceType.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlTable",
+    "library": "Excel",
+    "occurrences": 3,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdTable/stdXLTableRow.cls",
+      "line": 89,
+      "token": "xlTable",
+      "library": "Excel",
+      "group": "XlImportDataAs",
+      "name": "xlTable",
+      "value": "2",
+      "source": "Source/Excel/Enums/XlImportDataAs.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Office.xlThin",
+    "library": "Office",
+    "occurrences": 6,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdCSV/CSVinterface.cls",
+      "line": 567,
+      "token": "xlThin",
+      "library": "Office",
+      "group": "XlBorderWeight",
+      "name": "xlThin",
+      "value": "2",
+      "source": "Source/Office/Enums/XlBorderWeight.cs"
+    }
+  },
+  {
+    "kind": "constant",
+    "name": "Excel.xlYes",
+    "library": "Excel",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/WIP/stdSettings.cls",
+      "line": 97,
+      "token": "xlYes",
+      "library": "Excel",
+      "group": "XlYesNoGuess",
+      "name": "xlYes",
+      "value": "1",
+      "source": "Source/Excel/Enums/XlYesNoGuess.cs"
+    }
+  },
+  {
+    "kind": "type",
+    "name": "ADODB.Recordset",
+    "library": "ADODB",
+    "occurrences": 2,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/modOutlook.bas",
+      "line": 155
+    }
+  },
+  {
+    "kind": "member",
+    "name": "EOF",
+    "receiver": "ADODB.Recordset",
+    "library": "ADODB",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/modOutlook.bas",
+      "line": 173
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Fields",
+    "receiver": "ADODB.Recordset",
+    "library": "ADODB",
+    "occurrences": 2,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/modOutlook.bas",
+      "line": 174
+    }
+  },
+  {
+    "kind": "member",
+    "name": "MoveNext",
+    "receiver": "ADODB.Recordset",
+    "library": "ADODB",
+    "occurrences": 1,
+    "evidence": {
+      "project": "access-examples",
+      "path": "testdata/static-analysis-corpus/projects/third_party/access-examples/modOutlook.bas",
+      "line": 197
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 3,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 39
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Text",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 22,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 251
+    }
+  },
+  {
+    "kind": "member",
+    "name": "SelStart",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 10,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 979
+    }
+  },
+  {
+    "kind": "member",
+    "name": "WordWrap",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 7,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 988
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Font",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 14,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1162
+    }
+  },
+  {
+    "kind": "member",
+    "name": "SetFocus",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 8,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1278
+    }
+  },
+  {
+    "kind": "member",
+    "name": "ResizeAsTarget",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1684
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Show",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1821
+    }
+  },
+  {
+    "kind": "member",
+    "name": "SetResizeTarget",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1822
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Hide",
+    "receiver": "MSForms.TextBox",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/LatexForm.frm",
+      "line": 1824
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 7,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 106
+    }
+  },
+  {
+    "kind": "member",
+    "name": "SetFocus",
+    "receiver": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 132
+    }
+  },
+  {
+    "kind": "member",
+    "name": "ScrollTop",
+    "receiver": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 8,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 191
+    }
+  },
+  {
+    "kind": "member",
+    "name": "ScrollHeight",
+    "receiver": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 4,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 192
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Height",
+    "receiver": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 4,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 192
+    }
+  },
+  {
+    "kind": "member",
+    "name": "CurLine",
+    "receiver": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 203
+    }
+  },
+  {
+    "kind": "member",
+    "name": "LineCount",
+    "receiver": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 205
+    }
+  },
+  {
+    "kind": "member",
+    "name": "ListIndex",
+    "receiver": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 4,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 209
+    }
+  },
+  {
+    "kind": "member",
+    "name": "ListCount",
+    "receiver": "MSForms.Control",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "iguana-tex",
+      "path": "testdata/static-analysis-corpus/projects/third_party/iguana-tex/MouseWheel.bas",
+      "line": 211
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSXML2.DOMDocument60",
+    "library": "MSXML2",
+    "occurrences": 4,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2302
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSXML2.ServerXMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2645
+    }
+  },
+  {
+    "kind": "member",
+    "name": "LoadXML",
+    "receiver": "MSXML2.DOMDocument60",
+    "library": "MSXML2",
+    "occurrences": 3,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2303
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Open",
+    "receiver": "MSXML2.ServerXMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2668
+    }
+  },
+  {
+    "kind": "member",
+    "name": "setTimeouts",
+    "receiver": "MSXML2.ServerXMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2679
+    }
+  },
+  {
+    "kind": "member",
+    "name": "setRequestHeader",
+    "receiver": "MSXML2.ServerXMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 2,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2685
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Send",
+    "receiver": "MSXML2.ServerXMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 2,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2687
+    }
+  },
+  {
+    "kind": "member",
+    "name": "readyState",
+    "receiver": "MSXML2.ServerXMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2694
+    }
+  },
+  {
+    "kind": "member",
+    "name": "ResponseText",
+    "receiver": "MSXML2.ServerXMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2700
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Status",
+    "receiver": "MSXML2.ServerXMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2701
+    }
+  },
+  {
+    "kind": "member",
+    "name": "async",
+    "receiver": "MSXML2.DOMDocument60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2875
+    }
+  },
+  {
+    "kind": "member",
+    "name": "transformNodeToObject",
+    "receiver": "MSXML2.DOMDocument60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2876
+    }
+  },
+  {
+    "kind": "member",
+    "name": "XML",
+    "receiver": "MSXML2.DOMDocument60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriver.cls",
+      "line": 2877
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSXML2.XMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriverManager.cls",
+      "line": 713
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Open",
+    "receiver": "MSXML2.XMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriverManager.cls",
+      "line": 720
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Send",
+    "receiver": "MSXML2.XMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriverManager.cls",
+      "line": 722
+    }
+  },
+  {
+    "kind": "member",
+    "name": "readyState",
+    "receiver": "MSXML2.XMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriverManager.cls",
+      "line": 724
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Status",
+    "receiver": "MSXML2.XMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 4,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriverManager.cls",
+      "line": 730
+    }
+  },
+  {
+    "kind": "member",
+    "name": "ResponseText",
+    "receiver": "MSXML2.XMLHTTP60",
+    "library": "MSXML2",
+    "occurrences": 4,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebDriverManager.cls",
+      "line": 732
+    }
+  },
+  {
+    "kind": "type",
+    "name": "ADODB.Stream",
+    "library": "ADODB",
+    "occurrences": 2,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 707
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Type",
+    "receiver": "ADODB.Stream",
+    "library": "ADODB",
+    "occurrences": 2,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 709
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Open",
+    "receiver": "ADODB.Stream",
+    "library": "ADODB",
+    "occurrences": 2,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 712
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Write",
+    "receiver": "ADODB.Stream",
+    "library": "ADODB",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 713
+    }
+  },
+  {
+    "kind": "member",
+    "name": "SaveToFile",
+    "receiver": "ADODB.Stream",
+    "library": "ADODB",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 716
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Close",
+    "receiver": "ADODB.Stream",
+    "library": "ADODB",
+    "occurrences": 2,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 717
+    }
+  },
+  {
+    "kind": "member",
+    "name": "LoadFromFile",
+    "receiver": "ADODB.Stream",
+    "library": "ADODB",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 732
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Read",
+    "receiver": "ADODB.Stream",
+    "library": "ADODB",
+    "occurrences": 1,
+    "evidence": {
+      "project": "selenium-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/selenium-vba/src/VBA/WebShared.bas",
+      "line": 733
+    }
+  },
+  {
+    "kind": "type",
+    "name": "Excel.IPicture",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 480
+    }
+  },
+  {
+    "kind": "type",
+    "name": "Excel.Shape",
+    "library": "Excel",
+    "occurrences": 3,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 492
+    }
+  },
+  {
+    "kind": "member",
+    "name": "CopyPicture",
+    "receiver": "Excel.IPicture",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 482
+    }
+  },
+  {
+    "kind": "member",
+    "name": "CopyPicture",
+    "receiver": "Excel.Shape",
+    "library": "Excel",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdClipboard.cls",
+      "line": 494
+    }
+  },
+  {
+    "kind": "type",
+    "name": "excel.chart",
+    "library": "excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdImage.cls",
+      "line": 720
+    }
+  },
+  {
+    "kind": "member",
+    "name": "CopyPicture",
+    "receiver": "excel.chart",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdImage.cls",
+      "line": 721
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Fill",
+    "receiver": "excel.Shape",
+    "library": "Excel",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdImage.cls",
+      "line": 1165
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.UserForm",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 62
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.Frame",
+    "library": "MSForms",
+    "occurrences": 2,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 63
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.MultiPage",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 64
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.Label",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 65
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.Image",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 66
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.TabStrip",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 67
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.ComboBox",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 69
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.ListBox",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 70
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.CheckBox",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 71
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.OptionButton",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 72
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.ToggleButton",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 73
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.ScrollBar",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 74
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.SpinButton",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 75
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.CommandButton",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 76
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.Controls",
+    "library": "MSForms",
+    "occurrences": 1,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 107
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.ReturnInteger",
+    "library": "MSForms",
+    "occurrences": 39,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 463
+    }
+  },
+  {
+    "kind": "type",
+    "name": "MSForms.ReturnBoolean",
+    "library": "MSForms",
+    "occurrences": 12,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 557
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Add",
+    "receiver": "MSForms.Controls",
+    "library": "MSForms",
+    "occurrences": 15,
+    "evidence": {
+      "project": "std-vba",
+      "path": "testdata/static-analysis-corpus/projects/third_party/std-vba/src/stdUIElement.cls",
+      "line": 111
+    }
+  },
+  {
+    "kind": "type",
+    "name": "Scripting.Dictionary",
+    "library": "Scripting",
+    "occurrences": 1,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 30
+    }
+  },
+  {
+    "kind": "member",
+    "name": "CompareMode",
+    "receiver": "Scripting.Dictionary",
+    "library": "Scripting",
+    "occurrences": 1,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 37
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Add",
+    "receiver": "Scripting.Dictionary",
+    "library": "Scripting",
+    "occurrences": 1,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 266
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Exists",
+    "receiver": "Scripting.Dictionary",
+    "library": "Scripting",
+    "occurrences": 2,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 272
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Item",
+    "receiver": "Scripting.Dictionary",
+    "library": "Scripting",
+    "occurrences": 2,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 284
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Key",
+    "receiver": "Scripting.Dictionary",
+    "library": "Scripting",
+    "occurrences": 1,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 300
+    }
+  },
+  {
+    "kind": "member",
+    "name": "Remove",
+    "receiver": "Scripting.Dictionary",
+    "library": "Scripting",
+    "occurrences": 1,
+    "evidence": {
+      "project": "vba-fast-dictionary",
+      "path": "testdata/static-analysis-corpus/projects/third_party/vba-fast-dictionary/benchmarking/src/Benchmarking.bas",
+      "line": 319
+    }
+  }
+]
