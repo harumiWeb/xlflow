@@ -20,6 +20,8 @@ All notable changes to xlflow will be documented in this file.
 
 - Add pure-Go saved-workbook reference inspection and explicit reviewed semantic TOML application; preserve wire identities and raw groups, keep project coverage incomplete, and require explicit replacement of authored reference settings.
 
+- Update tree-sitter-vba to v0.18.0, preserving corrected logical/comparison expression grouping and loop-condition call ownership in source analysis.
+
 - Expand portable Office common enums and FileDialog metadata, plus unscoped Scripting API knowledge, from a separate licensed offline Tier 2 bundle; preserve partial coverage and keep unsupported Scripting profiles incomplete.
 
 - Expand Office-free VBA, Excel and MSForms positive symbol knowledge with a pinned, licensed documentation bundle and deterministic offline catalog generator; retain partial resolution and existing reference boundaries.
