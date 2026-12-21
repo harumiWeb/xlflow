@@ -6,6 +6,8 @@ All notable changes to xlflow will be documented in this file.
 
 - Add explicit `lsp --portable-only` startup for check and stdio: use embedded metadata without generated-cache reads or native bootstrap, retain incomplete-resolution warnings, and reject WSL opt-in conflicts before probing. Ordinary startup and explicit TypeDB generation remain unchanged.
 
+- Add eight reviewed public-documentation VBIDE CodeModule member signatures to legacy unscoped editor metadata, preserving incomplete scoped references until independent profile qualification.
+
 - Check frm migration's regular non-symlink, read/write configuration prerequisite under admission before Designer capture and again before artifact generation, while retaining switch-time checks. Artifact-only sidecar repair does not gain this configuration-writing prerequisite.
 
 - Recover failed UserForm migration configuration updates through a verified existing file handle, refusing symlinks or unknown replacement/content state and reporting recovery failures without recreating the configuration. Other configuration scalar writers retain their existing write behavior.

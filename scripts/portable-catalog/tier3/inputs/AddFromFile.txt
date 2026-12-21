@@ -1,0 +1,25 @@
+---
+title: AddFromFile method (VBA Add-In Object Model)
+keywords: vbob6.chm1098957
+f1_keywords:
+- vbob6.chm1098957
+ms.assetid: 5169e5ee-d5a6-82d3-5a03-dcc84819a752
+ms.date: 12/06/2018
+ms.localizationpriority: medium
+---
+
+
+# AddFromFile method (VBA Add-In Object Model)
+
+For the **References** collection, adds a reference to a [project](../../Glossary/vbe-glossary.md#project) from a file. For the **[CodeModule](codemodule-object-vba-add-in-object-model.md)** object, adds the contents of a file to a [module](../../Glossary/vbe-glossary.md#module).
+
+## Syntax
+
+_object_.**AddFromFile** (_filename_)
+
+The **AddFromFile** syntax has these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. An [object expression](../../Glossary/vbe-glossary.md#object-expression) that evaluates to an object in the **Applies To** list.|
+| _filename_|Required. A [string expression](../../Glossary/vbe-glossary.md#string-expression) specifying the name of the file that you want to add to the project or module. If the file name isn't found and a path name isn't specified, the directories searched by the **Windows OpenFile** function are searched.|

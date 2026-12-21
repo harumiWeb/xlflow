@@ -1,5 +1,11 @@
 # Issue 1051 explicit portable LSP startup
 
+## PR 1067 main 5411 integration
+
+- [x] Fetch main 5411c2a15fa5ba1e24e4cbbf6bccd7bb39468927 and use an ordinary merge; resolve only CHANGELOG by retaining both portable-only and Tier 3 notes, retaining both task histories and main-owned catalog/workflow blobs.
+- [x] Verify integrated Tier 3/scoped metadata and portable startup boundaries with focused Go, non-native VS Code, docs, the offline Tier 3 generator controls, and network-disabled Linux production check/stdio. Main-owned and portable runtime blobs remain unchanged from their respective parents.
+- [ ] Preserve normal hooks and updated English PR readback. Old 713 evidence retains its original SHA; new CI, integration-independent review and latest actual review remain separate gates.
+
 - [x] Confirm merged main bd8737214dd6728ef4b8b7c034fcb41e84b870f6 and no open PRs; create issue-1051-portable-only-lsp from origin/main; read Issues 1051, 1023 and 1049.
 - [x] Trace CLI check/stdio bootstrap, scoped metadata loading, root WSL pre-run, VS Code launch/check/configuration and existing test seams without invoking Windows production LSP or native acquisition.
 - [x] Owner selected strict embedded-only: add --portable-only and xlflow.lsp.portableOnly default false, never read generated caches, suppress extension automatic update checks while selected, preserve manual updates and ordinary defaults. Never retry an older server without the selected protection. Reject conflicting WSL opt-in before probing. Already-running update cancellation is a separate bounded observation, not a guaranteed network kill.
@@ -2026,3 +2032,11 @@ CI or publication is claimed.
 - [x] Reuse the existing supported-Windows-host fixture in the synthetic-Designer matrix and independently add migration to the Darwin refusal command table; change no runtime/workflow/timeout/skip policy.
 - [x] Preserve before17FAIL/new17PASS platform-model evidence and pass bounded Windows294/Linux299 prerequisite/outcome/image/lease/wait/release and Darwin guard/CLI checks plus vet/docs; prepare normal-hook delivery and English PR full readback.
 - [ ] Accept new-head remote Darwin/native full hashes, independent2test review and actualformal separately; retain failedfce incomplete evidence and old5225 native attribution.
+
+## Issue1045 Tier3 bounded VBIDE source slice
+
+- [x] Verify fresh main bd873721, shipped Tier1/Tier2 slices, existing partial profiles, pinned eligible sources and lexical-only demand without touching corpus/metrics ownership.
+- [x] Resolve the source/applicability boundary: approved historical unscoped positives only; public VBIDE GUID/5.3 evidence does not establish independent LCID qualification. No new scoped profile or automatic references.
+- [x] Generate eight reviewed CodeModule members with existing schema, immutable attribution, offline source controls and preserved incomplete/reference/shadowing boundaries; defer ambiguous AddFromString/procedure-kind/out-parameter facts.
+- [x] Verify bounded TypeDB/vbadb/semanticrefs/editor consumers; configured scopes do not receive unscoped VBIDE additions, and explicit metadata stands alone.
+- [ ] Complete exact-commit Win/Linux generation and isolated Linux CLI/stdio evidence, then independent/latest-head CI review before eligible merge; no diagnostic promotion, COM/private capture or release.
