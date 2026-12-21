@@ -1,0 +1,4 @@
+
+# CountOfLines
+
+Returns a [Long](../../Glossary/vbe-glossary.md#long-data-type) containing the number of lines of code in a [code module](objects-visual-basic-add-in-model.md#codemodule). Read-only.

@@ -18,9 +18,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Verify pinned Tier 1 and Tier 2 offline contracts
+      - name: Verify pinned portable catalog offline contracts
         run: |
           python scripts/portable-catalog/generate.py check
           python scripts/portable-catalog/test_generate.py -v
           python scripts/portable-catalog/tier2/generate.py check
           python scripts/portable-catalog/tier2/test_generate.py -v
+          python scripts/portable-catalog/tier3/generate.py check
+          python scripts/portable-catalog/tier3/test_generate.py -v

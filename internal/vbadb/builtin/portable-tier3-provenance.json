@@ -1,0 +1,426 @@
+{
+  "catalog_revision": "portable-tier3-codemodule-1",
+  "generator": "scripts/portable-catalog/tier3/generate.py",
+  "generator_sha256": "3383012178cc79c3948b25ec5eb792cc409c356ca473993170eea9197e401586",
+  "signature_validator_sha256": "920a63737b71a971fb5262e1d8d6a5e2a93afbc05442e8fe30bf7dbdb6e00d67",
+  "shared_generator_sha256": "e059d8648378115a05e535d971d848e034aeb9755df39e8830e918a683b98a15",
+  "source_lock_sha256": "7c886e380261f47138e3df378b34faa71435fb5a99e0735d7186714693489dde",
+  "coverage": "partial-positive-only",
+  "output": {
+    "path": "zz-portable-tier3.json",
+    "sha256": "1bbf203a88c8c073e9bd862845337e23b440762e30591dc48837a9f4a1ff6604",
+    "types": 1,
+    "members": 8,
+    "constants": 0
+  },
+  "facts": [
+    {
+      "input": "inputs/AddFromFile.txt",
+      "member_kind": "methods",
+      "member": {
+        "name": "AddFromFile",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          }
+        ]
+      }
+    },
+    {
+      "input": "inputs/CreateEventProc.txt",
+      "member_kind": "methods",
+      "member": {
+        "name": "CreateEventProc",
+        "return_type": "Long",
+        "parameters": [
+          {
+            "name": "eventname",
+            "type": "String"
+          },
+          {
+            "name": "objectname",
+            "type": "String"
+          }
+        ]
+      }
+    },
+    {
+      "input": "inputs/DeleteLines.txt",
+      "member_kind": "methods",
+      "member": {
+        "name": "DeleteLines",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "startline",
+            "type": "Long"
+          },
+          {
+            "name": "count",
+            "type": "Long",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "input": "inputs/InsertLines.txt",
+      "member_kind": "methods",
+      "member": {
+        "name": "InsertLines",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "line",
+            "type": "Long"
+          },
+          {
+            "name": "code",
+            "type": "String"
+          }
+        ]
+      }
+    },
+    {
+      "input": "inputs/ReplaceLine.txt",
+      "member_kind": "methods",
+      "member": {
+        "name": "ReplaceLine",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "line",
+            "type": "Long"
+          },
+          {
+            "name": "code",
+            "type": "String"
+          }
+        ]
+      }
+    },
+    {
+      "input": "inputs/Lines.txt",
+      "member_kind": "properties",
+      "member": {
+        "name": "Lines",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "startline",
+            "type": "Long"
+          },
+          {
+            "name": "count",
+            "type": "Long"
+          }
+        ]
+      }
+    },
+    {
+      "input": "inputs/CountOfDeclarationLines.txt",
+      "member_kind": "properties",
+      "member": {
+        "name": "CountOfDeclarationLines",
+        "return_type": "Long",
+        "read_only": true
+      }
+    },
+    {
+      "input": "inputs/CountOfLines.txt",
+      "member_kind": "properties",
+      "member": {
+        "name": "CountOfLines",
+        "return_type": "Long",
+        "read_only": true
+      }
+    }
+  ],
+  "source_lock": {
+    "schema_version": 1,
+    "generator_version": 1,
+    "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
+    "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+    "license": "CC-BY-4.0",
+    "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. CC BY 4.0; selected sections and metadata transformations are modifications. No endorsement implied. Original documentation license, code license and ThirdPartyNotices retained.",
+    "licenses": [
+      {
+        "source_path": "LICENSE",
+        "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+        "selection": "license-v1",
+        "path": "inputs/LICENSE.txt",
+        "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991"
+      },
+      {
+        "source_path": "LICENSE-CODE",
+        "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+        "selection": "license-v1",
+        "path": "inputs/LICENSE-CODE.txt",
+        "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+      },
+      {
+        "source_path": "ThirdPartyNotices",
+        "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+        "selection": "license-v1",
+        "path": "inputs/ThirdPartyNotices.txt",
+        "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683"
+      }
+    ],
+    "applicability": "legacy-unscoped-only; no portable reference profile",
+    "selection_profiles": {
+      "signature-v1": "Existing introduction/syntax/parameter selection before Remarks/examples.",
+      "reference-v1": "For properties only: select the one exact level-two section named by section, change its title to a page title, then apply existing reference-v1. Reject missing/duplicate sections and fenced examples."
+    },
+    "limits": [
+      "No independent VBIDE LCID qualification; no new portable reference profile, version assertion or reference completion.",
+      "Curated partial CodeModule positives only. No completeness, absence, compile or runtime evidence.",
+      "AddFromString pinned syntax omits its parameter: retain legacy stub. ProcOfLine/out parameters and procedure-kind enum signatures deferred. No default/collection or unsupported access assertions.",
+      "Lines source does not establish read/write applicability: no read_only/write_only assertion. Optional DeleteLines count has no encoded default value or passing mode.",
+      "ADODB expansion and eligible MSXML input remain pending in Issue 1045."
+    ],
+    "source_audit": {
+      "ownership": "VBIDE CodeModule documented object and method references; shared AddFromFile page is restricted to CodeModule, not References.",
+      "redistribution": "Microsoft Corporation and contributors; CC BY 4.0; original LICENSE, LICENSE-CODE and ThirdPartyNotices retained; no examples projected.",
+      "excluded_sources": "NetOffice GUID/5.3 research is not an LCID proof and is not imported as catalog data."
+    },
+    "inputs": [
+      {
+        "source_path": "Language/Reference/User-Interface-Help/addfromfile-method-vba-add-in-object-model.md",
+        "source_sha256": "5b37544c2237516bec74b6d432e431b1d10e2045c94e2ea970994effa2e07947",
+        "selection": "signature-v1",
+        "path": "inputs/AddFromFile.txt",
+        "library": "VBIDE",
+        "receiver": "VBIDE.CodeModule",
+        "type_kind": "class",
+        "member_kind": "methods",
+        "kind": "signature",
+        "sha256": "b5d44eff6855ed29ce60dbbb4f9af97f4ac57267ccbb88bf61e7ee6b542af484",
+        "signature": {
+          "name": "AddFromFile",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "filename",
+              "type": "String"
+            }
+          ],
+          "evidence": [
+            "_object_.**AddFromFile** (_filename_)",
+            "| _filename_|Required. A [string expression](../../Glossary/vbe-glossary.md#string-expression) specifying the name of the file that you want to add to the project or module. If the file name isn't found and a path name isn't specified, the directories searched by the **Windows OpenFile** function are searched.|"
+          ],
+          "parameters_from_parts": true
+        }
+      },
+      {
+        "source_path": "Language/Reference/User-Interface-Help/createeventproc-method-vba-add-in-object-model.md",
+        "source_sha256": "608f552576b24d810a73d47b01fb2196dec3aef42ab3ba1a5f0bdb0a11a50b6a",
+        "selection": "signature-v1",
+        "path": "inputs/CreateEventProc.txt",
+        "library": "VBIDE",
+        "receiver": "VBIDE.CodeModule",
+        "type_kind": "class",
+        "member_kind": "methods",
+        "kind": "signature",
+        "sha256": "a413639b8cc1e2cd8cd90068789b7991f078540596e1e6de3b7a40521c02fe2a",
+        "signature": {
+          "name": "CreateEventProc",
+          "return_type": "Long",
+          "parameters": [
+            {
+              "name": "eventname",
+              "type": "String"
+            },
+            {
+              "name": "objectname",
+              "type": "String"
+            }
+          ],
+          "evidence": [
+            "_object_.**CreateEventProc** (_eventname_, _objectname_) **As Long**",
+            "| _eventname_|Required. A [string expression](../../Glossary/vbe-glossary.md#string-expression) specifying the name of the event that you want to add to the [module](../../Glossary/vbe-glossary.md#module).|",
+            "| _objectname_|Required. A string expression specifying the name of the object that is the source of the event.|"
+          ],
+          "parameters_from_parts": true
+        }
+      },
+      {
+        "source_path": "Language/Reference/User-Interface-Help/deletelines-method-vba-add-in-object-model.md",
+        "source_sha256": "1b416e99863aa48e2757bc005cfa44112c9edd3b876ed06000fea728097e23b1",
+        "selection": "signature-v1",
+        "path": "inputs/DeleteLines.txt",
+        "library": "VBIDE",
+        "receiver": "VBIDE.CodeModule",
+        "type_kind": "class",
+        "member_kind": "methods",
+        "kind": "signature",
+        "sha256": "6b704900c9fc8ef1fe9bdab58d114a89b301d86a028dd0d0e9fa7cc2edcdaa44",
+        "signature": {
+          "name": "DeleteLines",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "startline",
+              "type": "Long"
+            },
+            {
+              "name": "count",
+              "type": "Long",
+              "optional": true
+            }
+          ],
+          "evidence": [
+            "_object_.**DeleteLines** (_startline_, [ _count_ ])",
+            "| _startline_|Required. A [Long](../../Glossary/vbe-glossary.md#long-data-type) specifying the first line you want to delete.|",
+            "| _count_|Optional. A **Long** specifying the number of lines you want to delete.|"
+          ],
+          "parameters_from_parts": true
+        }
+      },
+      {
+        "source_path": "Language/Reference/User-Interface-Help/insertlines-method-vba-add-in-object-model.md",
+        "source_sha256": "4d5aa71ad67fc2c9bef64595d37dd6018a33b7572dd9e5029aec5e2c871b512a",
+        "selection": "signature-v1",
+        "path": "inputs/InsertLines.txt",
+        "library": "VBIDE",
+        "receiver": "VBIDE.CodeModule",
+        "type_kind": "class",
+        "member_kind": "methods",
+        "kind": "signature",
+        "sha256": "b0e07f427e63812136e2f4670103d901289515b048608da5ca0098445d0ef9a6",
+        "signature": {
+          "name": "InsertLines",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "line",
+              "type": "Long"
+            },
+            {
+              "name": "code",
+              "type": "String"
+            }
+          ],
+          "evidence": [
+            "_object_.**InsertLines** (_line_, _code_)",
+            "| _line_|Required. A [Long](../../Glossary/vbe-glossary.md#long-data-type) specifying the location at which you want to insert the code.|",
+            "| _code_|Required. A [String](../../Glossary/vbe-glossary.md#string-data-type) containing the code you want to insert.|"
+          ],
+          "parameters_from_parts": true
+        }
+      },
+      {
+        "source_path": "Language/Reference/User-Interface-Help/replaceline-method-vba-add-in-object-model.md",
+        "source_sha256": "09bb1b9d9c63719f09120f1296b362b01c8c9c073e9a30c383d953ac3bd68fd8",
+        "selection": "signature-v1",
+        "path": "inputs/ReplaceLine.txt",
+        "library": "VBIDE",
+        "receiver": "VBIDE.CodeModule",
+        "type_kind": "class",
+        "member_kind": "methods",
+        "kind": "signature",
+        "sha256": "4f8a7eccb84177d882ed1c4ddc223e5a5e2ce4edc0a2dfcd85b24f06cf18630e",
+        "signature": {
+          "name": "ReplaceLine",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "line",
+              "type": "Long"
+            },
+            {
+              "name": "code",
+              "type": "String"
+            }
+          ],
+          "evidence": [
+            "_object_.**ReplaceLine** (_line_, _code_)",
+            "| _line_|Required. A [Long](../../Glossary/vbe-glossary.md#long-data-type) specifying the location of the line that you want to replace.|",
+            "| _code_|Required. A [String](../../Glossary/vbe-glossary.md#string-data-type) containing the code that you want to insert.|"
+          ],
+          "parameters_from_parts": true
+        }
+      },
+      {
+        "source_path": "Language/Reference/Visual-Basic-Add-in-Model/properties-visual-basic-add-in-model.md",
+        "source_sha256": "0be05d147ce2e5d928945d9a8c9daa8f13e043402ffe39d65cca0861d5c1e611",
+        "selection": "reference-v1",
+        "path": "inputs/Lines.txt",
+        "library": "VBIDE",
+        "receiver": "VBIDE.CodeModule",
+        "type_kind": "class",
+        "member_kind": "properties",
+        "kind": "signature",
+        "section": "Lines",
+        "sha256": "f89f28c6ebf3537e350814256a8af8c3b6af7b727c364839178667070c781c56",
+        "signature": {
+          "name": "Lines",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "startline",
+              "type": "Long"
+            },
+            {
+              "name": "count",
+              "type": "Long"
+            }
+          ],
+          "evidence": [
+            "_object_.**Lines** (_startline_, _count_) **As String**",
+            "| _startline_|Required. A [Long](../../Glossary/vbe-glossary.md#long-data-type) specifying the line number in which to start.|",
+            "| _count_|Required. A **Long** specifying the number of lines you want to return.|"
+          ],
+          "parameters_from_parts": true
+        }
+      },
+      {
+        "source_path": "Language/Reference/Visual-Basic-Add-in-Model/properties-visual-basic-add-in-model.md",
+        "source_sha256": "0be05d147ce2e5d928945d9a8c9daa8f13e043402ffe39d65cca0861d5c1e611",
+        "selection": "reference-v1",
+        "path": "inputs/CountOfDeclarationLines.txt",
+        "library": "VBIDE",
+        "receiver": "VBIDE.CodeModule",
+        "type_kind": "class",
+        "member_kind": "properties",
+        "kind": "signature",
+        "section": "CountOfDeclarationLines",
+        "sha256": "018624ffbea995f1eec27128737db067c92a8bc41200800f5f882bc381649d16",
+        "signature": {
+          "name": "CountOfDeclarationLines",
+          "return_type": "Long",
+          "parameters": [],
+          "evidence": [
+            "Returns a [Long](../../Glossary/vbe-glossary.md#long-data-type) containing the number of lines of code in the Declarations section of a [code module](objects-visual-basic-add-in-model.md#codemodule). Read-only."
+          ],
+          "read_only": true
+        }
+      },
+      {
+        "source_path": "Language/Reference/Visual-Basic-Add-in-Model/properties-visual-basic-add-in-model.md",
+        "source_sha256": "0be05d147ce2e5d928945d9a8c9daa8f13e043402ffe39d65cca0861d5c1e611",
+        "selection": "reference-v1",
+        "path": "inputs/CountOfLines.txt",
+        "library": "VBIDE",
+        "receiver": "VBIDE.CodeModule",
+        "type_kind": "class",
+        "member_kind": "properties",
+        "kind": "signature",
+        "section": "CountOfLines",
+        "sha256": "1d5c04cd04ed13bdbac5a75bc7a50131dee579016d729b2ffba4f413f3541ba2",
+        "signature": {
+          "name": "CountOfLines",
+          "return_type": "Long",
+          "parameters": [],
+          "evidence": [
+            "Returns a [Long](../../Glossary/vbe-glossary.md#long-data-type) containing the number of lines of code in a [code module](objects-visual-basic-add-in-model.md#codemodule). Read-only."
+          ],
+          "read_only": true
+        }
+      }
+    ]
+  },
+  "legacy_provenance": "All earlier catalogs and provenance unchanged; two existing CodeModule stubs gain reviewed parameters. AddFromString remains an unreviewed legacy stub.",
+  "changes": "Selected documentation sections normalized and projected to identifiers and signatures; no examples imported, no endorsement implied."
+}
