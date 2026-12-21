@@ -584,6 +584,30 @@ func TestDefaultMemberDiagnosticsDictionaryAssignment(t *testing.T) {
 	}
 }
 
+func TestDefaultMemberDateDelimiterWhitespace(t *testing.T) {
+	for _, tc := range []struct {
+		afterHash string
+		want      bool
+	}{
+		{"12: 34: 56   #", true},
+		{"12:\u00a034\u2003#", true},
+		{"12:\u202f34: \t56\u3000#", true},
+		{"12:\u0085#", false},
+		{"12:   #", false},
+		{"12:\u200b34#", false},
+		{"12:٣٤#", false},
+		{"12:\xff#", false},
+		{"12:34: Rem #", false},
+		{"January 1, 2020#", true},
+		{"", false},
+		{"#", false},
+	} {
+		if got := defaultMemberDateDelimiter(tc.afterHash); got != tc.want {
+			t.Errorf("date delimiter %q: got %v, want %v", tc.afterHash, got, tc.want)
+		}
+	}
+}
+
 func TestDefaultMemberDiagnosticsFileOutputKeepsCompoundRHS(t *testing.T) {
 	cfg := config.Default()
 	cfg.Analyze.DetectUnboundDefaultMemberAccess = true

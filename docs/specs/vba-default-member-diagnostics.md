@@ -87,7 +87,10 @@ boundary scan is local to the RHS coercion check; it does not alter recovery
 splitting on other surfaces.
 A paired date/time candidate cannot cross a colon unless its remaining text
 starts with decimal minutes or seconds after whitespace. Date commas remain
-allowed. This necessary condition keeps a file marker from borrowing a hash
+allowed. Ignore only leading Unicode whitespace for that first-rune check;
+trailing whitespace cannot change the result and must not be rescanned for
+each time colon. This preserves the existing Unicode-space classification.
+This necessary condition keeps a file marker from borrowing a hash
 after `: Rem`; it is not full date validation. When the already selected
 assignment is followed immediately by `Print`/`Write` file output and `#`, keep
 its simple RHS before that statement colon. The ordinary RHS filter still

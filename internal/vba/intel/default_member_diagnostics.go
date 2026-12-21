@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/harumiWeb/xlflow/internal/typedb"
@@ -265,7 +266,7 @@ func defaultMemberDateDelimiter(afterHash string) bool {
 		if !found {
 			return true
 		}
-		if !nextRuneIsDigit(strings.TrimSpace(rest)) {
+		if !nextRuneIsDigit(strings.TrimLeftFunc(rest, unicode.IsSpace)) {
 			return false
 		}
 		body = rest

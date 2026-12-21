@@ -1868,3 +1868,9 @@ CI or publication is claimed.
 - [x] Verify the pinned Astra patch and reproduce the comment-hash finding before changing runtime, distinguishing the new Set false positive from the existing value-range error.
 - [x] Preserve the selected simple RHS only before Print/Write file output; verify compound/string/date/parenthesis boundaries and retain prior 1514/2050 controls and unsupported observations separately.
 - [ ] Deliver normal hooks and exact-head isolated Linux production evidence with 264 catalog/source-input protection; hand off new CI, independent and actual-formal gates.
+
+## PR1060 left-only date-colon whitespace check (before 429e252)
+
+- [x] Verify review 6435985185 and standard-library Unicode whitespace behavior; bound equivalence checks for leading/trailing whitespace, empty/invalid digits and date/time colons.
+- [x] Replace only the unnecessary right trim before the existing first-rune digit predicate, retaining all diagnostic/range controls and protected catalog/input/main paths.
+- [ ] Deliver normal hooks and exact-head isolated Linux production evidence; preserve current scope-warning and separate CI/independent/formal gates.
