@@ -143,6 +143,16 @@ def run_logged(command, path):
         require(process.wait() == 0, f"command failed: {command}; see {path}")
 
 
+def verify_reference_boundary(path):
+    events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    require(not any(event.get("Action") in ("fail", "skip") for event in events),
+            "saved-reference Darwin boundary failed or skipped")
+    passed = {event.get("Test") for event in events if event.get("Action") == "pass"}
+    test = "TestSavedReferencesDarwinRefusesWritesAndRetainsStdout"
+    require({test, test + "/ordinary", test + "/restrictive-ACL"} <= passed,
+            "saved-reference Darwin normal/ACL/stdout controls incomplete")
+
+
 def run_tests(directory, arch):
     require(platform.system() == "Darwin" and platform.machine() == MACHINES[arch],
             "native Darwin test host required")
@@ -152,6 +162,10 @@ def run_tests(directory, arch):
     acceptance_path = directory / f"acceptance-darwin-{arch}.json"
     acceptance = {"result": "incomplete", "files": {}}
     write_json(acceptance_path, acceptance)
+    run_logged(["go", "test", "-json", "./internal/cli", "-run", "^TestSavedReferencesDarwin",
+                "-count=1", "-timeout", "3m"],
+               directory / f"saved-reference-boundary-darwin-{arch}.jsonl")
+    verify_reference_boundary(directory / f"saved-reference-boundary-darwin-{arch}.jsonl")
     run_logged(["go", "test", "-json", "./...", "-timeout", "20m"],
                directory / f"tests-darwin-{arch}.jsonl")
     run_logged(["go", "vet", "./..."], directory / f"vet-darwin-{arch}.log")
@@ -173,6 +187,7 @@ def run_tests(directory, arch):
 
 def required_files(arch):
     return [f"evidence-darwin-{arch}.json", f"tests-darwin-{arch}.jsonl",
+            f"saved-reference-boundary-darwin-{arch}.jsonl",
             f"vet-darwin-{arch}.log", f"installer-darwin-{arch}.log",
             f"workflows-darwin-{arch}.json", f"workflows-darwin-{arch}.log",
             f"dependencies-darwin-{arch}.txt"]
@@ -204,6 +219,7 @@ def verify(directory, source, version, run_id, attempt):
                 set(acceptance["files"]) == set(required_files(arch)), "acceptance incomplete")
         for name, expected in acceptance["files"].items():
             require(file_hash(directory / name) == expected, f"acceptance file hash mismatch: {name}")
+        verify_reference_boundary(directory / f"saved-reference-boundary-darwin-{arch}.jsonl")
         workflows = json.loads((directory / f"workflows-darwin-{arch}.json").read_text(encoding="utf-8"))
         require(workflows["result"] == "passed" and workflows["commands"] and
                 workflows["binary_sha256"] == digest(data), "E2E result/hash mismatch")

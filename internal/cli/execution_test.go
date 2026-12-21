@@ -61,6 +61,7 @@ func TestDarwinRejectsExcelAndDelegationBeforeEffects(t *testing.T) {
 		return nil
 	}
 	for _, args := range [][]string{
+		{"form", "migrate", "sidecar"},
 		{"pull", "--backend", "excel"}, {"push", "--backend", "excel"},
 		{"run", "Main.Run"}, {"test"}, {"check"}, {"session", "start"}, {"save", "--session"},
 		{"inspect", "workbook", "--session"}, {"form", "build", "missing.json"},

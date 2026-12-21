@@ -1710,6 +1710,15 @@ func updateConfigScalar(path, sectionName, key, value string) error {
 	if err != nil {
 		return err
 	}
+	return os.WriteFile(path, renderConfigScalar(body, sectionName, key, value), 0o644)
+}
+
+// WithSidecarCodeSource renders only the migration scalar, without file I/O.
+func WithSidecarCodeSource(body []byte) []byte {
+	return renderConfigScalar(body, "userform", "code_source", strconv.Quote("sidecar"))
+}
+
+func renderConfigScalar(body []byte, sectionName, key, value string) []byte {
 	text := string(body)
 	newline := "\n"
 	if strings.Contains(text, "\r\n") {
@@ -1743,21 +1752,21 @@ func updateConfigScalar(path, sectionName, key, value string) error {
 		for i := userFormStart + 1; i < userFormEnd; i++ {
 			if tomlKeyName(lines[i]) == key {
 				lines[i] = replacement
-				return os.WriteFile(path, []byte(joinConfigLines(lines, newline, hadTrailingNewline)), 0o644)
+				return []byte(joinConfigLines(lines, newline, hadTrailingNewline))
 			}
 		}
 		insertAt := userFormEnd
 		lines = append(lines, "")
 		copy(lines[insertAt+1:], lines[insertAt:])
 		lines[insertAt] = replacement
-		return os.WriteFile(path, []byte(joinConfigLines(lines, newline, hadTrailingNewline)), 0o644)
+		return []byte(joinConfigLines(lines, newline, hadTrailingNewline))
 	}
 
 	if len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) != "" {
 		lines = append(lines, "")
 	}
 	lines = append(lines, "["+sectionName+"]", replacement)
-	return os.WriteFile(path, []byte(joinConfigLines(lines, newline, true)), 0o644)
+	return []byte(joinConfigLines(lines, newline, true))
 }
 
 func tomlSectionName(line string) (string, bool) {

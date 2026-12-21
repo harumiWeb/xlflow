@@ -15,6 +15,13 @@ type ProjectReference struct {
 	Kind            uint16
 	LibID           string
 	OriginalTypeLib [16]byte
+	OriginalLibID   string
+	TwiddledLibID   string
+	ExtendedName    string
+	ProjectAbsolute string
+	ProjectRelative string
+	ProjectMajor    uint32
+	ProjectMinor    uint16
 }
 
 // ParseProjectReferences reads complete references rather than interpreting
@@ -95,7 +102,8 @@ func ParseProjectReferences(raw []byte, codePage uint16) ([]ProjectReference, er
 			return nil, err
 		}
 		if id == 0x0033 { // REFERENCEORIGINAL must precede CONTROL.
-			if _, err := decodeLIBID(payload); err != nil {
+			ref.OriginalLibID, err = decodeLIBID(payload)
+			if err != nil {
 				return nil, err
 			}
 			id, payload, err = read()
@@ -109,7 +117,8 @@ func ParseProjectReferences(raw []byte, codePage uint16) ([]ProjectReference, er
 		ref.Kind = id
 		switch id {
 		case 0x002F:
-			if _, err := decodeLIBID(payload[4 : len(payload)-6]); err != nil {
+			ref.TwiddledLibID, err = decodeLIBID(payload[4 : len(payload)-6])
+			if err != nil {
 				return nil, err
 			}
 			if offset+2 <= len(raw) && binary.LittleEndian.Uint16(raw[offset:]) == 0x0016 {
@@ -117,6 +126,7 @@ func ParseProjectReferences(raw []byte, codePage uint16) ([]ProjectReference, er
 				if err := name(&extended); err != nil {
 					return nil, err
 				}
+				ref.ExtendedName = extended.Name
 			}
 			id, payload, err = read()
 			if err != nil {
@@ -132,7 +142,7 @@ func ParseProjectReferences(raw []byte, codePage uint16) ([]ProjectReference, er
 		case 0x000E:
 			// Two sized paths followed by MajorVersion and MinorVersion.
 			p := payload
-			for range 2 {
+			for i := range 2 {
 				if len(p) < 4 {
 					return nil, fmt.Errorf("ovba: truncated PROJECT reference")
 				}
@@ -140,14 +150,22 @@ func ParseProjectReferences(raw []byte, codePage uint16) ([]ProjectReference, er
 				if n > uint64(len(p)-4) {
 					return nil, fmt.Errorf("ovba: PROJECT path exceeds boundary")
 				}
-				if _, err := decode(p[4 : 4+int(n)]); err != nil {
+				value, err := decode(p[4 : 4+int(n)])
+				if err != nil {
 					return nil, err
+				}
+				if i == 0 {
+					ref.ProjectAbsolute = value
+				} else {
+					ref.ProjectRelative = value
 				}
 				p = p[4+int(n):]
 			}
 			if len(p) != 6 {
 				return nil, fmt.Errorf("ovba: invalid PROJECT reference tail")
 			}
+			ref.ProjectMajor = binary.LittleEndian.Uint32(p)
+			ref.ProjectMinor = binary.LittleEndian.Uint16(p[4:])
 		default:
 			return nil, fmt.Errorf("ovba: unsupported reference record 0x%04X", id)
 		}

@@ -183,8 +183,13 @@ read policy, while `push` uses workbook mutate policy. All nine operations use
 the same canonical workbook identity and therefore conflict with Designer,
 execution, test, synchronization, and other workbook operations on that file.
 
-The CLI lease surrounds the complete leaf handler. For migration and snapshot
-this includes Designer inspection plus sidecar/spec writes; for build and push
+The CLI lease surrounds the complete leaf handler, except migration's local
+preflight before explicit admission. Migration and repair first acquire the forms
+tree and ancestor intents, adding the configuration parent for a mode switch,
+then the existing workbook lease. In both cases
+workbook exclusion covers Designer inspection, sidecar/spec writes and rollback
+until reverse release before terminal output. For snapshot it includes Designer
+inspection plus spec writes; for build and push
 it includes VBIDE mutation, `.frm`/`.frx` synchronization, save/restore, and
 cleanup. Direct Runner calls for `form-write`, `inspect-form`,
 `form-export-image`, list/forms, pull, and push resolve the same central
@@ -824,11 +829,31 @@ when waiting is requested. The bridge runs the same native delete-pending reader
 control against its existing implementation; Unix reader-probe semantics remain
 unchanged.
 
-Global acquisition order is resource kind first (`workbook`, then
-`source_tree`) and LockID second. Release order is reversed. A future command
-that waits for both kinds must follow this order. File push may already hold
-source roots only because its subsequent workbook acquisition never waits;
-contention aborts and releases its source roots rather than creating a cycle.
+The default Go acquisition order is resource kind first (`workbook`, then
+`source_tree`) and LockID second within each kind. Release order is reversed.
+File push may acquire source roots first because its subsequent workbook
+request never waits; contention aborts and releases its source roots.
+
+After local preflight, `form migrate sidecar` acquires the forms tree in
+both modes, including external forms roots. The `frm` switch also acquires
+the configuration parent. Each root is exclusive with shared ancestors as
+in file pull. Merge by LockID with exclusive taking precedence and acquire
+in ascending LockID order without waiting. Only then may migration wait for
+the workbook under `--wait`. Hold all grants through capture, publication
+and any rollback. Release workbook then source grants in reverse acquisition
+order before terminal output, including on partial admission failure.
+Repair writes no configuration but can conflict with a configuration writer
+through an ancestor intent.
+
+While this exception exists, a workbook holder must not wait or retry while
+holding the workbook for any source key that can conflict with migration,
+including a shared ancestor request. Windows Excel pull and push make one
+non-waiting source admission attempt per key and unwind on contention. Designer
+inspection borrows the workbook grant and requests no source key. Before adding
+any new cross-kind wait, audit the complete wait graph, including bridge
+requests; following the default acquisition order alone is insufficient.
+Non-waiting describes resource-contention retry policy, not an immediate or
+bounded completion guarantee for every filesystem I/O or cleanup operation.
 
 ## Out of Scope for This Version
 

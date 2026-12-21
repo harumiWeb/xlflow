@@ -62,6 +62,63 @@
 
 # Captured inventory adapter correction
 
+## PR 1061 successful-summary documentation boundary
+
+- [x] Validate formal 6434932884/inline4997043506 and shared failure/warning rendering against eight synthetic successful/failed CLI captures on each of Linux and Windows.
+- [x] Qualify only matching privacy claims in README English/Japanese, specification, command/config guidance and help text. Keep execution behavior/security/schema unchanged and explain private handling of diagnostic paths.
+- [x] Prepare checked documentation for normal-hook publication to the existing PR, with an individual English inline disposition and full validator/readback evidence. Attribute prior native hashes to 4a only; new-head CI/independent gates stay separate.
+
+## PR 1061 explicit saved-reference stdout evidence
+
+- [x] Validate formal 6434488211/run e6880752, all outside/thread bodies and the actual default renderer using synthetic registered/project/duplicate/unknown/empty controls.
+- [x] Restrict default reference status/logs to fixed nonsensitive summaries; retain full inventory/preview/warnings only for explicit JSON stdout and complete protected review files. Preserve exit codes, raw/unknown contracts and OS write guards.
+- [x] Verify sentinel absence across text stdout/stderr/logs with and without export, positive JSON/file evidence, Windows/Linux focused/vet and the final isolated Linux CLI workflow: 82/62 tests/subtests, 30 CLI cases on each OS and 28 isolated workflow commands pass. Update help/spec/English-Japanese guidance; keep native hashed acceptance a new-head CI gate.
+- [x] Prepare normal-hook publication to the existing PR with English disposition/body validation and full readback; retain private Japanese raw/hash evidence separately.
+
+## PR 1061 Linux access-ACL preparation order
+
+- [x] Verify formal 6434071143/run d5fdbbf9, Astra source hashes and Linux primary ACL/xattr authority; record the original ACL mask versus group-permission mismatch without exercising another principal or widening actual access.
+- [x] Keep the empty sibling private through uid/gid/label verification, directly replace an existing access ACL without an original-mode chmod, and only restore ordinary mode after proven ACL absence. Preserve identity/cleanup/final-security/publication guards.
+- [x] Validate operation ordering and individual preparation failures through local fake syscalls/owned empty fixtures, including ACL mask-r/group-none mode0640, inherited masked metadata, 0600/0644, owner-transfer refusal, source preservation and no body/rename on failure.
+- [x] Run focused Windows/Linux controls and isolated Linux workflow: 33/53 tests/subtests, eight private publisher fault controls and 28 isolated CLI commands pass without selected skips. Retain normal hooks, English full review/body readback and private Japanese evidence during publication. New-runtime native/CI/independent gates remain separate from ff177216 evidence.
+
+## PR 1061 remaining formal inline/outside findings
+
+- [x] Save and read reviews 6432948907/6433099068, current summary/outside/all threads; verify U+201A against the primary lexer and parser-only exact-argument controls, plus unknown-only text/JSON output and unchanged normal controls.
+- [x] Adopt the separately confirmed Astra creation-identity/immediate-cleanup design while retaining publication Stat after permissions. Preserve initial-identity safe refusal, ownership checks and all security guards; document hard-kill residuals without reclaiming unknown files. Apply bounded quote/JSON guidance fixes.
+- [x] Windows/Linux focused controls pass 33/22 tests/subtests without skips, plus private closed-transfer, initial-identity and permission-fault controls. Final isolated Linux binary passes four empty/unknown format commands and the existing 28-command workflow with empty runtime TypeDB.
+- [ ] Retain normal hooks, new-head push and English disposition/body validation/readback. Completed 416375 native evidence remains separate from new-runtime CI/independent gates.
+
+## PR 1061 Darwin structural expectation correction
+
+- [x] Read independent P2 and all currently available native CI raw; reproduce the export-policy composition failure without weakening the production refusal. Native 886c raw confirms the same three leaves/parent fail while normal/ACL focused controls pass.
+- [x] Verify structural invalid/true-empty evidence through stdout on every OS, then separately assert supported export/empty apply or exact unsupported export/apply, no review/sibling and original-file preservation. Audit all saved-reference tests and native events for analogous OS assumptions without skips.
+- [x] Windows/Linux focused suites pass 26/14 test/subtests without skips; the private identical guard control changes from four failures to four passes. This composition check is separate from native execution.
+- [ ] Retain normal hooks/commit/push and English full readback; hand off new-head native/full hashed acceptance CI and independent review separately.
+
+## PR 1061 approved Darwin refusal boundary
+
+- [x] Implement the approved Pure Go Darwin-only refusal for saved-reference apply and review-file output, before confidential writes; retain stdout inventory/preview and explicit private/manual guidance. Preserve Windows/Linux security and state other-platform limits precisely.
+- [x] Add native Darwin normal/ACL fixture refusal, original-security/content preservation and stdout controls without skips or parent/user ACL changes; include focused hashed results in existing macOS acceptance and retain both architecture builds. Native execution remains a CI gate, not a local cross-compile claim.
+- [x] Windows/Linux focused regressions and macOS CI contract pass 27/15 test/subtests with no skips; 20 offline verifier controls and 28 isolated Linux CLI commands pass. Offline synthetic evidence is not native Mac acceptance.
+- [ ] Retain normal hooks, commit/push and English GitHub body/reply readback; hand off new-head CI/native evidence and independent acceptance separately.
+
+## PR 1061 follow-up review 6432191085
+
+- [x] Save review a889ea16, outside summary and all threads; reproduce spaced semantic headers, unsupported prefix/only reference spans and U+201B with normal controls. Preserve quoted/dotted fail-closed behavior and shared parser partial policy.
+- [x] Apply the three bounded corrections and rerun prior seven regressions. Validate PowerShell hints through parser AST only, without executing supplied path strings.
+- [x] Adopt the separately commissioned Astra Windows/Linux security design and narrowly approved protected-AI normalization; validate only disposable fixture files without widening access or altering parent/user ACLs. Retain Darwin mode-only behavior as explicitly unaccepted pending an owner decision.
+- [x] Windows/Linux six-package suites each pass 656 tests/subtests; focused CLI passes 26 on Windows and 14 on Linux without selected skips. The network-disabled Linux workflow passes 28 commands with an empty runtime TypeDB cache.
+- [ ] Retain normal commit hooks/raw logs and English PR/reply readback; new-head CI, independent correction acceptance and the Darwin security-policy/native-validation decision remain separate gates.
+
+## PR 1061 missing PROJECTMODULES correction
+
+- [x] Save formal review 6430372059/run 85037870 and all five threads/outside findings; reproduce and minimally correct comments preceding nonsemantic tables, final-read cancellation, quoted command hints, relative workflow paths, selected-workbook part presence and shared review JSON size bounds.
+
+- [x] Reproduce the independent P2 at e5f63d1c with preserved references, missing PROJECTMODULES and codepage-only inputs, retaining a valid empty-inventory control.
+- [x] Expose only record-boundary presence metadata from the existing dir parser and reject an absent PROJECTMODULES at the saved-inventory boundary; keep general parser acceptance and raw-reference handling unchanged.
+- [x] Windows/Linux six-package suites each pass 646 tests/subtests and focused CLI each passes 11; actual Linux normal and legacy-relative-path controls each pass 28 commands, and the independent malformed workbook is rejected without review publication while its normal two-reference control remains valid. Keep new-head CI and independent correction review separate from these implementation checks.
+
 ## PR 1038 project-ready retry notification review
 
 - [x] Reproduce a close or reopen between an incomplete project observation and the retry collecting a dependent refresh.
@@ -1833,6 +1890,21 @@ CI or publication is claimed.
 - [x] Read back the e422 review/summary and all threads; distinguish one new documentation overstatement from accepted namespace and bounded-capture limitations.
 - [x] Qualify portable-member retention by overlay applicability; confirm partial/types-only/values-only alias targets with pure metadata controls and retain prior acceptance evidence without repeating capture or full regressions.
 
+## PR 1061 apply coordination review 6435503454
+
+- [x] Preserve the full formal review and current coordination/rendering contracts; confirm both findings with bounded local controls.
+- [x] Preflight the existing usable target before lease acquisition, retain identity/bytes/security/cancellation revalidation under the lease, and release before rendering success or failure without changing publication success.
+- [x] Verify local fake-lease cleanup warnings and invalid-target admission, Windows/Linux saved-reference controls and isolated Linux workflow; prepare normal-hook delivery and validated English GitHub readbacks.
+- [ ] Accept new-head CI/native artifacts and independent correction review separately before the authorized PR merge.
+
+## PR 1061 configuration writer coordination review 6436194322
+
+- [x] Preserve and verify Astra's 11 raw hashes, fresh formal review and the actual apply/migration/outer workbook lease paths; do not treat private draft tests as product acceptance.
+- [x] Share the configuration-parent source lease for semantic apply and frm-to-sidecar switching. The initial capture-then-release admission order was superseded by review 6437078209 below; retain raw-config, bridge-override, encoding, stale-state, candidate and output-conflict revalidation plus cancellation/reverse rollback.
+- [x] Retain already-sidecar repairs that do not write configuration, document their narrower guarantees and safe refusal of unsupported project coordination, and add owned-temp/private-manager controls for contention, stale snapshots, release warnings, cancellation, overwrite and aliases.
+- [x] Complete bounded Windows/Linux tests and isolated Linux workflows; prepare normal-hook delivery with validated English GitHub readbacks.
+- [ ] Accept new-head CI/native, independent correction review and actual formal coverage separately before the owner-authorized PR merge.
+
 ## PR1060 spaced reserved-member correction (before 5437a7c)
 
 - [x] Preserve the actual-rule c57/5437 evidence and add focused failing controls for space/tab before Then/Else members, known/late Set and full-range value positives.
@@ -1874,3 +1946,72 @@ CI or publication is claimed.
 - [x] Verify review 6435985185 and standard-library Unicode whitespace behavior; bound equivalence checks for leading/trailing whitespace, empty/invalid digits and date/time colons.
 - [x] Replace only the unnecessary right trim before the existing first-rune digit predicate, retaining all diagnostic/range controls and protected catalog/input/main paths.
 - [ ] Deliver normal hooks and exact-head isolated Linux production evidence; preserve current scope-warning and separate CI/independent/formal gates.
+
+## PR 1061 registered Webview post-save preview synchronization
+
+- [x] Preserve Astra's fixed-813 source/patch hashes and eight local controls; distinguish the plausible stale-preview gap from unconfirmed CI transport/guard/frequency causes.
+- [x] Validate the candidate against the actual predicate, capability mask and edit queue before applying a test-only post-save readiness condition. Retain the ten-second bound, native dirty assertions and production guards; add no retries or render-ACK claim.
+- [x] Merge main82 through normal hooks with both documentation sides retained; preserve main-owned catalog/diagnostic blobs and configuration-writer runtime, then repeat bounded Windows/Linux and Node controls on the integrated source.
+- [x] Complete local predicate controls, TypeScript checks/bundles and non-native Node harnesses; prepare normal-hook delivery with validated English PR readback.
+- [ ] Accept actual Extension Host behavior in new remote Linux CI plus new-head native/independent/formal gates, keeping fixed-813 native evidence separate.
+
+# PR1061 Designer-to-publication admission correction (review 6437078209)
+
+- [x] Verify Astra raw hashes, fresh review coverage, source/workbook lock order and the real migration/wrapper paths; keep its private draft controls distinct from product acceptance.
+- [x] Admit frm migration under config-parent source then the existing workbook descriptor before Designer capture, holding through revalidation, generation, scalar write and rollback; retain workbook-only admission for nonwriting repair and release before rendering.
+- [x] Exercise real command wrapping with a synthetic Designer, both modes/success/cancel milestones, busy/wait/recovery/borrowed grants, terminal cleanup warnings and existing revalidation/rollback controls without COM or shared-storage interference.
+- [x] Synchronize help/spec/docs, run bounded Windows/Linux checks and isolated Linux workflow, then normal-hook commit/push and validated English review/PR full readbacks; new CI/native/independent/formal coverage remain separate gates.
+
+# PR1061 migration cross-kind waiting documentation (17552abe)
+
+- [x] Match Astra's 19 archived source files and manifest to fixed 17552abe; verify fail-fast reverse source admission, borrowed Designer grants and the limited wait graph without runtime execution.
+- [x] Document the migration exception and future cross-kind waiting review requirement, synchronize the matching-file-push phrase, busy guidance and obsolete lesson, preserving runtime and test blobs.
+- [x] Run documentation/parser/format/lint checks, normal-hook commit/push and validated English PR full readback; retain 17552-only execution attribution and separate new-head CI/native/independent/formal gates.
+
+# PR1061 migration partial-write rollback (review 6438020000)
+
+- [x] Save the complete formal review and verify main82/current attribution; classify the write-before-registration order as pre-existing, not a cancellation regression.
+- [x] Register known migration artifact rollback entries before each code/spec write attempt, retaining Existed semantics and success-only result bookkeeping without changing the broader rollback model.
+- [x] Verify owned-temp code/spec before-write, truncate/partial failure and success controls, existing modes/bytes, new-file cleanup, lease retention, overwrite/repair and later cancellation/commit-warning boundaries on Windows/Linux.
+- [x] Run bounded focused/CLI/vet and isolated Linux workflows, normal-hook commit/push and validated English inline/PR full readbacks; retain new CI/native/independent/formal as separate gates.
+
+# PR1061 configuration recovery and forms hierarchy (review 6439054221)
+
+- [x] Save formal/source attribution and owned-temp sequential admission/config-fault evidence without publishing or racing another writer.
+- [x] Preserve scalar formatting as a pure transformation and add migration-only verified same-handle update/recovery, with no create/truncate-before-verification and no blind pathname restoration.
+- [x] Cover before/partial/full/truncate/sync/close/restore failures, unknown bytes, identity/mode and success/cancel/lease boundaries; preserve the prior code/spec pre-write records.
+- [x] Verify the final Astra hierarchy decision, superseding the earlier workbook-only repair choice: acquire forms/config roots with shared ancestor intents, exclusive precedence and sorted non-waiting admission before workbook waiting; release all grants before rendering.
+- [x] Verify real file-pull admission interoperability, partial admission cleanup, existing workbook wait/recovery, both migration modes, terminal cleanup warnings, Windows unsupported forms refusal and bounded Windows/Linux CLI/related tests plus isolated Linux workflows.
+- [x] Complete local vet/docs checks and prepare normal-hook delivery with English review/PR readback, preserving fixed-460 source attribution and execution evidence.
+- [ ] Accept new-head CI/native/independent/formal results before merge; do not transfer fixed-460 native evidence to the new runtime.
+
+# PR1061 completed scalar write image (review 6440032285)
+
+- [x] Verify Astra's pinned report/patch/raw manifest and fixed ff23/main82 source attribution; preserve the synthetic pre-Truncate observation separately from actual termination or crash evidence.
+- [x] Pad only a shorter rendered configuration with ASCII spaces to the original length for one WriteAt; use that same image for write counts and known partial-write recovery, retaining exact final truncation and original-byte restoration.
+- [x] Verify completed-image TOML meaning and no extra keys for LF/CRLF/no-final-newline, padding-partial/full faults, unknown suffix/id/mode refusal, existing sync/close/restore/cancel/commit-warning and forms hierarchy/wait contracts on Windows/Linux.
+- [x] Complete bounded CLI/config/related checks, isolated Linux workflows and docs/vet; prepare normal-hook delivery and validated English review/PR readbacks.
+- [ ] Accept new-head CI/native/independent/actualformal results before merge; keep fixed ff23 execution evidence attributed to ff23.
+
+# PR1061 failed configuration outcome (review 6441194727)
+
+- [x] Verify formal/main attribution and Astra's pinned design/raw files; preserve the observed17PASS/required4-leaf failure baseline separately from corrected acceptance.
+- [x] Separate configuration failure causes from bounded verified original/sidecar/unknown observations under the existing lease, restoring artifacts only for exact original frm and retaining generated files with explicit failure/reconciliation guidance otherwise.
+- [x] Cover recovery Sync versus pre-restoration failure, both errors.Is causes, shorter padded images, unknown/mixed/id/mode/read/open failures, repair, cancellation, actual Cobra text/JSON output and existing hierarchy/wait/reverse release/warnings with owned fixtures.
+- [x] Complete Windows/Linux focused/CLI/related, isolated Linux and vet/docs checks; prepare normal-hook delivery and English full readback.
+- [ ] Accept new-head CI/native/independent/actualformal results before merge, without transferring fixed770d evidence.
+
+# PR1061 migration configuration prerequisites (review 6442509073)
+
+- [x] Save formal review/full threads and verify fixed5225/main82 attribution: readable config symlinks pass loading but are rejected after generation by the migration-only scalar writer.
+- [x] Share the existing non-symlink regular/read-write opening prerequisite with frm-only checks under admission before capture and before generation; retain switch-time checks and sidecar repair behavior.
+- [x] Verify owned synthetic symlink new/overwrite refusal without capture or artifact/config changes, regular and repair controls, injected opening/identity/close faults, and existing uncertain-switch/cancel/commit/lease/wait/CLI contracts on Windows/Linux; symlink privileges were available on both platforms, with no skips.
+- [x] Complete bounded CLI/docs/vet and isolated Linux workflows; prepare normal-hook delivery, validated English architecture/PR full readbacks and private raw-hash report.
+- [ ] Accept new-head CI/native/independent/actualformal separately; keep fixed5225 native9721PASS evidence attributed to5225.
+
+# PR1061 migration test host contract (native run50828993739)
+
+- [x] Verify the pinned failure report and all96raw hashes; classify the new CLI matrix's native-Darwin expectation mismatch separately from unchanged runtime guards and partial acceptance.
+- [x] Reuse the existing supported-Windows-host fixture in the synthetic-Designer matrix and independently add migration to the Darwin refusal command table; change no runtime/workflow/timeout/skip policy.
+- [x] Preserve before17FAIL/new17PASS platform-model evidence and pass bounded Windows294/Linux299 prerequisite/outcome/image/lease/wait/release and Darwin guard/CLI checks plus vet/docs; prepare normal-hook delivery and English PR full readback.
+- [ ] Accept new-head remote Darwin/native full hashes, independent2test review and actualformal separately; retain failedfce incomplete evidence and old5225 native attribution.

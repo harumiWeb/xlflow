@@ -57,6 +57,61 @@ bounded retry; `form new` rejects waiting because it changes source files only.
 
 Because the Designer spec is captured from the configured workbook, migration refuses to run when source files are newer than the workbook. Run `xlflow push` to apply source-only UserForm edits first, or `xlflow pull` if the workbook should remain authoritative.
 
+After local preflight, migration and already-sidecar repair now lock the
+configured forms tree exclusively and take shared locks on its ancestors.
+The `frm` switch also locks the configuration parent exclusively using the
+same key as `type db apply-references`, with shared locks on its ancestors.
+Source contention fails without waiting. Global `--wait` still applies to
+the workbook while source locks are held. Overlapping file pulls and even
+a configuration writer on an ancestor can encounter contention during this
+wait. The outer error code depends on the command.
+
+Both modes require supported forms coordination. On Windows, UNC and non-fixed
+forms mappings are refused before writing, without a local-only fallback.
+This refusal precedes artifact/configuration writes; path resolution, preflight
+reads and coordination metadata operations can already have occurred.
+Repair previously locked only the workbook. It still writes no TOML and
+does not separately require a fixed-drive project when forms are external.
+The switch also requires supported project coordination. Workbook admission
+requirements are unchanged.
+
+Workbook and source locks cover Designer capture, input revalidation, writes
+and rollback. Changed inputs require a fresh retry. Locks release in reverse
+order before terminal output. Cleanup warnings do not undo a completed
+switch. External editors and unrecognized aliases are outside coordination.
+For a configuration switch, `xlflow.toml` must be a regular non-symlink file
+supporting read/write access and sync. Under the existing locks, frm migration
+checks the regular non-symlink/read-write opening prerequisite before Designer
+capture and again before artifact generation; a known refusal leaves outputs
+untouched. Artifact-only sidecar repair does not require this configuration
+write access and can still read a linked configuration. These checks do not
+guarantee that the later switch can open, read, write or sync successfully;
+the switch repeats its checks. Migration retains its file identity and
+mode, and restores original bytes after a failed update only when the file
+still has verified identity, mode and known contents. Unknown replacements or
+contents are not overwritten by recovery. The error reports the original cause
+and any recovery failure; recovery is best-effort, not full filesystem atomicity.
+Shorter settings are written once with trailing ASCII-space padding before
+truncation to the exact result, avoiding a stale suffix after a complete write.
+This uses additional temporary memory proportional to the original settings
+size and does not guarantee partial-write recovery after termination or
+durability before sync.
+After a failed configuration switch, generated files are rolled back only when
+the same original file, mode and exact `frm` contents can be verified. If
+`sidecar` is visible or the state is unknown, the command still fails and retains
+all generated outputs, including overwritten files. Initial switch-time open/read
+failures after preflight without verified original state also retain outputs;
+this differs from a known prerequisite refusal before generation. Compare `xlflow.toml` and
+forms manually before retrying; this does not create a new backup or prove
+durability by rereading the file.
+Tracked artifact writes are rolled back in reverse order on a failure or
+cancellation before the configuration-switch attempt, or after its failure when
+the original `frm` configuration is verified. It is not an atomic transaction across the
+Designer snapshot, all source files and TOML. Prior contents or new-file state
+are recorded before each artifact write, so a truncation or partial-write error
+also participates in reverse rollback. Hard kills, untracked directories and
+errors during rollback remain separate failure cases.
+
 ## Examples
 
 ```bash

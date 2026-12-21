@@ -4,6 +4,34 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Check frm migration's regular non-symlink, read/write configuration prerequisite under admission before Designer capture and again before artifact generation, while retaining switch-time checks. Artifact-only sidecar repair does not gain this configuration-writing prerequisite.
+
+- Recover failed UserForm migration configuration updates through a verified existing file handle, refusing symlinks or unknown replacement/content state and reporting recovery failures without recreating the configuration. Other configuration scalar writers retain their existing write behavior.
+
+- Preserve migration artifact rollback state before code or Designer spec writes, restoring existing contents or removing recorded new artifacts after truncation or partial-write failures; success bookkeeping still follows successful writes.
+- Pad shorter migration configuration writes with ASCII spaces in one write image, preventing a completed write from retaining stale TOML suffixes before final truncation while preserving verified partial-write recovery.
+- Separate failed UserForm configuration switches from their verified final state: restore generated artifacts only for exact original `frm` settings; retain generated/overwritten outputs and report manual reconciliation when `sidecar` or unknown state remains, including unverified switch-time open/read failures after preflight.
+
+- Coordinate saved-reference apply and frm-to-sidecar configuration switching with the same project key. Admit source before workbook and retain workbook exclusion from Designer capture through publication or rollback; both modes now coordinate the forms tree with overlapping file pulls before workbook admission, refusing unsupported forms mappings without local fallback. Repair leaves configuration unchanged. Revalidate prepared inputs and preserve cleanup warnings after commit.
+
+- Preflight saved-reference configuration targets before source-tree admission and release the apply lease before rendering success or failure, preserving completed publication while surfacing cleanup warnings.
+
+- Keep successful saved-reference summary logs free of reference names, paths, raw bytes and preview/warning details, including with protected `--out`. Full stdout evidence requires explicit JSON output; separate review files retain the complete inventory. Failure diagnostics and other warnings may contain filesystem paths and still require private handling.
+
+- Keep Linux reference-configuration siblings private until ownership and labels match, then restore an existing access ACL directly without projecting its mask into ordinary group mode. Restore ordinary mode only after verified ACL absence, and refuse indeterminate metadata or restoration failures before copying settings.
+
+- Register saved-reference sibling cleanup before publication Stat, preserve ownership checks and final permission validation, escape PowerShell U+201A path data, and direct macOS manual review to full JSON evidence. Document interruption residuals and the unproven-identity cleanup boundary.
+
+- Refuse saved-reference review-file export and semantic application on macOS before writing because Pure Go cannot verify the required ACL protection; retain stdout inventory/preview with private-output and manual-configuration guidance. Windows/Linux verified security remains supported.
+
+- Preserve unknown leading saved-reference bytes, accept spaced bare semantic TOML headers, and quote PowerShell U+201B path data. Preserve verified Windows/Linux file security during explicit reference application and create Windows review files with a protected current-user DACL; Darwin ACL acceptance remains an unresolved gate.
+
+- Reject saved-reference discovery when the required PROJECTMODULES boundary is missing instead of publishing a misleading empty reference inventory.
+
+- Preserve comments before following TOML tables and recheck cancellation before reference configuration publication; quote saved-reference command hints, require the selected workbook part, and enforce a shared review JSON size limit.
+
+- Add pure-Go saved-workbook reference inspection and explicit reviewed semantic TOML application; preserve wire identities and raw groups, keep project coverage incomplete, and require explicit replacement of authored reference settings.
+
 - Avoid repeated trailing-whitespace scans in the local date-colon check while preserving Unicode whitespace and diagnostic behavior.
 
 - Prevent file-number markers from pairing with Rem-comment hashes while retaining the selected real value assignment before Print or Write output.

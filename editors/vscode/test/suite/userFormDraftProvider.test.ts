@@ -1257,12 +1257,32 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
     );
     assert.strictEqual(findCustomTab(viewType, designerUri)?.isDirty, true);
     await transportPanel!.webview.postMessage({ type: "xlflow-test-save" });
+    // Native tab cleanliness can precede the post-save property preview.
+    const propertyPreviewReady = () => {
+      const latest = [...hostMessages]
+        .reverse()
+        .find(
+          (message) =>
+            message.type === "document" ||
+            message.type === "invalidDocument" ||
+            message.type === "editingUnavailable",
+        );
+      return (
+        latest?.type === "document" &&
+        latest.version === customDocument!.document.version &&
+        latest.propertyEditable === true &&
+        !customDocument!.saving &&
+        !customDocument!.reconciling &&
+        !customDocument!.state.dirty
+      );
+    };
     await waitForAsync(
       async () =>
         sourceDocument.getText() === secondExpected &&
         (await readFile(uri.fsPath, "utf8")) === secondExpected &&
-        findCustomTab(viewType, designerUri)?.isDirty === false,
-      "the Webview Save button to invoke native save and clear the custom-tab dirty state",
+        findCustomTab(viewType, designerUri)?.isDirty === false &&
+        propertyPreviewReady(),
+      "Webview Save to clear the native tab and restore the current editable property preview",
     );
 
     const diskBeforeConflict = await readFile(uri.fsPath, "utf8");

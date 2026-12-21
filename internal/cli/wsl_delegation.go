@@ -134,7 +134,7 @@ func shouldDelegateCommand(cmd *cobra.Command, topLevel string) bool {
 			// encoding.convert is source-only. It uses the configured workbook
 			// identity for Windows transaction coordination, but must remain local
 			// in WSL so paths under the Linux filesystem are not delegated.
-			if descriptor.ID == "encoding.convert" {
+			if descriptor.ID == "encoding.convert" || descriptor.ID == "type.db.apply-references" {
 				return false
 			}
 			if descriptor.Policy.ResourceScope == coordination.ResourceWorkbook && !descriptor.Policy.ParallelSafe {

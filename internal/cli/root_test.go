@@ -4399,7 +4399,7 @@ func TestRejectStaleSourceForFormMigration(t *testing.T) {
 	}
 }
 
-func TestWriteUserFormSidecarMigrationRollsBackOnConfigFailure(t *testing.T) {
+func TestWriteUserFormSidecarMigrationRetainsOutputsWhenConfigStateUnknown(t *testing.T) {
 	dir := t.TempDir()
 	formsDir := filepath.Join(dir, "src", "forms")
 	item := formMigrationFile{
@@ -4418,13 +4418,16 @@ func TestWriteUserFormSidecarMigrationRollsBackOnConfigFailure(t *testing.T) {
 		},
 	}
 	_, _, _, err := (&app{cwd: dir}).writeUserFormSidecarMigration("frm", []formMigrationFile{item}, false)
-	if err == nil {
-		t.Fatal("expected config update failure")
+	if !errors.Is(err, os.ErrNotExist) || !strings.Contains(err.Error(), "configuration state unknown") || !strings.Contains(err.Error(), "manual recovery") {
+		t.Fatal("expected failed update with explicit unknown-state recovery guidance", err)
 	}
 	for _, path := range []string{item.CodePath, item.SpecPath} {
-		if _, statErr := os.Stat(path); !errors.Is(statErr, os.ErrNotExist) {
-			t.Fatalf("expected rollback to remove %s, stat err=%v", path, statErr)
+		if _, statErr := os.Stat(path); statErr != nil {
+			t.Fatalf("expected generated file retained at %s, stat err=%v", path, statErr)
 		}
+	}
+	if _, statErr := os.Stat(filepath.Join(dir, config.FileName)); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatal("failed observation created configuration", statErr)
 	}
 }
 

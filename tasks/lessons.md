@@ -1,3 +1,8 @@
+- POSIX ACL group mode bits describe the mask when one exists, not necessarily the owning group's grant. Keep sibling ownership/labels private, restore an existing ACL directly without an ACL-free original-mode intermediate state, and require direct ENODATA evidence before treating an ACL as absent. Test operation ordering before real chmod rather than exercising another principal.
+- Register cleanup from a creation-time same-handle identity before later fallible checks, but retain post-permission Stat for final mode comparisons. Initial identity failure cannot justify deleting an unproven path; disclose empty residuals instead of weakening ownership checks.
+- Keep parser/discovery regressions independent of OS file-publication policy: assert structural errors and genuine empty inventories through stdout first, then exact supported/unsupported export and apply contracts. Audit all existing callers when adding an early OS guard; a focused platform test alone does not establish full-suite compatibility.
+- Atomic replacement must preserve verified file security, not just mode bits. Establish equivalent security on an empty sibling before copying confidential bytes, compare same-handle content/security snapshots, and reject unsupported metadata without changing the original or repairing security after rename.
+- Saved-file inventory readers must distinguish an absent required section from a present section with zero entries. Do not treat an empty raw slice from a permissive metadata parser as validated empty evidence; inspect record-boundary presence before publishing a review snapshot.
 - Validate the observed container's actual spelling before exact nested lookup, including aliases coexisting with a canonical/null parent. Add spelling diagnostics after unsupported-property reclassification so their code and repair guidance survive.
 - Separate legacy snapshot metadata acceptance from new concrete-property/native override gates. Preserve legacy alignment read workflows while keeping authored/custom-native rejection, and share trimmed ProgID emptiness across raw and typed validation.
 - For retained observed fields, test every tracked key's spelling and ProgID applicability in both raw validation and direct JSON/YAML decoding. Require canonical keys consistently rather than accepting a spelling that the DTO silently drops.
@@ -209,6 +214,8 @@
 - Check generation output digests in every reader and freshness API, including generated-only paths; a successful decode or existing file cannot substitute for the committed byte binding.
 - Keep source priority explicit within each reference rather than deriving constant winners from enum-name sorting, and use structurally valid GUIDs in positive identity fixtures so invalid-input rejection cannot mask the behavior under test.
 - Read preferred alias names from the preferred source, not merged declarations that may inherit lower-priority aliases. Resolve those names to merged canonical metadata separately, and contrast an alias-free overlay, an explicit-source collision and inherited fallback in the same regression.
+- Protected file export does not authorize copying its contents to terminal logs. Gate saved-reference names/paths/raw bytes and free-form preview/warnings behind explicit JSON stdout; verify text/export and JSON/file evidence with synthetic sentinels, including unsupported and duplicate records.
+- Qualify summary privacy claims as successful domain-summary behavior. Shared errors and warnings can still carry selected filesystem paths; audit matching docs/help and compare successful and failed captures before claiming all output is safe to share.
 
 ## UserForm ProgID consumers
 
@@ -216,3 +223,25 @@
 - Include structural operation guards and their subject/source/destination classifiers in that audit. Compare semantic source edits with actual JSON-RPC requests, and retain independent native compiler limits rather than inferring native support from an accepted source edit.
 - Follow the shared formsedit classifier into productivity parent/selection and clipboard root/descendant consumers; a corrected Designer guard alone does not prove downstream operation acceptance.
 - When semantic and RPC tests share an implementation, assert concrete expected geometry and raw key presence as independent outcomes. Keep absent/null/empty distinct, and document metadata-driven tab-order eligibility separately from built-in-only layout/clipboard scope.
+- Validate an existing usable configuration before acquiring a shared source-tree key, then revalidate identity/bytes/security and cancellation under the lease. Finish release before serializing either terminal result so cleanup warnings survive without relabeling a completed publication as rolled back.
+- When adding a configuration writer, coordinate every participating read/modify/publish path with the same configuration-parent key. For frm migration, admit source before workbook and retain workbook exclusion from Designer capture through publication or rollback; both modes need forms-tree exclusion with shared ancestors through rollback. Revalidate provisional inputs under admission and never roll back generated files alone after the configuration switch has committed. Preserve the cross-kind wait-graph invariant: a workbook holder must not wait for a conflicting source key, including ancestor intents; audit bridge paths before adding waits rather than relying on a default order alone.
+- In registered Webview tests, saved source/disk and a clean native tab do not establish a current editable host preview. Wait for the latest relevant current-version document and completed save/reconciliation within the existing bound, while retaining invalid/unavailable precedence and runtime generation/version guards; do not equate host postMessage observation with a DOM render acknowledgement.
+
+# Preserve workbook admission independently of configuration writes
+
+- Register an artifact's captured original contents or new-file state before attempting a potentially truncating write; a returned error does not imply that the file is unchanged. Keep success bookkeeping after the write and test pre-write, truncation and partial failures for both existing and new code/spec artifacts under owned admission.
+
+- A repair that does not write TOML can still publish or roll back workbook-derived artifacts. Keep its existing workbook exclusion from capture through writes and rollback; absence of a configuration write is not permission to shorten that scope.
+- For migration and repair's explicit source-before-workbook exception, establish admission before capture and preserve borrowed grants, wait/recovery and terminal warning draining. Verify the actual command wrapper, including both the configuration switch and artifact-only repair; do not generalize that order to new cross-kind waits without auditing the complete wait graph.
+
+# Verify complete write images before final truncation
+
+- When a verified in-place configuration update can shrink, test the full-write/pre-truncation image as well as final bytes and caught-error rollback. Use one padding image for write counts and known partial-write recovery; check parsed fields and absence of extra keys without claiming crash atomicity or durability before sync.
+
+# Separate write failures from observed configuration outcome
+
+- A failed configuration write or restoration does not establish that the old setting remains. Preserve both error causes, verify same-file/mode/exact bytes under admission, and authorize artifact rollback only for verified original frm state; observed sidecar or unknown state must retain outputs and report reconciliation without claiming success, durability or new backups.
+
+- Check already-decidable configuration-writing prerequisites under admission before capturing or mutating migration outputs, and recheck at the switch. Do not defer a known symlink/opening refusal until artifact retention is the only conservative response; keep artifact-only repair exempt from configuration-writing prerequisites and preserve unknown-state handling for later failures.
+
+- A synthetic Designer does not bypass the real command's host-availability preflight. Model the supported host explicitly with the existing test fixture for positive Excel-command contracts, and separately assert native Darwin refusal before effects; do not weaken runtime guards or silently skip the mismatch.

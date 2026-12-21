@@ -105,6 +105,7 @@ func (a *app) newFileWorkbook(ctx context.Context, name string, codePage uint16,
 		"created " + result.Workbook + " with the scaffolded VBA source",
 		"VBE validation: not performed",
 		"Type database: built-in DB ok",
+		savedReferencesInspectHint(result.Workbook),
 	}
 	if withSkill {
 		env.Logs = append(env.Logs, "installed xlflow skill to "+skill.Path)

@@ -35,6 +35,27 @@ be established and keep `references_complete = false`. A captured null or
 missing LCID is unknown, rather than the exact locale `0`. Do not restore
 completeness after dropping an unknown or unavailable reference.
 
+Saved-workbook discovery is available through `xlflow inspect references --out
+references.json`. Review the separate complete JSON; explicitly select `--json`
+for full stdout evidence and the TOML preview, and manage that output privately.
+On successful inspection, the default reference-summary text shows only
+nonsensitive counts/status, even with `--out`. Failure diagnostics and shared
+warnings may include filesystem paths; keep diagnostic captures private even
+without JSON.
+Explicitly apply the separate JSON
+using `xlflow type db apply-references --inventory references.json`. This always
+keeps `references_complete = false`, selects exact supported REGISTERED records,
+and preserves unrelated authored settings. Existing semantic settings require
+`--replace-semantic`; no implicit host reference or effective version is inferred.
+
+On macOS, use `xlflow inspect references --path build/Book.xlsm --json` without
+`--out`: JSON stdout retains the full inventory, raw bytes, parse warnings and
+TOML preview. The successful text summary omits raw/parse-warning
+evidence, so use JSON before manually selecting references. File
+export and `apply-references` return an unsupported error before writing because
+Pure Go cannot verify ACL protection. Manage the output privately and manually
+edit the existing configuration from the reviewed preview.
+
 The language server reads the reference inventory and catalogs at startup.
 Restart it after changing these files. Reference snapshot cache keys prevent
 reuse across loaded identities; they do not provide disk-config/catalog hot

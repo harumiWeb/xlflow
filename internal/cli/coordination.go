@@ -87,6 +87,10 @@ func (a *app) wrapCoordinatedLeaves(root *cobra.Command, portableFile bool) {
 		}
 		original := command.RunE
 		command.RunE = func(cmd *cobra.Command, args []string) error {
+			// Migration admits source before workbook after its local preflight.
+			if descriptor.ID == "form.migrate.sidecar" {
+				return original(cmd, args)
+			}
 			if descriptor.ID == "build" && buildDryRun(cmd) {
 				return original(cmd, args)
 			}

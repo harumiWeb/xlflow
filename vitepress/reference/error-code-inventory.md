@@ -1258,6 +1258,12 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `save_session`
 - `save_session_before_file_inspect`
 - `saved_file`
+- `saved_references_apply_failed`
+- `saved_references_apply_unsupported`
+- `saved_references_incomplete`
+- `saved_references_invalid`
+- `saved_references_output_failed`
+- `saved_references_output_unsupported`
 - `saved_workbook`
 - `saved_workbook_readable`
 - `scaffold_codepage_failed`
