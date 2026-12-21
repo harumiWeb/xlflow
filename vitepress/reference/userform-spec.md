@@ -104,6 +104,74 @@ Every authored control requires `id`, `name`, and `type`. Controls are a flat li
 | `Page`          | `Forms.Page.1`          | `caption`, `controlTipText`, `tag`, `accelerator` (strings)                      |
 | `TabStrip`      | `Forms.TabStrip.1`      | `selectedIndex` (integer; zero-based Tab index or `-1`), `tabs` (Tab array)      |
 
+### Multiline text and ComboBox drop button
+
+TextBox accepts optional booleans `multiLine`, `enterKeyBehavior`, `wordWrap`,
+and integer `scrollBars`: 0 None, 1 Horizontal, 2 Vertical, 3 Both.
+ComboBox accepts integer `showDropButtonWhen`: 0 Never, 1 Focus, 2 Always.
+These are typed top-level fields; they do not apply to other control types.
+
+```yaml
+controls:
+  - id: comments
+    name: Comments
+    type: TextBox
+    height: 72
+    text: "First line\r\nSecond line"
+    multiLine: true
+    enterKeyBehavior: true
+    wordWrap: true
+    scrollBars: 2
+  - id: choice
+    name: Choice
+    type: ComboBox
+    showDropButtonWhen: 2
+    value: ""
+```
+
+EnterKeyBehavior and WordWrap have their documented effects when MultiLine is
+true. Values persist independently; scrollbar visibility depends on content and
+layout. The Designer approximates text wrapping and overflow, without executing
+Enter navigation or runtime focus. A Focus-only drop button is hidden in its
+static preview.
+
+Omission preserves existing native settings and the previous creation behavior.
+Explicit false/zero remain values; null is not deletion/reset. For a new ComboBox,
+request Always explicitly: VBA documents Always as the creation default, but
+the wire default for an omitted field is Never. Extraction retains that distinction;
+the static preview uses Never for an omitted/null setting.
+
+Nonempty unbound `list` and any unbound `selectedIndex` remain rejected. Existing
+Excel16 saved evidence lost AddItem/ListIndex after reopening, even though ComboBox
+Value persisted. This does not establish RowSource support or list persistence.
+New CommandButtons explicitly persist the centered horizontal paragraph default
+observed in the existing Excel-authored fixture instead of relying on wire Left.
+Existing-template edits preserve their saved placement. CommandButton has no
+supported `textAlign` or vertical-caption field; its centered
+Designer preview does not prove Excel rendering. No initialization VBA is generated.
+Linux file round trips are verified; fresh Excel acceptance remains pending.
+See the [native evidence and boundaries](https://github.com/harumiWeb/xlflow/blob/main/docs/specs/userform-practical-properties.md).
+
+Snapshot metadata uses exactly `observed` and canonical child keys such as
+`multiLine`. Other spellings are explicitly rejected, including null inputs;
+some older readers accidentally accepted or discarded them. The five new
+concrete observed values keep the built-in ProgID applicability checks, treating
+whitespace-only ProgIDs as omitted. Legacy `observed.textAlign` can still be
+read under a custom ProgID as snapshot-only data, with its type/enum/control-type
+rules preserved. This does not allow an authored alignment override or new
+native custom-control support.
+
+#### Reader compatibility
+
+File pull can emit these fields from existing saved controls without an authoring
+edit. Even with `schemaVersion: 1`, older readers reject them. Use a CLI build
+containing PR #1059's five-field contract and observed fixes, plus its matching
+Designer; the release version is not assigned yet. Save the older-compatible
+source before pulling, upgrade all CLI readers first, then the matching extension
+and restart its LSP. If rolling back the binary, restore the saved compatible
+source too. Do not blindly delete new keys to bypass validation: that loses
+settings and is not a lossless rollback.
+
 ### Font, colors and appearance
 
 FormSpec remains version 1. Applicable built-in controls and the form accept

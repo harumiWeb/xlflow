@@ -78,11 +78,11 @@ func compilePropertyEdits(base *oforms.Form, before, after spec.FormSpec, codePa
 	var err error
 	c.before, err = normalizedCopy(before)
 	if err != nil {
-		return nil, c.fail(Invalid, "", "before", err.Error())
+		return nil, c.fail(Invalid, "", validationField(err, "before"), err.Error())
 	}
 	c.after, err = normalizedCopy(after)
 	if err != nil {
-		return nil, c.fail(Invalid, "", "after", err.Error())
+		return nil, c.fail(Invalid, "", validationField(err, "after"), err.Error())
 	}
 	c.actual, err = projection.Project(base)
 	if err != nil {
@@ -205,6 +205,13 @@ func editedProperty(control *oforms.Control, name string) (any, bool) {
 		return nil, false
 	}
 	switch name {
+	case "MultiLine", "EnterKeyBehavior", "WordWrap":
+		if control.Record == nil || control.CLSIDCacheIndex != 23 {
+			return nil, false
+		}
+		bits, found := control.Record.Values["VariousPropertyBits"]
+		bit := map[string]int64{"MultiLine": 1 << 31, "EnterKeyBehavior": 1 << 20, "WordWrap": 1 << 23}[name]
+		return bits&bit != 0, found
 	case "Font":
 		font, err := oforms.ReadControlFont(control)
 		if err != nil || font == nil {
@@ -292,7 +299,7 @@ func normalizedCopy(input spec.FormSpec) (spec.FormSpec, error) {
 	}
 	for _, issue := range spec.ValidateFormSpecStrict(copied) {
 		if issue.Severity == spec.SeverityError {
-			return spec.FormSpec{}, fmt.Errorf("%s: %s", issue.Field, issue.Message)
+			return spec.FormSpec{}, &spec.SpecError{Field: issue.Field, Message: fmt.Sprintf("%s: %s", issue.Field, issue.Message)}
 		}
 	}
 	copied.Form = rawForm
@@ -301,6 +308,13 @@ func normalizedCopy(input spec.FormSpec) (spec.FormSpec, error) {
 
 func (c *compilation) fail(code, control, path, reason string) error {
 	return &Error{Code: code, Form: c.form.Name, Control: control, Property: path, Reason: reason}
+}
+
+func validationField(err error, fallback string) string {
+	if detail, ok := errors.AsType[*spec.SpecError](err); ok && detail.Field != "" {
+		return detail.Field
+	}
+	return fallback
 }
 
 func (c *compilation) topology() error {

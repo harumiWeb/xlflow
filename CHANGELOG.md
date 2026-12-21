@@ -4,6 +4,24 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Clarify metadata-eligible custom controls in complete tab-order lists and strengthen raw source-state and expected-placement regression checks, without changing runtime behavior.
+
+- Keep formsedit productivity and clipboard operations available for whitespace-only built-in ProgIDs without changing source spelling or custom-control restrictions.
+
+- Align Designer insertion and reparenting with trimmed built-in ProgIDs while retaining custom-control restrictions and separate native generation limits.
+
+- Retain typed UserForm Property Grid descriptors and source editing for whitespace-only ProgIDs, consistently with validation; keep concrete custom ProgID restrictions.
+
+- Treat whitespace-only ProgIDs as omitted consistently, reject noncanonical observed containers before nested lookup, preserve canonical-key diagnostics and retain legacy observed alignment under custom ProgIDs without relaxing new-property or native authoring gates.
+
+- Reject noncanonical tracked observed UserForm keys and mismatched observed ProgIDs consistently; document the compatible-reader requirement, CLI/Designer update order and source-aware rollback for newly extracted schemaVersion-1 fields.
+
+- Retain practical UserForm observations (including explicit null), align custom-ProgID source diagnostics with typed validation, preserve exact existing-form compiler error paths and fix the public FormSpec evidence link for VitePress builds.
+
+- Persist the saved Excel-authored centered horizontal paragraph default when generating a new CommandButton, instead of wire-default Left. Retain existing-template placement and the rejection of public button alignment fields; runtime/vertical caption acceptance remains pending.
+
+- Add native FormSpec TextBox `multiLine`, `enterKeyBehavior`, `scrollBars`, `wordWrap` and ComboBox `showDropButtonWhen`, with shared validation/LSP metadata, Designer editing/approximate preview and Linux file round trips. Preserve omitted settings and unrelated native bits; unbound lists/selection and button caption alignment remain unsupported. Fresh Excel acceptance is pending.
+
 - Update tree-sitter-vba to v0.18.0, preserving corrected logical/comparison expression grouping and loop-condition call ownership in source analysis.
 
 - Expand portable Office common enums and FileDialog metadata, plus unscoped Scripting API knowledge, from a separate licensed offline Tier 2 bundle; preserve partial coverage and keep unsupported Scripting profiles incomplete.

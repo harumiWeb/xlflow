@@ -280,6 +280,12 @@ a creation option, never a permanent restriction on later explicit installation.
 
 ## Dispatch to Specialized References
 
+TextBox multiline/Enter/wrap/scroll and ComboBox drop-button settings are native
+FormSpec properties; use their exact per-control contracts. ComboBox wire omission
+means Never, so request Always with `showDropButtonWhen: 2`. Unbound lists/selection
+and CommandButton caption alignment remain unsupported; never synthesize hidden
+initialization VBA. File persistence tests do not establish fresh Excel acceptance.
+
 For FormSpec authoring, start with [forms.md](references/forms.md), then load
 [property guidance](references/forms-properties.md) and the generated
 [property contract](references/forms-contract.md) before choosing control fields.

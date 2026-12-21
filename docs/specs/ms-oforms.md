@@ -477,6 +477,10 @@ of producing a partial `vbaProject.bin`.
 
 ## Typed appearance edits
 
+The five practical TextBox/ComboBox fields additionally follow
+[userform-practical-properties.md](userform-practical-properties.md), including
+bit-preserving edits, wire versus creation defaults and pending Excel acceptance.
+
 The typed editor contract adds partial Font edits for supported StdFont and
 TextProps records, RGB/system/raw-OLE colors and applicable numeric appearance
 enums. Persist omitted font members and unrelated record state unchanged.

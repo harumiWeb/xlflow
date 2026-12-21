@@ -62,6 +62,9 @@ func CompileNew(input spec.FormSpec, codePage uint16) (*oforms.Form, error) {
 	}
 	form, err := normalizedCopy(input)
 	if err != nil {
+		if detail, ok := errors.AsType[*spec.SpecError](err); ok && detail.Field != "" {
+			return nil, fail(GenerationInvalid, "", detail.Field, err.Error())
+		}
 		return nil, fail(GenerationInvalid, "", "spec", err.Error())
 	}
 	rootSize, err := generationSize(240, 180)
@@ -226,8 +229,11 @@ func generationControlDefinition(control spec.FormSpecControl, tabIndex int) (of
 	}) {
 		return oforms.ControlDefinition{}, generationFailure(GenerationUnsupported, "picture", "unsupported existing picture metadata requires an explicit picture replacement or removal")
 	}
-	if len(control.List) != 0 || control.SelectedIndex != nil && defaults.class != 57 && defaults.class != 18 {
-		return oforms.ControlDefinition{}, generationFailure(GenerationUnsupported, "", "list/selectedIndex persistence is not supported")
+	if len(control.List) != 0 {
+		return oforms.ControlDefinition{}, generationFailure(GenerationUnsupported, "list", "unbound list persistence is not supported")
+	}
+	if control.SelectedIndex != nil && defaults.class != 57 && defaults.class != 18 {
+		return oforms.ControlDefinition{}, generationFailure(GenerationUnsupported, "selectedIndex", "unbound list selection persistence is not supported")
 	}
 	if tabIndex < 0 || tabIndex > math.MaxInt16 {
 		return oforms.ControlDefinition{}, generationFailure(GenerationInvalid, "", "too many controls for default tab order")

@@ -1,3 +1,51 @@
+## PR 1059 current-main integration
+
+- [x] Fix the pre-merge head and current origin/main, then perform an ordinary merge without rebasing or rewriting history.
+- [x] Resolve the sole root changelog conflict by retaining both UserForm and parser update notes; retain all incoming catalog/report content unchanged from main.
+- [x] Verify focused UserForm/LSP/parser and documentation contracts, preserve normal hook logs, and deliver the merge commit with validated English PR readback in the private handoff. New-head CI and limited independent reacceptance return to the coordinator before the authorized PR merge.
+
+## PR 1059 documentation/assertion review 6434159553
+
+- [x] Save the formal review, summary and all threads; verify tab-order eligibility and the current raw-presence/geometry assertion gaps against source.
+- [x] Clarify the custom-control tab-order exception and strengthen the existing RPC matrix with raw absent/null/empty presence and explicit expected geometry, without runtime changes.
+- [x] Use bounded private output mutations to demonstrate the old assertion gaps, retain existing contracts, and preserve normal hooks plus English delivery readbacks in the private handoff. Newest-head CI and independent acceptance remain separate gates.
+
+## PR 1059 formsedit classifier review 6433756442
+
+- [x] Save the complete review, inline, summary and threads; audit formsedit selection, parent and clipboard root/subtree classifier consumers against the Designer trim contract.
+- [x] Reproduce group move, align, copy and paste in JSON/YAML with positive and custom/wrong-kind/unknown controls, then trim only the shared classifier empty check.
+- [x] Retain the existing metadata/structure/observed/native boundaries, run focused Go/LSP/CLI and required docs checks, and preserve ordinary hook logs plus validated English delivery readbacks in the private handoff. Newest-head CI and independent acceptance remain separate gates.
+
+## PR 1059 structural ProgID review 6432818224
+
+- [x] Save the formal review, summary and all threads; inspect the insertion/reparent guards and prior actual documentation-build evidence.
+- [x] Align both Designer guards with trimmed ProgID semantics, retaining custom/wrong-kind restrictions and independent native compiler limits.
+- [x] Compare source semantic edits with actual Linux JSON-RPC add/reparent controls, retain metadata/observed regressions, and run scoped documentation checks/build before ordinary hook-preserving delivery. Newest-head CI/independent acceptance and actual Excel remain separate gates.
+
+## PR 1059 metadata consumer review 6432001924
+
+- [x] Save the complete formal review, summaries and all threads; verify the whitespace-only ProgID discrepancy in Property Grid descriptors, independently of the previous observed correction.
+- [x] Match the metadata consumer to trimmed ProgID validation while retaining custom ProgID restrictions and unchanged source spelling.
+- [x] Verify actual descriptors, absent defaults, enum options, source edits and LSP/Designer contracts in both formats; preserve ordinary hook logs and English delivery readbacks in the private handoff. Newest-head CI and independent acceptance remain separate gates.
+
+## PR 1059 observed-boundary review 6431908001
+
+- [x] Save the review/summary/architecture/threads and compare the three findings with current and fixed baseline controls; read the separate Astra report, harness and raw matrix.
+- [x] Align trimmed ProgID emptiness, reject noncanonical observed containers before nested lookup, retain spelling diagnostics after applicability classification and preserve legacy observed textAlign as snapshot-only metadata while keeping new/native overrides strict.
+- [x] Bounded JSON/YAML/LSP/compiler controls and actual docs build/check passed. Preserve normal hooks and validated English delivery readbacks with the private handoff; latest-head CI and independent acceptance remain separate gates.
+
+## PR 1059 follow-up review 6431637316
+
+- [x] Save the full review/summary/architecture/outside/threads and reproduce both new observed-contract findings independently of the earlier five fixes.
+- [x] Enforce canonical tracked observed keys and ProgID applicability without promoting observations to native intent; document minimum compatible readers, update order and source-aware rollback without inventing a release version.
+- [x] JSON/YAML negative and positive controls, prior regressions and actual docs build passed. Preserve ordinary hooks and English delivery readbacks with the private handoff; newest-head independent review/CI and actual Excel acceptance remain separate gates.
+
+## PR 1059 formal review 6430356892
+
+- [x] Save the full review, outside finding and four threads; verify all five findings against code/spec and pre-fix reproductions.
+- [x] Correct the descriptor, source/typed validation, six-field observed retention (five new fields and existing textAlign), compile-path and site-link issues without adding native/runtime scope.
+- [x] Focused negative/positive controls and the real docs build passed. Preserve normal hook logs and English delivery readbacks with the private handoff; fresh Excel acceptance and newest-head review/CI remain separate gates.
+
 # Captured inventory adapter correction
 
 ## PR 1038 project-ready retry notification review

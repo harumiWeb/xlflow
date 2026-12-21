@@ -162,6 +162,15 @@ func (g *generationState) level(path, caption string, size Size, properties map[
 		}
 		if table.textProps {
 			record.TextProps = newGenerationRecord(&textPropsSpec)
+			if control.Class == 17 {
+				// Excel-authored ButtonMain in compiler/testdata/excel-authored
+				// persists PFA_CENTER=3. Wire omission is PFA_LEFT=1, so a
+				// new CommandButton must store its creation default explicitly.
+				// This is not a public TextAlign or vertical-caption property.
+				if err := setGenerationProperty(record.TextProps, &textPropsSpec, "ParagraphAlign", int64(3)); err != nil {
+					return err
+				}
+			}
 			record.TextProps.Raw, err = encodeEditedRecord(record.TextProps, &textPropsSpec)
 			if err != nil {
 				return err

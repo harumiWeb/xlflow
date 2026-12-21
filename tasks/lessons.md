@@ -1,3 +1,9 @@
+- Validate the observed container's actual spelling before exact nested lookup, including aliases coexisting with a canonical/null parent. Add spelling diagnostics after unsupported-property reclassification so their code and repair guidance survive.
+- Separate legacy snapshot metadata acceptance from new concrete-property/native override gates. Preserve legacy alignment read workflows while keeping authored/custom-native rejection, and share trimmed ProgID emptiness across raw and typed validation.
+- For retained observed fields, test every tracked key's spelling and ProgID applicability in both raw validation and direct JSON/YAML decoding. Require canonical keys consistently rather than accepting a spelling that the DTO silently drops.
+- Document reader capability and preserve older-compatible source before an additive schema-version-1 producer upgrade. Rolling back only the CLI cannot make newly emitted fields readable by an older parser.
+- For FormSpec contract extensions, test raw diagnostics, typed validation and every compiler wrapper with the same invalid input and exact property path. Retain accepted observed values through decoding and normalization, including false/zero/null, without promoting snapshots into authoring.
+- Validate public documentation links with the real VitePress build as well as link/contract checks; repository-relative targets outside the site root need repository-hosted URLs.
 - Bind candidate source provenance to the raw expected Git commit object, including its tree and ordered parent headers. Shallow revision traversal can erase parents, and agreement between two evidence files is not independent validation. Retain depth-one merge/root and consistent-tamper negative controls.
 - Native Save concurrency regressions must drain prior automatic checkpoints before arming a storage barrier and distinguish native-owned writes from automatic recovery writes. Capture the native snapshot at Save completion so later automatic writes cannot mask the old implementation.
 - Observe the target provider save callback completion without changing the promise returned to VS Code; a workbench Save command result can precede that callback and must not serve as its completion signal.
@@ -203,3 +209,10 @@
 - Check generation output digests in every reader and freshness API, including generated-only paths; a successful decode or existing file cannot substitute for the committed byte binding.
 - Keep source priority explicit within each reference rather than deriving constant winners from enum-name sorting, and use structurally valid GUIDs in positive identity fixtures so invalid-input rejection cannot mask the behavior under test.
 - Read preferred alias names from the preferred source, not merged declarations that may inherit lower-priority aliases. Resolve those names to merged canonical metadata separately, and contrast an alias-free overlay, an explicit-source collision and inherited fallback in the same regression.
+
+## UserForm ProgID consumers
+
+- When aligning omitted and whitespace-only ProgIDs, audit the metadata and edit consumers as well as raw/typed validation. Assert actual delivered descriptors, source-state defaults and editability; preview success alone does not prove a usable Property Grid.
+- Include structural operation guards and their subject/source/destination classifiers in that audit. Compare semantic source edits with actual JSON-RPC requests, and retain independent native compiler limits rather than inferring native support from an accepted source edit.
+- Follow the shared formsedit classifier into productivity parent/selection and clipboard root/descendant consumers; a corrected Designer guard alone does not prove downstream operation acceptance.
+- When semantic and RPC tests share an implementation, assert concrete expected geometry and raw key presence as independent outcomes. Keep absent/null/empty distinct, and document metadata-driven tab-order eligibility separately from built-in-only layout/clipboard scope.

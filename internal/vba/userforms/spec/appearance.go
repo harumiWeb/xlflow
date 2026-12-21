@@ -138,6 +138,25 @@ func withPropertyEditors(contract Contract) Contract {
 			mode.Editor = "enum"
 			control.Properties["pictureSizeMode"] = mode
 		}
+		if control.Type == "TextBox" {
+			control.Properties["multiLine"] = property(ValueTypeBoolean, false, SupportLevelSupported, "Allow multiple lines of text. Omission preserves the existing native default.", true)
+			control.Properties["enterKeyBehavior"] = property(ValueTypeBoolean, false, SupportLevelSupported, "Enter creates a new line when MultiLine is true and EnterKeyBehavior is true; otherwise Enter moves focus.", true)
+			control.Properties["wordWrap"] = property(ValueTypeBoolean, false, SupportLevelSupported, "Wrap text at the end of a line; ignored by a single-line TextBox.", true)
+			bars := propertyWithAllowed(ValueTypeInteger, false, SupportLevelSupported, "TextBox scroll bars: 0 None, 1 Horizontal, 2 Vertical, 3 Both. Runtime visibility depends on content and MultiLine/WordWrap.", true, "0", "1", "2", "3")
+			bars.Editor = "enum"
+			control.Properties["scrollBars"] = bars
+		}
+		if control.Type == "ComboBox" {
+			drop := propertyWithAllowed(ValueTypeInteger, false, SupportLevelSupported, "Drop button: 0 Never, 1 Focus, 2 Always. Wire omission means Never; Excel creation commonly stores Always explicitly. Omission does not change existing defaults.", true, "0", "1", "2")
+			drop.Editor = "enum"
+			control.Properties["showDropButtonWhen"] = drop
+		}
+		for _, name := range []string{"multiLine", "enterKeyBehavior", "wordWrap", "scrollBars", "showDropButtonWhen"} {
+			if descriptor, exists := control.Properties[name]; exists {
+				descriptor.ApplicableControls = []string{control.Type}
+				control.Properties[name] = descriptor
+			}
+		}
 		contract.Controls[key] = control
 	}
 	return contract
@@ -180,15 +199,23 @@ func validateTypedForm(form FormSpecForm) []ValidationIssue {
 }
 
 func validateTypedControl(control FormSpecControl, path string) []ValidationIssue {
+	return validateTypedControlProperties(control, path, func(string) bool { return true })
+}
+
+func validateObservedTypedControl(control FormSpecControl, path string) []ValidationIssue {
+	return validateTypedControlProperties(control, path, observedPropertyRequiresProgID)
+}
+
+func validateTypedControlProperties(control FormSpecControl, path string, requiresProgID func(string) bool) []ValidationIssue {
 	issues := validateFont(control.Font, path+".font")
-	fields := map[string]any{"font": control.Font, "foreColor": control.ForeColor, "backColor": control.BackColor, "textAlign": control.TextAlign, "borderStyle": control.BorderStyle, "pictureAlignment": control.PictureAlignment, "pictureSizeMode": control.PictureSizeMode}
+	fields := typedControlProperties(control)
 	for _, name := range sortedMapKeys(fields) {
 		value := fields[name]
 		if reflect.ValueOf(value).IsNil() {
 			continue
 		}
 		contract, ok := LookupControlProperty(control.Type, name)
-		if !ok || (control.ProgID != "" && !ProgIDMatchesControlType(control.Type, control.ProgID)) {
+		if !ok || (requiresProgID(name) && strings.TrimSpace(control.ProgID) != "" && !ProgIDMatchesControlType(control.Type, control.ProgID)) {
 			issues = append(issues, invalidControlPropertyIssue(path+"."+name, control.Type))
 			continue
 		}
@@ -208,6 +235,10 @@ func validateTypedControl(control FormSpecControl, path string) []ValidationIssu
 		}
 	}
 	return issues
+}
+
+func typedControlProperties(control FormSpecControl) map[string]any {
+	return map[string]any{"font": control.Font, "foreColor": control.ForeColor, "backColor": control.BackColor, "textAlign": control.TextAlign, "borderStyle": control.BorderStyle, "pictureAlignment": control.PictureAlignment, "pictureSizeMode": control.PictureSizeMode, "multiLine": control.MultiLine, "enterKeyBehavior": control.EnterKeyBehavior, "scrollBars": control.ScrollBars, "wordWrap": control.WordWrap, "showDropButtonWhen": control.ShowDropButtonWhen}
 }
 
 func legacyAppearanceEqual(name string, typed, legacy any) bool {
