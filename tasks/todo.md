@@ -1,3 +1,9 @@
+## PR 1059 current-main integration
+
+- [x] Fix the pre-merge head and current origin/main, then perform an ordinary merge without rebasing or rewriting history.
+- [x] Resolve the sole root changelog conflict by retaining both UserForm and parser update notes; retain all incoming catalog/report content unchanged from main.
+- [x] Verify focused UserForm/LSP/parser and documentation contracts, preserve normal hook logs, and deliver the merge commit with validated English PR readback in the private handoff. New-head CI and limited independent reacceptance return to the coordinator before the authorized PR merge.
+
 ## PR 1059 documentation/assertion review 6434159553
 
 - [x] Save the formal review, summary and all threads; verify tab-order eligibility and the current raw-presence/geometry assertion gaps against source.

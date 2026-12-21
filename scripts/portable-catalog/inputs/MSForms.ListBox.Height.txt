@@ -1,0 +1,26 @@
+---
+title: Height, Width properties
+keywords: fm20.chm916664
+f1_keywords:
+- fm20.chm916664
+ms.assetid: b8fc82f0-c08f-c04a-58b7-062d8767e147
+ms.date: 11/16/2018
+ms.localizationpriority: medium
+---
+
+
+# Height, Width properties
+
+The height or width, in [points](../../Glossary/vbe-glossary.md#point), of an object.
+
+## Syntax
+
+_object_.**Height** [= _Single_ ] <br/>
+_object_.**Width** [= _Single_ ]
+
+The **Height** and **Width** property syntaxes have these parts:
+
+|Part|Description|
+|:-----|:-----|
+| _object_|Required. A valid object.|
+| _Single_|Optional. A numeric expression specifying the dimensions of an object.|
