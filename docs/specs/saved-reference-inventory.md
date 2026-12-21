@@ -115,7 +115,14 @@ generation or the scalar switch rolls back recorded artifacts in reverse order;
 after a successful scalar switch, cancellation or cleanup warnings must not
 roll back generated artifacts alone. The migration-only configuration switch
 requires a regular non-symlink file opened read/write without creating or
-initially truncating it. It reads and updates the same verified file handle,
+initially truncating it. Under the existing grants, frm migration checks that
+opening prerequisite before Designer capture and again immediately before
+generation; known prerequisite failures leave artifacts untouched. This uses
+only non-creating, non-truncating opens and metadata checks, with no trial write,
+sync or permission change. Artifact-only sidecar repair does not gain this
+configuration-writing prerequisite. The scalar switch retains its own opening,
+identity/mode and byte checks: preflight cannot exclude subsequent failures or
+external changes. It reads and updates the same verified file handle,
 truncates and syncs, verifies identity, mode and resulting bytes, then closes
 before reporting commit. For a shorter render, the single write image is padded
 with ASCII spaces to the original length, so a completed write does not retain
@@ -138,8 +145,9 @@ path after close. Only exact original bytes selecting `frm` authorize artifact
 rollback. Exact rendered or padded-image bytes selecting `sidecar` retain all
 generated outputs; unknown bytes, generation/mode changes or unreadable state
 also retain them. Both cases still fail with `form_migrate_failed` and require
-manual comparison of `xlflow.toml` and forms before retrying. Initial open/read
-failure without verified original state now conservatively retains outputs too.
+manual comparison of `xlflow.toml` and forms before retrying. A later switch-time
+initial open/read failure without verified original state conservatively retains
+outputs too, unlike the prerequisite refusal before generation.
 This includes overwritten outputs and does not create a new backup. A visible
 old/new image is not proof of sync durability or a successful operation; primary
 and restoration errors remain observable even if original bytes are readable.

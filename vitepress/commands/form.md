@@ -80,7 +80,13 @@ and rollback. Changed inputs require a fresh retry. Locks release in reverse
 order before terminal output. Cleanup warnings do not undo a completed
 switch. External editors and unrecognized aliases are outside coordination.
 For a configuration switch, `xlflow.toml` must be a regular non-symlink file
-supporting read/write access and sync. Migration retains its file identity and
+supporting read/write access and sync. Under the existing locks, frm migration
+checks the regular non-symlink/read-write opening prerequisite before Designer
+capture and again before artifact generation; a known refusal leaves outputs
+untouched. Artifact-only sidecar repair does not require this configuration
+write access and can still read a linked configuration. These checks do not
+guarantee that the later switch can open, read, write or sync successfully;
+the switch repeats its checks. Migration retains its file identity and
 mode, and restores original bytes after a failed update only when the file
 still has verified identity, mode and known contents. Unknown replacements or
 contents are not overwritten by recovery. The error reports the original cause
@@ -93,8 +99,9 @@ durability before sync.
 After a failed configuration switch, generated files are rolled back only when
 the same original file, mode and exact `frm` contents can be verified. If
 `sidecar` is visible or the state is unknown, the command still fails and retains
-all generated outputs, including overwritten files. Initial open/read failures
-without verified original state also retain outputs. Compare `xlflow.toml` and
+all generated outputs, including overwritten files. Initial switch-time open/read
+failures after preflight without verified original state also retain outputs;
+this differs from a known prerequisite refusal before generation. Compare `xlflow.toml` and
 forms manually before retrying; this does not create a new backup or prove
 durability by rereading the file.
 Tracked artifact writes are rolled back in reverse order on a failure or

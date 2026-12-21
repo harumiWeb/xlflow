@@ -148,5 +148,10 @@ func (a *app) commitPreparedSidecarsLocked(cmd *cobra.Command, original []byte, 
 			return nil, nil, nil, fmt.Errorf("%w: migration form identity changed for %s", errFormMigrateConflict, v.Name)
 		}
 	}
+	if cfg.UserForm.CodeSource != "sidecar" {
+		if err := checkMigrationConfigPrerequisites(filepath.Join(a.cwd, config.FileName)); err != nil {
+			return nil, nil, nil, err
+		}
+	}
 	return a.writeUserFormSidecarMigrationContext(ctx, cfg.UserForm.CodeSource, items, overwrite)
 }

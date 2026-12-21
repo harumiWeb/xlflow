@@ -22,10 +22,42 @@ type migrationConfigFile interface {
 	Close() error
 }
 
+func openMigrationConfigFile(path string) (migrationConfigFile, error) {
+	return os.OpenFile(path, os.O_RDWR, 0)
+}
+
+// Check the existing switch prerequisite without creating, truncating or writing.
+// The caller holds admission; opening now does not promise a later open succeeds.
+func openMigrationConfig(path string, open func(string) (migrationConfigFile, error)) (migrationConfigFile, os.FileInfo, error) {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, nil, errors.New("migration config must be a regular non-symlink file")
+	}
+	f, err := open(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	current, statErr := f.Stat()
+	entry, pathErr := os.Lstat(path)
+	if statErr != nil || pathErr != nil || current.Mode() != info.Mode() || entry.Mode() != info.Mode() || !os.SameFile(info, current) || !os.SameFile(info, entry) {
+		return nil, nil, errors.Join(errors.New("migration config identity or mode changed"), statErr, pathErr, f.Close())
+	}
+	return f, info, nil
+}
+
+func checkMigrationConfigPrerequisites(path string) error {
+	f, _, err := openMigrationConfig(path, openMigrationConfigFile)
+	if err != nil {
+		return err
+	}
+	return f.Close()
+}
+
 func switchMigrationConfig(ctx context.Context, path string) error {
-	return switchMigrationConfigWithOpen(ctx, path, func(path string) (migrationConfigFile, error) {
-		return os.OpenFile(path, os.O_RDWR, 0)
-	})
+	return switchMigrationConfigWithOpen(ctx, path, openMigrationConfigFile)
 }
 
 type migrationConfigObservation uint8
@@ -83,12 +115,9 @@ func observeMigrationConfig(path string, before, after, image []byte, pathMatche
 // Recovery never creates a pathname or overwrites an unverified generation.
 // Admission belongs to the caller; successful close is the commit boundary.
 func switchMigrationConfigWithOpen(ctx context.Context, path string, open func(string) (migrationConfigFile, error)) (result error) {
-	info, err := os.Lstat(path)
+	f, info, err := openMigrationConfig(path, open)
 	if err != nil {
 		return err
-	}
-	if !info.Mode().IsRegular() {
-		return errors.New("migration config must be a regular non-symlink file")
 	}
 	pathMatches := func() bool {
 		current, e := os.Lstat(path)
@@ -97,10 +126,6 @@ func switchMigrationConfigWithOpen(ctx context.Context, path string, open func(s
 	same := func(f migrationConfigFile) bool {
 		current, e := f.Stat()
 		return e == nil && current.Mode() == info.Mode() && os.SameFile(info, current) && pathMatches()
-	}
-	f, err := open(path)
-	if err != nil {
-		return err
 	}
 	finishUnchanged := func(cause error) error { return errors.Join(cause, f.Close()) }
 	if !same(f) {

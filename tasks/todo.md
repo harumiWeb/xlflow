@@ -2000,3 +2000,11 @@ CI or publication is claimed.
 - [x] Cover recovery Sync versus pre-restoration failure, both errors.Is causes, shorter padded images, unknown/mixed/id/mode/read/open failures, repair, cancellation, actual Cobra text/JSON output and existing hierarchy/wait/reverse release/warnings with owned fixtures.
 - [x] Complete Windows/Linux focused/CLI/related, isolated Linux and vet/docs checks; prepare normal-hook delivery and English full readback.
 - [ ] Accept new-head CI/native/independent/actualformal results before merge, without transferring fixed770d evidence.
+
+# PR1061 migration configuration prerequisites (review 6442509073)
+
+- [x] Save formal review/full threads and verify fixed5225/main82 attribution: readable config symlinks pass loading but are rejected after generation by the migration-only scalar writer.
+- [x] Share the existing non-symlink regular/read-write opening prerequisite with frm-only checks under admission before capture and before generation; retain switch-time checks and sidecar repair behavior.
+- [x] Verify owned synthetic symlink new/overwrite refusal without capture or artifact/config changes, regular and repair controls, injected opening/identity/close faults, and existing uncertain-switch/cancel/commit/lease/wait/CLI contracts on Windows/Linux; symlink privileges were available on both platforms, with no skips.
+- [x] Complete bounded CLI/docs/vet and isolated Linux workflows; prepare normal-hook delivery, validated English architecture/PR full readbacks and private raw-hash report.
+- [ ] Accept new-head CI/native/independent/actualformal separately; keep fixed5225 native9721PASS evidence attributed to5225.

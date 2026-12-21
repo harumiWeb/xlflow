@@ -4,11 +4,13 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Check frm migration's regular non-symlink, read/write configuration prerequisite under admission before Designer capture and again before artifact generation, while retaining switch-time checks. Artifact-only sidecar repair does not gain this configuration-writing prerequisite.
+
 - Recover failed UserForm migration configuration updates through a verified existing file handle, refusing symlinks or unknown replacement/content state and reporting recovery failures without recreating the configuration. Other configuration scalar writers retain their existing write behavior.
 
 - Preserve migration artifact rollback state before code or Designer spec writes, restoring existing contents or removing recorded new artifacts after truncation or partial-write failures; success bookkeeping still follows successful writes.
 - Pad shorter migration configuration writes with ASCII spaces in one write image, preventing a completed write from retaining stale TOML suffixes before final truncation while preserving verified partial-write recovery.
-- Separate failed UserForm configuration switches from their verified final state: restore generated artifacts only for exact original `frm` settings; retain generated/overwritten outputs and report manual reconciliation when `sidecar` or unknown state remains, including unverified initial open/read failures.
+- Separate failed UserForm configuration switches from their verified final state: restore generated artifacts only for exact original `frm` settings; retain generated/overwritten outputs and report manual reconciliation when `sidecar` or unknown state remains, including unverified switch-time open/read failures after preflight.
 
 - Coordinate saved-reference apply and frm-to-sidecar configuration switching with the same project key. Admit source before workbook and retain workbook exclusion from Designer capture through publication or rollback; both modes now coordinate the forms tree with overlapping file pulls before workbook admission, refusing unsupported forms mappings without local fallback. Repair leaves configuration unchanged. Revalidate prepared inputs and preserve cleanup warnings after commit.
 
