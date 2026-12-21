@@ -2008,3 +2008,10 @@ CI or publication is claimed.
 - [x] Verify owned synthetic symlink new/overwrite refusal without capture or artifact/config changes, regular and repair controls, injected opening/identity/close faults, and existing uncertain-switch/cancel/commit/lease/wait/CLI contracts on Windows/Linux; symlink privileges were available on both platforms, with no skips.
 - [x] Complete bounded CLI/docs/vet and isolated Linux workflows; prepare normal-hook delivery, validated English architecture/PR full readbacks and private raw-hash report.
 - [ ] Accept new-head CI/native/independent/actualformal separately; keep fixed5225 native9721PASS evidence attributed to5225.
+
+# PR1061 migration test host contract (native run50828993739)
+
+- [x] Verify the pinned failure report and all96raw hashes; classify the new CLI matrix's native-Darwin expectation mismatch separately from unchanged runtime guards and partial acceptance.
+- [x] Reuse the existing supported-Windows-host fixture in the synthetic-Designer matrix and independently add migration to the Darwin refusal command table; change no runtime/workflow/timeout/skip policy.
+- [x] Preserve before17FAIL/new17PASS platform-model evidence and pass bounded Windows294/Linux299 prerequisite/outcome/image/lease/wait/release and Darwin guard/CLI checks plus vet/docs; prepare normal-hook delivery and English PR full readback.
+- [ ] Accept new-head remote Darwin/native full hashes, independent2test review and actualformal separately; retain failedfce incomplete evidence and old5225 native attribution.

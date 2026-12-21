@@ -243,3 +243,5 @@
 - A failed configuration write or restoration does not establish that the old setting remains. Preserve both error causes, verify same-file/mode/exact bytes under admission, and authorize artifact rollback only for verified original frm state; observed sidecar or unknown state must retain outputs and report reconciliation without claiming success, durability or new backups.
 
 - Check already-decidable configuration-writing prerequisites under admission before capturing or mutating migration outputs, and recheck at the switch. Do not defer a known symlink/opening refusal until artifact retention is the only conservative response; keep artifact-only repair exempt from configuration-writing prerequisites and preserve unknown-state handling for later failures.
+
+- A synthetic Designer does not bypass the real command's host-availability preflight. Model the supported host explicitly with the existing test fixture for positive Excel-command contracts, and separately assert native Darwin refusal before effects; do not weaken runtime guards or silently skip the mismatch.

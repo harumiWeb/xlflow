@@ -19,6 +19,9 @@ import (
 )
 
 func TestMigrationConfigPrerequisitesBeforeCapture(t *testing.T) {
+	// Model the supported Excel host with a synthetic Designer. Native Darwin
+	// command refusal is covered independently by the execution guard tests.
+	useWindowsExcelHostForTest(t)
 	for _, mode := range []string{"frm", "sidecar"} {
 		for _, linked := range []bool{false, true} {
 			for _, overwrite := range []bool{false, true} {
