@@ -1,0 +1,11 @@
+{
+  "revision": "bd8737214dd6728ef4b8b7c034fcb41e84b870f6",
+  "path": "scripts/dev/catalogmetrics/aggregate.py",
+  "file": "aggregate_bd873721.py",
+  "sha256": "448e779d8b2ab79a33b5e30dfdbc413f90577f55aa792828d36c2982c8f7e22c",
+  "source_url": "https://github.com/harumiWeb/xlflow/blob/bd8737214dd6728ef4b8b7c034fcb41e84b870f6/scripts/dev/catalogmetrics/aggregate.py",
+  "license": "MIT",
+  "license_file": "LICENSE-MIT.txt",
+  "license_sha256": "f58a3dc0eafdfbb9615856ba74f340c96db45d0f7423cbb28bbdc12bef5c08a1",
+  "note": "Byte-exact immutable reader fixture; do not modernize or regenerate during tests."
+}

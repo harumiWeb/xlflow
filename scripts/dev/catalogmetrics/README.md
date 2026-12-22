@@ -51,6 +51,63 @@ expression have separate identities and denominators.
 
 ## Linux baseline and target
 
+The developer-only `bounded` entry point accepts a subset in the existing
+`gold.jsonl` site format. It preselects at most 32 sites / eight files / 256 KiB
+**before parsing**. It never discovers/materializes whole projects. Exact
+anchors with no canonical fact fail the run rather than disappearing from the
+denominator; same-range IR facts retain their multiplicity. Duplicate anchors
+are rejected. File paths must already use canonical slash-relative spelling
+and exact directory-entry case; aliases such as `./Main.bas` are rejected,
+not rewritten before hashing. Selection digest, duplicate keys, and row matching
+therefore use the same accepted identity. Distinct ranges in one file remain
+valid. Manifest classifications retain document/form module kinds.
+
+```sh
+rtk go run -buildvcs=true ./scripts/dev/catalogmetrics bounded --root . --source-sha SOURCE_SHA --sites selected-sites.jsonl --cache-mode cold --out /tmp/selected-cold
+```
+
+Only selected-file declarations are available to the existing project resolver;
+`project_binding_complete` is always false. Known matches remain positives,
+unqualified external names can remain incomplete because project files were
+omitted, and absent outcomes are not promoted from partial project context.
+No separate binder or diagnostic evaluation is introduced. `gold-results.json`
+is empty (FP/FN unavailable); the fixed 200 lexical workload runs separately to
+retain the existing seal's actual lexical-stream digest contract.
+
+`cold` uses a fresh resolver per profile/project. `warm` performs an unrecorded
+selected-fact pass before the recorded pass on the same resolver. These labels
+describe resolver reuse, not controlled OS/page caches or statistical timings.
+The seal records mode/selection/reference hashes and selected document hashes;
+comparison refuses mismatched selection/mode/cache/reference contracts. Whole
+corpus inventory and source/snapshot hashes remain read-only provenance checks,
+not whole-corpus parsing. The stale-executable guard still requires a clean
+independent clone and the pinned runtime/collector objects described below.
+
+Bounded producers now emit **evidence contract 2**. The merge-base contract-1
+reader rejects this version rather than certifying an unsupported cold/warm
+pair. Current readers require bounded mode/selection/reference/cache fields,
+accept compatible contract-2 pairs, and reject mixed versions or cache modes.
+Full-corpus production stays on contract 1. Historical unversioned/full-1 and
+retained bounded-1 artifacts remain readable without rewriting their seals;
+retained bounded-1 pairs still require the updated reader's pairing checks.
+Aggregation preserves already-incomplete/unknown external-call producer reasons,
+including bounded context versus actual syntax recovery; the historical repair
+of misclassified resolved/project external calls remains active.
+
+Standalone summaries export `collection_scope` and `input_identity`; comparison
+reports export both under `inputs.before` and `inputs.after`. Scope includes
+recorded collection mode, project completeness, selection/reference profiles and
+cache mode. Identities include the original seal-byte SHA256, verified raw
+digest, producer/runtime revisions, input hashes and toolchain. The aggregation
+implementation's own SHA256 is also recorded. Missing historical fields are
+`unknown`, without inferring full/bounded scope from contract 1 or filenames.
+Per-project completeness records are retained when present; absent overall
+completeness is not fabricated from them.
+
+Historical reader compatibility tests use the immutable MIT-attributed fixture
+in `testdata/`, with revision and byte hash pinned. They work in source archives
+and shallow/no-Git checkouts without fetching historical objects or networking.
+
 Use an independent native clone whose `.git` is a **directory**, not a linked
 worktree's `.git` file. Fetch both the pinned collector commit and each requested
 runtime/source commit into that clone before preparing the clean measurement
@@ -134,7 +191,7 @@ the reference-profile count remains zero rather than being fabricated.
 
 ## Derived correction of earlier evidence
 
-Current producers write `evidence_contract: 1` seals with the supplied ledger's
+Full-corpus producers write `evidence_contract: 1` seals with the supplied ledger's
 `gold_ledger_sha256` (or explicit `no-ledger` identity) and a
 `lexical_results_sha256`. The ledger digest covers the exact bytes parsed.
 Current artifacts require these fields and both result streams; a missing or

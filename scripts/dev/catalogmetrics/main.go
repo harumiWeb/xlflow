@@ -96,6 +96,13 @@ func profiles() []profile {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "bounded" {
+		if err := runBounded(os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	// Internal subprocess entry point for the real stdio LSP measurement. It is
 	// not installed as an xlflow command and performs no TypeLib preparation.
 	if len(os.Args) == 4 && os.Args[1] == "serve" {
@@ -404,12 +411,23 @@ func documents(root string) ([]procedureir.DocumentIR, bool, error) {
 }
 
 func collect(doc procedureir.DocumentIR, base row, resolver procedureir.Resolver, loaded typedb.LoadResult, emit func(row) error) error {
+	return collectContext(doc, base, resolver, loaded, emit, "conditional-or-recovered-syntax")
+}
+
+// Empty incompleteReason preserves resolver reasons for deliberately partial
+// bounded project context, rather than describing omitted files as bad syntax.
+func collectContext(doc procedureir.DocumentIR, base row, resolver procedureir.Resolver, loaded typedb.LoadResult, emit func(row) error, incompleteReason string) error {
 	view := procedureir.ResolveView(doc, resolver)
 	output := func(r row, ordinal string) error {
 		r.ID = fmt.Sprintf("%s|%s|%s|%s|%d:%d:%d:%d|%s", r.Profile, r.Project, r.File, r.Fact, r.Range.StartLine, r.Range.StartColumn, r.Range.EndLine, r.Range.EndColumn, ordinal)
 		if !base.ProjectBindingComplete && r.State != typedb.Resolved {
+			if r.State == typedb.Absent {
+				r.Reason = "bounded-project-context"
+			}
 			r.State = typedb.Incomplete
-			r.Reason = "conditional-or-recovered-syntax"
+			if incompleteReason != "" {
+				r.Reason = incompleteReason
+			}
 		}
 		return emit(r)
 	}

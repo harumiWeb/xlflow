@@ -29,11 +29,19 @@ def file_digest(path):
 def verify_run(root):
     seal = read_json(root / "seal.json")
     if "evidence_contract" in seal:
-        if seal["evidence_contract"] != 1:
+        if seal["evidence_contract"] not in (1, 2):
             raise ValueError("unsupported evidence contract")
         for field in ("lexical_results_sha256", "gold_ledger_sha256", "gold_results_sha256"):
             if not seal.get(field):
                 raise ValueError(f"current evidence contract missing {field}")
+        if seal["evidence_contract"] == 2:
+            if seal.get("collection_mode") != "bounded-canonical-selected-files":
+                raise ValueError("bounded contract 2 requires its collection mode")
+            for field in ("selection_sha256", "reference_profiles_sha256", "cache_mode"):
+                if not seal.get(field):
+                    raise ValueError(f"bounded contract 2 missing {field}")
+            if seal["cache_mode"] not in ("cold", "warm"):
+                raise ValueError("bounded contract 2 requires cold/warm cache mode")
     if file_digest(root / "sites.jsonl") != seal["raw_sha256"]:
         raise ValueError("raw digest mismatch")
     if "gold_results_sha256" in seal and file_digest(root / "gold-results.json") != seal["gold_results_sha256"]:
@@ -49,6 +57,23 @@ def verify_run(root):
 CALL_CLASSIFICATION_POLICY = "canonical-external-call-is-unverified-v1"
 
 
+def exported_input(root, seal):
+    """Export recorded scope and byte identities without guessing missing history."""
+    scope_fields = ("evidence_contract", "collection_mode", "project_binding_complete", "projects",
+                    "selected_documents", "selection_sha256", "reference_profiles_sha256", "profiles",
+                    "cache_mode", "cache_scope", "generated_cache")
+    identity_fields = ("source_sha", "collector_head_sha", "compiled_revision", "collector_tree_sha256",
+                       "raw_sha256", "manifest_sha256", "corpus_tree_sha256", "metadata_tree_sha256",
+                       "binding_implementation_sha256", "selected_source_sha256", "gold_ledger_sha256",
+                       "gold_results_sha256", "lexical_results_sha256", "parser", "go_version",
+                       "goos", "goarch", "python_version")
+    return {
+        "scope": {field: seal.get(field, "unknown") for field in scope_fields},
+        "identity": {"seal_sha256": file_digest(root / "seal.json"),
+                     **{field: seal.get(field, "unknown") for field in identity_fields}},
+    }
+
+
 def measurement_row(source):
     """Project unchecked call placeholders without rewriting producer evidence.
 
@@ -56,6 +81,10 @@ def measurement_row(source):
     value queries deliberately do not enter this correction path.
     """
     if source.get("fact") != "call" or source.get("canonical_binding") != "external":
+        return source
+    if source["state"] == "incomplete" and source["library"] == "unknown":
+        # Correctly classified producer rows already distinguish omitted bounded
+        # files from actual conditional/recovered syntax. Preserve sealed reasons.
         return source
     result = dict(source)
     result["state"] = "incomplete"
@@ -67,6 +96,7 @@ def measurement_row(source):
 
 def aggregate(root):
     seal = verify_run(root)
+    exported = exported_input(root, seal)
     groups = defaultdict(lambda: {"occurrences": Counter(), "unique": defaultdict(set), "bound_libraries": Counter(),
                                   "canonical_bindings": Counter()})
     reasons = Counter()
@@ -133,6 +163,8 @@ def aggregate(root):
                 group["present_occurrences"] += result["occurrences"]
     return {
         "source_sha": seal["source_sha"], "raw_sha256": seal["raw_sha256"],
+        "collection_scope": exported["scope"], "input_identity": exported["identity"],
+        "aggregation_implementation_sha256": file_digest(Path(__file__)),
         "site_rows": count, "groups": coverage_groups,
         "aggregation_classification": {
             "policy": CALL_CLASSIFICATION_POLICY,
@@ -163,6 +195,8 @@ def aggregate(root):
 
 def compare(before, after):
     b, a = verify_run(before), verify_run(after)
+    if 2 in (b.get("evidence_contract"), a.get("evidence_contract")) and b.get("evidence_contract") != a.get("evidence_contract"):
+        raise ValueError("unpaired comparison: evidence_contract")
     if b.get("gold_ledger_sha256") != a.get("gold_ledger_sha256"):
         raise ValueError("unpaired gold ledger input")
     gold_before, gold_after = [], []
@@ -188,6 +222,9 @@ def compare(before, after):
     for field in ("manifest_sha256", "corpus_tree_sha256", "profiles", "parser",
                   "go_version", "goos", "goarch", "collector_tree_sha256"):
         if b[field] != a[field]:
+            raise ValueError(f"unpaired comparison: {field}")
+    for field in ("collection_mode", "selection_sha256", "cache_mode", "reference_profiles_sha256"):
+        if b.get(field) != a.get(field):
             raise ValueError(f"unpaired comparison: {field}")
     if b.get("python_version") != a.get("python_version"):
         raise ValueError("unpaired comparison: python_version")
@@ -228,6 +265,8 @@ def compare(before, after):
                 new_fp.append(key)
     evaluated_gold = any(r["verdict"] in ("valid", "invalid") for r in gold_before.values())
     return {"baseline_sha": b["source_sha"], "target_sha": a["source_sha"],
+            "inputs": {"before": exported_input(before, b), "after": exported_input(after, a)},
+            "aggregation_implementation_sha256": file_digest(Path(__file__)),
             "comparison_kind": "repeatability-only" if b["source_sha"] == a["source_sha"] else "before-after",
             "paired_site_rows": len(seen), "changed_rows": changes,
             "gold_input_pairing": "ledger-digest-and-result-inputs" if "gold_ledger_sha256" in b else "historical-result-inputs-only; ledger identity unavailable",
