@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep unknown indexed collection results from inheriting the collection's own members and diagnostics, while preserving typed-array elements, known call results and existing element/default metadata. This shared resolver correction adds no guessed Item/default/element facts.
+
 - Add partial VBIDE component collection metadata for Import, Count and Export, and refine the unscoped VBProject.VBComponents getter's return type. Historical curated corrections/fills remain intentional; scoped matching local metadata and unsupported-reference incompleteness remain unchanged.
 
 - Add a public-source ADODB.Stream partial catalog with twelve reviewed members, eight constants and its documented ProgID for historical unscoped metadata use. Configured references remain incomplete without independently applicable metadata; no ADODB profile is inferred.

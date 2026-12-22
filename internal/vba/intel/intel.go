@@ -2914,8 +2914,10 @@ func (a Analyzer) unknownMemberDiagnosticForExpression(doc Document, lineNo int,
 			}
 			current = info.ReturnType
 			if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-				if typ, ok := a.indexedMemberResultType(current); ok {
+				if typ, ok := a.receiverAfterIndex(current, raw); ok {
 					current = typ
+				} else {
+					return Diagnostic{}, false
 				}
 			}
 			continue
@@ -2955,7 +2957,7 @@ func (a Analyzer) typeDiagnosticBaseType(doc Document, raw string, offset int) (
 	if current == "" {
 		if inferred, ok := a.inferWordTypeInfoAt(doc, base, offset); ok {
 			current = inferred.Type
-			baseUsesDefaultIndex = true
+			baseUsesDefaultIndex = !inferred.IsArray && !inferred.ConsumesCall
 		}
 	}
 	if current == "" {
@@ -2967,8 +2969,10 @@ func (a Analyzer) typeDiagnosticBaseType(doc Document, raw string, offset int) (
 		return "", false
 	}
 	if called && baseUsesDefaultIndex {
-		if typ, ok := a.indexedMemberResultType(current); ok {
+		if typ, ok := a.receiverAfterIndex(current, raw); ok {
 			current = typ
+		} else {
+			return "", false
 		}
 		if strings.EqualFold(current, "Object") {
 			return "", false
@@ -4831,9 +4835,10 @@ func (a Analyzer) inferWordType(doc Document, word string) (string, bool) {
 }
 
 type inferredType struct {
-	Type    string
-	IsArray bool
-	Source  string
+	Type         string
+	IsArray      bool
+	Source       string
+	ConsumesCall bool
 }
 
 type assignmentInferenceKey struct {
@@ -4967,7 +4972,7 @@ func (a Analyzer) visibleSymbolTypeInfoAtContext(doc Document, word string, offs
 		if !strings.EqualFold(sym.Name, word) || sym.ReturnType == "" || !a.visibleDefinitionSymbol(doc, currentProcedure, sym) {
 			continue
 		}
-		inferred := inferredType{Type: sym.ReturnType, IsArray: sym.IsArray, Source: "declaration"}
+		inferred := inferredType{Type: sym.ReturnType, IsArray: sym.IsArray, Source: "declaration", ConsumesCall: consumesRootCall(sym)}
 		if isLocalSymbol(sym) || strings.EqualFold(sym.Kind, "function_return") {
 			return inferred, true
 		}
@@ -5252,8 +5257,9 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	} else if useDocument {
 		if inferred, ok := a.inferWordTypeInfoAtContextWithState(doc, base, offset, ctx, state); ok {
 			current = inferred.Type
-			_, baseUsesDefaultIndex = a.visibleSymbolTypeInfoAtContext(doc, base, offset, ctx)
-			if !baseUsesDefaultIndex {
+			decl, visible := a.visibleSymbolTypeInfoAtContext(doc, base, offset, ctx)
+			baseUsesDefaultIndex = visible && !decl.IsArray && !decl.ConsumesCall
+			if !visible {
 				if typ, resolved := a.DB.ResolveType(current); resolved {
 					baseUsesDefaultIndex = typ.Collection || strings.EqualFold(typ.Kind, "collection")
 				}
@@ -5275,8 +5281,10 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		return "", false
 	}
 	if strings.Contains(parts[0], "(") && baseUsesDefaultIndex {
-		if typ, ok := a.indexedMemberResultType(current); ok {
+		if typ, ok := a.receiverAfterIndex(current, parts[0]); ok {
 			current = typ
+		} else {
+			return "", false
 		}
 		if strings.EqualFold(current, "Object") && sheetsDefaultExpression(parts[0]) {
 			current = "Excel.Worksheet"
@@ -5322,8 +5330,10 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 			return "", false
 		}
 		if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-			if typ, ok := a.indexedMemberResultType(current); ok {
+			if typ, ok := a.receiverAfterIndex(current, raw); ok {
 				current = typ
+			} else {
+				return "", false
 			}
 			if strings.EqualFold(current, "Object") && strings.EqualFold(member, "Sheets") {
 				current = "Excel.Worksheet"
@@ -5438,8 +5448,10 @@ func (a Analyzer) resolveMemberChainFromType(baseType, expr string) (string, boo
 		}
 		current = info.ReturnType
 		if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-			if typ, ok := a.indexedMemberResultType(current); ok {
+			if typ, ok := a.receiverAfterIndex(current, raw); ok {
 				current = typ
+			} else {
+				return "", false
 			}
 		}
 	}
@@ -5463,6 +5475,30 @@ func stripLineComment(line string) string {
 		}
 	}
 	return line
+}
+
+func consumesRootCall(sym Symbol) bool {
+	switch strings.ToLower(sym.Kind) {
+	case "function", "declare_function":
+		return true
+	case "property", "property_get":
+		return len(sym.Parameters) > 0
+	}
+	return false
+}
+
+// Preserve legacy non-collection fallbacks. An empty argument list does
+// not establish an index into a zero-argument property's result.
+func (a Analyzer) receiverAfterIndex(name, raw string) (string, bool) {
+	if result, ok := a.indexedMemberResultType(name); ok {
+		return result, true
+	}
+	if _, args, found := strings.Cut(raw, "("); found && strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(args), ")")) != "" {
+		if t, ok := a.DB.ResolveType(name); ok && (t.Collection || strings.EqualFold(t.Kind, "collection")) {
+			return "", false
+		}
+	}
+	return name, true
 }
 
 func (a Analyzer) indexedMemberResultType(name string) (string, bool) {
@@ -5838,7 +5874,8 @@ func (a Analyzer) lightweightProcedureExpressionType(doc Document, pos Position,
 	}
 	base := strings.TrimSpace(parts[0])
 	if index := strings.Index(base, "("); index >= 0 {
-		base = strings.TrimSpace(base[:index])
+		// The fragment cannot distinguish all callable and indexed roots.
+		return "", false
 	}
 	fragment := doc
 	fragment.Source = source[start:end]
@@ -5897,8 +5934,10 @@ func (a Analyzer) resolveRelativeMemberExpressionType(receiverType, expr string)
 		}
 		current = info.ReturnType
 		if called && a.memberCallUsesReturnedDefault(memberReceiverType, member) {
-			if typ, ok := a.indexedMemberResultType(current); ok {
+			if typ, ok := a.receiverAfterIndex(current, raw); ok {
 				current = typ
+			} else {
+				return "", false
 			}
 		}
 	}

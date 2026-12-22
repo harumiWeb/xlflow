@@ -2142,3 +2142,10 @@ CI or publication is claimed.
 - [x] Preserve latest full review and old daf9 CI/native evidence; confirm the non-error provenance JSON tag and classify the separately unverified indexed-completion concern with owned probes.
 - [ ] Exclude only legacy_getter_delta from the error inventory with a narrow explanation, regenerate through the canonical writer and check real-error positives plus metadata negatives.
 - [ ] Deliver normal-hook commit/push and validated full English review/PR readbacks; old native evidence stays on daf9 and new CI/native/independent/actual review remain separate gates. Do not infer Item/default/element metadata or change binder behavior.
+
+# PR1070 role-aware indexed receiver correction
+
+- [x] Verify approved Astra report/patch/raw hashes and unchanged 69b0/daf9 internal tree; preserve prior inventory and native attribution.
+- [ ] Integrate only the role-aware conservative unknown-index correction, with typed-array/call result preservation and no new Item/default/element/profile facts; organize the 33-case matrix into meaningful regressions and retain prior controls.
+- [ ] Verify existing intel and focused Win/Linux consumers, bounded same-fixture cost observations, protected catalogs/negative controls and exact-head isolated Linux CLI/stdio.
+- [ ] Document the shared resolver delta/known limits, complete normal-hook delivery and English Issue/review/PR full validated readbacks; latest CI/native/independent/actual gates remain separate.

@@ -49,3 +49,35 @@ reference order, typed bridge completion, required Import/Export signatures,
 Count hover/read-only range, accepted named filename and partial omissions.
 VBE/COM execution, complete parser acceptance, full gold/inventory/oracle,
 1199-procedure cause/performance and parent completion remain unverified.
+
+## Conservative indexed receivers
+
+The B1 type exposed an existing shared expression-resolver fallback: an unknown
+indexed result could retain the original collection type and inherit its members,
+signatures, hover and argument/read-only diagnostics. This correction applies to
+the same condition in any library, not just VBIDE. It does not infer an Item,
+default member, element type, native return type or reference qualification.
+
+Visible symbol roles now distinguish calls that consume their parentheses from
+array indexing and shorthand default-member indexing. A declared array's element
+type and a Function/Declare Function or parameterized getter's result must not
+receive a second implicit default lookup. Existing known element/default metadata
+is used first. If it cannot determine the result, only an explicitly collection
+type with nonempty index arguments becomes unknown; legacy non-collection and
+empty-parentheses fallback behavior is retained.
+
+The interactive fragment fast path defers parenthesized roots to the document
+resolver, which has the declaration role and IsArray information. Full, relative,
+With/property-return and diagnostic-base paths use the same conservative result
+boundary. A method or parameterized property consumes its own call arguments;
+only the existing zero-argument-property rule can leave parentheses for indexing
+the returned collection.
+
+Regression controls cover 33 owned cases: direct/indexed receivers, typed arrays,
+known call results, known elements/defaults, With, shadow, reference order and
+NoRef. A module variable's completion-only leak through a same-named Object
+parameter remains a documented pre-existing limitation; its known signatures and
+diagnostics remain suppressed. Existing direct-With projection gaps, consecutive
+parentheses, function-return slots and complex-expression binding are not resolved
+or certified here. Bounded same-fixture cost observations for the fast-path deferral
+are not whole-product performance or a full-LSP convergence guarantee.
