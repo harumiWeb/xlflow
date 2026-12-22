@@ -2,7 +2,7 @@
   "catalog_revision": "portable-vbide-components-b1",
   "coverage": "partial-positive-only",
   "generator": "scripts/portable-catalog/vbide-components/generate.py",
-  "generator_sha256": "29db66e735fa0a169db2dd08fd858160f6a757d7c7e4a386cc36b2cb7289688b",
+  "generator_sha256": "be20bf313ae6c2cc0c997386e46785578f60d8b07d48e6fcf38f7b6938aea8d4",
   "shared_generator_sha256": "e059d8648378115a05e535d971d848e034aeb9755df39e8830e918a683b98a15",
   "source_lock_sha256": "9b8eccb2267280a55be74d71fed02b9a77268d11c343580670d3becd11de50cc",
   "source_lock": {
