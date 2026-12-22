@@ -107,6 +107,7 @@ const excludedErrorInventoryLiterals = new Set([
   "external_value_references", // Analysis capability values, not warning codes.
   "implicit_value_references",
   "global_namespace", // TypeLib metadata fields.
+  "legacy_getter_delta", // Catalog provenance field in a developer test, not an emitted error.
   "source_error",
   "references_complete", // Configuration key.
   "predeclared_instance", // Symbol kind.

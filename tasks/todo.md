@@ -2136,3 +2136,9 @@ CI or publication is claimed.
 - [x] Keep scoped matching local Object/alternative returns, summaries and omitted members authoritative; retain NoRef/version/LCID/broken/unrelated Incomplete controls and local shadow/reference order. Explicitly accept historical unscoped curated correction/fill deltas without new priority rules.
 - [ ] Finish strict paired-sentinel controls, retained A1 PI/CDATA controls, Win2/Linux2 deterministic regeneration, existing consumers and bounded exact-head isolated Linux CLI/stdio.
 - [ ] Deliver ordinary-hook commit/push and a non-draft English PR with validator/full readback; latest CI/native/independent/actual review remain separate gates. No merge or tag/release in this task.
+
+# PR1070 formal review 6457461655
+
+- [x] Preserve latest full review and old daf9 CI/native evidence; confirm the non-error provenance JSON tag and classify the separately unverified indexed-completion concern with owned probes.
+- [ ] Exclude only legacy_getter_delta from the error inventory with a narrow explanation, regenerate through the canonical writer and check real-error positives plus metadata negatives.
+- [ ] Deliver normal-hook commit/push and validated full English review/PR readbacks; old native evidence stays on daf9 and new CI/native/independent/actual review remain separate gates. Do not infer Item/default/element metadata or change binder behavior.

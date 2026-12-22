@@ -790,7 +790,6 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `leading_underscore`
 - `legacy_backup_entry`
 - `legacy_entry`
-- `legacy_getter_delta`
 - `let_statement`
 - `let_value_type`
 - `like_pattern`
