@@ -71,6 +71,12 @@ For automatic requests, both successful and failed results arriving while that
 policy is selected are discarded before status, prompt or lastChecked updates.
 An explicit manual request remains available and does not borrow an automatic
 request whose result must be discarded; already-started traffic is not cancelled.
+If a manual caller already shared automatic work before opt-in, a discarded
+result triggers one fresh explicit manual check only while the captured CLI
+selection/generation is still current. Same-selection callers share that manual
+check, and a changed selection is never retried. Discard clears and notifies the
+request's own checking state, including pre-spawn invalidation, without clearing
+a newer manual request's checking or completed result.
 Configured-path events invalidate both selections synchronously before awaiting
 the next availability probe. Update requests also retain that selection's
 generation, so A-to-B-to-A cannot reuse or publish an old A result even when the

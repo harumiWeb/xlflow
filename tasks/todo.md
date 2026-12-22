@@ -1,5 +1,13 @@
 # Issue 1051 explicit portable LSP startup
 
+## PR 1067 review 6452857724
+
+- [x] Preserve completed 9751 CI/native/real Host evidence with source/ordered parents/full hashes and latest formal/inline/thread/comment/reaction/status pagination. Keep service scope/partial coverage separate from owner-approved Issue 1051 scope and newly unresolved findings.
+- [x] Confirm both current findings in self-owned fixed-source Node fakes: a manual caller joining automatic before opt-in loses its result, and automatic success/error discard leaves owned checking status behind. These are new 9751 findings, separate from the prior Minor3 independent confirmation.
+- [x] Retry an explicitly requested manual check once after its shared automatic result is discarded only while the captured CLI selection/generation remains current, including a policy change back before recovery. The recovery shares only manual work; ordinary unchanged-policy sharing and automatic suppression remain. Clear/notify only the discarded request's owned checking state, including pre-spawn invalidation, without clearing newer manual state.
+- [x] Old fixed-source fakes confirm lost manual results and checking success/error residue. Fifteen adopted-source orderings cover single/multiple pre-opt-in joins, current selection and changed selection, normal sharing, later manual/error outcomes, pre-spawn invalidation, and newer manual pending/completed ownership; prior Node scripts and type/bundle/docs pass.
+- [ ] Finish normal-hook commit/push, individual English evidence replies and validated full PR readback. Preserve old 9751 acceptance attribution and old ID2 uncertainty; new-head CI/native/limited independent/latest actual review remain separate gates.
+
 ## PR 1067 review 6452534990 preparation
 
 - [x] Save full formal/inline/outside/thread/comment/reaction/status evidence at current 810d; keep its observation CI and old 3c19 formal/independent attribution separate.

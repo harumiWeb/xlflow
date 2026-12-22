@@ -306,9 +306,145 @@ async function automaticPolicy(XlflowUpdateService, mode) {
   console.log("automatic policy result control passed", mode);
 }
 
+const sharedPolicyModes = [
+  "checking-success",
+  "checking-error",
+  "later-manual",
+  "prelaunch-policy",
+  "join-before-success",
+  "join-before-error",
+  "multi-join-before",
+  "join-before-manual-error",
+  "join-before-policy-return",
+  "default-sharing",
+  "stale-path",
+  "owner-live-success",
+  "owner-live-error",
+  "owner-completed-success",
+  "owner-completed-error",
+];
+
+async function sharedAutomaticPolicy(XlflowUpdateService, mode) {
+  cli = "shared-" + mode;
+  portable = false;
+  let joinedActive = false;
+  const writes = [],
+    statuses = [];
+  const owner = new XlflowUpdateService({
+    globalState: {
+      get: () => undefined,
+      update: async (...args) => writes.push(args),
+    },
+  });
+  owner.onDidChangeUpdate((status) => {
+    statuses.push(status.kind);
+    if (mode === "prelaunch-policy" && status.kind === "checking") portable = true;
+    if (mode === "join-before-policy-return" && joinedActive && status.kind === "unknown") {
+      portable = false;
+    }
+  });
+  const availability = { ok: true, executable: cli, version: "1.0.0" };
+  const before = requests.length,
+    beforeNotices = notices.length;
+  const automatic = owner.checkAutomatic(availability);
+  if (mode === "prelaunch-policy") {
+    await automatic;
+    assert.equal(requests.length, before, "opt-in before spawn starts no automatic request");
+    assert.equal(
+      owner.current().kind,
+      "unknown",
+      "prelaunch invalidation clears its checking state",
+    );
+    assert.equal(statuses.at(-1), "unknown");
+    owner.dispose();
+    console.log("shared automatic policy control passed", mode);
+    return;
+  }
+  const old = pending(cli, "update");
+  const joined =
+    mode.startsWith("join-before") ||
+    mode === "multi-join-before" ||
+    mode === "default-sharing" ||
+    mode === "stale-path";
+  const manuals = joined ? [owner.checkManual(availability)] : [];
+  joinedActive = joined;
+  if (mode === "multi-join-before") manuals.push(owner.checkManual(availability));
+  assert.equal(
+    requests.length,
+    before + 1,
+    "normal same-selection calls share the automatic request",
+  );
+  portable = mode !== "default-sharing";
+  if (mode.startsWith("owner-")) manuals.push(owner.checkManual(availability));
+  if (mode === "stale-path") {
+    cli = "replacement";
+    owner.invalidateSelection();
+  }
+  if (mode.startsWith("owner-completed")) {
+    const manualRequest = requests.slice(before).find((r) => r !== old && !r.settled);
+    assert.ok(manualRequest);
+    manualRequest.finish();
+    await Promise.all(manuals);
+    assert.equal(owner.current().kind, "available");
+  }
+  const unknownBefore = statuses.filter((kind) => kind === "unknown").length;
+  if (mode.endsWith("error") && mode !== "join-before-manual-error") old.fail();
+  else old.finish();
+  await automatic;
+  await tick();
+  if (mode.startsWith("owner-")) {
+    const expected = mode.startsWith("owner-completed") ? "available" : "checking";
+    assert.equal(owner.current().kind, expected, "discard must not clear newer manual ownership");
+    assert.equal(statuses.filter((kind) => kind === "unknown").length, unknownBefore);
+  } else if (mode.startsWith("checking") || mode === "later-manual") {
+    assert.equal(
+      owner.current().kind,
+      "unknown",
+      "discarded request terminates its own checking state",
+    );
+    assert.equal(statuses.at(-1), "unknown", "consumers receive the terminal state");
+    assert.equal(notices.length, beforeNotices);
+  }
+  if (joined && mode !== "default-sharing" && mode !== "stale-path") {
+    assert.equal(
+      requests.length,
+      before + 2,
+      "joined explicit callers share one fresh manual request",
+    );
+  }
+  if (mode === "later-manual") manuals.push(owner.checkManual(availability));
+  if (
+    manuals.length &&
+    mode !== "stale-path" &&
+    mode !== "default-sharing" &&
+    !mode.startsWith("owner-completed")
+  ) {
+    const request = pending(cli, "update");
+    if (mode === "join-before-manual-error") request.fail();
+    else request.finish();
+  }
+  await Promise.all(manuals);
+  if (mode === "stale-path") {
+    assert.equal(requests.length, before + 1, "a changed selection never retries the old CLI");
+    assert.equal(notices.length, beforeNotices);
+  } else if (manuals.length) {
+    assert.equal(owner.current().kind, mode === "join-before-manual-error" ? "error" : "available");
+    assert.ok(notices.length > beforeNotices, "an explicit current caller receives its result");
+  }
+  assert.equal(writes.length, mode === "default-sharing" ? 1 : 0);
+  assert.ok(requests.slice(before).every((r) => r.settled));
+  owner.dispose();
+  console.log("shared automatic policy control passed", mode);
+}
+
 async function main() {
   const { XlflowCliAvailabilityService } = load("cliAvailability");
   const { XlflowUpdateService } = load("updateCheck");
+  const sharedCaseIndex = process.argv.indexOf("--shared-policy-case");
+  if (sharedCaseIndex !== -1) {
+    await sharedAutomaticPolicy(XlflowUpdateService, process.argv[sharedCaseIndex + 1]);
+    return;
+  }
   const policyCaseIndex = process.argv.indexOf("--automatic-policy-case");
   if (policyCaseIndex !== -1) {
     await automaticPolicy(XlflowUpdateService, process.argv[policyCaseIndex + 1]);
@@ -464,6 +600,7 @@ async function main() {
   for (const mode of ["success", "error", "manual-join"]) {
     await automaticPolicy(XlflowUpdateService, mode);
   }
+  for (const mode of sharedPolicyModes) await sharedAutomaticPolicy(XlflowUpdateService, mode);
   assert.ok(requests.every((r) => r.settled));
   console.log(
     "availability/update selection controls passed: pending migration, single-flight, ABA generation, stale manual, version, publish/execute rechecks, portable automatic and in-flight prompt boundaries",

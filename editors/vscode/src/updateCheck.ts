@@ -50,6 +50,7 @@ interface RawCheckResult {
 export class XlflowUpdateService implements vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<XlflowUpdateStatus>();
   private status: XlflowUpdateStatus = { kind: "unknown" };
+  private statusOwner: object | undefined;
   private selectedCLI: string | undefined;
   private selectedExecutable: string | undefined;
   private generation = 0;
@@ -129,7 +130,7 @@ export class XlflowUpdateService implements vscode.Disposable {
     }
     this.selectCLI(availability);
     const generation = this.generation;
-    const status = await this.check({
+    let status = await this.check({
       manual: true,
       executable: availability.executable,
       currentVersionHint: cliVersionSummary(availability.version),
@@ -140,6 +141,23 @@ export class XlflowUpdateService implements vscode.Disposable {
     ) {
       this.invalidateStaleSelection();
       return;
+    }
+    if (status.kind === "unknown") {
+      // A manual caller can have joined automatic work before policy changed.
+      // The discarded automatic result cannot satisfy that explicit request.
+      status = await this.check({
+        manual: true,
+        executable: availability.executable,
+        currentVersionHint: cliVersionSummary(availability.version),
+        shareAutomatic: false,
+      });
+      if (
+        generation !== this.generation ||
+        !this.selectionIsCurrent(cliSelection(availability), availability.executable)
+      ) {
+        this.invalidateStaleSelection();
+        return;
+      }
     }
     if (status.kind === "available") {
       await this.showUpdateAvailable(status.info, availability.executable, true);
@@ -215,6 +233,7 @@ export class XlflowUpdateService implements vscode.Disposable {
     manual: boolean;
     executable: string;
     currentVersionHint?: string;
+    shareAutomatic?: boolean;
   }): Promise<XlflowUpdateStatus> {
     const selection = this.selectedCLI;
     const generation = this.generation;
@@ -229,18 +248,27 @@ export class XlflowUpdateService implements vscode.Disposable {
       this.pending !== undefined &&
       this.pending.selection === selection &&
       this.pending.generation === generation &&
-      (!options.manual || this.pending.manual || !readConfig().lspPortableOnly)
+      (!options.manual ||
+        this.pending.manual ||
+        (!readConfig().lspPortableOnly && options.shareAutomatic !== false))
     ) {
       return this.pending.promise;
     }
-    this.setStatus({ kind: "checking" });
+    const owner = {};
+    const discard = (): XlflowUpdateStatus => {
+      this.invalidateStaleSelection();
+      if (this.statusOwner === owner && this.status.kind === "checking") {
+        this.setStatus({ kind: "unknown" });
+      }
+      return { kind: "unknown" };
+    };
+    this.setStatus({ kind: "checking" }, owner);
     if (
       generation !== this.generation ||
       !this.selectionIsCurrent(selection, options.executable) ||
       (!options.manual && readConfig().lspPortableOnly)
     ) {
-      this.invalidateStaleSelection();
-      return { kind: "unknown" };
+      return discard();
     }
     const promise = checkForUpdate(options.executable)
       .then((result) => normalizeUpdateResult(result))
@@ -250,8 +278,7 @@ export class XlflowUpdateService implements vscode.Disposable {
           !this.selectionIsCurrent(selection, options.executable) ||
           (!options.manual && readConfig().lspPortableOnly)
         ) {
-          this.invalidateStaleSelection();
-          return { kind: "unknown" } as XlflowUpdateStatus;
+          return discard();
         }
         this.setStatus(status);
         if (!options.manual) {
@@ -271,8 +298,7 @@ export class XlflowUpdateService implements vscode.Disposable {
           !this.selectionIsCurrent(selection, options.executable) ||
           (!options.manual && readConfig().lspPortableOnly)
         ) {
-          this.invalidateStaleSelection();
-          return { kind: "unknown" } as XlflowUpdateStatus;
+          return discard();
         }
         const status: XlflowUpdateStatus = {
           kind: "error",
@@ -340,7 +366,8 @@ export class XlflowUpdateService implements vscode.Disposable {
     }
   }
 
-  private setStatus(status: XlflowUpdateStatus): void {
+  private setStatus(status: XlflowUpdateStatus, owner?: object): void {
+    this.statusOwner = owner;
     this.status = status;
     this.emitter.fire(status);
   }
