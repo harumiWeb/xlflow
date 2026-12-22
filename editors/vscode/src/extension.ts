@@ -72,7 +72,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const rulesRegistry = new XlflowRulesRegistryService();
   setXlflowCapabilitiesService(capabilitiesService);
   projectState = new XlflowProjectStateService();
-  updateService = new XlflowUpdateService(context);
+  updateService = new XlflowUpdateService(context, cliAvailability);
   sidebar = new XlflowSidebar(
     projectState,
     sessionManager,

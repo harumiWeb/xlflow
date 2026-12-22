@@ -1,3 +1,4 @@
+import type { ChildProcess } from "child_process";
 import * as vscode from "vscode";
 import {
   LanguageClient,
@@ -38,11 +39,67 @@ class StartupLanguageClient extends LanguageClient {
     id: string,
     name: string,
     serverOptions: ServerOptions,
+    private readonly executable: string,
     clientOptions: LanguageClientOptions,
     private readonly current: () => boolean,
     private readonly onInitialized: () => void,
   ) {
     super(id, name, serverOptions, clientOptions);
+  }
+
+  private child?: ChildProcess;
+  private uncertain = false;
+  private exited: Promise<void> = Promise.resolve();
+  private stopRejected = false;
+
+  public get ownsChild(): boolean {
+    return this.uncertain || this.child !== undefined;
+  }
+
+  // Keep the dependency's executable transport and delayed process cleanup.
+  protected override async createMessageTransports(encoding: string) {
+    if (!this.current() || this.ownsChild) throw new Error("LSP launch superseded or still owned");
+    this.uncertain = true;
+    try {
+      return await super.createMessageTransports(encoding);
+    } catch (error) {
+      // 10.0.0 executable/stdio: only the no-pid branch rejects with this
+      // primitive string. Recheck this contract on dependency upgrades.
+      const failure = "Launching server using command " + this.executable + " failed.";
+      if (typeof error === "string" && (error === failure || error.startsWith(failure + " "))) {
+        this.uncertain = false;
+      }
+      throw error;
+    } finally {
+      const child = this.serverProcess;
+      if (child) {
+        this.uncertain = false;
+        this.child = child;
+        this.exited = new Promise<void>((resolve) => {
+          const finish = () => {
+            if (this.child === child) this.child = undefined;
+            resolve();
+          };
+          child.once("exit", finish);
+          child.once("close", finish);
+          if (child.exitCode != null || child.signalCode != null) finish();
+        });
+      }
+    }
+  }
+
+  public async stopAndConfirm(): Promise<void> {
+    if (this.stopRejected && !this.ownsChild) return;
+    try {
+      await this.stop();
+    } catch (error) {
+      this.stopRejected = true;
+      throw error;
+    }
+    if (this.uncertain || (this.stopRejected && this.child)) {
+      throw new Error("LSP process exit still unconfirmed");
+    }
+    await this.exited;
   }
 
   public pendingStart?: Promise<void>;
@@ -526,6 +583,7 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
       "xlflow-vscode",
       "xlflow",
       serverOptions,
+      config.path,
       clientOptions,
       () => current() && this.client === client,
       () => telemetry?.mark("initializedSent"),
@@ -617,8 +675,12 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
     if (client) {
       await client.pendingStart?.catch(() => undefined);
       try {
-        await client.stop();
+        await client.stopAndConfirm();
       } catch (error) {
+        if (!client.ownsChild) {
+          this.retiring = undefined;
+          throw error;
+        }
         this.channels.output.error(
           "LSP stop was not confirmed; the previous client remains owned and a replacement will not launch. If stopping keeps failing, reload the VS Code window before retrying. " +
             String(error),

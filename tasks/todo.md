@@ -1,5 +1,13 @@
 # Issue 1051 explicit portable LSP startup
 
+## PR 1067 review 6451187199
+
+- [x] Save the full formal/outside/inline/thread/comment/reaction/summary/status evidence and compare current ab80 with base ownership. Independent state-only fake evidence confirms all four observations; it does not establish real OS-process overlap.
+- [x] Verify Astra report/patch/44 raw entries and four installed dependency source files, then adopt the existing Executable thin transport/public-child capture. Confirm no-PID recovery only under the pinned primitive-string contract; require observed child exit after rejected/normal stop and preserve the existing dependency cleanup.
+- [x] Prepare selection/generation-aware availability probes, suppress stale publication/return and preserve same-selection single flight. Before/after fakes verify pending A-to-B and ABA, stale manual A-to-configured-B, version/current/execution/publication guards, shared current-selection requests and portable automatic/in-flight warning boundaries; prior lifecycle controls and type/bundle checks pass.
+- [x] Pin only the existing 10.0.0 dependency specifier/lock specifier, without version change. Adopted lifecycle and extracted-source contract controls distinguish missing spawn, real-child failure, wrong command/Error object, logical Stopped, delayed exit/close, already-exited capture, dispose and the prior 16 sequences. Document unknown/reload/queue/host-exit limitations without a custom factory, kill or timeout bypass.
+- [ ] Integrate the Astra lifecycle design before final hooks/commit/push and individual English evidence responses; old ab80 CI/independent acceptance stays attributed to ab80, with new-head CI/independent/actual review separate.
+
 ## PR 1067 review 6450905799
 
 - [x] Preserve the full formal review, additional/outside finding, both inline threads, comments, reactions, summary and statuses; compare the three observations with current 83e and merge base 5411 without reclassifying existing ordering as newly introduced code.

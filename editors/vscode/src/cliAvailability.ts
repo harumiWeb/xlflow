@@ -22,32 +22,58 @@ const shownProjectNoticeKeys = new Set<string>();
 export class XlflowCliAvailabilityService implements vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<XlflowCliAvailability>();
   private availability: XlflowCliAvailability | undefined;
-  private pending: Promise<XlflowCliAvailability> | undefined;
+  private pending: { generation: number; promise: Promise<XlflowCliAvailability> } | undefined;
+  private selectedPath: string | undefined;
+  private generation = 0;
+  private availabilityGeneration = -1;
 
   readonly onDidChangeAvailability = this.emitter.event;
 
   current(): XlflowCliAvailability | undefined {
+    this.observeSelection();
     return this.availability;
   }
 
   async refresh(): Promise<XlflowCliAvailability> {
-    if (this.pending !== undefined) {
-      return this.pending;
+    for (;;) {
+      const { executable, generation } = this.observeSelection();
+      if (this.pending?.generation !== generation) {
+        const promise = checkXlflowAvailability(executable)
+          .then((availability) => {
+            if (this.observeSelection().generation === generation) {
+              this.availability = availability;
+              this.availabilityGeneration = generation;
+              this.emitter.fire(availability);
+            }
+            return availability;
+          })
+          .finally(() => {
+            if (this.pending?.promise === promise) this.pending = undefined;
+          });
+        this.pending = { generation, promise };
+      }
+      const availability = await this.pending.promise;
+      const current = this.observeSelection();
+      if (current.generation === generation) return availability;
+      if (this.availability && this.availabilityGeneration === current.generation) {
+        return this.availability;
+      }
     }
-    this.pending = checkXlflowAvailability()
-      .then((availability) => {
-        this.availability = availability;
-        this.emitter.fire(availability);
-        return availability;
-      })
-      .finally(() => {
-        this.pending = undefined;
-      });
-    return this.pending;
+  }
+
+  private observeSelection(): { executable: string; generation: number } {
+    const executable = readConfig().path;
+    if (this.selectedPath !== executable) {
+      this.selectedPath = executable;
+      ++this.generation;
+      this.availability = undefined;
+    }
+    return { executable, generation: this.generation };
   }
 
   async ensureAvailable(options: { showActions?: boolean } = {}): Promise<boolean> {
-    const availability = this.availability ?? (await this.refresh());
+    const availability = this.current() ?? (await this.refresh());
+    if (availability.executable !== readConfig().path) return this.ensureAvailable(options);
     if (availability.ok) {
       return true;
     }
@@ -62,8 +88,9 @@ export class XlflowCliAvailabilityService implements vscode.Disposable {
   }
 }
 
-export async function checkXlflowAvailability(): Promise<XlflowCliAvailability> {
-  const executable = readConfig().path;
+export async function checkXlflowAvailability(
+  executable = readConfig().path,
+): Promise<XlflowCliAvailability> {
   try {
     const result = await execFileWithTimeout(executable, ["version"], checkTimeoutMs);
     if (result.exitCode === 0) {

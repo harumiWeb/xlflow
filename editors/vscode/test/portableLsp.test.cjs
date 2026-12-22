@@ -85,6 +85,22 @@ async function main() {
   };
   const childProcess = {
     spawn(command, args) {
+      if (args[0] === "lsp") {
+        if (command === "invalid-spawn") throw new Error("invalid spawn");
+        const child = new EventEmitter();
+        child.command = command;
+        child.args = args;
+        child.once("exit", () => active.delete(child));
+        child.once("close", () => active.delete(child));
+        if (command === "missing-A") {
+          queueMicrotask(() => child.emit("error", new Error("ENOENT")));
+        } else {
+          child.pid = 123;
+          active.add(child);
+          queueMicrotask(() => child.emit("spawn"));
+        }
+        return child;
+      }
       updates.push({ command, args });
       const child = new EventEmitter();
       child.stdout = new EventEmitter();
@@ -114,16 +130,57 @@ async function main() {
     onDidChangeState() {
       return { dispose() {} };
     }
+    async createMessageTransports() {
+      if (this.options.command === "wrong-command-failure")
+        throw "Launching server using command another-cli failed.";
+      if (this.options.command === "error-object-failure")
+        throw new Error("Launching server using command error-object-failure failed.");
+      this.childFake = childProcess.spawn(this.options.command, this.options.args);
+      const child = this.childFake;
+      await new Promise((resolve, reject) => {
+        child.once("spawn", resolve);
+        child.once("error", (error) =>
+          reject(
+            "Launching server using command " + this.options.command + " failed. " + String(error),
+          ),
+        );
+      });
+      this.serverProcess = child;
+      if (this.options.command === "live-transport-failure") {
+        child.postSpawnFailure = true;
+        throw "Launching server using command live-transport-failure failed.";
+      }
+      if (this.options.command === "already-exited") {
+        child.exitCode = 0;
+        child.emit("exit", 0, null);
+      }
+    }
     async start() {
-      launches.push(this.options.args);
-      history.push([this.options.command, this.options.args.includes("--portable-only")]);
-      active.add(this);
+      try {
+        await this.createMessageTransports("utf8");
+      } catch (error) {
+        this.failedSpawn = true;
+        throw error;
+      }
+      launches.push(this.childFake.args);
+      history.push([this.childFake.command, this.childFake.args.includes("--portable-only")]);
       await hooks.start?.();
       if (oldCLI) throw new Error("unknown flag: --portable-only");
     }
     async stop() {
+      this.serverProcess = undefined;
+      if (this.failedSpawn || this.childFake?.postSpawnFailure) throw new Error("StartFailed");
+      if (this.logicalStopped) return;
       await hooks.stop?.();
-      active.delete(this);
+      if (this.childFake.simulateTimeout) {
+        this.logicalStopped = true;
+        throw new Error("stop timeout");
+      }
+      if (this.childFake.delayExit) {
+        this.childFake.delayExit();
+        return;
+      }
+      this.childFake.emit("exit", 0, null);
     }
     async setTrace() {
       await hooks.trace?.();
@@ -143,20 +200,32 @@ async function main() {
   };
   function load(name) {
     if (cache[name]) return cache[name];
+    const clientRefIndex = process.argv.indexOf("--client-source-ref");
     const updateRefIndex = process.argv.indexOf("--update-source-ref");
     const source =
-      name === "updateCheck" && updateRefIndex !== -1
+      name === "client" && clientRefIndex !== -1
         ? require("node:child_process").execFileSync(
             "rtk",
             [
               "proxy",
               "git",
               "show",
-              `${process.argv[updateRefIndex + 1]}:editors/vscode/src/updateCheck.ts`,
+              `${process.argv[clientRefIndex + 1]}:editors/vscode/src/client.ts`,
             ],
             { encoding: "utf8" },
           )
-        : fs.readFileSync(path.join(__dirname, "../src", `${name}.ts`), "utf8");
+        : name === "updateCheck" && updateRefIndex !== -1
+          ? require("node:child_process").execFileSync(
+              "rtk",
+              [
+                "proxy",
+                "git",
+                "show",
+                `${process.argv[updateRefIndex + 1]}:editors/vscode/src/updateCheck.ts`,
+              ],
+              { encoding: "utf8" },
+            )
+          : fs.readFileSync(path.join(__dirname, "../src", `${name}.ts`), "utf8");
     const code = esbuild.transformSync(source, {
       loader: "ts",
       format: "cjs",
@@ -213,6 +282,133 @@ async function main() {
     globalState: { get: () => undefined, update: async () => {} },
   };
   const manager = new XlflowLanguageClientManager(channels);
+  portable = true;
+  let confirmed = 0;
+  for (const bad of ["missing-A"]) {
+    const owner = new XlflowLanguageClientManager(channels);
+    cli = bad;
+    await assert.rejects(owner.start(), /will not retry/);
+    assert.equal(active.size, 0);
+    cli = "fixed-B";
+    const recovered = await owner.restart().then(
+      () => true,
+      () => false,
+    );
+    console.log("failedSpawn", bad, { recovered, live: active.size, retained: !!owner.retiring });
+    if (recovered && active.size === 1 && !owner.retiring) confirmed++;
+    if (recovered) await owner.stop();
+  }
+  for (const event of ["exit", "close"]) {
+    const owner = new XlflowLanguageClientManager(channels);
+    cli = "old";
+    portable = false;
+    await owner.start();
+    const child = [...active][0];
+    child.simulateTimeout = true;
+    cli = "selected-B";
+    portable = true;
+    await assert.rejects(owner.restart(), /stop timeout/);
+    const blocked = await owner.restart().then(
+      () => false,
+      () => true,
+    );
+    console.log("stopRetry", event, { blocked, live: active.size, retained: !!owner.retiring });
+    if (blocked && active.size === 1 && owner.retiring) confirmed++;
+    child.emit(event, 0, null);
+    await owner.restart();
+    assert.deepEqual(history.at(-1), ["selected-B", true]);
+    assert.equal(active.size, 1);
+    await owner.stop();
+  }
+  assert.equal(confirmed, 3);
+  const ambiguous = new XlflowLanguageClientManager(channels);
+  cli = "invalid-spawn";
+  await assert.rejects(ambiguous.start(), /will not retry/);
+  cli = "corrected";
+  await assert.rejects(ambiguous.restart(), /StartFailed/);
+  assert.ok(ambiguous.retiring);
+  console.log("unknown transport exception remains blocked");
+
+  for (const command of ["wrong-command-failure", "error-object-failure"]) {
+    const owner = new XlflowLanguageClientManager(channels);
+    cli = command;
+    await assert.rejects(owner.start(), /will not retry/);
+    cli = "corrected";
+    await assert.rejects(owner.restart(), /StartFailed/);
+    assert.ok(owner.retiring, "wrong command or Error object is not confirmed no-PID failure");
+    assert.equal(active.size, 0);
+  }
+  const transportFailure = new XlflowLanguageClientManager(channels);
+  cli = "live-transport-failure";
+  await assert.rejects(transportFailure.start(), /will not retry/);
+  assert.equal(active.size, 1);
+  const capturedChild = [...active][0];
+  cli = "corrected";
+  await assert.rejects(transportFailure.restart(), /StartFailed/);
+  assert.equal(active.size, 1, "actual child outranks a primitive-looking failure");
+  capturedChild.emit("close", 1, null);
+  await transportFailure.restart();
+  await transportFailure.stop();
+  const alreadyExited = new XlflowLanguageClientManager(channels);
+  cli = "already-exited";
+  await alreadyExited.start();
+  assert.equal(
+    alreadyExited.client.ownsChild,
+    false,
+    "exitCode handles a notification before capture",
+  );
+  await alreadyExited.stop();
+  cli = "corrected";
+  console.log(
+    "primitive exact-command/type guards, live-child precedence and already-exited capture passed",
+  );
+
+  const postSpawn = new XlflowLanguageClientManager(channels);
+  const initializing = gate("start");
+  const launch = postSpawn.start();
+  await initializing.entered;
+  const live = [...active][0];
+  live.postSpawnFailure = true;
+  initializing.reject(new Error("initialization failed after spawn"));
+  await assert.rejects(launch, /will not retry/);
+  await assert.rejects(postSpawn.restart(), /StartFailed/);
+  assert.equal(active.size, 1);
+  assert.ok(postSpawn.retiring);
+  live.emit("exit", 1, null);
+  await postSpawn.restart();
+  assert.equal(active.size, 1);
+  await postSpawn.stop();
+  console.log("post-spawn StartFailed held until exit");
+  const disposing = new XlflowLanguageClientManager(channels);
+  await disposing.start();
+  const survivor = [...active][0];
+  survivor.simulateTimeout = true;
+  disposing.dispose();
+  await disposing.lifecycle;
+  assert.ok(disposing.retiring);
+  await disposing.start();
+  assert.equal(active.size, 1);
+  survivor.emit("close", 0, null);
+  await disposing.stop();
+  assert.equal(active.size, 0);
+  console.log("dispose retains rejected child until close, no relaunch");
+  const delayed = new XlflowLanguageClientManager(channels);
+  await delayed.start();
+  const oldChild = [...active][0];
+  const logical = deferred();
+  oldChild.delayExit = logical.resolve;
+  const replacementAfterExit = delayed.restart();
+  await logical.promise;
+  assert.equal(active.size, 1);
+  assert.equal(delayed.retiring.ownsChild, true);
+  oldChild.emit("exit", 0, null);
+  await replacementAfterExit;
+  oldChild.emit("close", 0, null);
+  assert.equal(active.size, 1);
+  await delayed.stop();
+  history.length = 0;
+  cli = "xlflow";
+
   portable = false;
   const first = gate("root");
   const oldStart = manager.start();
@@ -449,6 +645,7 @@ async function main() {
   const service = new XlflowUpdateService(context);
   load("commands").registerCommands(context, manager, {}, service, channels, {}, {}, {});
   const available = { ok: true, executable: "fake-xlflow", version: "1.0.0" };
+  cli = available.executable;
   for (const enabled of [false, true]) {
     portable = enabled;
     const config = readConfig();
@@ -488,6 +685,7 @@ async function main() {
   assert.equal(updates.length, 2, "default automatic update remains available");
   portable = true;
   const otherCLI = { ok: true, executable: "cli-b", version: "2.0.0" };
+  cli = otherCLI.executable;
   await service.checkAutomatic(otherCLI);
   assert.equal(
     service.current().kind,
@@ -504,6 +702,7 @@ async function main() {
     "unknown",
     "same executable version change clears the old result",
   );
+  cli = "missing-cli";
   await service.checkAutomatic({
     ok: false,
     executable: "missing-cli",
@@ -518,10 +717,12 @@ async function main() {
   );
   holdUpdate = true;
   portable = false;
+  cli = available.executable;
   const beforeInFlight = updates.length;
   const inFlight = service.checkAutomatic(available);
   assert.equal(updates.length, beforeInFlight + 1);
   portable = true;
+  cli = otherCLI.executable;
   const previousNotices = notices.length;
   await service.checkAutomatic(otherCLI);
   assert.equal(updates.length, beforeInFlight + 1, "opt-in admits no new automatic update");
@@ -535,8 +736,10 @@ async function main() {
   assert.equal(notices.length, previousNotices, "in-flight result does not prompt after opt-in");
 
   portable = false;
+  cli = available.executable;
   const oldPending = service.checkAutomatic(available);
   portable = true;
+  cli = otherCLI.executable;
   await service.checkAutomatic(otherCLI);
   const newPending = service.checkManual(otherCLI);
   const requestsWithBothPending = updates.length;

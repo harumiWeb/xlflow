@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep independent child-exit ownership across rejected LSP stops while allowing confirmed missing-executable recovery through the existing Executable transport. Pin the already-resolved language client to 10.0.0 with source/behavior contract tests; require re-audit on upgrade. Refresh stale CLI availability/update snapshots before execution and discard old-selection results.
+
 - Invalidate superseded LSP starts before configuration refresh awaits, serialize lifecycle ownership and block replacements after an unconfirmed stop. Clear update results when the selected CLI changes without enabling automatic checks in portable-only mode.
 
 - Add default-off `xlflow.lsp.portableOnly` for matching embedded-only check/server startup without an unprotected older-CLI fallback. Suppress automatic update checks while selected; manual checks remain available and already-running checks are not forcibly cancelled.

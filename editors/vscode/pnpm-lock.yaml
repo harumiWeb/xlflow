@@ -27,7 +27,7 @@ importers:
         specifier: ^10.29.1
         version: 10.29.8(preact-render-to-string@6.8.0)
       vscode-languageclient:
-        specifier: ^10.0.0
+        specifier: 10.0.0
         version: 10.0.0
     devDependencies:
       '@types/node':

@@ -188,12 +188,28 @@ Configuration changes invalidate pending LSP launches before CLI availability
 checks. Lifecycle requests are serialized: a discovery, start or trace promise
 that has not settled can delay a later stop/restart. A normal launch already
 handed to the client library is not retroactively cancelled. A replacement is
-blocked until the previous client's stop succeeds; repeated stop failures keep
-that handle owned and require reloading the VS Code window before retrying.
-Library stop success is not proof of complete OS-process termination.
+blocked until the previous child's absence is confirmed; repeated unconfirmed
+stop failures keep that handle owned and may require a window reload.
+For the pinned `vscode-languageclient` 10.0.0 Executable/stdio transport, replacement
+also waits for the captured direct child's `exit`/`close` observation. A rejected
+stop followed by a logical Stopped success is insufficient. A confirmed no-PID
+launch failure can recover after correcting the CLI path; only the fixed
+dependency's primitive failure string matching the specified command qualifies,
+and a captured child always takes precedence. Unknown errors remain fail-closed.
+The existing Executable arguments, cwd/env and dependency cleanup are retained;
+no custom process factory, kill or stop-timeout bypass is added. The dependency
+is pinned without a version bump and must be re-audited before upgrading.
+An unobserved child exit can delay normal stop indefinitely; rejected/ambiguous
+stops or blocked library automatic restarts may require manual retry or window
+reload. Direct-child observations do not establish that every descendant exits
+or that an extension-host shutdown/reload leaves no OS processes behind.
 Update results are invalidated when the selected CLI executable or version
 changes, including while automatic checks are disabled; manual checks remain
 available and stale in-flight results cannot repopulate the new CLI's status.
+Availability probes follow configured-path generations: old results are neither
+published nor returned for a newer selection, and requests for the same current
+selection share one probe. Manual update checks refresh stale snapshots and
+recheck the configured selection before execution and result publication.
 
 ## Related
 

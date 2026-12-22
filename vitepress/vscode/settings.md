@@ -29,3 +29,11 @@ discovery/start/trace can delay the serialized restart. If stopping the previous
 client repeatedly fails, no replacement launches; reload the VS Code window
 before retrying. A change of CLI executable/version clears old update status
 even while automatic checks are disabled.
+
+With the pinned client transport, a confirmed no-PID launch failure can recover
+after the CLI path is corrected. A real child remains owned until exit/close is
+observed, even if a later stop call reports logical Stopped. Ambiguous failures
+remain safely blocked; missing exit observations can delay shutdown. Manual
+retry/reload may be necessary and does not prove OS-process cleanup on host exit.
+Availability and update checks follow the current configured selection instead
+of reusing an old CLI's pending probe or executing its stale snapshot.

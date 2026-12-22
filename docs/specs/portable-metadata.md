@@ -34,11 +34,35 @@ stop/restart, and permanently on dispose, before availability refresh awaits.
 Start/stop/restart share one queue. Discovery/start/trace must settle before a
 queued stop can proceed; no timeout bypass, forced process kill or retroactive
 cancellation of a launch already handed to the library is promised. A retiring
-client remains owned until stop succeeds. A rejected stop blocks replacement,
-preserves the caller's error and provides a window-reload hint; library stop
+client remains owned until child absence is confirmed. A rejected stop without
+observed exit blocks replacement, preserves the caller's error and provides a
+window-reload hint; library stop
 success does not establish OS-level complete termination. Selected CLI identity
 changes also invalidate old update status, without enabling automatic requests
 under portable-only or reusing an old CLI's pending manual result.
+
+The child-ownership adapter is coupled to exact `vscode-languageclient` 10.0.0.
+It retains the existing Executable transport through a protected thin wrapper
+and the public `serverProcess` getter, capturing a child before connection setup
+can lose that reference. `exit`/`close` and already-set exit/signal codes release
+that reference. Normal stop waits for exit; after rejected stop, logical Stopped
+success alone cannot release ownership. Only this version's no-PID Executable
+stdio primitive-string failure matching the specified command permits failed
+spawn recovery, with a real child taking precedence. Error objects, unrelated
+strings, StartFailed or an empty getter alone do not prove absence of a child.
+Unknown cases remain fail-closed with a reload hint. No private dependency API,
+custom spawn factory or kill/timeout overtaking is introduced in production.
+The existing non-detached delayed cleanup stays in the dependency. Pin/source
+contract tests require a new audit before upgrading; pinning does not bump the
+resolved version. A missing exit notification can leave normal shutdown queued,
+and early library restarts may be refused until manual retry. Extension-host
+termination/reload and descendant-process cleanup remain unproven.
+
+Availability publishes and returns only the stable configured-path generation;
+same-generation probes are shared. Update checks prefer the current availability
+source, refresh stale manual snapshots, and revalidate configured path and known
+version selection before executing or publishing. An in-flight old result is
+discarded without starting another automatic update while portable-only is set.
 
 ## Loading and compatibility
 
