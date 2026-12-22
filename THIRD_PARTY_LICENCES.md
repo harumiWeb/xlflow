@@ -179,6 +179,18 @@ Raw/selected hashes, exact source paths, attribution and limitations remain in
 the independent lock and `portable-vbide-components-provenance.json`.
 See the [B1 source guide](scripts/portable-catalog/vbide-components/README.md).
 
+The independent ADODB.Stream.Mode A2 bundle selects Stream get/put, Mode and
+ConnectModeEnum documentation from the same pinned Microsoft VBA-Docs and
+office-developer-client-docs revisions above (Microsoft Corporation and
+contributors; content CC BY 4.0, code MIT). NetOffice at the same pinned revision
+corroborates the property and enum under MIT (Sebastian Lange and Jozef Izso).
+All seven original license/notice texts are retained with established whitespace
+normalization in `scripts/portable-catalog/adodb-stream-mode/inputs/license-*.txt`.
+Selection, normalization and JSON projection are modifications; no endorsement
+is implied. Original/selected hashes, exact paths and attribution are retained
+in its independent lock and `portable-adodb-stream-mode-provenance.json`.
+See the [A2 source guide](scripts/portable-catalog/adodb-stream-mode/README.md).
+
 ### MIT
 
 The MIT Licence is a permissive licence. It generally allows use, copying, modification, distribution, and sublicensing, provided that the copyright notice and permission notice are included in copies or substantial portions of the software.

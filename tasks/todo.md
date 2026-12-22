@@ -2157,3 +2157,12 @@ CI or publication is claimed.
 - [x] Record the four justified first-default corpus changes separately from the restored chained VBA254; use the normal snapshot writer and retain an exact forbidden regression contract.
 - [ ] Run Windows/Linux owning suites and the failed real corpus gate, bounded warm API cost with/without snapshots, normal hooks, publish/readback, and exact-head isolated Linux CLI/stdio.
 - [ ] Leave new CI/native/independent/actual review as separate gates; no COM/VBE, Windows production LSP, paid calls, merge or release.
+
+## A2 Stream.Mode and ConnectModeEnum partial catalog
+
+- [x] Verify fresh075977 and922raw plan; clarify B1 delivered/A2 scope and gates in Issue1045 with validated full readback.
+- [x] Pass prototype seven-scope/local-authority/portable-only/shadow/order and constant consumer gates, recording existing A1/A2 compatibility-map versus candidate values without new priorities.
+- [x] Add only an independent strict pinned-source Mode+9constants bundle; preserve old342 paths, A1 strict39/B1 40 and split the A1-raw omission from the merged A2 positive.
+- [x] Verify both sentinels, exact tables/numeric/owner/license/drift negatives, Win2/Linux2 generation and owning suites.
+- [ ] Verify final-head isolated Linux CLI/stdio, normal hooks/push/non-draftPR and English Issue/PR full validator readbacks.
+- [ ] New CI/native/limited independent/actual review remain separate gates; no merge/paid/COM/VBE/Windows production LSP/release.

@@ -38,8 +38,10 @@ are optional, with no stored defaults. No default member or collection hint is
 added. No runtime stream state, path existence, large-stream precision, non-null
 return or passing-mode promise is implied by the schema fields.
 
-Open, SaveToFile and CopyTo named arguments need separate evidence; Mode,
-SetEOS, wrapper-only aliases and helpers are excluded. MSXML redistribution and
+Open, SaveToFile and CopyTo named arguments need separate evidence. Mode is
+excluded from A1's raw projection and supplied separately by the
+[A2 contract](portable-adodb-stream-mode-catalog.md). SetEOS, wrapper-only aliases
+and helpers remain excluded. MSXML redistribution and
 independent VBIDE/ADODB LCID qualification remain #1045 work. Do not infer
 complete Office-free early binding, full namespace support or semantic-gold
 accuracy from this partial increment or its lexical prioritization.

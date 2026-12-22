@@ -1,0 +1,81 @@
+{
+  "types": [
+    {
+      "name": "ADODB.Stream",
+      "library": "ADODB",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "Mode",
+          "return_type": "ADODB.ConnectModeEnum"
+        }
+      ]
+    }
+  ],
+  "constants": [
+    {
+      "name": "adModeRead",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "ConnectModeEnum"
+    },
+    {
+      "name": "adModeReadWrite",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "ConnectModeEnum"
+    },
+    {
+      "name": "adModeRecursive",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "4194304",
+      "enum_group": "ConnectModeEnum"
+    },
+    {
+      "name": "adModeShareDenyNone",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "16",
+      "enum_group": "ConnectModeEnum"
+    },
+    {
+      "name": "adModeShareDenyRead",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "ConnectModeEnum"
+    },
+    {
+      "name": "adModeShareDenyWrite",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "ConnectModeEnum"
+    },
+    {
+      "name": "adModeShareExclusive",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "ConnectModeEnum"
+    },
+    {
+      "name": "adModeUnknown",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "ConnectModeEnum"
+    },
+    {
+      "name": "adModeWrite",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "ConnectModeEnum"
+    }
+  ]
+}

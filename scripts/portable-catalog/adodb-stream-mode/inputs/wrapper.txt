@@ -1,0 +1,11 @@
+public NetOffice.ADODBApi.Enums.ConnectModeEnum Mode
+		{
+			get
+			{
+				return Factory.ExecuteEnumPropertyGet<NetOffice.ADODBApi.Enums.ConnectModeEnum>(this, "Mode");
+			}
+			set
+			{
+				Factory.ExecuteEnumPropertySet(this, "Mode", value);
+			}
+		}

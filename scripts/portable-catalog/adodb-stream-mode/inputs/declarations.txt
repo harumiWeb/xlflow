@@ -1,0 +1,1 @@
+[get_Mode](https://msdn.microsoft.com/library/62086f4f-8624-16c4-dae1-a17475d1864d%28Office.15%29.aspx)(ConnectModeEnum _*pMode_ ) **put_Mode** (ConnectModeEnum _Mode_ )
