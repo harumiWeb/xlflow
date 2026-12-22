@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep portable-startup warnings limited to checks that actually started and still match the selected CLI/policy; discard late automatic-update status and timing results after portable-only opt-in while retaining explicit manual checks.
+
 - Abandon superseded Check Environment requests before spawn and release obsolete childless discovery from the lifecycle queue, retaining process ownership after launch and guarded busy retries.
 
 - Invalidate CLI availability and update selections before path-change awaits; reject old results after changing away from and back to the same CLI, retaining portable automatic-update suppression and manual checks.

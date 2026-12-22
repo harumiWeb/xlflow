@@ -106,7 +106,15 @@ async function main() {
         const child = new EventEmitter();
         child.stdout = new EventEmitter();
         child.stderr = new EventEmitter();
-        queueMicrotask(() => {
+        queueMicrotask(async () => {
+          if (hooks.checkSpawnError) {
+            delete hooks.checkSpawnError;
+            child.emit("error", new Error("fake check spawn failure"));
+            child.emit("close", -1);
+            return;
+          }
+          child.emit("spawn");
+          await hooks.check?.();
           if (hooks.busyCheck) {
             delete hooks.busyCheck;
             child.stdout.emit(
@@ -697,14 +705,13 @@ async function main() {
   let finished = 0;
   runner.setXlflowCliAvailabilityService({
     ensureAvailable: async () => {
-      await hooks.availability?.();
-      return true;
+      return (await hooks.availability?.()) !== false;
     },
   });
   runner.setXlflowCapabilitiesService({
     beforeManagedCommand: async () => {
+      if ((await hooks.preflight?.()) === "blocked") return "blocked";
       begun++;
-      await hooks.preflight?.();
       return { id: begun };
     },
     afterManagedCommand: async () => {
@@ -713,6 +720,78 @@ async function main() {
     capabilityForArgs: async () => ({ retryable_when_busy: true }),
   });
   const check = registrations.get("xlflow.checkEnvironment");
+  const warningCaseIndex = process.argv.indexOf("--check-warning-case");
+  const warningModes =
+    warningCaseIndex !== -1
+      ? [process.argv[warningCaseIndex + 1]]
+      : [
+          "unavailable",
+          "blocked",
+          "availability-policy",
+          "path",
+          "policy",
+          "aba",
+          "silent-path",
+          "spawn-error",
+          "busy-unavailable",
+          "busy-blocked",
+          "executed",
+        ];
+  for (const mode of warningModes) {
+    cli = "warning-A";
+    portable = true;
+    oldCLI = true;
+    const before = warnings.length;
+    const beforeChecks = checks.length;
+    let wait;
+    if (mode === "unavailable") {
+      hooks.availability = async () => {
+        warnings.push("existing CLI unavailable");
+        return false;
+      };
+    } else if (mode.startsWith("busy-")) {
+      hooks.busyCheck = true;
+      hooks.errorAction = () => {
+        if (mode === "busy-unavailable") hooks.availability = async () => false;
+        else hooks.preflight = async () => "blocked";
+        return "Retry";
+      };
+    } else if (mode === "blocked") hooks.preflight = async () => "blocked";
+    else if (mode === "spawn-error") hooks.checkSpawnError = true;
+    else if (mode !== "executed")
+      wait = gate(mode === "availability-policy" ? "availability" : "check");
+    const request = check();
+    if (wait) {
+      await wait.entered;
+      if (mode === "path" || mode === "silent-path" || mode === "aba") cli = "warning-B";
+      else portable = false;
+      if (mode !== "silent-path") signalChange();
+      if (mode === "aba") {
+        cli = "warning-A";
+        signalChange();
+      }
+      wait.release(mode === "availability-policy" ? false : undefined);
+    }
+    await request;
+    const expected = mode === "unavailable" || mode === "executed" ? 1 : 0;
+    assert.equal(warnings.length - before, expected, `portable warning publication ${mode}`);
+    if (mode === "unavailable") assert.equal(warnings.at(-1), "existing CLI unavailable");
+    if (["unavailable", "blocked", "availability-policy"].includes(mode)) {
+      assert.equal(checks.length, beforeChecks, "preflight refusal never executes the check");
+    }
+    console.log("check warning control passed", mode);
+    for (const key of [
+      "availability",
+      "preflight",
+      "check",
+      "checkSpawnError",
+      "busyCheck",
+      "errorAction",
+    ])
+      delete hooks[key];
+  }
+  if (warningCaseIndex !== -1) return;
+  oldCLI = false;
   let staleChecks = 0;
   for (const phase of ["availability", "preflight"]) {
     for (const change of ["policy", "path", "both", "aba", "silent"]) {

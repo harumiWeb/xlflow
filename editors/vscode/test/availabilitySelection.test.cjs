@@ -71,6 +71,11 @@ const childProcess = {
       );
       child.emit("close", 0);
     };
+    record.fail = () => {
+      assert.equal(record.settled, false);
+      record.settled = true;
+      child.emit("error", new Error("fake update failure"));
+    };
     child.kill = () => {
       if (!record.settled) {
         record.settled = true;
@@ -256,9 +261,59 @@ async function eventABA(XlflowCliAvailabilityService, XlflowUpdateService) {
   );
 }
 
+async function automaticPolicy(XlflowUpdateService, mode) {
+  cli = "policy-" + mode;
+  portable = false;
+  const statuses = [],
+    writes = [];
+  const owner = new XlflowUpdateService({
+    globalState: {
+      get: () => undefined,
+      update: async (...args) => writes.push(args),
+    },
+  });
+  owner.onDidChangeUpdate((status) => statuses.push(status.kind));
+  const availability = { ok: true, executable: cli, version: "1.0.0" };
+  const automatic = owner.checkAutomatic(availability);
+  const old = pending(cli, "update");
+  const beforeNotices = notices.length;
+  portable = true;
+  let manual;
+  if (mode === "manual-join") {
+    manual = owner.checkManual(availability);
+    assert.equal(
+      requests.filter((r) => !r.settled && r.command === cli && r.kind === "update").length,
+      2,
+      "explicit portable manual check must not borrow a discarded automatic result",
+    );
+  }
+  if (mode === "error") old.fail();
+  else old.finish();
+  await automatic;
+  assert.ok(
+    !statuses.includes("available") && !statuses.includes("error"),
+    "automatic result publishes no success/error status after opt-in",
+  );
+  assert.equal(notices.length, beforeNotices, "automatic result has no prompt after opt-in");
+  assert.deepEqual(writes, [], "discarded automatic result does not update lastChecked");
+  if (manual) {
+    pending(cli, "update").finish();
+    await manual;
+    assert.equal(owner.current().kind, "available", "explicit manual result remains available");
+    assert.ok(notices.length > beforeNotices);
+  }
+  owner.dispose();
+  console.log("automatic policy result control passed", mode);
+}
+
 async function main() {
   const { XlflowCliAvailabilityService } = load("cliAvailability");
   const { XlflowUpdateService } = load("updateCheck");
+  const policyCaseIndex = process.argv.indexOf("--automatic-policy-case");
+  if (policyCaseIndex !== -1) {
+    await automaticPolicy(XlflowUpdateService, process.argv[policyCaseIndex + 1]);
+    return;
+  }
   if (process.argv.includes("--event-aba-only")) {
     await eventABA(XlflowCliAvailabilityService, XlflowUpdateService);
     return;
@@ -406,6 +461,10 @@ async function main() {
   );
   assert.ok(requests.every((r) => r.settled));
   await eventABA(XlflowCliAvailabilityService, XlflowUpdateService);
+  for (const mode of ["success", "error", "manual-join"]) {
+    await automaticPolicy(XlflowUpdateService, mode);
+  }
+  assert.ok(requests.every((r) => r.settled));
   console.log(
     "availability/update selection controls passed: pending migration, single-flight, ABA generation, stale manual, version, publish/execute rechecks, portable automatic and in-flight prompt boundaries",
   );

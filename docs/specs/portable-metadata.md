@@ -67,6 +67,10 @@ same-generation probes are shared. Update checks prefer the current availability
 source, refresh stale manual snapshots, and revalidate configured path and known
 version selection before executing or publishing. An in-flight old result is
 discarded without starting another automatic update while portable-only is set.
+For automatic requests, both successful and failed results arriving while that
+policy is selected are discarded before status, prompt or lastChecked updates.
+An explicit manual request remains available and does not borrow an automatic
+request whose result must be discarded; already-started traffic is not cancelled.
 Configured-path events invalidate both selections synchronously before awaiting
 the next availability probe. Update requests also retain that selection's
 generation, so A-to-B-to-A cannot reuse or publish an old A result even when the
@@ -76,8 +80,12 @@ forcibly cancel traffic that has already started.
 Check Environment captures a configured-path/policy generation at request time.
 After CLI detection and managed-command preflight, the runner validates that
 generation and both values using the same configuration object used for spawn,
-without an intervening await. A superseded check returns failure with a rerun
-hint, releases managed ownership, and retains the same guard on a busy retry.
+without an intervening await. A superseded check that reaches this guard returns
+failure with a rerun hint, releases managed ownership, and retains the same guard
+on a busy retry. Earlier availability or coordination refusal retains its
+existing error and never receives a portable-startup failure warning. Such a
+warning requires the check's child spawn observation and a failed exit, and
+revalidates the captured selection immediately before publishing it.
 No protected flag is removed as an older-server fallback. Events invalidate ABA
 selections; value comparison also catches unnotified differences, but cannot
 detect an entirely unnotified change away and back. Checks already started are

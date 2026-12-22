@@ -1,5 +1,14 @@
 # Issue 1051 explicit portable LSP startup
 
+## PR 1067 review 6452534990 preparation
+
+- [x] Save full formal/inline/outside/thread/comment/reaction/status evidence at current 810d; keep its observation CI and old 3c19 formal/independent attribution separate.
+- [x] Verify the three current findings and prepare runner execution observation (reset for each retry, true only on child spawn) so an unexecuted check retains the availability/preflight error without a portable warning. Recheck captured generation/path/policy immediately before publishing an executed failed check warning. Old/new fake controls cover early refusal, post-spawn changes/ABA, spawn failure, busy retry refusal and a current executed-failure positive.
+- [x] Prepare success/error automatic-result rejection after portable opt-in before status/prompt/timing publication; explicit manual requests do not borrow the discarded automatic result, retaining normal sharing and no traffic cancellation. Old/new adopted-source positive/negative controls and prior lifecycle/transport/selection scripts pass, with type/bundle/docs verification and current/base attribution retained privately.
+- [x] Preserve the completed 810d real Linux Extension Host job log/API, exit0, ordered merge parents/tree and missing failure-artifact observation without changing that head; success does not establish the old root cause or race resolution.
+- [x] Retain the initial in-progress snapshot, then verify completed 810d CI50963897283 and native50963896799 before the coordinator-authorized integration delivery. All job APIs/logs and artifact ZIP digests, ordered merge parents/full tree, native binary/archive, required eight acceptance hashes, complete suite/mandatory boundaries and 58 workflows pass. Full merge-tree differences from head are the existing main catalogmetrics/plan paths only; do not retarget this evidence to the correction SHA.
+- [ ] New correction CI, limited independent confirmation and latest actual formal review remain separate coordinator gates after normal-hook commit/push and individual English evidence replies/readback.
+
 ## PR 1067 CI 50961285499 ID2 observation
 
 - [x] Verify the previous failure report/199 raw hashes and the Astra report/observation patch/private inputs; retain unknown delivery/provider-guard/frequency/root cause and the existing failed-head attribution.

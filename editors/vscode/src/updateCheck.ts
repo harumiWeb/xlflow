@@ -54,7 +54,12 @@ export class XlflowUpdateService implements vscode.Disposable {
   private selectedExecutable: string | undefined;
   private generation = 0;
   private pending:
-    | { selection: string | undefined; generation: number; promise: Promise<XlflowUpdateStatus> }
+    | {
+        selection: string | undefined;
+        generation: number;
+        manual: boolean;
+        promise: Promise<XlflowUpdateStatus>;
+      }
     | undefined;
 
   readonly onDidChangeUpdate = this.emitter.event;
@@ -223,7 +228,8 @@ export class XlflowUpdateService implements vscode.Disposable {
     if (
       this.pending !== undefined &&
       this.pending.selection === selection &&
-      this.pending.generation === generation
+      this.pending.generation === generation &&
+      (!options.manual || this.pending.manual || !readConfig().lspPortableOnly)
     ) {
       return this.pending.promise;
     }
@@ -241,7 +247,8 @@ export class XlflowUpdateService implements vscode.Disposable {
       .then(async (status) => {
         if (
           generation !== this.generation ||
-          !this.selectionIsCurrent(selection, options.executable)
+          !this.selectionIsCurrent(selection, options.executable) ||
+          (!options.manual && readConfig().lspPortableOnly)
         ) {
           this.invalidateStaleSelection();
           return { kind: "unknown" } as XlflowUpdateStatus;
@@ -261,7 +268,8 @@ export class XlflowUpdateService implements vscode.Disposable {
       .catch(async (error) => {
         if (
           generation !== this.generation ||
-          !this.selectionIsCurrent(selection, options.executable)
+          !this.selectionIsCurrent(selection, options.executable) ||
+          (!options.manual && readConfig().lspPortableOnly)
         ) {
           this.invalidateStaleSelection();
           return { kind: "unknown" } as XlflowUpdateStatus;
@@ -284,7 +292,7 @@ export class XlflowUpdateService implements vscode.Disposable {
           this.pending = undefined;
         }
       });
-    this.pending = { selection, generation, promise };
+    this.pending = { selection, generation, manual: options.manual, promise };
     return promise;
   }
 

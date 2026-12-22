@@ -68,8 +68,10 @@ export async function runXlflowCommand(
     workspaceFolder?: vscode.WorkspaceFolder;
     skipCoordination?: boolean;
     canLaunch?: (latest: ReturnType<typeof readConfig>) => boolean;
+    onExecutionState?: (started: boolean) => void;
   },
 ): Promise<number> {
+  options.onExecutionState?.(false);
   const uiLabel = options.uiLabel ?? label;
   const folder =
     options.workspaceFolder ??
@@ -126,6 +128,7 @@ export async function runXlflowCommand(
       cwd,
       windowsHide: true,
     });
+    if (options.onExecutionState) child.once("spawn", () => options.onExecutionState?.(true));
     const stdoutChunks: Buffer[] = [];
     const stderrChunks: Buffer[] = [];
 

@@ -213,26 +213,27 @@ export function registerCommands(
     }),
     vscode.commands.registerCommand("xlflow.checkEnvironment", async () => {
       const selection = checkSelection;
-      let obsolete = false;
+      let started = false;
       const config = readConfig();
+      const current = (latest: ReturnType<typeof readConfig>) =>
+        selection === checkSelection &&
+        latest.path === config.path &&
+        latest.lspPortableOnly === config.lspPortableOnly;
       const code = await runXlflowCommand(
         lspCheckArgs(config),
         "xlflow environment check",
         channels.output,
         {
-          canLaunch: (latest) => {
-            obsolete =
-              selection !== checkSelection ||
-              latest.path !== config.path ||
-              latest.lspPortableOnly !== config.lspPortableOnly;
-            return !obsolete;
+          canLaunch: current,
+          onExecutionState: (value) => {
+            started = value;
           },
           requireWorkspace: false,
           showOutput: true,
           uiLabel: vscode.l10n.t("xlflow environment check"),
         },
       );
-      if (!obsolete && code !== 0 && config.lspPortableOnly) {
+      if (started && code !== 0 && config.lspPortableOnly && current(readConfig())) {
         vscode.window.showWarningMessage(vscode.l10n.t(portableLspFailure));
       }
     }),
