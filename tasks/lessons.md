@@ -245,3 +245,5 @@
 - Check already-decidable configuration-writing prerequisites under admission before capturing or mutating migration outputs, and recheck at the switch. Do not defer a known symlink/opening refusal until artifact retention is the only conservative response; keep artifact-only repair exempt from configuration-writing prerequisites and preserve unknown-state handling for later failures.
 
 - A synthetic Designer does not bypass the real command's host-availability preflight. Model the supported host explicitly with the existing test fixture for positive Excel-command contracts, and separately assert native Darwin refusal before effects; do not weaken runtime guards or silently skip the mismatch.
+
+- Configuration-dependent launch arguments and executable selection must share the final synchronous launch decision after all preflight awaits. Invalidate selection generations in the configuration event before awaiting probes, so ABA cannot authorize stale results. Keep childless discovery cancellation separate from owned-process retirement; releasing obsolete discovery must consume late rejections without weakening child-exit ownership.

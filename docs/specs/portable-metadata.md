@@ -31,9 +31,13 @@ not a whole-editor sandbox or a VBE/native execution guarantee.
 
 The client manager invalidates pending lifecycle generations synchronously on
 stop/restart, and permanently on dispose, before availability refresh awaits.
-Start/stop/restart share one queue. Discovery/start/trace must settle before a
-queued stop can proceed; no timeout bypass, forced process kill or retroactive
-cancellation of a launch already handed to the library is promised. A retiring
+Start/stop/restart share one queue. Invalidation releases obsolete childless
+workspace/configuration discovery from that queue; the underlying I/O is not
+aborted and late results/rejections are consumed without launching. A selected
+workspace change can also restart pending discovery. Once a client exists,
+start/trace/retirement must settle before a queued stop can proceed; no timeout
+bypass, forced process kill or retroactive cancellation of a launch already
+handed to the library is promised. A retiring
 client remains owned until child absence is confirmed. A rejected stop without
 observed exit blocks replacement, preserves the caller's error and provides a
 window-reload hint; library stop
@@ -63,6 +67,21 @@ same-generation probes are shared. Update checks prefer the current availability
 source, refresh stale manual snapshots, and revalidate configured path and known
 version selection before executing or publishing. An in-flight old result is
 discarded without starting another automatic update while portable-only is set.
+Configured-path events invalidate both selections synchronously before awaiting
+the next availability probe. Update requests also retain that selection's
+generation, so A-to-B-to-A cannot reuse or publish an old A result even when the
+path/version strings match again. This discards stale results; it does not
+forcibly cancel traffic that has already started.
+
+Check Environment captures a configured-path/policy generation at request time.
+After CLI detection and managed-command preflight, the runner validates that
+generation and both values using the same configuration object used for spawn,
+without an intervening await. A superseded check returns failure with a rerun
+hint, releases managed ownership, and retains the same guard on a busy retry.
+No protected flag is removed as an older-server fallback. Events invalidate ABA
+selections; value comparison also catches unnotified differences, but cannot
+detect an entirely unnotified change away and back. Checks already started are
+not retroactively cancelled by this launch guard.
 
 ## Loading and compatibility
 

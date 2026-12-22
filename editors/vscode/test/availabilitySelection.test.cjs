@@ -119,9 +119,150 @@ function pending(command, kind) {
   assert.equal(result.length, 1, `single pending ${command}/${kind}`);
   return result[0];
 }
+
+function pathChangeHandler(availability, updates) {
+  const refIndex = process.argv.indexOf("--source-ref");
+  const source =
+    refIndex === -1
+      ? fs.readFileSync(path.join(__dirname, "../src/extension.ts"), "utf8")
+      : require("node:child_process").execFileSync(
+          "rtk",
+          ["proxy", "git", "show", `${process.argv[refIndex + 1]}:editors/vscode/src/extension.ts`],
+          { encoding: "utf8" },
+        );
+  const start = source.indexOf(
+    "async (event) => {",
+    source.indexOf("vscode.workspace.onDidChangeConfiguration("),
+  );
+  const end = source.indexOf("\n    }),", start);
+  assert.ok(start !== -1 && end !== -1);
+  const code = esbuild.transformSync("module.exports = " + source.slice(start, end + 6), {
+    loader: "ts",
+    format: "cjs",
+    target: "node20",
+  }).code;
+  const module = { exports: {} };
+  new Function(
+    "module",
+    "clientManager",
+    "channels",
+    "capabilitiesService",
+    "rulesRegistry",
+    "cliAvailability",
+    "updateService",
+    "refreshSelectedProject",
+    "testController",
+    code,
+  )(
+    module,
+    { restart: async () => {} },
+    {
+      output: {
+        error: (error) => {
+          throw error;
+        },
+      },
+    },
+    { invalidate() {}, load() {} },
+    { invalidate() {}, load: async () => {} },
+    availability,
+    updates,
+    async () => {},
+    { refreshAuto: async () => {} },
+  );
+  return () => module.exports({ affectsConfiguration: (key) => key === "xlflow.path" });
+}
+
+async function eventABA(XlflowCliAvailabilityService, XlflowUpdateService) {
+  const availability = new XlflowCliAvailabilityService();
+  const writes = [];
+  const updates = new XlflowUpdateService(
+    {
+      globalState: {
+        get: () => undefined,
+        update: async (...args) => {
+          writes.push(args);
+        },
+      },
+    },
+    availability,
+  );
+  const statuses = [];
+  updates.onDidChangeUpdate((status) => statuses.push(status.kind));
+  const change = pathChangeHandler(availability, updates);
+  portable = true;
+  cli = "event-A";
+  const first = availability.refresh();
+  pending(cli, "version").finish("1.0.0");
+  await first;
+  const old = updates.checkManual(availability.current());
+  const oldUpdate = pending(cli, "update");
+  cli = "event-B";
+  const b = change();
+  const bProbe = pending(cli, "version");
+  if (!process.argv.includes("--pending-result-only")) {
+    assert.equal(statuses.at(-1), "unknown", "path event clears update status before probe await");
+  }
+  cli = "event-A";
+  const a = change();
+  const aProbe = pending(cli, "version");
+  const noticeCount = notices.length;
+  oldUpdate.finish("1.0.0");
+  await old;
+  assert.equal(
+    updates.current().kind,
+    "unknown",
+    "ABA rejects old result while new A probe is pending",
+  );
+  assert.equal(notices.length, noticeCount, "ABA cannot display an old CLI prompt");
+  assert.deepEqual(writes, [], "manual result does not publish automatic timing");
+  aProbe.finish("3.0.0");
+  bProbe.finish("2.0.0");
+  await Promise.all([a, b]);
+  assert.equal(availability.current().version, "xlflow 3.0.0");
+
+  // Even the same path/version is a new selection after two configuration events.
+  const stale = updates.checkManual(availability.current());
+  const staleUpdate = pending(cli, "update");
+  cli = "event-B";
+  const secondB = change();
+  const secondBProbe = pending(cli, "version");
+  cli = "event-A";
+  const secondA = change();
+  const secondAProbe = pending(cli, "version");
+  secondAProbe.finish("3.0.0");
+  secondBProbe.finish("2.0.0");
+  await Promise.all([secondA, secondB]);
+  const fresh = updates.checkManual(availability.current());
+  const aUpdates = requests.filter((r) => !r.settled && r.command === cli && r.kind === "update");
+  assert.equal(aUpdates.length, 2, "new generation never borrows old same-path/version request");
+  staleUpdate.finish("3.0.0");
+  await stale;
+  assert.equal(
+    updates.current().kind,
+    "checking",
+    "old result cannot replace current check status",
+  );
+  aUpdates.find((r) => r !== staleUpdate).finish("3.0.0");
+  await fresh;
+  assert.equal(updates.current().kind, "available");
+  const before = requests.length;
+  await updates.checkAutomatic(availability.current());
+  assert.equal(requests.length, before, "portable automatic suppression survives invalidation");
+  updates.dispose();
+  availability.dispose();
+  console.log(
+    "actual path-event ABA: pending and same-version old result rejected; current manual succeeds; automatic suppressed",
+  );
+}
+
 async function main() {
   const { XlflowCliAvailabilityService } = load("cliAvailability");
   const { XlflowUpdateService } = load("updateCheck");
+  if (process.argv.includes("--event-aba-only")) {
+    await eventABA(XlflowCliAvailabilityService, XlflowUpdateService);
+    return;
+  }
   if (process.argv.includes("--stale-manual-only")) {
     cli = "configured-B";
     const owner = new XlflowUpdateService(
@@ -264,6 +405,7 @@ async function main() {
     "last-moment selection flip is checked before spawn",
   );
   assert.ok(requests.every((r) => r.settled));
+  await eventABA(XlflowCliAvailabilityService, XlflowUpdateService);
   console.log(
     "availability/update selection controls passed: pending migration, single-flight, ABA generation, stale manual, version, publish/execute rechecks, portable automatic and in-flight prompt boundaries",
   );

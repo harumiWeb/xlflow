@@ -52,8 +52,9 @@ export class XlflowUpdateService implements vscode.Disposable {
   private status: XlflowUpdateStatus = { kind: "unknown" };
   private selectedCLI: string | undefined;
   private selectedExecutable: string | undefined;
+  private generation = 0;
   private pending:
-    | { selection: string | undefined; promise: Promise<XlflowUpdateStatus> }
+    | { selection: string | undefined; generation: number; promise: Promise<XlflowUpdateStatus> }
     | undefined;
 
   readonly onDidChangeUpdate = this.emitter.event;
@@ -66,6 +67,13 @@ export class XlflowUpdateService implements vscode.Disposable {
   current(): XlflowUpdateStatus {
     this.invalidateStaleSelection();
     return this.status;
+  }
+
+  invalidateSelection(): void {
+    ++this.generation;
+    this.selectedCLI = undefined;
+    this.selectedExecutable = undefined;
+    this.setStatus({ kind: "unknown" });
   }
 
   async checkAutomatic(availability: XlflowCliAvailability | undefined): Promise<void> {
@@ -87,6 +95,7 @@ export class XlflowUpdateService implements vscode.Disposable {
     if (!this.shouldRunAutomaticCheckForAvailability(availability, currentVersionHint)) {
       return;
     }
+    const generation = this.generation;
     const status = await this.check({
       manual: false,
       executable: availability.executable,
@@ -94,6 +103,7 @@ export class XlflowUpdateService implements vscode.Disposable {
     });
     if (
       status.kind === "available" &&
+      generation === this.generation &&
       !readConfig().lspPortableOnly &&
       this.selectionIsCurrent(cliSelection(availability), availability.executable)
     ) {
@@ -113,12 +123,16 @@ export class XlflowUpdateService implements vscode.Disposable {
       return;
     }
     this.selectCLI(availability);
+    const generation = this.generation;
     const status = await this.check({
       manual: true,
       executable: availability.executable,
       currentVersionHint: cliVersionSummary(availability.version),
     });
-    if (!this.selectionIsCurrent(cliSelection(availability), availability.executable)) {
+    if (
+      generation !== this.generation ||
+      !this.selectionIsCurrent(cliSelection(availability), availability.executable)
+    ) {
       this.invalidateStaleSelection();
       return;
     }
@@ -152,6 +166,7 @@ export class XlflowUpdateService implements vscode.Disposable {
     const selection = cliSelection(availability);
     this.selectedExecutable = availability?.executable;
     if (selection !== this.selectedCLI) {
+      ++this.generation;
       this.selectedCLI = selection;
       this.setStatus({ kind: "unknown" });
     }
@@ -160,11 +175,8 @@ export class XlflowUpdateService implements vscode.Disposable {
   private currentSnapshot(availability?: XlflowCliAvailability): XlflowCliAvailability | undefined {
     const path = readConfig().path;
     const known = this.availabilitySource?.current();
-    return known?.executable === path
-      ? known
-      : availability?.executable === path
-        ? availability
-        : undefined;
+    if (this.availabilitySource) return known?.executable === path ? known : undefined;
+    return availability?.executable === path ? availability : undefined;
   }
 
   private async refreshCurrentAvailability(): Promise<XlflowCliAvailability> {
@@ -200,6 +212,7 @@ export class XlflowUpdateService implements vscode.Disposable {
     currentVersionHint?: string;
   }): Promise<XlflowUpdateStatus> {
     const selection = this.selectedCLI;
+    const generation = this.generation;
     if (
       !this.selectionIsCurrent(selection, options.executable) ||
       (!options.manual && readConfig().lspPortableOnly)
@@ -207,11 +220,16 @@ export class XlflowUpdateService implements vscode.Disposable {
       this.invalidateStaleSelection();
       return { kind: "unknown" };
     }
-    if (this.pending !== undefined && this.pending.selection === selection) {
+    if (
+      this.pending !== undefined &&
+      this.pending.selection === selection &&
+      this.pending.generation === generation
+    ) {
       return this.pending.promise;
     }
     this.setStatus({ kind: "checking" });
     if (
+      generation !== this.generation ||
       !this.selectionIsCurrent(selection, options.executable) ||
       (!options.manual && readConfig().lspPortableOnly)
     ) {
@@ -221,7 +239,10 @@ export class XlflowUpdateService implements vscode.Disposable {
     const promise = checkForUpdate(options.executable)
       .then((result) => normalizeUpdateResult(result))
       .then(async (status) => {
-        if (!this.selectionIsCurrent(selection, options.executable)) {
+        if (
+          generation !== this.generation ||
+          !this.selectionIsCurrent(selection, options.executable)
+        ) {
           this.invalidateStaleSelection();
           return { kind: "unknown" } as XlflowUpdateStatus;
         }
@@ -238,7 +259,10 @@ export class XlflowUpdateService implements vscode.Disposable {
         return status;
       })
       .catch(async (error) => {
-        if (!this.selectionIsCurrent(selection, options.executable)) {
+        if (
+          generation !== this.generation ||
+          !this.selectionIsCurrent(selection, options.executable)
+        ) {
           this.invalidateStaleSelection();
           return { kind: "unknown" } as XlflowUpdateStatus;
         }
@@ -260,7 +284,7 @@ export class XlflowUpdateService implements vscode.Disposable {
           this.pending = undefined;
         }
       });
-    this.pending = { selection, promise };
+    this.pending = { selection, generation, promise };
     return promise;
   }
 

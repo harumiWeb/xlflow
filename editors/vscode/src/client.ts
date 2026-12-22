@@ -431,6 +431,39 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
   private client: StartupLanguageClient | undefined;
   private retiring: StartupLanguageClient | undefined;
   private epoch = 0;
+  private cancelDiscovery?: () => void;
+
+  private invalidateStart(): number {
+    const epoch = ++this.epoch;
+    this.cancelDiscovery?.();
+    this.cancelDiscovery = undefined;
+    return epoch;
+  }
+
+  private async discoverProject(current: () => boolean) {
+    const cancelled = new Promise<undefined>((resolve) => {
+      this.cancelDiscovery = () => resolve(undefined);
+    });
+    // Only abandon discovery. Once a client exists, startup and retirement
+    // must finish under the existing process ownership rules.
+    const discover = async () => {
+      const folder = await resolveWorkspaceRoot({ prompt: false, fallbackToFirst: true });
+      if (!current()) return;
+      this.startup?.mark("workspaceResolutionComplete");
+      this.startup?.mark("projectConfigDiscoveryStart");
+      const [xlflowProject, formSpecGlob] = await Promise.all([
+        hasXlflowConfig(folder),
+        userFormSpecGlobForWorkspace(folder),
+      ]);
+      return { folder, xlflowProject, formSpecGlob };
+    };
+    try {
+      return await Promise.race([discover(), cancelled]);
+    } finally {
+      this.cancelDiscovery = undefined;
+    }
+  }
+
   private disposed = false;
   private lifecycle = Promise.resolve();
 
@@ -489,18 +522,13 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
 
     this.startup?.mark("workspaceResolutionStart");
 
-    const folder = await resolveWorkspaceRoot({ prompt: false, fallbackToFirst: true });
     if (!current()) return;
+    const discovered = await this.discoverProject(current);
+    if (!discovered || !current() || this.client) return;
+    const { folder, xlflowProject, formSpecGlob } = discovered;
     const cwd = folder?.uri.fsPath;
     const workspaceFolderKey = folder?.uri.toString();
-    this.startup?.mark("workspaceResolutionComplete");
-    this.startup?.mark("projectConfigDiscoveryStart");
-    const [xlflowProject, formSpecGlob] = await Promise.all([
-      hasXlflowConfig(folder),
-      userFormSpecGlobForWorkspace(folder),
-    ]);
     this.startup?.mark("projectConfigDiscoveryComplete");
-    if (!current() || this.client) return;
     const latest = readConfig();
     if (
       !latest.lspEnabled ||
@@ -657,7 +685,7 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
   }
 
   public stop(): Promise<void> {
-    ++this.epoch;
+    this.invalidateStart();
     return this.enqueue(() => this.stopOwned());
   }
 
@@ -693,7 +721,7 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
 
   public async restart(): Promise<void> {
     this.channels.output.info("Restarting xlflow language server.");
-    const epoch = ++this.epoch;
+    const epoch = this.invalidateStart();
     await this.enqueue(async () => {
       await this.stopOwned();
       await this.startOwned(epoch);
@@ -702,6 +730,7 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
 
   public async restartIfWorkspaceChanged(): Promise<void> {
     if (this.client === undefined) {
+      if (this.cancelDiscovery && !this.disposed) await this.restart();
       return;
     }
     const epoch = this.epoch;

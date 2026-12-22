@@ -1,5 +1,15 @@
 # Issue 1051 explicit portable LSP startup
 
+## PR 1067 review 6452313501
+
+- [x] Save the full formal/outside/inline/thread/comment/reaction/summary/status evidence at 7294; distinguish the service scope warning from the owner-approved strict embedded-only, transition parity, child ownership and automatic-update acceptance scope.
+- [x] Verify the current/base attribution and Astra report/patch/34 raw hashes. Adopt request-generation/path/policy validation at the runner's final synchronous spawn decision, preserving managed cleanup and guarded busy retry. Cancel only obsolete childless discovery; retain the original I/O and consume late resolve/reject without changing child/start/trace/stop ownership.
+- [x] Synchronously invalidate availability and update generations on path events before any await; reject old results after A-to-B-to-A, including same-path/version reuse, while retaining same-selection sharing and automatic/manual/in-flight boundaries. Actual service/configuration callback fakes reproduce both old failures and pass after correction.
+- [x] Update Issue 1051 and PR 1067 in English with each approved change mapped to its acceptance need; validate and read back both complete bodies without changing the service warning or inventing a tracking issue.
+- [x] Adopted production-module fakes reduce old stale launches 10/10 to zero and childless discovery stalls 15/15 to zero, with late resolve/reject, protected fresh launch, balanced managed cleanup and busy retry controls. Preserve child transport/start/stop source contracts and prior lifecycle/update/old-CLI controls; type/bundle/docs and isolated Linux typedb/semanticrefs/focused CLI/check/production stdio pass with network disabled.
+- [x] Complete self-review and prepare the normal-hook commit/push and individual evidence replies with full body readback; keep the private evidence report bound to the delivery SHA.
+- [ ] Coordinator acceptance remains separate: old 7294 evidence retains its SHA, and new-head CI, independent review, service scope assessment and actual formal review must be accepted before merge.
+
 ## PR 1067 review 6451187199
 
 - [x] Save the full formal/outside/inline/thread/comment/reaction/summary/status evidence and compare current ab80 with base ownership. Independent state-only fake evidence confirms all four observations; it does not establish real OS-process overlap.

@@ -185,8 +185,12 @@ automatic result no longer prompts while portable-only is selected. This is not
 a guarantee that a setting change terminates all in-flight network traffic.
 
 Configuration changes invalidate pending LSP launches before CLI availability
-checks. Lifecycle requests are serialized: a discovery, start or trace promise
-that has not settled can delay a later stop/restart. A normal launch already
+checks. Superseded childless workspace/configuration discovery releases the
+serialized lifecycle queue without aborting the original I/O; late results are
+discarded. After a client exists, start/trace/child retirement can still delay a
+later stop/restart. Check Environment validates its path/policy selection after
+CLI detection and preflight, abandons obsolete requests with a rerun hint, and
+retains that guard on busy retries. A normal launch already
 handed to the client library is not retroactively cancelled. A replacement is
 blocked until the previous child's absence is confirmed; repeated unconfirmed
 stop failures keep that handle owned and may require a window reload.

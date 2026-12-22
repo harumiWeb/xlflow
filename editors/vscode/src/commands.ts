@@ -190,6 +190,17 @@ export function registerCommands(
   hooks: CommandRefreshHooks,
 ): void {
   const formBuild = new UserFormBuildController(projectState, channels, sessionManager, hooks);
+  let checkSelection = 0;
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (
+        event.affectsConfiguration("xlflow.path") ||
+        event.affectsConfiguration("xlflow.lsp.portableOnly")
+      ) {
+        checkSelection++;
+      }
+    }),
+  );
   context.subscriptions.push(
     vscode.commands.registerCommand("xlflow.buildUserForm", (value: unknown) =>
       formBuild.build(value),
@@ -201,18 +212,27 @@ export function registerCommands(
       await clientManager.restart();
     }),
     vscode.commands.registerCommand("xlflow.checkEnvironment", async () => {
+      const selection = checkSelection;
+      let obsolete = false;
       const config = readConfig();
       const code = await runXlflowCommand(
         lspCheckArgs(config),
         "xlflow environment check",
         channels.output,
         {
+          canLaunch: (latest) => {
+            obsolete =
+              selection !== checkSelection ||
+              latest.path !== config.path ||
+              latest.lspPortableOnly !== config.lspPortableOnly;
+            return !obsolete;
+          },
           requireWorkspace: false,
           showOutput: true,
           uiLabel: vscode.l10n.t("xlflow environment check"),
         },
       );
-      if (code !== 0 && config.lspPortableOnly) {
+      if (!obsolete && code !== 0 && config.lspPortableOnly) {
         vscode.window.showWarningMessage(vscode.l10n.t(portableLspFailure));
       }
     }),

@@ -215,6 +215,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.workspace.onDidChangeConfiguration(async (event) => {
       const pathChanged = event.affectsConfiguration("xlflow.path");
       const lspChanged = event.affectsConfiguration("xlflow.lsp");
+      if (pathChanged) {
+        cliAvailability?.invalidateSelection();
+        updateService?.invalidateSelection();
+      }
       // Invalidate pending launches before any CLI availability or update await.
       const restart =
         pathChanged || lspChanged

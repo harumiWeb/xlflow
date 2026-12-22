@@ -34,6 +34,13 @@ export class XlflowCliAvailabilityService implements vscode.Disposable {
     return this.availability;
   }
 
+  invalidateSelection(): void {
+    this.selectedPath = readConfig().path;
+    ++this.generation;
+    this.availability = undefined;
+    this.availabilityGeneration = -1;
+  }
+
   async refresh(): Promise<XlflowCliAvailability> {
     for (;;) {
       const { executable, generation } = this.observeSelection();
@@ -64,9 +71,7 @@ export class XlflowCliAvailabilityService implements vscode.Disposable {
   private observeSelection(): { executable: string; generation: number } {
     const executable = readConfig().path;
     if (this.selectedPath !== executable) {
-      this.selectedPath = executable;
-      ++this.generation;
-      this.availability = undefined;
+      this.invalidateSelection();
     }
     return { executable, generation: this.generation };
   }

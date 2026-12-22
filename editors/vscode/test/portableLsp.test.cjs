@@ -40,7 +40,13 @@ async function main() {
     warnings = [],
     notices = [],
     pending = [];
+  const checkPaths = [];
+  const listeners = new Set();
+  function signalChange() {
+    for (const callback of listeners) callback({ affectsConfiguration: () => true });
+  }
   const vscode = {
+    ProgressLocation: { Notification: 1 },
     EventEmitter: class {
       event() {
         return { dispose() {} };
@@ -53,12 +59,19 @@ async function main() {
     l10n: { t: (text) => text },
     workspace: {
       textDocuments: [],
+      onDidChangeConfiguration: (callback) => {
+        listeners.add(callback);
+        return { dispose: () => listeners.delete(callback) };
+      },
       fs: {
         stat: async () => {
           await hooks.project?.();
           return { type: 1 };
         },
-        readFile: async () => Buffer.alloc(0),
+        readFile: async () => {
+          await hooks.read?.();
+          return Buffer.alloc(0);
+        },
       },
       getConfiguration: () => ({
         get: (key, fallback) => {
@@ -77,6 +90,8 @@ async function main() {
       },
     },
     window: {
+      withProgress: (_options, run) => run(),
+      showErrorMessage: async () => hooks.errorAction?.(),
       showWarningMessage: async (message) => warnings.push(message),
       showInformationMessage: async (message) => {
         notices.push(message);
@@ -85,6 +100,28 @@ async function main() {
   };
   const childProcess = {
     spawn(command, args) {
+      if (args.includes("--check")) {
+        checks.push(args);
+        checkPaths.push(command);
+        const child = new EventEmitter();
+        child.stdout = new EventEmitter();
+        child.stderr = new EventEmitter();
+        queueMicrotask(() => {
+          if (hooks.busyCheck) {
+            delete hooks.busyCheck;
+            child.stdout.emit(
+              "data",
+              Buffer.from(
+                JSON.stringify({
+                  error: { code: "workbook_busy", details: { retryable: true } },
+                }),
+              ),
+            );
+            child.emit("close", 1);
+          } else child.emit("close", oldCLI ? 2 : 0);
+        });
+        return child;
+      }
       if (args[0] === "lsp") {
         if (command === "invalid-spawn") throw new Error("invalid spawn");
         const child = new EventEmitter();
@@ -193,39 +230,48 @@ async function main() {
       await hooks.root?.();
       return { uri: { fsPath: "/fake", toString: () => workspaceURI } };
     },
-    runXlflowCommand: async (args) => {
-      checks.push(args);
-      return oldCLI ? 2 : 0;
-    },
+    runXlflowCommand: (...args) => load("xlflow").runXlflowCommand(...args),
   };
   function load(name) {
     if (cache[name]) return cache[name];
     const clientRefIndex = process.argv.indexOf("--client-source-ref");
     const updateRefIndex = process.argv.indexOf("--update-source-ref");
+    const prelaunchRefIndex = process.argv.indexOf("--prelaunch-source-ref");
     const source =
-      name === "client" && clientRefIndex !== -1
+      prelaunchRefIndex !== -1 && ["client", "commands", "xlflow"].includes(name)
         ? require("node:child_process").execFileSync(
             "rtk",
             [
               "proxy",
               "git",
               "show",
-              `${process.argv[clientRefIndex + 1]}:editors/vscode/src/client.ts`,
+              `${process.argv[prelaunchRefIndex + 1]}:editors/vscode/src/${name}.ts`,
             ],
             { encoding: "utf8" },
           )
-        : name === "updateCheck" && updateRefIndex !== -1
+        : name === "client" && clientRefIndex !== -1
           ? require("node:child_process").execFileSync(
               "rtk",
               [
                 "proxy",
                 "git",
                 "show",
-                `${process.argv[updateRefIndex + 1]}:editors/vscode/src/updateCheck.ts`,
+                `${process.argv[clientRefIndex + 1]}:editors/vscode/src/client.ts`,
               ],
               { encoding: "utf8" },
             )
-          : fs.readFileSync(path.join(__dirname, "../src", `${name}.ts`), "utf8");
+          : name === "updateCheck" && updateRefIndex !== -1
+            ? require("node:child_process").execFileSync(
+                "rtk",
+                [
+                  "proxy",
+                  "git",
+                  "show",
+                  `${process.argv[updateRefIndex + 1]}:editors/vscode/src/updateCheck.ts`,
+                ],
+                { encoding: "utf8" },
+              )
+            : fs.readFileSync(path.join(__dirname, "../src", `${name}.ts`), "utf8");
     const code = esbuild.transformSync(source, {
       loader: "ts",
       format: "cjs",
@@ -243,6 +289,7 @@ async function main() {
         };
       if (id === "./xlflow") return xlflow;
       if (id === "./startupTelemetry") return { StartupTelemetry: class {} };
+      if (id === "./logging") return { appendProcessOutput() {} };
       if (id === "./userFormBuild") return { UserFormBuildController: class {} };
       if (
         [
@@ -581,12 +628,13 @@ async function main() {
       { invalidate() {}, load() {} },
       { invalidate() {}, load: async () => {} },
       {
+        invalidateSelection() {},
         refresh: async () => {
           await hooks.refresh?.();
         },
         current() {},
       },
-      { checkAutomatic: async () => {} },
+      { invalidateSelection() {}, checkAutomatic: async () => {} },
       async () => {},
       { refreshAuto: async () => {} },
     );
@@ -644,6 +692,128 @@ async function main() {
 
   const service = new XlflowUpdateService(context);
   load("commands").registerCommands(context, manager, {}, service, channels, {}, {}, {});
+  const runner = load("xlflow");
+  let begun = 0;
+  let finished = 0;
+  runner.setXlflowCliAvailabilityService({
+    ensureAvailable: async () => {
+      await hooks.availability?.();
+      return true;
+    },
+  });
+  runner.setXlflowCapabilitiesService({
+    beforeManagedCommand: async () => {
+      begun++;
+      await hooks.preflight?.();
+      return { id: begun };
+    },
+    afterManagedCommand: async () => {
+      finished++;
+    },
+    capabilityForArgs: async () => ({ retryable_when_busy: true }),
+  });
+  const check = registrations.get("xlflow.checkEnvironment");
+  let staleChecks = 0;
+  for (const phase of ["availability", "preflight"]) {
+    for (const change of ["policy", "path", "both", "aba", "silent"]) {
+      cli = "cli-a";
+      portable = false;
+      const wait = gate(phase);
+      const count = checks.length;
+      const request = check();
+      await wait.entered;
+      if (change !== "path") portable = true;
+      if (change !== "policy") cli = "cli-b";
+      if (change !== "silent") signalChange();
+      if (change === "aba") {
+        cli = "cli-a";
+        portable = false;
+        signalChange();
+      }
+      wait.release();
+      await request;
+      console.log(
+        "check",
+        phase,
+        change,
+        checks.length === count ? "cancelled" : [checkPaths.at(-1), checks.at(-1)],
+      );
+      if (checks.length !== count) staleChecks++;
+    }
+  }
+  assert.equal(begun, finished);
+  console.log("stale checks launched", staleChecks, "out of 10");
+  cli = "cli-b";
+  portable = true;
+  signalChange();
+  await check();
+  assert.equal(checkPaths.at(-1), "cli-b");
+  assert.deepEqual(checks.at(-1), ["--json", "lsp", "--check", "--portable-only"]);
+  let blocked = 0;
+  for (const phase of ["root", "project", "read"]) {
+    for (const action of ["restart", "stop", "disable", "dispose", "workspace"]) {
+      const owner = new XlflowLanguageClientManager(channels);
+      enabled = true;
+      workspaceURI = "file:///old";
+      cli = "old";
+      portable = false;
+      const count = history.length;
+      const prior = gate(phase);
+      const obsolete = owner.start();
+      await prior.entered;
+      cli = "healthy";
+      portable = true;
+      workspaceURI = "file:///healthy";
+      let next;
+      if (action === "stop") next = owner.stop();
+      else if (action === "dispose") {
+        owner.dispose();
+        next = owner.lifecycle;
+      } else if (action === "workspace") next = owner.restartIfWorkspaceChanged();
+      else {
+        enabled = action !== "disable";
+        next = owner.restart();
+      }
+      let completed = false;
+      const pair = Promise.all([obsolete, next]).then(() => {
+        completed = true;
+      });
+      await new Promise((resolve) => setImmediate(resolve));
+      if (!completed) {
+        blocked++;
+        continue;
+      }
+      await pair;
+      const starts = action === "restart" || action === "workspace";
+      assert.deepEqual(history.slice(count), starts ? [["healthy", true]] : []);
+      if (action === "restart") prior.reject(new Error("late lookup failed"));
+      if (action === "workspace") prior.release();
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.deepEqual(history.slice(count), starts ? [["healthy", true]] : []);
+      await owner.stop();
+      assert.equal(active.size, 0);
+    }
+  }
+  console.log("blocked without completing stale discovery", blocked, "out of 15");
+  assert.deepEqual({ stale: staleChecks, blocked }, { stale: 0, blocked: 0 });
+  // An already-started busy check is not cancelled; its later retry must still
+  // use the original launch guard after the prompt's asynchronous boundary.
+  const checksBeforeBusy = checks.length;
+  const busyPrompt = gate("errorAction");
+  hooks.busyCheck = true;
+  const busy = check();
+  await busyPrompt.entered;
+  portable = false;
+  signalChange();
+  busyPrompt.release("Retry");
+  await busy;
+  assert.equal(checks.length, checksBeforeBusy + 1, "stale busy retry never spawns");
+  assert.equal(begun, finished, "abandoned check/retry releases every managed operation");
+  console.log("busy retry retains original launch guard and balanced managed cleanup");
+  enabled = true;
+  workspaceURI = "file:///fake";
+  portable = false;
+
   const available = { ok: true, executable: "fake-xlflow", version: "1.0.0" };
   cli = available.executable;
   for (const enabled of [false, true]) {
