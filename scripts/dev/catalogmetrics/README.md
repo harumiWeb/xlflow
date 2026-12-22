@@ -94,6 +94,20 @@ Aggregation preserves already-incomplete/unknown external-call producer reasons,
 including bounded context versus actual syntax recovery; the historical repair
 of misclassified resolved/project external calls remains active.
 
+Standalone summaries export `collection_scope` and `input_identity`; comparison
+reports export both under `inputs.before` and `inputs.after`. Scope includes
+recorded collection mode, project completeness, selection/reference profiles and
+cache mode. Identities include the original seal-byte SHA256, verified raw
+digest, producer/runtime revisions, input hashes and toolchain. The aggregation
+implementation's own SHA256 is also recorded. Missing historical fields are
+`unknown`, without inferring full/bounded scope from contract 1 or filenames.
+Per-project completeness records are retained when present; absent overall
+completeness is not fabricated from them.
+
+Historical reader compatibility tests use the immutable MIT-attributed fixture
+in `testdata/`, with revision and byte hash pinned. They work in source archives
+and shallow/no-Git checkouts without fetching historical objects or networking.
+
 Use an independent native clone whose `.git` is a **directory**, not a linked
 worktree's `.git` file. Fetch both the pinned collector commit and each requested
 runtime/source commit into that clone before preparing the clean measurement

@@ -57,6 +57,23 @@ def verify_run(root):
 CALL_CLASSIFICATION_POLICY = "canonical-external-call-is-unverified-v1"
 
 
+def exported_input(root, seal):
+    """Export recorded scope and byte identities without guessing missing history."""
+    scope_fields = ("evidence_contract", "collection_mode", "project_binding_complete", "projects",
+                    "selected_documents", "selection_sha256", "reference_profiles_sha256", "profiles",
+                    "cache_mode", "cache_scope", "generated_cache")
+    identity_fields = ("source_sha", "collector_head_sha", "compiled_revision", "collector_tree_sha256",
+                       "raw_sha256", "manifest_sha256", "corpus_tree_sha256", "metadata_tree_sha256",
+                       "binding_implementation_sha256", "selected_source_sha256", "gold_ledger_sha256",
+                       "gold_results_sha256", "lexical_results_sha256", "parser", "go_version",
+                       "goos", "goarch", "python_version")
+    return {
+        "scope": {field: seal.get(field, "unknown") for field in scope_fields},
+        "identity": {"seal_sha256": file_digest(root / "seal.json"),
+                     **{field: seal.get(field, "unknown") for field in identity_fields}},
+    }
+
+
 def measurement_row(source):
     """Project unchecked call placeholders without rewriting producer evidence.
 
@@ -79,6 +96,7 @@ def measurement_row(source):
 
 def aggregate(root):
     seal = verify_run(root)
+    exported = exported_input(root, seal)
     groups = defaultdict(lambda: {"occurrences": Counter(), "unique": defaultdict(set), "bound_libraries": Counter(),
                                   "canonical_bindings": Counter()})
     reasons = Counter()
@@ -145,6 +163,8 @@ def aggregate(root):
                 group["present_occurrences"] += result["occurrences"]
     return {
         "source_sha": seal["source_sha"], "raw_sha256": seal["raw_sha256"],
+        "collection_scope": exported["scope"], "input_identity": exported["identity"],
+        "aggregation_implementation_sha256": file_digest(Path(__file__)),
         "site_rows": count, "groups": coverage_groups,
         "aggregation_classification": {
             "policy": CALL_CLASSIFICATION_POLICY,
@@ -245,6 +265,8 @@ def compare(before, after):
                 new_fp.append(key)
     evaluated_gold = any(r["verdict"] in ("valid", "invalid") for r in gold_before.values())
     return {"baseline_sha": b["source_sha"], "target_sha": a["source_sha"],
+            "inputs": {"before": exported_input(before, b), "after": exported_input(after, a)},
+            "aggregation_implementation_sha256": file_digest(Path(__file__)),
             "comparison_kind": "repeatability-only" if b["source_sha"] == a["source_sha"] else "before-after",
             "paired_site_rows": len(seen), "changed_rows": changes,
             "gold_input_pairing": "ledger-digest-and-result-inputs" if "gold_ledger_sha256" in b else "historical-result-inputs-only; ledger identity unavailable",

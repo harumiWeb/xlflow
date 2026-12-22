@@ -1,14 +1,48 @@
 import json
 import importlib.util
+import hashlib
 from pathlib import Path
 import tempfile
-import subprocess
 import unittest
 
 import aggregate
 
 
 class EvidenceComparisonTest(unittest.TestCase):
+    def test_standalone_exports_scope_and_both_input_identities(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first, second = root / "looks-like-full", root / "looks-like-other-mode"
+            for folder in (first, second):
+                self.bounded_fixture(folder)
+                seal = aggregate.read_json(folder / "seal.json")
+                seal.update(project_binding_complete=False, selected_documents=2,
+                            collector_head_sha="producer", compiled_revision="compiled", selected_source_sha256={"Main.bas":"pinned"})
+                (folder / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+            summary = aggregate.aggregate(first)
+            self.assertEqual(summary["collection_scope"]["collection_mode"], "bounded-canonical-selected-files")
+            self.assertIs(summary["collection_scope"]["project_binding_complete"], False)
+            self.assertEqual(summary["collection_scope"]["selection_sha256"], "selection")
+            self.assertEqual(summary["collection_scope"]["reference_profiles_sha256"], "profiles")
+            self.assertEqual(summary["collection_scope"]["cache_mode"], "cold")
+            self.assertEqual(summary["input_identity"]["seal_sha256"], hashlib.sha256((first / "seal.json").read_bytes()).hexdigest())
+            compared = aggregate.compare(first, second)
+            for label, folder in (("before", first), ("after", second)):
+                item = compared["inputs"][label]
+                self.assertEqual(item["scope"], summary["collection_scope"])
+                self.assertEqual(item["identity"]["raw_sha256"], aggregate.file_digest(folder / "sites.jsonl"))
+                self.assertEqual(item["identity"]["seal_sha256"], aggregate.file_digest(folder / "seal.json"))
+                self.assertEqual(item["identity"]["collector_head_sha"], "producer")
+                self.assertEqual(item["identity"]["compiled_revision"], "compiled")
+            renamed = root / "filename-must-not-define-scope"
+            first.rename(renamed)
+            self.assertEqual(aggregate.aggregate(renamed)["input_identity"], summary["input_identity"])
+            historical = root / "bounded-in-name-only"
+            self.run_fixture(historical, [])
+            legacy = aggregate.aggregate(historical)
+            for field in ("collection_mode", "project_binding_complete", "selection_sha256", "reference_profiles_sha256", "cache_mode"):
+                self.assertEqual(legacy["collection_scope"][field], "unknown")
+
     def bounded_fixture(self, root, mode="cold", version=2):
         self.run_fixture(root, [], evidence_contract=version, collection_mode="bounded-canonical-selected-files",
                          selection_sha256="selection", gold_ledger_sha256="selection",
@@ -21,11 +55,17 @@ class EvidenceComparisonTest(unittest.TestCase):
         (root / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
 
     def test_bounded_contract_boundary_and_historical_compatibility(self):
+        fixtures = Path(__file__).with_name("testdata")
+        metadata = aggregate.read_json(fixtures / "historical-reader.json")
+        self.assertEqual(metadata["revision"], "bd8737214dd6728ef4b8b7c034fcb41e84b870f6")
+        expected_sha = "448e779d8b2ab79a33b5e30dfdbc413f90577f55aa792828d36c2982c8f7e22c"
+        self.assertEqual(metadata["sha256"], expected_sha)
+        old_path = fixtures / metadata["file"]
+        self.assertEqual(hashlib.sha256(old_path.read_bytes()).hexdigest(), expected_sha)
+        self.assertEqual(metadata["license"], "MIT")
+        self.assertEqual(hashlib.sha256((fixtures / metadata["license_file"]).read_bytes()).hexdigest(), metadata["license_sha256"])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            old_path = root / "merge_base_aggregate.py"
-            old_path.write_bytes(subprocess.check_output([
-                "git", "show", "bd8737214dd6728ef4b8b7c034fcb41e84b870f6:scripts/dev/catalogmetrics/aggregate.py"]))
             spec = importlib.util.spec_from_file_location("merge_base_aggregate", old_path)
             old_reader = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(old_reader)
