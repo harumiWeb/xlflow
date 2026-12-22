@@ -9,22 +9,45 @@ xlflow lsp --stdio
 xlflow lsp --stdio --log-file .xlflow/lsp.log
 xlflow lsp --stdio --performance-log
 xlflow lsp --check
+xlflow lsp --check --portable-only
+xlflow lsp --stdio --portable-only
 xlflow lsp --version
 ```
 
 ## Options and Arguments
 
-| Option / argument   | Description                                                 | Default |
-| ------------------- | ----------------------------------------------------------- | ------- |
-| `--stdio`           | Run the LSP server over standard input/output JSON-RPC.     | false   |
-| `--check`           | Validate server dependencies without starting JSON-RPC.     | false   |
-| `--version`         | Print LSP server build metadata.                            | false   |
-| `--log-file`        | Write server logs to this file instead of standard error.   | stderr  |
-| `--performance-log` | Log structured performance measurements for LSP operations. | false   |
+| Option / argument   | Description                                                                          | Default |
+| ------------------- | ------------------------------------------------------------------------------------ | ------- |
+| `--stdio`           | Run the LSP server over standard input/output JSON-RPC.                              | false   |
+| `--check`           | Validate server dependencies without starting JSON-RPC.                              | false   |
+| `--version`         | Print LSP server build metadata.                                                     | false   |
+| `--log-file`        | Write server logs to this file instead of standard error.                            | stderr  |
+| `--performance-log` | Log structured performance measurements for LSP operations.                          | false   |
+| `--portable-only`   | Use embedded metadata only; never read generated caches or start native acquisition. | false   |
 
 Exactly one of `--stdio`, `--check`, or `--version` is required.
 
 ## Notes
+
+`--portable-only` applies the same startup and metadata policy to `--check` and
+`--stdio`. It skips TypeLib bootstrap and all generated-cache resolution,
+enumeration and reads, including current compatible caches. It does not import
+TypeLibs or start a registry/Windows probe, bridge, WSL delegation or network
+acquisition. A conflicting `--wsl` or `XLFLOW_WSL=1` is rejected before probing;
+use `--wsl=false` for an explicit local override.
+
+Embedded metadata supplies partial positive knowledge, not an exhaustive Office
+namespace or VBE compile guarantee. Explicit project references still select exact
+library/version/LCID identities in reference order. Unavailable or incomplete
+coverage remains incomplete and produces a nonblocking capability warning; it
+does not prove an unknown name absent. Without a reference inventory, historical
+embedded completion/hover positives remain available without absence proofs.
+
+The default remains unchanged: applicable existing generated metadata can take
+precedence, and missing/stale caches can trigger best-effort local generation.
+Pointing `XLFLOW_TYPE_DB_DIR` at an empty directory does not select portable-only.
+Explicit `type db init` / `refresh` retain their existing trust and publication
+constraints; this LSP-only flag does not change those commands.
 
 `xlflow lsp --stdio` reserves stdout exclusively for LSP messages. Normal logs go to stderr unless `--log-file` is provided.
 
@@ -150,6 +173,47 @@ serverOptions = {
 For the MVP, xlflow is resolved from `PATH`.
 
 Set `xlflow.lsp.performanceLogging` to `true` to have the VS Code extension pass `--performance-log`. The setting defaults to `false`.
+
+Set `xlflow.lsp.portableOnly` to `true` to pass `--portable-only` to both server
+launch and `Check Environment`; it defaults to `false`. Changing the setting
+restarts the language server. An older CLI that rejects this flag fails closed
+with an update hint: the extension never retries without the protection.
+While selected, automatic update checks are suppressed; explicit manual update
+checks remain available. An update process already started before selection is
+not forcibly cancelled (the existing service has no cancellation API); its
+automatic result no longer prompts while portable-only is selected. This is not
+a guarantee that a setting change terminates all in-flight network traffic.
+
+Configuration changes invalidate pending LSP launches before CLI availability
+checks. Superseded childless workspace/configuration discovery releases the
+serialized lifecycle queue without aborting the original I/O; late results are
+discarded. After a client exists, start/trace/child retirement can still delay a
+later stop/restart. Check Environment validates its path/policy selection after
+CLI detection and preflight, abandons obsolete requests with a rerun hint, and
+retains that guard on busy retries. A normal launch already
+handed to the client library is not retroactively cancelled. A replacement is
+blocked until the previous child's absence is confirmed; repeated unconfirmed
+stop failures keep that handle owned and may require a window reload.
+For the pinned `vscode-languageclient` 10.0.0 Executable/stdio transport, replacement
+also waits for the captured direct child's `exit`/`close` observation. A rejected
+stop followed by a logical Stopped success is insufficient. A confirmed no-PID
+launch failure can recover after correcting the CLI path; only the fixed
+dependency's primitive failure string matching the specified command qualifies,
+and a captured child always takes precedence. Unknown errors remain fail-closed.
+The existing Executable arguments, cwd/env and dependency cleanup are retained;
+no custom process factory, kill or stop-timeout bypass is added. The dependency
+is pinned without a version bump and must be re-audited before upgrading.
+An unobserved child exit can delay normal stop indefinitely; rejected/ambiguous
+stops or blocked library automatic restarts may require manual retry or window
+reload. Direct-child observations do not establish that every descendant exits
+or that an extension-host shutdown/reload leaves no OS processes behind.
+Update results are invalidated when the selected CLI executable or version
+changes, including while automatic checks are disabled; manual checks remain
+available and stale in-flight results cannot repopulate the new CLI's status.
+Availability probes follow configured-path generations: old results are neither
+published nor returned for a newer selection, and requests for the same current
+selection share one probe. Manual update checks refresh stale snapshots and
+recheck the configured selection before execution and result publication.
 
 ## Related
 

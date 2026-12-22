@@ -8,6 +8,7 @@
   "configuration.title": "xlflow",
   "configuration.xlflow.path.description": "xlflow実行ファイルのパスです。",
   "configuration.xlflow.lsp.enabled.description": "VBAファイルで xlflow lsp --stdio を開始します。",
+  "configuration.xlflow.lsp.portableOnly.description": "生成cacheの読取やTypeLib取得を行わず、LSPで同梱metadataだけを使用します。有効中は自動更新確認を抑止します。手動更新は利用できます。",
   "configuration.xlflow.lsp.logFile.description": "xlflowプロジェクトで xlflow lsp --stdio に渡すログファイルです。xlflow以外のワークスペースでは、この設定が明示されていない限り出力チャンネルを使います。",
   "configuration.xlflow.lsp.performanceLogging.description": "Language Server操作の構造化された性能計測ログを出力します。既定では無効です。",
   "configuration.xlflow.lsp.trace.server.description": "xlflow language server出力チャンネルのトレース詳細度です。",

@@ -7,6 +7,7 @@ import {
 } from "./cliAvailability";
 import { XlflowLanguageClientManager } from "./client";
 import { readConfig } from "./config";
+import { lspCheckArgs, portableLspFailure } from "./lspPolicy";
 import { checkVbaLanguageAssociation } from "./languageAssociation";
 import { XlflowChannels } from "./logging";
 import { XlflowProjectStateService } from "./projectState";
@@ -189,6 +190,17 @@ export function registerCommands(
   hooks: CommandRefreshHooks,
 ): void {
   const formBuild = new UserFormBuildController(projectState, channels, sessionManager, hooks);
+  let checkSelection = 0;
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (
+        event.affectsConfiguration("xlflow.path") ||
+        event.affectsConfiguration("xlflow.lsp.portableOnly")
+      ) {
+        checkSelection++;
+      }
+    }),
+  );
   context.subscriptions.push(
     vscode.commands.registerCommand("xlflow.buildUserForm", (value: unknown) =>
       formBuild.build(value),
@@ -200,11 +212,30 @@ export function registerCommands(
       await clientManager.restart();
     }),
     vscode.commands.registerCommand("xlflow.checkEnvironment", async () => {
-      await runXlflowCommand(["lsp", "--check"], "xlflow environment check", channels.output, {
-        requireWorkspace: false,
-        showOutput: true,
-        uiLabel: vscode.l10n.t("xlflow environment check"),
-      });
+      const selection = checkSelection;
+      let started = false;
+      const config = readConfig();
+      const current = (latest: ReturnType<typeof readConfig>) =>
+        selection === checkSelection &&
+        latest.path === config.path &&
+        latest.lspPortableOnly === config.lspPortableOnly;
+      const code = await runXlflowCommand(
+        lspCheckArgs(config),
+        "xlflow environment check",
+        channels.output,
+        {
+          canLaunch: current,
+          onExecutionState: (value) => {
+            started = value;
+          },
+          requireWorkspace: false,
+          showOutput: true,
+          uiLabel: vscode.l10n.t("xlflow environment check"),
+        },
+      );
+      if (started && code !== 0 && config.lspPortableOnly && current(readConfig())) {
+        vscode.window.showWarningMessage(vscode.l10n.t(portableLspFailure));
+      }
     }),
     vscode.commands.registerCommand("xlflow.openInstallGuide", async () => {
       await openInstallGuide();

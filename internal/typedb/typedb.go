@@ -295,6 +295,16 @@ func LoadForRuntime(dir string) (LoadResult, error) {
 	return loadForRuntime(dir)
 }
 
+// LoadEmbedded retains compatibility positives without consulting local caches.
+// Without an explicit reference inventory, misses cannot prove absence.
+func LoadEmbedded() (LoadResult, error) {
+	db, err := vbadb.LoadBuiltin()
+	if err != nil {
+		return LoadResult{}, err
+	}
+	return LoadResult{DB: db, Warnings: []string{"portable-only: generated metadata is disabled; embedded metadata is partial and unresolved names cannot prove absence"}}, nil
+}
+
 func loadForRuntime(dir string) (LoadResult, error) {
 	return loadForRuntimeWithManifestReader(dir, ReadManifest)
 }

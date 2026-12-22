@@ -60,6 +60,16 @@ var delegatedTopLevelCommands = map[string]struct{}{
 var errWSLDelegated = errors.New("wsl delegated command completed")
 
 func (a *app) delegateWSLCommand(cmd *cobra.Command) error {
+	if topLevelCommandName(cmd) == "lsp" && boolFlag(cmd, "portable-only") {
+		requested, err := delegationRequested(cmd)
+		if err != nil {
+			return a.writeFailure("lsp", output.ExitConfig, "lsp_args_invalid", err)
+		}
+		if requested {
+			return a.writeFailure("lsp", output.ExitConfig, "lsp_args_invalid", fmt.Errorf("--portable-only cannot be combined with --wsl or XLFLOW_WSL=1; use --wsl=false for local execution"))
+		}
+		return nil
+	}
 	requested, err := delegationRequested(cmd)
 	if err != nil {
 		return a.writeFailure(topLevelCommandName(cmd), output.ExitConfig, "wsl_args_invalid", err)

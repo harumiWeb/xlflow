@@ -4,6 +4,106 @@ Issue #1023 supplies portable positive symbol knowledge and an explicit absence
 contract for Issue #1022. Analysis loads pure-Go embedded JSON, with no runtime
 Excel, COM, network, registration, paid service or account dependency.
 
+## Explicit portable-only LSP startup
+
+`lsp --portable-only` selects embedded metadata for both `--check` and `--stdio`
+before bootstrap. It never resolves or reads generated cache files, including
+current compatible caches, and never invokes TypeLib acquisition, registry or
+Windows probes, a native bridge, WSL delegation or network acquisition. WSL
+opt-in conflicts fail before probes; `--wsl=false` is an explicit local override.
+Normal startup retains best-effort migration and applicable generated precedence;
+explicit `type db init/refresh` retain their existing trust/publication contract.
+
+With a project inventory, the embedded loader reuses exact identity, reference
+order and partial namespace rules below. Without one it preserves compatibility
+embedded positives but cannot prove absence. Missing, broken, inapplicable or
+partial metadata remains incomplete, with nonblocking warnings. Check output
+identifies `embedded-only` and omits generated-cache status rather than suggesting
+that ignored local metadata was used.
+
+The VS Code default-false `xlflow.lsp.portableOnly` sends this selection to both
+launch and Check Environment. Unknown flags fail closed without an unprotected
+retry. Automatic update checks are suppressed while selected; manual updates
+remain explicit. The update service has no cancellation API for a process
+already started before selection, so selection is not an in-flight network kill;
+its automatic result prompt is suppressed. These are startup/metadata contracts,
+not a whole-editor sandbox or a VBE/native execution guarantee.
+
+The client manager invalidates pending lifecycle generations synchronously on
+stop/restart, and permanently on dispose, before availability refresh awaits.
+Start/stop/restart share one queue. Invalidation releases obsolete childless
+workspace/configuration discovery from that queue; the underlying I/O is not
+aborted and late results/rejections are consumed without launching. A selected
+workspace change can also restart pending discovery. Once a client exists,
+start/trace/retirement must settle before a queued stop can proceed; no timeout
+bypass, forced process kill or retroactive cancellation of a launch already
+handed to the library is promised. A retiring
+client remains owned until child absence is confirmed. A rejected stop without
+observed exit blocks replacement, preserves the caller's error and provides a
+window-reload hint; library stop
+success does not establish OS-level complete termination. Selected CLI identity
+changes also invalidate old update status, without enabling automatic requests
+under portable-only or reusing an old CLI's pending manual result.
+
+The child-ownership adapter is coupled to exact `vscode-languageclient` 10.0.0.
+It retains the existing Executable transport through a protected thin wrapper
+and the public `serverProcess` getter, capturing a child before connection setup
+can lose that reference. `exit`/`close` and already-set exit/signal codes release
+that reference. Normal stop waits for exit; after rejected stop, logical Stopped
+success alone cannot release ownership. Only this version's no-PID Executable
+stdio primitive-string failure matching the specified command permits failed
+spawn recovery, with a real child taking precedence. Error objects, unrelated
+strings, StartFailed or an empty getter alone do not prove absence of a child.
+Unknown cases remain fail-closed with a reload hint. No private dependency API,
+custom spawn factory or kill/timeout overtaking is introduced in production.
+The existing non-detached delayed cleanup stays in the dependency. Pin/source
+contract tests require a new audit before upgrading; pinning does not bump the
+resolved version. A missing exit notification can leave normal shutdown queued,
+and early library restarts may be refused until manual retry. Extension-host
+termination/reload and descendant-process cleanup remain unproven.
+
+Availability publishes and returns only the stable configured-path generation;
+same-generation probes are shared. Update checks prefer the current availability
+source, refresh stale manual snapshots, and revalidate configured path and known
+version selection before executing or publishing. An in-flight old result is
+discarded without starting another automatic update while portable-only is set.
+For automatic requests, both successful and failed results arriving while that
+policy is selected are discarded before status, prompt or lastChecked updates.
+An explicit manual request remains available and does not borrow an automatic
+request whose result must be discarded; already-started traffic is not cancelled.
+If a manual caller already shared automatic work before opt-in, a discarded
+result triggers one fresh explicit manual check only while the captured CLI
+selection/generation is still current. Same-selection callers share that manual
+check, and a changed selection is never retried. Discard clears and notifies the
+request's own checking state, including pre-spawn invalidation, without clearing
+a newer manual request's checking or completed result.
+Within the same CLI selection, a newer request retains ownership of its pending
+or completed status. Turning portable-only off does not restore an older
+automatic producer's right to replace a newer manual result or prompt, for either
+success or failure. Manual callers that share work keep the latest explicit
+intent authoritative, so an older joined caller cannot start another recovery
+after a newer manual request completed. Ordinary same-selection sharing remains;
+this does not cancel already-started traffic or install an update.
+Configured-path events invalidate both selections synchronously before awaiting
+the next availability probe. Update requests also retain that selection's
+generation, so A-to-B-to-A cannot reuse or publish an old A result even when the
+path/version strings match again. This discards stale results; it does not
+forcibly cancel traffic that has already started.
+
+Check Environment captures a configured-path/policy generation at request time.
+After CLI detection and managed-command preflight, the runner validates that
+generation and both values using the same configuration object used for spawn,
+without an intervening await. A superseded check that reaches this guard returns
+failure with a rerun hint, releases managed ownership, and retains the same guard
+on a busy retry. Earlier availability or coordination refusal retains its
+existing error and never receives a portable-startup failure warning. Such a
+warning requires the check's child spawn observation and a failed exit, and
+revalidates the captured selection immediately before publishing it.
+No protected flag is removed as an older-server fallback. Events invalidate ABA
+selections; value comparison also catches unnotified differences, but cannot
+detect an entirely unnotified change away and back. Checks already started are
+not retroactively cancelled by this launch guard.
+
 ## Loading and compatibility
 
 Applicable generated values are indexed before retained portable values,
@@ -65,12 +165,13 @@ Name prefixes never imply library membership. The manifest describes collected m
 project's references. Consumers must obtain references from an authoritative
 project/workbook inventory; absent that, pass `Complete: false`. Do not invent
 references from source spelling, installed libraries, or the portable baseline.
-In this metadata-only change, callers supply `ReferenceInventory` directly to
-`LoadForProject`; production consumers still use the legacy loader. The separate
-Issue #1022 consumer integration plans explicit `[semantic] references_complete`
-and ordered `[[semantic.references]]` entries with these identity fields. Those
-keys have no effect in this metadata-only branch until that integration is
-included. Without an authoritative inventory, pass `Complete: false`. Setting
+Production consumers use the configured `[semantic] references_complete` and
+ordered `[[semantic.references]]` identities through `semanticrefs.Inventory`.
+Normal loading selects applicable generated and embedded metadata through
+`LoadForProject`; portable-only LSP loading selects applicable embedded metadata
+through `LoadEmbeddedForProject`, without consulting generated caches. The legacy
+compatibility loader applies only when no reference inventory was authored.
+Without an authoritative inventory, keep `Complete: false`. Setting
 `references_complete = true` certifies the list only and never turns a partial
 catalog into exhaustive namespace metadata.
 The VBA standard library is implicit in VBA, but its version still needs an

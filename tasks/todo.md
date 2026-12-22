@@ -1,3 +1,78 @@
+# Issue 1051 explicit portable LSP startup
+
+## PR 1067 review 6453512712
+
+- [x] Preserve the new c3db formal/summary/threads/status and owner-authorized scope separately; confirm old automatic success/error overwrites newer manual output after portable ON/OFF with fixed-source, self-owned fakes and ON-maintained controls.
+- [x] Keep the latest producer authoritative for success/error status and prompts within one CLI selection, including explicit manual intent order. Preserve shared automatic/manual recovery, default sharing, selection generations and portable suppression without cancelling existing traffic.
+- [x] Verify eight old negative controls, six old compatibility controls and fourteen adopted ON/OFF, completion/start orders, same-selection manual competition, sharing, pending prompt and ABA controls; prior Node scripts and type/bundle/docs pass. Prepare normal-hook delivery without changing provider/runtime guards.
+- [ ] Deliver normal-hook commit/push and English finding/PR full validated readbacks. Keep c3db CI/native/independent evidence and old ID2 uncertainty attributed to their original sources; new-head gates remain separate. Do not remove approved observation tests or task records solely to satisfy the service scope warning.
+
+## PR 1067 review 6452857724
+
+- [x] Preserve completed 9751 CI/native/real Host evidence with source/ordered parents/full hashes and latest formal/inline/thread/comment/reaction/status pagination. Keep service scope/partial coverage separate from owner-approved Issue 1051 scope and newly unresolved findings.
+- [x] Confirm both current findings in self-owned fixed-source Node fakes: a manual caller joining automatic before opt-in loses its result, and automatic success/error discard leaves owned checking status behind. These are new 9751 findings, separate from the prior Minor3 independent confirmation.
+- [x] Retry an explicitly requested manual check once after its shared automatic result is discarded only while the captured CLI selection/generation remains current, including a policy change back before recovery. The recovery shares only manual work; ordinary unchanged-policy sharing and automatic suppression remain. Clear/notify only the discarded request's owned checking state, including pre-spawn invalidation, without clearing newer manual state.
+- [x] Old fixed-source fakes confirm lost manual results and checking success/error residue. Fifteen adopted-source orderings cover single/multiple pre-opt-in joins, current selection and changed selection, normal sharing, later manual/error outcomes, pre-spawn invalidation, and newer manual pending/completed ownership; prior Node scripts and type/bundle/docs pass.
+- [ ] Finish normal-hook commit/push, individual English evidence replies and validated full PR readback. Preserve old 9751 acceptance attribution and old ID2 uncertainty; new-head CI/native/limited independent/latest actual review remain separate gates.
+
+## PR 1067 review 6452534990 preparation
+
+- [x] Save full formal/inline/outside/thread/comment/reaction/status evidence at current 810d; keep its observation CI and old 3c19 formal/independent attribution separate.
+- [x] Verify the three current findings and prepare runner execution observation (reset for each retry, true only on child spawn) so an unexecuted check retains the availability/preflight error without a portable warning. Recheck captured generation/path/policy immediately before publishing an executed failed check warning. Old/new fake controls cover early refusal, post-spawn changes/ABA, spawn failure, busy retry refusal and a current executed-failure positive.
+- [x] Prepare success/error automatic-result rejection after portable opt-in before status/prompt/timing publication; explicit manual requests do not borrow the discarded automatic result, retaining normal sharing and no traffic cancellation. Old/new adopted-source positive/negative controls and prior lifecycle/transport/selection scripts pass, with type/bundle/docs verification and current/base attribution retained privately.
+- [x] Preserve the completed 810d real Linux Extension Host job log/API, exit0, ordered merge parents/tree and missing failure-artifact observation without changing that head; success does not establish the old root cause or race resolution.
+- [x] Retain the initial in-progress snapshot, then verify completed 810d CI50963897283 and native50963896799 before the coordinator-authorized integration delivery. All job APIs/logs and artifact ZIP digests, ordered merge parents/full tree, native binary/archive, required eight acceptance hashes, complete suite/mandatory boundaries and 58 workflows pass. Full merge-tree differences from head are the existing main catalogmetrics/plan paths only; do not retarget this evidence to the correction SHA.
+- [ ] New correction CI, limited independent confirmation and latest actual formal review remain separate coordinator gates after normal-hook commit/push and individual English evidence replies/readback.
+
+## PR 1067 CI 50961285499 ID2 observation
+
+- [x] Verify the previous failure report/199 raw hashes and the Astra report/observation patch/private inputs; retain unknown delivery/provider-guard/frequency/root cause and the existing failed-head attribution.
+- [x] Add only failure-artifact observations around ID2: postMessage boolean, matching incoming version, pre-send preview kind/version/property capability and first matching editResult attempted after send. Dispose the temporary listener and keep existing provider/runtime, wait conditions, timeout, assertions, retry/send frequency unchanged.
+- [x] The nine adopted-source Node simulation controls and bounded type/bundle/docs checks pass; prepare normal-hook delivery with an English PR full-body validator/readback and private raw hashes. A new remote Linux Extension Host run receives this observation version; local fakes or a later success do not establish the old root cause or eliminate every race.
+- [ ] New-head CI, observation-only independent confirmation and actual formal review remain separate acceptance gates; preserve the old 3c19 failure and correction-independent evidence separately.
+
+## PR 1067 review 6452313501
+
+- [x] Save the full formal/outside/inline/thread/comment/reaction/summary/status evidence at 7294; distinguish the service scope warning from the owner-approved strict embedded-only, transition parity, child ownership and automatic-update acceptance scope.
+- [x] Verify the current/base attribution and Astra report/patch/34 raw hashes. Adopt request-generation/path/policy validation at the runner's final synchronous spawn decision, preserving managed cleanup and guarded busy retry. Cancel only obsolete childless discovery; retain the original I/O and consume late resolve/reject without changing child/start/trace/stop ownership.
+- [x] Synchronously invalidate availability and update generations on path events before any await; reject old results after A-to-B-to-A, including same-path/version reuse, while retaining same-selection sharing and automatic/manual/in-flight boundaries. Actual service/configuration callback fakes reproduce both old failures and pass after correction.
+- [x] Update Issue 1051 and PR 1067 in English with each approved change mapped to its acceptance need; validate and read back both complete bodies without changing the service warning or inventing a tracking issue.
+- [x] Adopted production-module fakes reduce old stale launches 10/10 to zero and childless discovery stalls 15/15 to zero, with late resolve/reject, protected fresh launch, balanced managed cleanup and busy retry controls. Preserve child transport/start/stop source contracts and prior lifecycle/update/old-CLI controls; type/bundle/docs and isolated Linux typedb/semanticrefs/focused CLI/check/production stdio pass with network disabled.
+- [x] Complete self-review and prepare the normal-hook commit/push and individual evidence replies with full body readback; keep the private evidence report bound to the delivery SHA.
+- [ ] Coordinator acceptance remains separate: old 7294 evidence retains its SHA, and new-head CI, independent review, service scope assessment and actual formal review must be accepted before merge.
+
+## PR 1067 review 6451187199
+
+- [x] Save the full formal/outside/inline/thread/comment/reaction/summary/status evidence and compare current ab80 with base ownership. Independent state-only fake evidence confirms all four observations; it does not establish real OS-process overlap.
+- [x] Verify Astra report/patch/44 raw entries and four installed dependency source files, then adopt the existing Executable thin transport/public-child capture. Confirm no-PID recovery only under the pinned primitive-string contract; require observed child exit after rejected/normal stop and preserve the existing dependency cleanup.
+- [x] Prepare selection/generation-aware availability probes, suppress stale publication/return and preserve same-selection single flight. Before/after fakes verify pending A-to-B and ABA, stale manual A-to-configured-B, version/current/execution/publication guards, shared current-selection requests and portable automatic/in-flight warning boundaries; prior lifecycle controls and type/bundle checks pass.
+- [x] Pin only the existing 10.0.0 dependency specifier/lock specifier, without version change. Adopted lifecycle and extracted-source contract controls distinguish missing spawn, real-child failure, wrong command/Error object, logical Stopped, delayed exit/close, already-exited capture, dispose and the prior 16 sequences. Document unknown/reload/queue/host-exit limitations without a custom factory, kill or timeout bypass.
+- [ ] Integrate the Astra lifecycle design before final hooks/commit/push and individual English evidence responses; old ab80 CI/independent acceptance stays attributed to ab80, with new-head CI/independent/actual review separate.
+
+## PR 1067 review 6450905799
+
+- [x] Preserve the full formal review, additional/outside finding, both inline threads, comments, reactions, summary and statuses; compare the three observations with current 83e and merge base 5411 without reclassifying existing ordering as newly introduced code.
+- [x] Verify the Astra report/patch/manifest hashes and source fit, then adopt synchronous lifecycle epochs, permanent disposal and one queue with retained retiring ownership; preserve caller rejection and fail closed after unconfirmed stop. Add the explicit reload hint without process-kill or timeout overtaking.
+- [x] Invalidate update results for a changed selected CLI executable/version before the portable automatic-check return, retaining no automatic network, manual checks and reload behavior; old 83e fails the path-change control and the prepared fix passes completed/late/manual/new-pending ownership controls.
+- [x] Replace stale inventory-no-effect guidance with the current scoped loader contract, retaining reference-list completeness versus partial namespace completeness; adjacent English/Japanese guidance audit and docs check passed.
+- [x] The adopted lifecycle passes the 16 deferred phase/action controls, duplicate start, repeated stop refusal with original rejection/reload hint, startup/cleanup rejection, workspace internal/stale restart, and actual config-event availability/rejection ordering under strict unhandled-rejection handling. Retain unsettled-promise failure detection and the documented queue/process limits.
+- [ ] Integrate the approved Astra design, then run bounded fake/type/docs checks and normal hooks once before final commit/push, individual English review responses and full PR readback. Old 83e evidence and new-head CI/independent/actual review remain separate gates.
+
+## PR 1067 main 5411 integration
+
+- [x] Fetch main 5411c2a15fa5ba1e24e4cbbf6bccd7bb39468927 and use an ordinary merge; resolve only CHANGELOG by retaining both portable-only and Tier 3 notes, retaining both task histories and main-owned catalog/workflow blobs.
+- [x] Verify integrated Tier 3/scoped metadata and portable startup boundaries with focused Go, non-native VS Code, docs, the offline Tier 3 generator controls, and network-disabled Linux production check/stdio. Main-owned and portable runtime blobs remain unchanged from their respective parents.
+- [ ] Preserve normal hooks and updated English PR readback. Old 713 evidence retains its original SHA; new CI, integration-independent review and latest actual review remain separate gates.
+
+- [x] Confirm merged main bd8737214dd6728ef4b8b7c034fcb41e84b870f6 and no open PRs; create issue-1051-portable-only-lsp from origin/main; read Issues 1051, 1023 and 1049.
+- [x] Trace CLI check/stdio bootstrap, scoped metadata loading, root WSL pre-run, VS Code launch/check/configuration and existing test seams without invoking Windows production LSP or native acquisition.
+- [x] Owner selected strict embedded-only: add --portable-only and xlflow.lsp.portableOnly default false, never read generated caches, suppress extension automatic update checks while selected, preserve manual updates and ordinary defaults. Never retry an older server without the selected protection. Reject conflicting WSL opt-in before probing. Already-running update cancellation is a separate bounded observation, not a guaranteed network kill.
+- [x] Use one startup policy for check and stdio; prevent importer/bridge/probe/WSL/network entry before bootstrap while retaining ordinary defaults and explicit type db init/refresh safety. Conflicting WSL environment/flag opt-in fails before probes; explicit local override remains supported.
+- [x] Verify empty/stale/current synthetic metadata, reference ordering/exact version and LCID, truthful incomplete warnings and no new absence proofs; failing fakes assert acquisition/cache-reader/WSL entry exclusion and zero cache publication. Unknown metadata remains incomplete.
+- [x] Verify VS Code check and launch argument parity, default compatibility, restart and older-server fail-closed behavior in a non-native harness. Automatic/manual/in-flight update controls, focused Go/CLI/LSP tests, docs, type check, bundle and vet passed.
+- [x] Run production stdio/check in isolated Linux with empty home/config/cache and disabled network; retain initialize/completion/hover/Fast/Full diagnostics and close/reopen evidence. Windows uses fake hosts only. Initial small-file smoke expected Fast incorrectly; preserve that failed attempt and use the existing large-file threshold fixture without runtime/timeout changes. Host simulation is not native execution evidence.
+- [ ] Document selected cache semantics and acquisition boundaries; preserve normal hooks and English PR validator/full readback. New-head CI, independent review and actual review remain separate coordinator acceptance gates; broader Issues 1023/1049 remain incomplete.
+
 # PR 1060 Set whitespace review
 
 - [x] Preserve review 6432523381 and full scope warning; compare c57 and 493 with actual rule ranges for literal-tab Set and keyword/value controls.

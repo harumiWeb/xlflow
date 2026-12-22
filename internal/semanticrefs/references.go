@@ -19,6 +19,20 @@ func Inventory(cfg config.SemanticConfig) typedb.ReferenceInventory {
 // Load preserves the historical type/member capability when no reference
 // inventory was authored. That compatibility database cannot prove absence.
 func Load(dir string, cfg config.SemanticConfig) (typedb.LoadResult, error) {
+	return LoadWithPolicy(dir, cfg, false)
+}
+
+// LoadWithPolicy shares the check/startup selection. Portable-only never opens
+// generated metadata, including when an otherwise applicable cache exists.
+func LoadWithPolicy(dir string, cfg config.SemanticConfig, portableOnly bool) (typedb.LoadResult, error) {
+	if portableOnly {
+		if len(cfg.References) == 0 && !cfg.ReferencesComplete {
+			result, err := typedb.LoadEmbedded()
+			result.Warnings = append(result.Warnings, "project reference inventory is not configured; expression-reference VB029 coverage is incomplete")
+			return result, err
+		}
+		return typedb.LoadEmbeddedForProject(Inventory(cfg))
+	}
 	if len(cfg.References) == 0 && !cfg.ReferencesComplete {
 		result, err := typedb.LoadForRuntime(dir)
 		if err == nil {

@@ -8,6 +8,7 @@
   "configuration.title": "xlflow",
   "configuration.xlflow.path.description": "Path to the xlflow executable.",
   "configuration.xlflow.lsp.enabled.description": "Start xlflow lsp --stdio for VBA files.",
+  "configuration.xlflow.lsp.portableOnly.description": "Use embedded LSP metadata only without reading generated caches or acquiring TypeLibs. Suppress automatic update checks while enabled; manual updates remain available.",
   "configuration.xlflow.lsp.logFile.description": "Log file passed to xlflow lsp --stdio for xlflow projects. Non-xlflow workspaces use the output channel unless this setting is explicitly configured.",
   "configuration.xlflow.lsp.performanceLogging.description": "Log structured performance measurements for language server operations. Disabled by default.",
   "configuration.xlflow.lsp.trace.server.description": "Trace verbosity for the xlflow language server output channel.",

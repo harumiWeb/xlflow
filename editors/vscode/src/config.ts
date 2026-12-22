@@ -5,6 +5,7 @@ export type TraceServer = "off" | "messages" | "verbose";
 export interface XlflowConfig {
   path: string;
   lspEnabled: boolean;
+  lspPortableOnly: boolean;
   lspLogFile: string;
   lspLogFileConfigured: boolean;
   lspPerformanceLogging: boolean;
@@ -46,6 +47,7 @@ export function readConfig(): XlflowConfig {
   return {
     path: effectiveXlflowPath(readString(config, "path", "xlflow")),
     lspEnabled: config.get<boolean>("lsp.enabled", true),
+    lspPortableOnly: config.get<boolean>("lsp.portableOnly", false),
     lspLogFile: readString(config, "lsp.logFile", ".xlflow/lsp.log"),
     lspLogFileConfigured: hasConfiguredValue(config, "lsp.logFile"),
     lspPerformanceLogging: config.get<boolean>("lsp.performanceLogging", false),

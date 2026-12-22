@@ -171,9 +171,23 @@ func LoadForProject(dir string, inventory ReferenceInventory) (LoadResult, error
 }
 
 func loadForProject(dir string, inventory ReferenceInventory, readFile func(string) ([]byte, error)) (LoadResult, error) {
-	resolved, err := ResolveDir(dir)
-	if err != nil {
-		return LoadResult{}, err
+	return loadForProjectPolicy(dir, inventory, readFile, false)
+}
+
+// LoadEmbeddedForProject selects only applicable embedded reference metadata.
+// It never resolves, enumerates or reads a generated cache directory.
+func LoadEmbeddedForProject(inventory ReferenceInventory) (LoadResult, error) {
+	return loadForProjectPolicy("", inventory, nil, true)
+}
+
+func loadForProjectPolicy(dir string, inventory ReferenceInventory, readFile func(string) ([]byte, error), embeddedOnly bool) (LoadResult, error) {
+	var resolved string
+	if !embeddedOnly {
+		var err error
+		resolved, err = ResolveDir(dir)
+		if err != nil {
+			return LoadResult{}, err
+		}
 	}
 	builtin, err := vbadb.LoadBuiltin()
 	if err != nil {
@@ -186,7 +200,13 @@ func loadForProject(dir string, inventory ReferenceInventory, readFile func(stri
 		qualifiedCoverage: map[string]NamespaceCoverage{}, inventoryComplete: inventory.Complete,
 		typesComplete: inventory.Complete && len(inventory.References) > 0, valuesComplete: inventory.Complete && len(inventory.References) > 0,
 	}
-	manifestBody, manifestErr := readFile(ManifestPath(resolved))
+	var manifestBody []byte
+	manifestErr := os.ErrNotExist
+	if !embeddedOnly {
+		manifestBody, manifestErr = readFile(ManifestPath(resolved))
+	} else {
+		result.Warnings = append(result.Warnings, "portable-only: generated metadata is disabled; embedded reference namespaces may be incomplete")
+	}
 	var manifest Manifest
 	if manifestErr == nil {
 		manifestErr = json.Unmarshal(manifestBody, &manifest)

@@ -67,8 +67,11 @@ export async function runXlflowCommand(
     uiLabel?: string;
     workspaceFolder?: vscode.WorkspaceFolder;
     skipCoordination?: boolean;
+    canLaunch?: (latest: ReturnType<typeof readConfig>) => boolean;
+    onExecutionState?: (started: boolean) => void;
   },
 ): Promise<number> {
+  options.onExecutionState?.(false);
   const uiLabel = options.uiLabel ?? label;
   const folder =
     options.workspaceFolder ??
@@ -96,14 +99,10 @@ export async function runXlflowCommand(
     return -1;
   }
 
-  const config = readConfig();
   const cwd = folder?.uri.fsPath;
   if (options.showOutput === true) {
     outputChannel.show(true);
   }
-  outputChannel.appendLine(
-    `> ${config.path} ${commandArgs.join(" ")}${cwd === undefined ? "" : ` (cwd: ${cwd})`}`,
-  );
   const notify = options.notify !== false;
   let jsonResult: XlflowJsonCommandResult<unknown> | undefined;
 
@@ -116,10 +115,20 @@ export async function runXlflowCommand(
       settled = true;
       resolve(exitCode);
     };
+    const config = readConfig();
+    if (options.canLaunch && !options.canLaunch(config)) {
+      outputChannel.appendLine("Settings changed before launch. Run the command again.");
+      settle(-1);
+      return;
+    }
+    outputChannel.appendLine(
+      `> ${config.path} ${commandArgs.join(" ")}${cwd === undefined ? "" : ` (cwd: ${cwd})`}`,
+    );
     const child = childProcess.spawn(config.path, commandArgs, {
       cwd,
       windowsHide: true,
     });
+    if (options.onExecutionState) child.once("spawn", () => options.onExecutionState?.(true));
     const stdoutChunks: Buffer[] = [];
     const stderrChunks: Buffer[] = [];
 

@@ -1,6 +1,11 @@
 import * as childProcess from "child_process";
 import * as vscode from "vscode";
-import { openInstallGuide, XlflowCliAvailability } from "./cliAvailability";
+import {
+  checkXlflowAvailability,
+  openInstallGuide,
+  XlflowCliAvailability,
+  XlflowCliAvailabilityService,
+} from "./cliAvailability";
 import { readConfig } from "./config";
 
 const latestReleaseFallback = vscode.Uri.parse(
@@ -45,17 +50,50 @@ interface RawCheckResult {
 export class XlflowUpdateService implements vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<XlflowUpdateStatus>();
   private status: XlflowUpdateStatus = { kind: "unknown" };
-  private pending: Promise<XlflowUpdateStatus> | undefined;
+  private statusOwner: object | undefined;
+  private selectedCLI: string | undefined;
+  private selectedExecutable: string | undefined;
+  private generation = 0;
+  private manualIntent = 0;
+  private pending:
+    | {
+        selection: string | undefined;
+        generation: number;
+        manual: boolean;
+        promise: Promise<XlflowUpdateStatus>;
+      }
+    | undefined;
 
   readonly onDidChangeUpdate = this.emitter.event;
 
-  constructor(private readonly context: vscode.ExtensionContext) {}
+  constructor(
+    private readonly context: vscode.ExtensionContext,
+    private readonly availabilitySource?: Pick<XlflowCliAvailabilityService, "current" | "refresh">,
+  ) {}
 
   current(): XlflowUpdateStatus {
+    this.invalidateStaleSelection();
     return this.status;
   }
 
+  invalidateSelection(): void {
+    ++this.generation;
+    this.selectedCLI = undefined;
+    this.selectedExecutable = undefined;
+    this.setStatus({ kind: "unknown" });
+  }
+
   async checkAutomatic(availability: XlflowCliAvailability | undefined): Promise<void> {
+    const original = availability;
+    availability = this.currentSnapshot(availability);
+    this.selectCLI(availability);
+    if (readConfig().lspPortableOnly) {
+      return;
+    }
+    if (original === undefined) return;
+    if (!availability && original) availability = await this.refreshCurrentAvailability();
+    if (readConfig().lspPortableOnly) return;
+    this.selectCLI(availability);
     if (availability === undefined || !availability.ok) {
       this.setStatus({ kind: "unknown" });
       return;
@@ -64,26 +102,70 @@ export class XlflowUpdateService implements vscode.Disposable {
     if (!this.shouldRunAutomaticCheckForAvailability(availability, currentVersionHint)) {
       return;
     }
+    const generation = this.generation;
     const status = await this.check({
       manual: false,
       executable: availability.executable,
       currentVersionHint,
     });
-    if (status.kind === "available") {
+    if (
+      status.kind === "available" &&
+      this.status === status &&
+      generation === this.generation &&
+      !readConfig().lspPortableOnly &&
+      this.selectionIsCurrent(cliSelection(availability), availability.executable)
+    ) {
       await this.showUpdateAvailable(status.info, availability.executable);
     }
   }
 
   async checkManual(availability: XlflowCliAvailability | undefined): Promise<void> {
+    const original = availability;
+    availability = this.currentSnapshot(availability);
+    if (!availability && (original || this.availabilitySource)) {
+      this.selectCLI(undefined);
+      availability = await this.refreshCurrentAvailability();
+    }
     if (availability === undefined || !availability.ok) {
       vscode.window.showWarningMessage(vscode.l10n.t("xlflow CLI is unavailable."));
       return;
     }
-    const status = await this.check({
+    this.selectCLI(availability);
+    const generation = this.generation;
+    // An older coalesced caller must not recover after a newer explicit intent.
+    const manualIntent = ++this.manualIntent;
+    let status = await this.check({
       manual: true,
       executable: availability.executable,
       currentVersionHint: cliVersionSummary(availability.version),
     });
+    if (
+      manualIntent !== this.manualIntent ||
+      generation !== this.generation ||
+      !this.selectionIsCurrent(cliSelection(availability), availability.executable)
+    ) {
+      this.invalidateStaleSelection();
+      return;
+    }
+    if (status.kind === "unknown") {
+      // A manual caller can have joined automatic work before policy changed.
+      // The discarded automatic result cannot satisfy that explicit request.
+      status = await this.check({
+        manual: true,
+        executable: availability.executable,
+        currentVersionHint: cliVersionSummary(availability.version),
+        shareAutomatic: false,
+      });
+      if (
+        manualIntent !== this.manualIntent ||
+        generation !== this.generation ||
+        !this.selectionIsCurrent(cliSelection(availability), availability.executable)
+      ) {
+        this.invalidateStaleSelection();
+        return;
+      }
+    }
+    if (this.status !== status) return;
     if (status.kind === "available") {
       await this.showUpdateAvailable(status.info, availability.executable, true);
       return;
@@ -109,19 +191,106 @@ export class XlflowUpdateService implements vscode.Disposable {
     this.emitter.dispose();
   }
 
+  private selectCLI(availability: XlflowCliAvailability | undefined): void {
+    if (availability?.executable !== readConfig().path) availability = undefined;
+    const selection = cliSelection(availability);
+    this.selectedExecutable = availability?.executable;
+    if (selection !== this.selectedCLI) {
+      ++this.generation;
+      this.selectedCLI = selection;
+      this.setStatus({ kind: "unknown" });
+    }
+  }
+
+  private currentSnapshot(availability?: XlflowCliAvailability): XlflowCliAvailability | undefined {
+    const path = readConfig().path;
+    const known = this.availabilitySource?.current();
+    if (this.availabilitySource) return known?.executable === path ? known : undefined;
+    return availability?.executable === path ? availability : undefined;
+  }
+
+  private async refreshCurrentAvailability(): Promise<XlflowCliAvailability> {
+    for (;;) {
+      const availability = await (this.availabilitySource?.refresh() ?? checkXlflowAvailability());
+      if (availability.executable === readConfig().path)
+        return this.currentSnapshot(availability) ?? availability;
+    }
+  }
+
+  private selectionIsCurrent(selection: string | undefined, executable: string): boolean {
+    const known = this.availabilitySource?.current();
+    return (
+      this.selectedCLI === selection &&
+      readConfig().path === executable &&
+      (known === undefined || cliSelection(known) === selection)
+    );
+  }
+
+  private invalidateStaleSelection(): void {
+    const known = this.currentSnapshot();
+    if (
+      this.selectedExecutable !== readConfig().path ||
+      (known && cliSelection(known) !== this.selectedCLI)
+    ) {
+      this.selectCLI(known);
+    }
+  }
+
   private async check(options: {
     manual: boolean;
     executable: string;
     currentVersionHint?: string;
+    shareAutomatic?: boolean;
   }): Promise<XlflowUpdateStatus> {
-    if (this.pending !== undefined) {
-      return this.pending;
+    const selection = this.selectedCLI;
+    const generation = this.generation;
+    if (
+      !this.selectionIsCurrent(selection, options.executable) ||
+      (!options.manual && readConfig().lspPortableOnly)
+    ) {
+      this.invalidateStaleSelection();
+      return { kind: "unknown" };
     }
-    this.setStatus({ kind: "checking" });
-    this.pending = checkForUpdate()
+    if (
+      this.pending !== undefined &&
+      this.pending.selection === selection &&
+      this.pending.generation === generation &&
+      (!options.manual ||
+        this.pending.manual ||
+        (!readConfig().lspPortableOnly && options.shareAutomatic !== false))
+    ) {
+      return this.pending.promise;
+    }
+    const owner = {};
+    const discard = (): XlflowUpdateStatus => {
+      this.invalidateStaleSelection();
+      if (this.statusOwner === owner && this.status.kind === "checking") {
+        this.setStatus({ kind: "unknown" });
+      }
+      return { kind: "unknown" };
+    };
+    this.setStatus({ kind: "checking" }, owner);
+    if (
+      this.statusOwner !== owner ||
+      generation !== this.generation ||
+      !this.selectionIsCurrent(selection, options.executable) ||
+      (!options.manual && readConfig().lspPortableOnly)
+    ) {
+      return discard();
+    }
+    const promise = checkForUpdate(options.executable)
       .then((result) => normalizeUpdateResult(result))
       .then(async (status) => {
-        this.setStatus(status);
+        if (
+          this.statusOwner !== owner ||
+          generation !== this.generation ||
+          !this.selectionIsCurrent(selection, options.executable) ||
+          (!options.manual && readConfig().lspPortableOnly)
+        ) {
+          return discard();
+        }
+        // Opting out must not restore an older producer's publication rights.
+        this.setStatus(status, owner);
         if (!options.manual) {
           await this.context.globalState.update(
             lastCheckedKey(
@@ -134,11 +303,19 @@ export class XlflowUpdateService implements vscode.Disposable {
         return status;
       })
       .catch(async (error) => {
+        if (
+          this.statusOwner !== owner ||
+          generation !== this.generation ||
+          !this.selectionIsCurrent(selection, options.executable) ||
+          (!options.manual && readConfig().lspPortableOnly)
+        ) {
+          return discard();
+        }
         const status: XlflowUpdateStatus = {
           kind: "error",
           message: error instanceof Error ? error.message : String(error),
         };
-        this.setStatus(status);
+        this.setStatus(status, owner);
         if (!options.manual) {
           await this.context.globalState.update(
             lastCheckedKey(options.executable, options.currentVersionHint),
@@ -148,9 +325,12 @@ export class XlflowUpdateService implements vscode.Disposable {
         return status;
       })
       .finally(() => {
-        this.pending = undefined;
+        if (this.pending?.promise === promise) {
+          this.pending = undefined;
+        }
       });
-    return this.pending;
+    this.pending = { selection, generation, manual: options.manual, promise };
+    return promise;
   }
 
   private shouldRunAutomaticCheckForAvailability(
@@ -197,7 +377,8 @@ export class XlflowUpdateService implements vscode.Disposable {
     }
   }
 
-  private setStatus(status: XlflowUpdateStatus): void {
+  private setStatus(status: XlflowUpdateStatus, owner?: object): void {
+    this.statusOwner = owner;
     this.status = status;
     this.emitter.fire(status);
   }
@@ -293,9 +474,14 @@ export function shouldRunAutomaticCheck(nowMs: number, lastCheckedMs: number | u
   return typeof lastCheckedMs !== "number" || nowMs - lastCheckedMs >= autoCheckIntervalMs;
 }
 
-function checkForUpdate(): Promise<RawCheckResult> {
-  const config = readConfig();
-  return execFileWithTimeout(config.path, ["--json", "update", "check"], updateCheckTimeoutMs);
+function cliSelection(availability: XlflowCliAvailability | undefined): string | undefined {
+  return availability?.ok
+    ? JSON.stringify([availability.executable, cliVersionSummary(availability.version)])
+    : undefined;
+}
+
+function checkForUpdate(executable: string): Promise<RawCheckResult> {
+  return execFileWithTimeout(executable, ["--json", "update", "check"], updateCheckTimeoutMs);
 }
 
 function currentVersionFromStatus(status: XlflowUpdateStatus): string | undefined {

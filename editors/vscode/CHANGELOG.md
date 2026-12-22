@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Keep newer manual update results authoritative when portable-only is turned off before an older automatic request settles, including success/error status and delayed prompts.
+
+- Preserve explicit update checks that shared automatic work before portable-only opt-in, and clear only the discarded automatic request's own checking indicator without disturbing a newer manual result.
+
+- Keep portable-startup warnings limited to checks that actually started and still match the selected CLI/policy; discard late automatic-update status and timing results after portable-only opt-in while retaining explicit manual checks.
+
+- Abandon superseded Check Environment requests before spawn and release obsolete childless discovery from the lifecycle queue, retaining process ownership after launch and guarded busy retries.
+
+- Invalidate CLI availability and update selections before path-change awaits; reject old results after changing away from and back to the same CLI, retaining portable automatic-update suppression and manual checks.
+
+- Keep independent child-exit ownership across rejected LSP stops while allowing confirmed missing-executable recovery through the existing Executable transport. Pin the already-resolved language client to 10.0.0 with source/behavior contract tests; require re-audit on upgrade. Refresh stale CLI availability/update snapshots before execution and discard old-selection results.
+
+- Invalidate superseded LSP starts before configuration refresh awaits, serialize lifecycle ownership and block replacements after an unconfirmed stop. Clear update results when the selected CLI changes without enabling automatic checks in portable-only mode.
+
+- Add default-off `xlflow.lsp.portableOnly` for matching embedded-only check/server startup without an unprotected older-CLI fallback. Suppress automatic update checks while selected; manual checks remain available and already-running checks are not forcibly cancelled.
+
 - Strengthen the registered Designer save test to wait for the current editable host preview before its next edit, retaining the existing native dirty assertions and timeout without changing runtime guards.
 
 - Clarify that complete tab-order lists include metadata-eligible custom children; strengthen source-preservation and placement contract checks without changing Designer runtime behavior.
