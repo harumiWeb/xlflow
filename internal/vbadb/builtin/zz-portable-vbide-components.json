@@ -1,0 +1,62 @@
+{
+  "types": [
+    {
+      "name": "VBIDE.VBComponent",
+      "library": "VBIDE",
+      "kind": "class",
+      "source": "xlflow",
+      "confidence": "curated",
+      "methods": [
+        {
+          "name": "Export",
+          "parameters": [
+            {
+              "name": "filename",
+              "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "VBIDE.VBComponents",
+      "library": "VBIDE",
+      "kind": "collection",
+      "source": "xlflow",
+      "confidence": "curated",
+      "methods": [
+        {
+          "name": "Import",
+          "return_type": "VBIDE.VBComponent",
+          "parameters": [
+            {
+              "name": "filename",
+              "type": "String"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "Count",
+          "return_type": "Long",
+          "read_only": true
+        }
+      ]
+    },
+    {
+      "name": "VBIDE.VBProject",
+      "library": "VBIDE",
+      "kind": "class",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "VBComponents",
+          "return_type": "VBIDE.VBComponents"
+        }
+      ]
+    }
+  ],
+  "constants": []
+}

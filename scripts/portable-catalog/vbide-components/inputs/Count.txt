@@ -1,0 +1,4 @@
+
+# Count
+
+Returns a [Long](../../Glossary/vbe-glossary.md#long-data-type) containing the number of items in a [collection](../../Glossary/vbe-glossary.md#collection). Read-only.

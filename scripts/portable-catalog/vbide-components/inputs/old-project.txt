@@ -1,0 +1,8 @@
+public class _VBProject_Old : _ProjectTemplate
+public NetOffice.VBIDEApi.VBComponents VBComponents
+{
+get
+{
+return Factory.ExecuteKnownReferencePropertyGet<NetOffice.VBIDEApi.VBComponents>(this, "VBComponents", NetOffice.VBIDEApi.VBComponents.LateBindingApiWrapperType);
+}
+}

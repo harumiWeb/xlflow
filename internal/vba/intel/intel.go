@@ -2913,9 +2913,11 @@ func (a Analyzer) unknownMemberDiagnosticForExpression(doc Document, lineNo int,
 				return Diagnostic{}, false
 			}
 			current = info.ReturnType
-			if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-				if typ, ok := a.indexedMemberResultType(current); ok {
+			if called {
+				if typ, ok := a.receiverAfterCalls(current, raw, a.memberCallUsesReturnedDefault(receiverType, member)); ok {
 					current = typ
+				} else {
+					return Diagnostic{}, false
 				}
 			}
 			continue
@@ -2955,7 +2957,7 @@ func (a Analyzer) typeDiagnosticBaseType(doc Document, raw string, offset int) (
 	if current == "" {
 		if inferred, ok := a.inferWordTypeInfoAt(doc, base, offset); ok {
 			current = inferred.Type
-			baseUsesDefaultIndex = true
+			baseUsesDefaultIndex = !inferred.IsArray && !inferred.ConsumesCall
 		}
 	}
 	if current == "" {
@@ -2966,11 +2968,13 @@ func (a Analyzer) typeDiagnosticBaseType(doc Document, raw string, offset int) (
 	if current == "" {
 		return "", false
 	}
-	if called && baseUsesDefaultIndex {
-		if typ, ok := a.indexedMemberResultType(current); ok {
+	if called {
+		if typ, ok := a.receiverAfterCalls(current, raw, baseUsesDefaultIndex); ok {
 			current = typ
+		} else {
+			return "", false
 		}
-		if strings.EqualFold(current, "Object") {
+		if baseUsesDefaultIndex && strings.EqualFold(current, "Object") {
 			return "", false
 		}
 	}
@@ -4831,9 +4835,10 @@ func (a Analyzer) inferWordType(doc Document, word string) (string, bool) {
 }
 
 type inferredType struct {
-	Type    string
-	IsArray bool
-	Source  string
+	Type         string
+	IsArray      bool
+	Source       string
+	ConsumesCall bool
 }
 
 type assignmentInferenceKey struct {
@@ -4967,7 +4972,7 @@ func (a Analyzer) visibleSymbolTypeInfoAtContext(doc Document, word string, offs
 		if !strings.EqualFold(sym.Name, word) || sym.ReturnType == "" || !a.visibleDefinitionSymbol(doc, currentProcedure, sym) {
 			continue
 		}
-		inferred := inferredType{Type: sym.ReturnType, IsArray: sym.IsArray, Source: "declaration"}
+		inferred := inferredType{Type: sym.ReturnType, IsArray: sym.IsArray, Source: "declaration", ConsumesCall: consumesRootCall(sym)}
 		if isLocalSymbol(sym) || strings.EqualFold(sym.Kind, "function_return") {
 			return inferred, true
 		}
@@ -5252,8 +5257,9 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	} else if useDocument {
 		if inferred, ok := a.inferWordTypeInfoAtContextWithState(doc, base, offset, ctx, state); ok {
 			current = inferred.Type
-			_, baseUsesDefaultIndex = a.visibleSymbolTypeInfoAtContext(doc, base, offset, ctx)
-			if !baseUsesDefaultIndex {
+			decl, visible := a.visibleSymbolTypeInfoAtContext(doc, base, offset, ctx)
+			baseUsesDefaultIndex = visible && !decl.IsArray && !decl.ConsumesCall
+			if !visible {
 				if typ, resolved := a.DB.ResolveType(current); resolved {
 					baseUsesDefaultIndex = typ.Collection || strings.EqualFold(typ.Kind, "collection")
 				}
@@ -5274,11 +5280,13 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	} else {
 		return "", false
 	}
-	if strings.Contains(parts[0], "(") && baseUsesDefaultIndex {
-		if typ, ok := a.indexedMemberResultType(current); ok {
+	if strings.Contains(parts[0], "(") {
+		if typ, ok := a.receiverAfterCalls(current, parts[0], baseUsesDefaultIndex); ok {
 			current = typ
+		} else {
+			return "", false
 		}
-		if strings.EqualFold(current, "Object") && sheetsDefaultExpression(parts[0]) {
+		if baseUsesDefaultIndex && strings.EqualFold(current, "Object") && sheetsDefaultExpression(parts[0]) {
 			current = "Excel.Worksheet"
 		}
 	}
@@ -5321,11 +5329,14 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		} else {
 			return "", false
 		}
-		if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-			if typ, ok := a.indexedMemberResultType(current); ok {
+		if called {
+			returnedDefault := a.memberCallUsesReturnedDefault(receiverType, member)
+			if typ, ok := a.receiverAfterCalls(current, raw, returnedDefault); ok {
 				current = typ
+			} else {
+				return "", false
 			}
-			if strings.EqualFold(current, "Object") && strings.EqualFold(member, "Sheets") {
+			if returnedDefault && strings.EqualFold(current, "Object") && strings.EqualFold(member, "Sheets") {
 				current = "Excel.Worksheet"
 			}
 		}
@@ -5437,9 +5448,11 @@ func (a Analyzer) resolveMemberChainFromType(baseType, expr string) (string, boo
 			return "", false
 		}
 		current = info.ReturnType
-		if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-			if typ, ok := a.indexedMemberResultType(current); ok {
+		if called {
+			if typ, ok := a.receiverAfterCalls(current, raw, a.memberCallUsesReturnedDefault(receiverType, member)); ok {
 				current = typ
+			} else {
+				return "", false
 			}
 		}
 	}
@@ -5463,6 +5476,75 @@ func stripLineComment(line string) string {
 		}
 	}
 	return line
+}
+
+func consumesRootCall(sym Symbol) bool {
+	switch strings.ToLower(sym.Kind) {
+	case "function", "declare_function":
+		return true
+	case "property", "property_get":
+		return len(sym.Parameters) > 0
+	}
+	return false
+}
+
+// A call or an array subscript consumes just the first argument group.
+// Each further group needs evidence on the previous result.
+func (a Analyzer) receiverAfterCalls(name, raw string, firstIndexes bool) (string, bool) {
+	open := strings.IndexByte(raw, '(')
+	if open < 0 {
+		return name, true
+	}
+	close := matchingParen(raw, open)
+	if close < 0 {
+		return "", false
+	}
+	if firstIndexes {
+		var ok bool
+		name, ok = a.receiverAfterIndex(name, raw[:close+1])
+		if !ok {
+			return "", false
+		}
+	}
+	for tail := strings.TrimSpace(raw[close+1:]); tail != ""; tail = strings.TrimSpace(tail[close+1:]) {
+		if tail[0] != '(' {
+			return "", false
+		}
+		close = matchingParen(tail, 0)
+		if close < 0 {
+			return "", false
+		}
+		if isObjectFallbackType(name) {
+			// Preserve late binding without attributing a known default member.
+			continue
+		}
+		// Do not promote an invalid default call to a known result.
+		if typ, found := a.DB.ResolveType(name); found && typ.DefaultMember != "" && (!strings.EqualFold(typ.Kind, "collection") || typ.ElementType == "") {
+			if member, known := a.DB.ResolveMember(typ.Name, typ.DefaultMember); known && !defaultMemberAcceptsArguments(member, len(parseArguments(tail[1:close]))) {
+				return "", false
+			}
+		}
+		result, ok := a.indexedMemberResultType(name)
+		if !ok {
+			return "", false
+		}
+		name = result
+	}
+	return name, true
+}
+
+// Preserve legacy non-collection fallbacks. An empty argument list does
+// not establish an index into a zero-argument property's result.
+func (a Analyzer) receiverAfterIndex(name, raw string) (string, bool) {
+	if result, ok := a.indexedMemberResultType(name); ok {
+		return result, true
+	}
+	if _, args, found := strings.Cut(raw, "("); found && strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(args), ")")) != "" {
+		if t, ok := a.DB.ResolveType(name); ok && (t.Collection || strings.EqualFold(t.Kind, "collection")) {
+			return "", false
+		}
+	}
+	return name, true
 }
 
 func (a Analyzer) indexedMemberResultType(name string) (string, bool) {
@@ -5812,6 +5894,13 @@ func (a Analyzer) resolveMemberCompletionReceiverType(doc Document, pos Position
 	if receiverType, ok := a.lightweightProcedureExpressionType(doc, pos, receiverExpr); ok {
 		return receiverType, true
 	}
+	// A document without a snapshot would rebuild its index for each lookup.
+	if doc.Snapshot == nil && strings.Contains(receiverExpr, "(") {
+		if index, ok := a.documentIndexFor(doc); ok {
+			ctx := newDocumentTypeContext(doc, documentLines(doc), nil, index)
+			return a.resolveDocumentExpressionTypeAtContext(doc, receiverExpr, offset, ctx)
+		}
+	}
 	return a.resolveDocumentExpressionTypeAt(doc, receiverExpr, offset)
 }
 
@@ -5838,7 +5927,8 @@ func (a Analyzer) lightweightProcedureExpressionType(doc Document, pos Position,
 	}
 	base := strings.TrimSpace(parts[0])
 	if index := strings.Index(base, "("); index >= 0 {
-		base = strings.TrimSpace(base[:index])
+		// The fragment cannot distinguish all callable and indexed roots.
+		return "", false
 	}
 	fragment := doc
 	fragment.Source = source[start:end]
@@ -5896,9 +5986,11 @@ func (a Analyzer) resolveRelativeMemberExpressionType(receiverType, expr string)
 			return "", false
 		}
 		current = info.ReturnType
-		if called && a.memberCallUsesReturnedDefault(memberReceiverType, member) {
-			if typ, ok := a.indexedMemberResultType(current); ok {
+		if called {
+			if typ, ok := a.receiverAfterCalls(current, raw, a.memberCallUsesReturnedDefault(memberReceiverType, member)); ok {
 				current = typ
+			} else {
+				return "", false
 			}
 		}
 	}

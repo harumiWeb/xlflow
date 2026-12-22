@@ -2128,3 +2128,32 @@ CI or publication is claimed.
 - [x] Route only projectConstantValuesContext and standalone array fallback through loadReferenceMetadata, preserving nil/error fail-open and existing loader/binder/schema/rule contracts.
 - [ ] Verify seven-mode synthetic before/after, explicit metadata/version/LCID/order/shadow/literal controls, Windows Go and bounded isolated Linux CLI/portable stdio; protect all 281 catalog paths.
 - [x] Complete ordinary hooks, commit/push, non-draft prerequisite PR and English validator/readback; #1068 was accepted and merged at25a2c724 after independent/latest CI/CodeRabbit coverage. Devin full review was skipped for expired trial/no credits and was not counted as actual review. A1 may now resume.
+
+# Issue1045 B1 component collection partial catalog
+
+- [x] Read fixed gate evidence and record the approved existing-policy interpretation in Issue1045 with validator/full readback before implementation.
+- [x] Add an independent pinned/attributed bundle for one collection type, three members and one explicit embedded getter ReturnType precision delta; preserve 317 prior paths and all other getter fields.
+- [x] Keep scoped matching local Object/alternative returns, summaries and omitted members authoritative; retain NoRef/version/LCID/broken/unrelated Incomplete controls and local shadow/reference order. Explicitly accept historical unscoped curated correction/fill deltas without new priority rules.
+- [ ] Finish strict paired-sentinel controls, retained A1 PI/CDATA controls, Win2/Linux2 deterministic regeneration, existing consumers and bounded exact-head isolated Linux CLI/stdio.
+- [ ] Deliver ordinary-hook commit/push and a non-draft English PR with validator/full readback; latest CI/native/independent/actual review remain separate gates. No merge or tag/release in this task.
+
+# PR1070 formal review 6457461655
+
+- [x] Preserve latest full review and old daf9 CI/native evidence; confirm the non-error provenance JSON tag and classify the separately unverified indexed-completion concern with owned probes.
+- [ ] Exclude only legacy_getter_delta from the error inventory with a narrow explanation, regenerate through the canonical writer and check real-error positives plus metadata negatives.
+- [ ] Deliver normal-hook commit/push and validated full English review/PR readbacks; old native evidence stays on daf9 and new CI/native/independent/actual review remain separate gates. Do not infer Item/default/element metadata or change binder behavior.
+
+# PR1070 role-aware indexed receiver correction
+
+- [x] Verify approved Astra report/patch/raw hashes and unchanged 69b0/daf9 internal tree; preserve prior inventory and native attribution.
+- [ ] Integrate only the role-aware conservative unknown-index correction, with typed-array/call result preservation and no new Item/default/element/profile facts; organize the 33-case matrix into meaningful regressions and retain prior controls.
+- [ ] Verify existing intel and focused Win/Linux consumers, bounded same-fixture cost observations, protected catalogs/negative controls and exact-head isolated Linux CLI/stdio.
+- [ ] Document the shared resolver delta/known limits, complete normal-hook delivery and English Issue/review/PR full validated readbacks; latest CI/native/independent/actual gates remain separate.
+
+## PR1070 chained receiver correctness and bounded index reuse
+
+- [x] Verify the fixed Astra source/hash inventory and compare chain-only then chain plus single-index reuse, preserving 33 full API observations and 26 chained expressions.
+- [x] Preserve direct/function/array/default roles, restore late binding after Variant, and test malformed/procedure/accessor/conditional/form/symbol-provider/snapshot boundaries before accepting the optional cost change.
+- [x] Record the four justified first-default corpus changes separately from the restored chained VBA254; use the normal snapshot writer and retain an exact forbidden regression contract.
+- [ ] Run Windows/Linux owning suites and the failed real corpus gate, bounded warm API cost with/without snapshots, normal hooks, publish/readback, and exact-head isolated Linux CLI/stdio.
+- [ ] Leave new CI/native/independent/actual review as separate gates; no COM/VBE, Windows production LSP, paid calls, merge or release.

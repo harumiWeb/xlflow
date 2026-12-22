@@ -50,6 +50,13 @@ func TestTier3CodeModuleReviewedMembersAndLegacyPreservation(t *testing.T) {
 				continue
 			}
 			got, ok := db.ResolveMember(oldType.Name, member.Name)
+			// B1 intentionally refines this getter; every other field is retained.
+			if oldType.Name == "VBIDE.VBProject" && member.Name == "VBComponents" {
+				if got.ReturnType != "VBIDE.VBComponents" {
+					t.Errorf("B1 getter precision missing: %+v", got)
+				}
+				got.ReturnType = member.ReturnType
+			}
 			if !ok || !reflect.DeepEqual(member, got) {
 				t.Errorf("legacy member changed: %s.%s", oldType.Name, member.Name)
 			}

@@ -1,0 +1,12 @@
+public class _VBComponents_Old : COMObject, IEnumerableProvider<NetOffice.VBIDEApi.VBComponent>
+public Int32 Count
+{
+get
+{
+return Factory.ExecuteInt32PropertyGet(this, "Count");
+}
+}
+public NetOffice.VBIDEApi.VBComponent Import(string fileName)
+{
+return Factory.ExecuteKnownReferenceMethodGet<NetOffice.VBIDEApi.VBComponent>(this, "Import", NetOffice.VBIDEApi.VBComponent.LateBindingApiWrapperType, fileName);
+}

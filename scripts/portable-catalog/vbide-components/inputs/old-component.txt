@@ -1,0 +1,5 @@
+public class _VBComponent_Old : COMObject
+public void Export(string fileName)
+{
+Factory.ExecuteMethod(this, "Export", fileName);
+}

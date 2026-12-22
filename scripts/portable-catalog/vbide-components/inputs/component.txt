@@ -1,0 +1,12 @@
+
+# VBComponent
+
+Represents a component, such as a [class module](../../Glossary/vbe-glossary.md#class-module) or [standard module](../../Glossary/vbe-glossary.md#standard-module), contained in a [project](../../Glossary/vbe-glossary.md#project).
+
+### Remarks
+
+Use the **VBComponent** object to access the **[CodeModule](#codemodule)** object associated with a component or to change a component's property settings.
+
+Use the **[Type](properties-visual-basic-add-in-model.md#type)** property to find out what type of component the **VBComponent** object refers to.
+
+Use the **[Collection](properties-visual-basic-add-in-model.md#collection)** property to find out what [collection](../../Glossary/vbe-glossary.md#collection) the component is in.

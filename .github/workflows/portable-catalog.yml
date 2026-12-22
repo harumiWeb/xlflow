@@ -28,3 +28,5 @@ jobs:
           python scripts/portable-catalog/tier3/test_generate.py -v
           python scripts/portable-catalog/adodb-stream/generate.py check
           python scripts/portable-catalog/adodb-stream/test_generate.py -v
+          python scripts/portable-catalog/vbide-components/generate.py check
+          python scripts/portable-catalog/vbide-components/test_generate.py -v
