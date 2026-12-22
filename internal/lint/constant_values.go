@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/ast"
 	"github.com/harumiWeb/xlflow/internal/vba/conditional"
 	"github.com/harumiWeb/xlflow/internal/vba/constexpr"
@@ -385,7 +384,7 @@ func (l Linter) projectConstantValuesContext(ctx context.Context, files []string
 		documents = append(documents, ConstantValueDocument{Source: string(projectedSource), IR: &ir})
 	}
 	var typeDB *vbadb.DB
-	if result, err := typedb.LoadForRuntime(""); err == nil {
+	if result, err := l.loadReferenceMetadata(); err == nil {
 		typeDB = result.DB
 	}
 	return ProjectConstantValues(documents, typeDB)

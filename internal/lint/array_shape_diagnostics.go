@@ -5,7 +5,6 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/constexpr"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 )
@@ -134,14 +133,14 @@ func (l Linter) arrayShapeIssues(path, source string, ir *procedureir.DocumentIR
 			}
 		}
 	}
-	// TypeLib enum members/constants are part of the resolved symbol space even
+	// Applicable enum members/constants are part of the resolved symbol space even
 	// though they do not appear in the source IR. A missing or incomplete
 	// runtime database is deliberately fail-open.
 	// Batch and LSP adapters supply a project-visible table that already includes
-	// the immutable runtime symbols. Only the standalone adapter needs to load
-	// TypeDB here; avoid reloading it once per document in project scans.
+	// the immutable scoped metadata. Only the standalone adapter needs to load
+	// reference metadata here; avoid reloading it per document in project scans.
 	if l.VisibleConstants == nil {
-		if typeDBResult, err := typedb.LoadForRuntime(""); err == nil && typeDBResult.DB != nil {
+		if typeDBResult, err := l.loadReferenceMetadata(); err == nil && typeDBResult.DB != nil {
 			typeLibCounts := map[string]int{}
 			constants := typeDBResult.DB.AllConstantsList()
 			for _, constant := range constants {

@@ -4,6 +4,24 @@ Issue #1023 supplies portable positive symbol knowledge and an explicit absence
 contract for Issue #1022. Analysis loads pure-Go embedded JSON, with no runtime
 Excel, COM, network, registration, paid service or account dependency.
 
+## Lint constant metadata selection
+
+Batch constant folding and standalone array-shape/constant-write checks use the
+same existing reference metadata adapter as lint declaration visibility. An
+authored complete empty inventory, unsupported library profile, broken reference,
+or mismatched version/LCID must not gain external constants from the historical
+unscoped runtime loader through a separate caller path. Qualified expressions
+and project constants derived from them follow the same boundary as bare names.
+
+Historical unscoped use and matching explicit local metadata retain their
+existing positive behavior. Missing, malformed or nil external metadata does
+not prove a constant value or a constant-write target; local source constants
+and literal-invalid-bound diagnostics remain available. This selection does not
+change binder/schema/profile eligibility, public loader contracts or rule
+severity, and does not make partial metadata complete. Duplicate bare constants
+remain conservative for folding while the existing resolver preserves reference
+order and qualified declarations.
+
 ## Explicit portable-only LSP startup
 
 `lsp --portable-only` selects embedded metadata for both `--check` and `--stdio`

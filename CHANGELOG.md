@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep lint constant folding and standalone constant-write checks within the configured reference scope, so unavailable external constants do not produce array-bound or constant-write errors.
+
 - Add explicit `lsp --portable-only` startup for check and stdio: use embedded metadata without generated-cache reads or native bootstrap, retain incomplete-resolution warnings, and reject WSL opt-in conflicts before probing. Ordinary startup and explicit TypeDB generation remain unchanged.
 
 - Add eight reviewed public-documentation VBIDE CodeModule member signatures to legacy unscoped editor metadata, preserving incomplete scoped references until independent profile qualification.

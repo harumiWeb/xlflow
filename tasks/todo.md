@@ -2098,3 +2098,19 @@ CI or publication is claimed.
 - [x] Generate eight reviewed CodeModule members with existing schema, immutable attribution, offline source controls and preserved incomplete/reference/shadowing boundaries; defer ambiguous AddFromString/procedure-kind/out-parameter facts.
 - [x] Verify bounded TypeDB/vbadb/semanticrefs/editor consumers; configured scopes do not receive unscoped VBIDE additions, and explicit metadata stands alone.
 - [ ] Complete exact-commit Win/Linux generation and isolated Linux CLI/stdio evidence, then independent/latest-head CI review before eligible merge; no diagnostic promotion, COM/private capture or release.
+
+# Issue1045 ADODB.Stream A1 scoped gate and bounded catalog
+
+- [x] Verify fresh main9f270c8d, openPR state, the 104-file research index and pinned source/schema contracts; update Issue1045 and validate/read back its concrete A1 scope.
+- [x] Measure owned synthetic metadata across Go lint batch/standalone seven modes and network-none Linux baseline/synthetic CLI/portable-only stdio three modes: gate FAILED because scoped batch lint folds qualified/projected constants into VB061, and standalone lint marks unreferenced constant writes VB060.
+- [x] Stop catalog data/generator implementation before adding A1. Report exact evidence and the unimplemented minimal proposal to use existing loadReferenceMetadata in both direct-runtime callers; binder/schema/diagnostic controls remain unchanged.
+- [ ] Only after the gate passes, add a separate locked/attributed ADODB.Stream class, twelve members and eight constants, excluding ambiguous signatures/aliases/MSXML and all new reference profiles.
+- [ ] Preserve 281 existing source/catalog paths; run strict-source/sentinel tests, Win2/Linux2 offline generation and exact-head isolated Linux CLI/portable-only LSP, then ordinary hooks/PR/readback and independent/latest-CI gates.
+
+# Issue1045 prerequisite: scope lint constant metadata callers
+
+- [x] Verify fresh main and all 153 frozen gate artifacts; update/read back Issue1045 with the approved standalone prerequisite scope. Keep A1 data/generator blocked.
+- [x] Add owned regression fixtures for scoped negative and unscoped/explicit metadata positive cases; record failure before the two-call fix.
+- [x] Route only projectConstantValuesContext and standalone array fallback through loadReferenceMetadata, preserving nil/error fail-open and existing loader/binder/schema/rule contracts.
+- [ ] Verify seven-mode synthetic before/after, explicit metadata/version/LCID/order/shadow/literal controls, Windows Go and bounded isolated Linux CLI/portable stdio; protect all 281 catalog paths.
+- [ ] Complete ordinary hooks, commit/push, non-draft prerequisite PR and English validator/readback, then hand off independent/latest CI/formal gates. Resume A1 only after prerequisite acceptance.
