@@ -167,6 +167,18 @@ with exact source paths, hashes, attribution and limitations in its lock and
 `portable-adodb-stream-provenance.json`. No proprietary Office metadata or wrapper
 helpers are imported. See the [A1 source guide](scripts/portable-catalog/adodb-stream/README.md).
 
+The independent VBIDE component collection B1 bundle selects VBA-Docs
+`98410e36dbec545ad507cbca370a13c1b948b881` documentation (Microsoft Corporation
+and contributors, CC BY 4.0; code MIT) and NetOffice
+`193ef43d3185c93a82a197e9f773b1f130e3d53c` declarations/inheritance (Sebastian
+Lange and Jozef Izso, MIT). Selection, whitespace normalization and JSON
+projection are modifications; no endorsement is implied. Original documentation
+LICENSE, LICENSE-CODE, ThirdPartyNotices and NetOffice LICENSE.txt texts are
+retained in `scripts/portable-catalog/vbide-components/inputs/license-*.txt`.
+Raw/selected hashes, exact source paths, attribution and limitations remain in
+the independent lock and `portable-vbide-components-provenance.json`.
+See the [B1 source guide](scripts/portable-catalog/vbide-components/README.md).
+
 ### MIT
 
 The MIT Licence is a permissive licence. It generally allows use, copying, modification, distribution, and sublicensing, provided that the copyright notice and permission notice are included in copies or substantial portions of the software.

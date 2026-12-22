@@ -1,0 +1,51 @@
+# VBIDE component collection partial catalog
+
+B1 adds `VBIDE.VBComponents` with Import and Count, and adds VBComponent.Export.
+Import/Export each require filename As String. Import returns VBIDE.VBComponent;
+Export has no asserted return. Count is Long/read-only. The existing embedded
+VBProject.VBComponents getter changes Object to VBIDE.VBComponents, preserving
+every other existing getter parameter, flag and summary.
+
+## Applicability and accepted delta
+
+No loader, binder, schema, reference profile, LCID, severity or absence rule is
+changed. The [source bundle](../../scripts/portable-catalog/vbide-components/README.md)
+uses the historical unscoped compatibility policy also used by CodeModule/A1.
+Generated data is loaded before embedded curated data; existing same-arity
+corrections and gap fills remain intentional. B1 can replace unscoped generated
+Import/Count returns and summaries, assert Count read-only, and fill missing
+Import/Count/Export. The getter precision change is an explicit additional delta.
+Do not describe this as unchanged unscoped generated metadata or a new general
+generated-over-curated authority guarantee. Existing fewer-argument/ParamArray
+protection is unchanged.
+
+In contrast, scoped matching explicit-local VBIDE metadata stands alone. Its
+Object or alternative returns, summaries and omitted members must not be
+overwritten or supplemented by B1. Configured reference order and qualified
+lookup remain unchanged. NoRef, unknown profile/version, mismatched version or
+LCID, broken and unrelated references gain no B1 positives and remain Incomplete.
+An omitted member is not evidence of absence. Supplied analyzer metadata does
+not prove the corresponding reference exists.
+
+## Source and consumer boundaries
+
+Primary VBA documentation and NetOffice declaration/inheritance selections are
+pinned, attributed, hashed and independently bundled. NetOffice `_Old` member
+ownership corroborates the primary pages; support attributes do not establish
+portable LCID/version applicability. Source selectors and fixed identities reject
+unreviewed changes rather than guessing signatures. Outputs are separately
+atomic after complete validation, not a paired filesystem transaction.
+
+The collection kind asserts no Item/default/element/enumerator metadata. No
+Excel.Application.VBE, Workbook.VBProject, VBIDE.VBE root, ProgID or global object
+is introduced. Typed Import returns and the existing component.CodeModule getter
+provide bounded editor chains, not complete binding of real corpus expressions.
+Required arguments and read-only access feed existing checks; no rule promotion
+or semantics change is part of B1. Unknown partial members do not produce new
+absence-derived errors. Local Object receiver shadowing must retain late binding.
+
+Tests distinguish unscoped corrections from scoped authority and include
+reference order, typed bridge completion, required Import/Export signatures,
+Count hover/read-only range, accepted named filename and partial omissions.
+VBE/COM execution, complete parser acceptance, full gold/inventory/oracle,
+1199-procedure cause/performance and parent completion remain unverified.

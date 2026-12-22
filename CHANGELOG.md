@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add partial VBIDE component collection metadata for Import, Count and Export, and refine the unscoped VBProject.VBComponents getter's return type. Historical curated corrections/fills remain intentional; scoped matching local metadata and unsupported-reference incompleteness remain unchanged.
+
 - Add a public-source ADODB.Stream partial catalog with twelve reviewed members, eight constants and its documented ProgID for historical unscoped metadata use. Configured references remain incomplete without independently applicable metadata; no ADODB profile is inferred.
 
 - Keep lint constant folding and standalone constant-write checks within the configured reference scope, so unavailable external constants do not produce array-bound or constant-write errors.

@@ -1,0 +1,14 @@
+
+# VBComponents
+
+Returns a collection of the components contained in a project.
+
+### Remarks
+
+Use the **[VBComponents](collections-visual-basic-add-in-model.md#vbcomponents)** collection to access, add, or remove components in a project. A component can be a [form](../../Glossary/vbe-glossary.md#form), [module](../../Glossary/vbe-glossary.md#module), or [class](../../Glossary/vbe-glossary.md#class). The **VBComponents** collection is a standard [collection](../../Glossary/vbe-glossary.md#collection) that can be used in a **For… Each** block.
+
+Use the **[Parent](#parent)** property to return the project that the **VBComponents** collection is in.
+
+In Visual Basic for Applications, you can use the **[Import](../user-interface-help/import-method-vba-add-in-object-model.md)** method to add a component to a project from a file.
+
+For more information, see **[VBComponent](objects-visual-basic-add-in-model.md#vbcomponent)** object and **[SelectedVBComponent](#selectedvbcomponent)**  property.

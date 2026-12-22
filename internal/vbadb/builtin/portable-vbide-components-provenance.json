@@ -1,0 +1,388 @@
+{
+  "catalog_revision": "portable-vbide-components-b1",
+  "coverage": "partial-positive-only",
+  "generator": "scripts/portable-catalog/vbide-components/generate.py",
+  "generator_sha256": "29db66e735fa0a169db2dd08fd858160f6a757d7c7e4a386cc36b2cb7289688b",
+  "shared_generator_sha256": "e059d8648378115a05e535d971d848e034aeb9755df39e8830e918a683b98a15",
+  "source_lock_sha256": "9b8eccb2267280a55be74d71fed02b9a77268d11c343580670d3becd11de50cc",
+  "source_lock": {
+    "schema_version": 1,
+    "applicability": "legacy-unscoped-only; no portable reference profile",
+    "attribution": {
+      "MicrosoftDocs/VBA-Docs": "Microsoft Corporation and contributors. Documentation CC BY 4.0, code MIT; original LICENSE, LICENSE-CODE and ThirdPartyNotices retained. Sections selected/normalized and projected as modifications; no endorsement.",
+      "NetOfficeFw/NetOffice": "Sebastian Lange and Jozef Izso, NetOffice contributors. MIT; original LICENSE.txt retained. Selected wrapper declarations and inheritance used as corroboration, not TypeLib/LCID proof."
+    },
+    "sources": [
+      {
+        "id": "license-0",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "LICENSE",
+        "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+        "selection": "license-v1",
+        "path": "inputs/license-0.txt",
+        "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991"
+      },
+      {
+        "id": "license-1",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "LICENSE-CODE",
+        "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+        "selection": "license-v1",
+        "path": "inputs/license-1.txt",
+        "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+      },
+      {
+        "id": "license-2",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "ThirdPartyNotices",
+        "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+        "selection": "license-v1",
+        "path": "inputs/license-2.txt",
+        "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683"
+      },
+      {
+        "id": "license-3",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "LICENSE.txt",
+        "source_sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b",
+        "selection": "license-v1",
+        "path": "inputs/license-3.txt",
+        "sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b"
+      },
+      {
+        "id": "Import",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "Language/Reference/User-Interface-Help/import-method-vba-add-in-object-model.md",
+        "source_sha256": "31bb888ce7169026db58cb6169ad299d72ca13c41cc31fbe5a4125feb7617ba1",
+        "selection": "signature-v1",
+        "path": "inputs/Import.txt",
+        "sha256": "99e9a3a9eef0eec270d00bee7def4dc19dd41b7e863365f1522356ed1c33caed"
+      },
+      {
+        "id": "Export",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "Language/Reference/User-Interface-Help/export-method-vba-add-in-object-model.md",
+        "source_sha256": "7dcdf8c6c49935b03cc12574f1c79bf7519387773b953d02911b07a5819f2418",
+        "selection": "signature-v1",
+        "path": "inputs/Export.txt",
+        "sha256": "43bed0f60ad490346de5fcfd88ef1fddd60057b02d259c9d6451e5b60a8d9590"
+      },
+      {
+        "id": "Count",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "Language/Reference/Visual-Basic-Add-in-Model/properties-visual-basic-add-in-model.md",
+        "source_sha256": "0be05d147ce2e5d928945d9a8c9daa8f13e043402ffe39d65cca0861d5c1e611",
+        "selection": "section-v1",
+        "path": "inputs/Count.txt",
+        "section": "Count",
+        "sha256": "89a701da322ed78b6d17b4fd30a0f8c8f2673dde37146db5c6aad39f25ffb184"
+      },
+      {
+        "id": "getter",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "Language/Reference/Visual-Basic-Add-in-Model/properties-visual-basic-add-in-model.md",
+        "source_sha256": "0be05d147ce2e5d928945d9a8c9daa8f13e043402ffe39d65cca0861d5c1e611",
+        "selection": "section-v1",
+        "path": "inputs/getter.txt",
+        "section": "VBComponents",
+        "sha256": "3b66e57d18e126db62c4541a87cf5b884e2c0ceebd23e9a22fec6f3e299c0d16"
+      },
+      {
+        "id": "collection",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "Language/Reference/Visual-Basic-Add-in-Model/collections-visual-basic-add-in-model.md",
+        "source_sha256": "edf0835a853b15f7f166f8e67019bb5d93c5f6bdead54773e177fe85b7bd614b",
+        "selection": "section-v1",
+        "path": "inputs/collection.txt",
+        "section": "VBComponents",
+        "sha256": "7863e70c042eca3c3ae1935ac51741acc301b429cfeca49ef86ae1c70c4c61c9"
+      },
+      {
+        "id": "component",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "Language/Reference/Visual-Basic-Add-in-Model/objects-visual-basic-add-in-model.md",
+        "source_sha256": "097063f42b434f61ea9a3e550eee673a647f1804c688a07d065a8c49120df1ba",
+        "selection": "section-v1",
+        "path": "inputs/component.txt",
+        "section": "VBComponent",
+        "sha256": "85703e8c558a310a018d8ddd98c6d0c68be2785526520b47f0710e5250fd013d"
+      },
+      {
+        "id": "class-component",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/Classes/VBComponent.cs",
+        "source_sha256": "904fef77fa4b8d5f05379701e0b76229536773800af5a3d6ba324281f7c23f35",
+        "selection": "wrapper-v1",
+        "path": "inputs/class-component.txt",
+        "owner": "VBComponent",
+        "declaration": "public class VBComponent : _VBComponent",
+        "members": "",
+        "sha256": "e0b8e52828d6a2d1bc1036a51d36e7d3b40d316e178f6fb0119f75b2ca66cc05"
+      },
+      {
+        "id": "interface-component",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/DispatchInterfaces/_VBComponent.cs",
+        "source_sha256": "446fa8b0c1b66563ef35458728147e8fc0f255317f9390abee47bc654f65c0cd",
+        "selection": "wrapper-v1",
+        "path": "inputs/interface-component.txt",
+        "owner": "_VBComponent",
+        "declaration": "public class _VBComponent : _VBComponent_Old",
+        "members": "",
+        "sha256": "b163a512c1f69c30b63f0d053bd6fbd46531898f33747e8ebd787359e9ee5e97"
+      },
+      {
+        "id": "old-component",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/DispatchInterfaces/_VBComponent_Old.cs",
+        "source_sha256": "75a34869918f94117b8d3351e6fa0249634ef56798736b32690350d9889ec769",
+        "selection": "wrapper-v1",
+        "path": "inputs/old-component.txt",
+        "owner": "_VBComponent_Old",
+        "declaration": "public class _VBComponent_Old : COMObject",
+        "members": "Export",
+        "sha256": "596698e9ed41f158edb898f02bbf761a72d53d68927800347ea14ae91cb5a9ff"
+      },
+      {
+        "id": "class-components",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/Classes/VBComponents.cs",
+        "source_sha256": "9e987ca7d0eca083a32d79831bb97dc6d96d5831f98e842f408192849f006abc",
+        "selection": "wrapper-v1",
+        "path": "inputs/class-components.txt",
+        "owner": "VBComponents",
+        "declaration": "public class VBComponents : _VBComponents",
+        "members": "",
+        "sha256": "b2572bb08304d75b29fcf9cba1d70f1361cc9d40a97c6a8bb74e67b268be312b"
+      },
+      {
+        "id": "interface-components",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/DispatchInterfaces/_VBComponents.cs",
+        "source_sha256": "d6a4518319994f3b079a48c49d6a0c8d27c8f77544d93e778e7d512f8d8b2597",
+        "selection": "wrapper-v1",
+        "path": "inputs/interface-components.txt",
+        "owner": "_VBComponents",
+        "declaration": "public class _VBComponents : _VBComponents_Old",
+        "members": "",
+        "sha256": "0c88d5d1956e21c176978f8ed8b596371215513858db121250bf3d339714e99e"
+      },
+      {
+        "id": "old-components",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/DispatchInterfaces/_VBComponents_Old.cs",
+        "source_sha256": "6fb17872127d8684453d3f41d6025a5ac735c68888bef4884bd825c137f5b100",
+        "selection": "wrapper-v1",
+        "path": "inputs/old-components.txt",
+        "owner": "_VBComponents_Old",
+        "declaration": "public class _VBComponents_Old : COMObject, IEnumerableProvider<NetOffice.VBIDEApi.VBComponent>",
+        "members": "Count,Import",
+        "sha256": "b7f379810271c4706ade4cc4169976822e129ac0983df12777afdcb9471adc10"
+      },
+      {
+        "id": "class-project",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/Classes/VBProject.cs",
+        "source_sha256": "f61cffd1b6d8f0f7b7152cdf7b9fe058a30dae1ae3e07460aae642076c5424a8",
+        "selection": "wrapper-v1",
+        "path": "inputs/class-project.txt",
+        "owner": "VBProject",
+        "declaration": "public class VBProject : _VBProject",
+        "members": "",
+        "sha256": "561abdc5d714769d0cdfcde3692d980622ebe6a193b14481f51afde3fa7b708c"
+      },
+      {
+        "id": "interface-project",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/DispatchInterfaces/_VBProject.cs",
+        "source_sha256": "f2990370b7f99203ab4eb09f7a3b2f5a4fed91194ec2d2c51fd6c6d7d67f25f1",
+        "selection": "wrapper-v1",
+        "path": "inputs/interface-project.txt",
+        "owner": "_VBProject",
+        "declaration": "public class _VBProject : _VBProject_Old",
+        "members": "",
+        "sha256": "f6a855c1bbd285b683d12bc016d086ee00454b35575919718851acf5739306f3"
+      },
+      {
+        "id": "old-project",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/DispatchInterfaces/_VBProject_Old.cs",
+        "source_sha256": "00b4e622eaab06eeda4aecdc7f751db4b28212c990c175ba25a3d4884eb29a53",
+        "selection": "wrapper-v1",
+        "path": "inputs/old-project.txt",
+        "owner": "_VBProject_Old",
+        "declaration": "public class _VBProject_Old : _ProjectTemplate",
+        "members": "VBComponents",
+        "sha256": "4f905cffa949577c6fe2c57f3125834028034efb12059345489158a60b158dca"
+      }
+    ],
+    "members": [
+      {
+        "receiver": "VBIDE.VBComponents",
+        "category": "methods",
+        "name": "Import",
+        "return_type": "VBIDE.VBComponent",
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          }
+        ],
+        "read_only": false,
+        "evidence": [
+          "_object_.**Import** (_filename_) **As VBComponent**",
+          "| _filename_|Required. A [String](../../Glossary/vbe-glossary.md#string-data-type) specifying the path and file name of the component that you want to import the component from.|"
+        ]
+      },
+      {
+        "receiver": "VBIDE.VBComponents",
+        "category": "properties",
+        "name": "Count",
+        "return_type": "Long",
+        "parameters": [],
+        "read_only": true,
+        "evidence": [
+          "Returns a [Long](../../Glossary/vbe-glossary.md#long-data-type) containing the number of items in a [collection](../../Glossary/vbe-glossary.md#collection). Read-only.",
+          "public Int32 Count"
+        ]
+      },
+      {
+        "receiver": "VBIDE.VBComponent",
+        "category": "methods",
+        "name": "Export",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          }
+        ],
+        "read_only": false,
+        "evidence": [
+          "_object_.**Export** (_filename_)",
+          "| _filename_|Required. A [String](../../Glossary/vbe-glossary.md#string-data-type) specifying the name of the file that you want to export the component to.|"
+        ]
+      },
+      {
+        "receiver": "VBIDE.VBProject",
+        "category": "properties",
+        "name": "VBComponents",
+        "return_type": "VBIDE.VBComponents",
+        "parameters": [],
+        "read_only": false,
+        "evidence": [
+          "Returns a collection of the components contained in a project.",
+          "public NetOffice.VBIDEApi.VBComponents VBComponents"
+        ]
+      }
+    ],
+    "limits": [
+      "Partial curated unscoped positives, not complete namespace or absence proof. No new VBIDE profile/LCID or automatic references.",
+      "Historical unscoped generated metadata receives same-arity curated return/access/summary corrections and missing-member fills; scoped matching local metadata stands alone.",
+      "The existing embedded VBProject.VBComponents getter changes ReturnType only; all other legacy getter fields are copied unchanged.",
+      "Import/Export filename is required String; Export has no asserted return. No passing modes or defaults asserted.",
+      "No Item/default/element/enumerator/upstream Excel/VBE root. Wrapper SupportByVersion is not reference qualification.",
+      "No VBE/native compile or complete parser proof. Two validated output replacements are individually atomic, not a filesystem transaction."
+    ]
+  },
+  "facts": [
+    {
+      "receiver": "VBIDE.VBComponents",
+      "category": "methods",
+      "member": {
+        "name": "Import",
+        "return_type": "VBIDE.VBComponent",
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          }
+        ]
+      },
+      "evidence": [
+        "_object_.**Import** (_filename_) **As VBComponent**",
+        "| _filename_|Required. A [String](../../Glossary/vbe-glossary.md#string-data-type) specifying the path and file name of the component that you want to import the component from.|"
+      ]
+    },
+    {
+      "receiver": "VBIDE.VBComponents",
+      "category": "properties",
+      "member": {
+        "name": "Count",
+        "return_type": "Long",
+        "read_only": true
+      },
+      "evidence": [
+        "Returns a [Long](../../Glossary/vbe-glossary.md#long-data-type) containing the number of items in a [collection](../../Glossary/vbe-glossary.md#collection). Read-only.",
+        "public Int32 Count"
+      ]
+    },
+    {
+      "receiver": "VBIDE.VBComponent",
+      "category": "methods",
+      "member": {
+        "name": "Export",
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String"
+          }
+        ]
+      },
+      "evidence": [
+        "_object_.**Export** (_filename_)",
+        "| _filename_|Required. A [String](../../Glossary/vbe-glossary.md#string-data-type) specifying the name of the file that you want to export the component to.|"
+      ]
+    },
+    {
+      "receiver": "VBIDE.VBProject",
+      "category": "properties",
+      "member": {
+        "name": "VBComponents",
+        "return_type": "VBIDE.VBComponents"
+      },
+      "evidence": [
+        "Returns a collection of the components contained in a project.",
+        "public NetOffice.VBIDEApi.VBComponents VBComponents"
+      ]
+    }
+  ],
+  "legacy_getter_delta": {
+    "source_sha256": "e3eec698b5373e55a6fd84bd7666c44f6e54e683e00fd899b2ab25bcb3679452",
+    "before": {
+      "name": "VBComponents",
+      "return_type": "Object"
+    },
+    "after": {
+      "name": "VBComponents",
+      "return_type": "VBIDE.VBComponents"
+    }
+  },
+  "output": {
+    "path": "zz-portable-vbide-components.json",
+    "sha256": "7e753c8f30778ecf079b3a2b84b3a84940b288e2c797db68041c80ab7a854e80",
+    "new_types": 1,
+    "new_members": 3,
+    "refined_getters": 1
+  },
+  "changes": "Selected public documentation sections and wrapper declarations normalized and projected; modifications, no endorsement. Existing catalogs and provenance unchanged. Historical unscoped curated corrections/fills remain; scoped matching local metadata stands alone."
+}

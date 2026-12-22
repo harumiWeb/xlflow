@@ -2128,3 +2128,11 @@ CI or publication is claimed.
 - [x] Route only projectConstantValuesContext and standalone array fallback through loadReferenceMetadata, preserving nil/error fail-open and existing loader/binder/schema/rule contracts.
 - [ ] Verify seven-mode synthetic before/after, explicit metadata/version/LCID/order/shadow/literal controls, Windows Go and bounded isolated Linux CLI/portable stdio; protect all 281 catalog paths.
 - [x] Complete ordinary hooks, commit/push, non-draft prerequisite PR and English validator/readback; #1068 was accepted and merged at25a2c724 after independent/latest CI/CodeRabbit coverage. Devin full review was skipped for expired trial/no credits and was not counted as actual review. A1 may now resume.
+
+# Issue1045 B1 component collection partial catalog
+
+- [x] Read fixed gate evidence and record the approved existing-policy interpretation in Issue1045 with validator/full readback before implementation.
+- [x] Add an independent pinned/attributed bundle for one collection type, three members and one explicit embedded getter ReturnType precision delta; preserve 317 prior paths and all other getter fields.
+- [x] Keep scoped matching local Object/alternative returns, summaries and omitted members authoritative; retain NoRef/version/LCID/broken/unrelated Incomplete controls and local shadow/reference order. Explicitly accept historical unscoped curated correction/fill deltas without new priority rules.
+- [ ] Finish strict paired-sentinel controls, retained A1 PI/CDATA controls, Win2/Linux2 deterministic regeneration, existing consumers and bounded exact-head isolated Linux CLI/stdio.
+- [ ] Deliver ordinary-hook commit/push and a non-draft English PR with validator/full readback; latest CI/native/independent/actual review remain separate gates. No merge or tag/release in this task.
