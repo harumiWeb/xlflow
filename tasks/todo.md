@@ -1,5 +1,12 @@
 # Issue 1051 explicit portable LSP startup
 
+## PR 1067 CI 50961285499 ID2 observation
+
+- [x] Verify the previous failure report/199 raw hashes and the Astra report/observation patch/private inputs; retain unknown delivery/provider-guard/frequency/root cause and the existing failed-head attribution.
+- [x] Add only failure-artifact observations around ID2: postMessage boolean, matching incoming version, pre-send preview kind/version/property capability and first matching editResult attempted after send. Dispose the temporary listener and keep existing provider/runtime, wait conditions, timeout, assertions, retry/send frequency unchanged.
+- [x] The nine adopted-source Node simulation controls and bounded type/bundle/docs checks pass; prepare normal-hook delivery with an English PR full-body validator/readback and private raw hashes. A new remote Linux Extension Host run receives this observation version; local fakes or a later success do not establish the old root cause or eliminate every race.
+- [ ] New-head CI, observation-only independent confirmation and actual formal review remain separate acceptance gates; preserve the old 3c19 failure and correction-independent evidence separately.
+
 ## PR 1067 review 6452313501
 
 - [x] Save the full formal/outside/inline/thread/comment/reaction/summary/status evidence at 7294; distinguish the service scope warning from the owner-approved strict embedded-only, transition parity, child ownership and automatic-update acceptance scope.

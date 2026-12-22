@@ -1224,6 +1224,7 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
       expectedEvents: number,
       expectedText: string,
       description: string,
+      observe?: () => unknown,
     ): Promise<void> => {
       const conditions = () => ({
         editAccepted: events.length === expectedEvents,
@@ -1239,6 +1240,7 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
         await captureNativeSaveFailure(vscode.workspace.workspaceFolders![0].uri.fsPath, {
           error: String(error),
           boundary: description,
+          editTrace: observe?.(),
           conditions: conditions(),
           expectedEvents,
           actualEvents: events.length,
@@ -1249,12 +1251,47 @@ export async function assertRegisteredProviderNativeSave(extensionUri: vscode.Ur
       }
     };
     const secondExpected = replaceCaption(externalExpected, "Webview Save");
-    await postTestEdit(transportPanel!, customDocument, 2, "Webview Save");
-    await waitForNativeEdit(
-      2 + nativeEditOffset,
-      secondExpected,
-      "the second registered Webview edit and native tab dirty acknowledgement",
-    );
+    const messageStart = hostMessages.length;
+    const requestedVersion = customDocument.document.version;
+    let receivedVersion: number | undefined;
+    const incoming = transportPanel!.webview.onDidReceiveMessage((message: WebviewMessage) => {
+      if (message?.type === "edit" && message.requestId === 2) receivedVersion = message.version;
+    });
+    try {
+      const posted = await postTestEdit(transportPanel!, customDocument, 2, "Webview Save");
+      await waitForNativeEdit(
+        2 + nativeEditOffset,
+        secondExpected,
+        "the second registered Webview edit and native tab dirty acknowledgement",
+        () => {
+          const preview = hostMessages
+            .slice(0, messageStart)
+            .reverse()
+            .find(
+              (message) =>
+                message.type === "document" ||
+                message.type === "invalidDocument" ||
+                message.type === "editingUnavailable",
+            );
+          const reply = hostMessages
+            .slice(messageStart)
+            .find((message) => message.type === "editResult" && message.requestId === 2);
+          return {
+            requestId: 2,
+            requestedVersion,
+            currentVersion: customDocument!.document.version,
+            posted,
+            receivedVersion: receivedVersion ?? null,
+            previewBefore: preview?.type ?? null,
+            previewVersion: preview && "version" in preview ? preview.version : null,
+            propertyEditable: preview?.type === "document" ? preview.propertyEditable : null,
+            reply: reply?.type === "editResult" ? (reply.error?.code ?? "ok") : null,
+          };
+        },
+      );
+    } finally {
+      incoming.dispose();
+    }
     assert.strictEqual(findCustomTab(viewType, designerUri)?.isDirty, true);
     await transportPanel!.webview.postMessage({ type: "xlflow-test-save" });
     // Native tab cleanliness can precede the post-save property preview.
@@ -2496,8 +2533,8 @@ async function postTestEdit(
   document: UserFormCustomDocument,
   requestId: number,
   caption: string,
-): Promise<void> {
-  await panel.webview.postMessage({
+): Promise<boolean> {
+  return await panel.webview.postMessage({
     type: "xlflow-test-edit",
     requestId,
     version: document.document.version,
