@@ -2,7 +2,7 @@
   "catalog_revision": "portable-adodb-stream-a1",
   "coverage": "partial-positive-only",
   "generator": "scripts/portable-catalog/adodb-stream/generate.py",
-  "generator_sha256": "bb52ac40138fea59cb0c5cd7dff39e65971f8697b6c59ed920f13b1d718417d7",
+  "generator_sha256": "5baacb03acf6ccb38845348646d5a10517129ef3af72036f2e4e4daaa0bdb79d",
   "shared_generator_sha256": "e059d8648378115a05e535d971d848e034aeb9755df39e8830e918a683b98a15",
   "source_lock_sha256": "69c5a68d2deeeb1e8ed00768ffbbab69099491a55f5971eef8df27d94e372741",
   "source_lock": {

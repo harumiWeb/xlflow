@@ -173,6 +173,12 @@ class EnumTable(HTMLParser):
     def handle_decl(self, decl):
         raise InvalidInput("HTML declarations are unsupported")
 
+    def handle_pi(self, data):
+        raise InvalidInput("HTML processing instructions are unsupported")
+
+    def unknown_decl(self, data):
+        raise InvalidInput("unknown HTML declarations are unsupported")
+
 
 def enum_values(text):
     tables = re.findall(r"<table>.*?</table>", text, re.S)

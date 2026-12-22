@@ -2103,6 +2103,12 @@ CI or publication is claimed.
 
 ## A1 resumption after merged prerequisite #1068
 
+### PR1069 strict HTML and documentation review correction
+
+- [x] Verify the fixed60c0 independent report and all479 raw hashes. Reproduce PI/CDATA CLI exit0 and replacement of both sentinel outputs, against unknown-tag rejection and normal positive controls. Validate the separate RTK prerequisite documentation minor.
+- [x] Reject processing instructions and unknown declarations explicitly in the local enum reader, add both-sentinel CLI regression cases, and remove RTK from the four portable Python command examples. The normal catalog bytes and provenance content are unchanged except for the required generator hash update.
+- [ ] Retain the catalog bytes and all provenance content except the updated generator hash; preserve all281 prior source/catalog paths. Run old/new controls, Win/Linux deterministic generation, existing suites and ordinary hooks, then update the existing PR with English validator/full readback and bounded evidence. Old60c0 CI/native and new-head acceptance remain separate.
+
 - [x] Confirm main25a2c724, merged #1068, no open PRs, all 104 research artifacts and 281 protected source/catalog paths. Rerun the original synthetic seven-mode gate on integrated main: unscoped positive and six scoped negatives pass, including batch folding and standalone writes.
 - [x] Update/read back Issue1045 with the accepted prerequisite and resumed bounded A1 scope; retain the historical gate failure and Devin full-review skip limitation.
 - [x] Add an independent immutable, licensed ADODB.Stream bundle and strict offline generator for class/twelve members/eight constants/ProgID; exclude ambiguous signatures/aliases/MSXML and new scoped profiles.

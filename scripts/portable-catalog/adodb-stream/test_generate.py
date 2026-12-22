@@ -65,7 +65,8 @@ class StreamContract(unittest.TestCase):
                  "evidence blank", "evidence missing", "cpp syntax", "parameter table",
                  "html unknown tag", "html unknown attribute", "html unbalanced", "html duplicate row",
                  "html extra cell", "html numeric expression", "html value conflict", "html duplicate table",
-                 "enum crosscheck", "enum crosscheck syntax", "progid", "wrong Size")
+                 "enum crosscheck", "enum crosscheck syntax", "progid", "wrong Size",
+                 "html processing instruction", "html cdata")
         for mode in modes:
             with self.subTest(mode=mode):
                 shutil.rmtree(self.root / "inputs")
@@ -110,6 +111,8 @@ class StreamContract(unittest.TestCase):
                 elif mode == "enum crosscheck syntax": self.change_source("net-StreamReadEnum", lambda b: b + b"unparsed expression\n")
                 elif mode == "progid": self.change_source("constructor", lambda b: b.replace(b"ADODB.Stream", b"ADODB.Connection"))
                 elif mode == "wrong Size": self.change_source("size", lambda b: b.replace(b"Size property (ADO stream)", b"Size property (ADO parameter)"))
+                elif mode == "html processing instruction": self.change_source("StreamReadEnum", lambda b: b.replace(b"<table>", b"<table><?unexpected ignored?>"))
+                elif mode == "html cdata": self.change_source("StreamReadEnum", lambda b: b.replace(b"<table>", b"<table><![CDATA[unexpected ignored]]>"))
                 self.write_lock()
                 for name in (g.DATA_NAME, g.PROVENANCE_NAME): (self.out / name).write_bytes(b"existing sentinel " + name.encode())
                 result = subprocess.run([sys.executable, str(ROOT / "generate.py"), "generate", "--inputs", str(self.root), "--output", str(self.out)], capture_output=True)

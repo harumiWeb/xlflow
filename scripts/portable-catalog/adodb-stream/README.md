@@ -8,11 +8,11 @@ collection behavior or a complete namespace. A configured NoRef/unknown profile
 must not gain these symbols. Explicit local metadata remains its own authority.
 
 ```powershell
-rtk python scripts/portable-catalog/adodb-stream/generate.py generate
-rtk python scripts/portable-catalog/adodb-stream/generate.py check
-rtk python scripts/portable-catalog/adodb-stream/test_generate.py -v
+python scripts/portable-catalog/adodb-stream/generate.py generate
+python scripts/portable-catalog/adodb-stream/generate.py check
+python scripts/portable-catalog/adodb-stream/test_generate.py -v
 # Maintenance only, with network explicitly available:
-rtk python scripts/portable-catalog/adodb-stream/generate.py fetch
+python scripts/portable-catalog/adodb-stream/generate.py fetch
 ```
 
 Python 3.12+ generates the checked-in JSON offline. Runtime and Go tests consume
