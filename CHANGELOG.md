@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Consume chained call/index groups individually so a known default returning Variant cannot lend its original collection's members or diagnostics to the next group. Reuse the request-local document index for snapshotless parenthesized completion.
+
 - Keep unknown indexed collection results from inheriting the collection's own members and diagnostics, while preserving typed-array elements, known call results and existing element/default metadata. This shared resolver correction adds no guessed Item/default/element facts.
 
 - Add partial VBIDE component collection metadata for Import, Count and Export, and refine the unscoped VBProject.VBComponents getter's return type. Historical curated corrections/fills remain intentional; scoped matching local metadata and unsupported-reference incompleteness remain unchanged.

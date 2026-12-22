@@ -2149,3 +2149,11 @@ CI or publication is claimed.
 - [ ] Integrate only the role-aware conservative unknown-index correction, with typed-array/call result preservation and no new Item/default/element/profile facts; organize the 33-case matrix into meaningful regressions and retain prior controls.
 - [ ] Verify existing intel and focused Win/Linux consumers, bounded same-fixture cost observations, protected catalogs/negative controls and exact-head isolated Linux CLI/stdio.
 - [ ] Document the shared resolver delta/known limits, complete normal-hook delivery and English Issue/review/PR full validated readbacks; latest CI/native/independent/actual gates remain separate.
+
+## PR1070 chained receiver correctness and bounded index reuse
+
+- [x] Verify the fixed Astra source/hash inventory and compare chain-only then chain plus single-index reuse, preserving 33 full API observations and 26 chained expressions.
+- [x] Preserve direct/function/array/default roles, restore late binding after Variant, and test malformed/procedure/accessor/conditional/form/symbol-provider/snapshot boundaries before accepting the optional cost change.
+- [x] Record the four justified first-default corpus changes separately from the restored chained VBA254; use the normal snapshot writer and retain an exact forbidden regression contract.
+- [ ] Run Windows/Linux owning suites and the failed real corpus gate, bounded warm API cost with/without snapshots, normal hooks, publish/readback, and exact-head isolated Linux CLI/stdio.
+- [ ] Leave new CI/native/independent/actual review as separate gates; no COM/VBE, Windows production LSP, paid calls, merge or release.

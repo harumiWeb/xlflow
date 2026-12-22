@@ -77,7 +77,27 @@ Regression controls cover 33 owned cases: direct/indexed receivers, typed arrays
 known call results, known elements/defaults, With, shadow, reference order and
 NoRef. A module variable's completion-only leak through a same-named Object
 parameter remains a documented pre-existing limitation; its known signatures and
-diagnostics remain suppressed. Existing direct-With projection gaps, consecutive
-parentheses, function-return slots and complex-expression binding are not resolved
-or certified here. Bounded same-fixture cost observations for the fast-path deferral
-are not whole-product performance or a full-LSP convergence guarantee.
+diagnostics remain suppressed. Existing direct-With projection gaps,
+function-return slots and complex-expression binding are not resolved or certified
+here. Bounded same-fixture cost observations for the fast-path deferral are not
+whole-product performance or a full-LSP convergence guarantee.
+
+Consecutive argument groups consume one role at a time. A function call or array
+subscript consumes the first group only; each later group requires existing
+element/default-return evidence on the preceding result. For example, a declared
+Dictionary function returns Dictionary after its call, its Item returns Variant,
+and another group remains late bound rather than inheriting Dictionary members.
+Known default parameters use the existing argument-count check. Strings, escaped
+quotes and nested arguments use the existing matching-parenthesis routine;
+unclosed groups and unexpected suffixes remain unresolved. This does not assert
+named-argument mapping, argument-type compatibility, function-array returns or
+complete parsing of arbitrary expressions.
+
+Snapshotless parenthesized member completion reuses one document index in a
+request-local type context. Documents with a snapshot retain the existing resolver
+and snapshot cache; failed index construction retains the old fallback. No shared
+cache, metadata inference or new fragment resolver is introduced. Bounded controls
+compare malformed/partial procedures, same-named accessors, conditional/form
+documents and symbol-provider/snapshot variants; they are not proof for every
+parser-recovery state. Warm API measurements distinguish snapshot reuse from
+snapshotless queries and do not establish whole-product performance.

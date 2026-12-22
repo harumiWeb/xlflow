@@ -2913,8 +2913,8 @@ func (a Analyzer) unknownMemberDiagnosticForExpression(doc Document, lineNo int,
 				return Diagnostic{}, false
 			}
 			current = info.ReturnType
-			if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-				if typ, ok := a.receiverAfterIndex(current, raw); ok {
+			if called {
+				if typ, ok := a.receiverAfterCalls(current, raw, a.memberCallUsesReturnedDefault(receiverType, member)); ok {
 					current = typ
 				} else {
 					return Diagnostic{}, false
@@ -2968,13 +2968,13 @@ func (a Analyzer) typeDiagnosticBaseType(doc Document, raw string, offset int) (
 	if current == "" {
 		return "", false
 	}
-	if called && baseUsesDefaultIndex {
-		if typ, ok := a.receiverAfterIndex(current, raw); ok {
+	if called {
+		if typ, ok := a.receiverAfterCalls(current, raw, baseUsesDefaultIndex); ok {
 			current = typ
 		} else {
 			return "", false
 		}
-		if strings.EqualFold(current, "Object") {
+		if baseUsesDefaultIndex && strings.EqualFold(current, "Object") {
 			return "", false
 		}
 	}
@@ -5280,13 +5280,13 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	} else {
 		return "", false
 	}
-	if strings.Contains(parts[0], "(") && baseUsesDefaultIndex {
-		if typ, ok := a.receiverAfterIndex(current, parts[0]); ok {
+	if strings.Contains(parts[0], "(") {
+		if typ, ok := a.receiverAfterCalls(current, parts[0], baseUsesDefaultIndex); ok {
 			current = typ
 		} else {
 			return "", false
 		}
-		if strings.EqualFold(current, "Object") && sheetsDefaultExpression(parts[0]) {
+		if baseUsesDefaultIndex && strings.EqualFold(current, "Object") && sheetsDefaultExpression(parts[0]) {
 			current = "Excel.Worksheet"
 		}
 	}
@@ -5329,13 +5329,14 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		} else {
 			return "", false
 		}
-		if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-			if typ, ok := a.receiverAfterIndex(current, raw); ok {
+		if called {
+			returnedDefault := a.memberCallUsesReturnedDefault(receiverType, member)
+			if typ, ok := a.receiverAfterCalls(current, raw, returnedDefault); ok {
 				current = typ
 			} else {
 				return "", false
 			}
-			if strings.EqualFold(current, "Object") && strings.EqualFold(member, "Sheets") {
+			if returnedDefault && strings.EqualFold(current, "Object") && strings.EqualFold(member, "Sheets") {
 				current = "Excel.Worksheet"
 			}
 		}
@@ -5447,8 +5448,8 @@ func (a Analyzer) resolveMemberChainFromType(baseType, expr string) (string, boo
 			return "", false
 		}
 		current = info.ReturnType
-		if called && a.memberCallUsesReturnedDefault(receiverType, member) {
-			if typ, ok := a.receiverAfterIndex(current, raw); ok {
+		if called {
+			if typ, ok := a.receiverAfterCalls(current, raw, a.memberCallUsesReturnedDefault(receiverType, member)); ok {
 				current = typ
 			} else {
 				return "", false
@@ -5485,6 +5486,51 @@ func consumesRootCall(sym Symbol) bool {
 		return len(sym.Parameters) > 0
 	}
 	return false
+}
+
+// A call or an array subscript consumes just the first argument group.
+// Each further group needs evidence on the previous result.
+func (a Analyzer) receiverAfterCalls(name, raw string, firstIndexes bool) (string, bool) {
+	open := strings.IndexByte(raw, '(')
+	if open < 0 {
+		return name, true
+	}
+	close := matchingParen(raw, open)
+	if close < 0 {
+		return "", false
+	}
+	if firstIndexes {
+		var ok bool
+		name, ok = a.receiverAfterIndex(name, raw[:close+1])
+		if !ok {
+			return "", false
+		}
+	}
+	for tail := strings.TrimSpace(raw[close+1:]); tail != ""; tail = strings.TrimSpace(tail[close+1:]) {
+		if tail[0] != '(' {
+			return "", false
+		}
+		close = matchingParen(tail, 0)
+		if close < 0 {
+			return "", false
+		}
+		if isObjectFallbackType(name) {
+			// Preserve late binding without attributing a known default member.
+			continue
+		}
+		// Do not promote an invalid default call to a known result.
+		if typ, found := a.DB.ResolveType(name); found && typ.DefaultMember != "" && (!strings.EqualFold(typ.Kind, "collection") || typ.ElementType == "") {
+			if member, known := a.DB.ResolveMember(typ.Name, typ.DefaultMember); known && !defaultMemberAcceptsArguments(member, len(parseArguments(tail[1:close]))) {
+				return "", false
+			}
+		}
+		result, ok := a.indexedMemberResultType(name)
+		if !ok {
+			return "", false
+		}
+		name = result
+	}
+	return name, true
 }
 
 // Preserve legacy non-collection fallbacks. An empty argument list does
@@ -5848,6 +5894,13 @@ func (a Analyzer) resolveMemberCompletionReceiverType(doc Document, pos Position
 	if receiverType, ok := a.lightweightProcedureExpressionType(doc, pos, receiverExpr); ok {
 		return receiverType, true
 	}
+	// A document without a snapshot would rebuild its index for each lookup.
+	if doc.Snapshot == nil && strings.Contains(receiverExpr, "(") {
+		if index, ok := a.documentIndexFor(doc); ok {
+			ctx := newDocumentTypeContext(doc, documentLines(doc), nil, index)
+			return a.resolveDocumentExpressionTypeAtContext(doc, receiverExpr, offset, ctx)
+		}
+	}
 	return a.resolveDocumentExpressionTypeAt(doc, receiverExpr, offset)
 }
 
@@ -5933,8 +5986,8 @@ func (a Analyzer) resolveRelativeMemberExpressionType(receiverType, expr string)
 			return "", false
 		}
 		current = info.ReturnType
-		if called && a.memberCallUsesReturnedDefault(memberReceiverType, member) {
-			if typ, ok := a.receiverAfterIndex(current, raw); ok {
+		if called {
+			if typ, ok := a.receiverAfterCalls(current, raw, a.memberCallUsesReturnedDefault(memberReceiverType, member)); ok {
 				current = typ
 			} else {
 				return "", false
