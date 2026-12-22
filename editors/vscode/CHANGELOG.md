@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Invalidate superseded LSP starts before configuration refresh awaits, serialize lifecycle ownership and block replacements after an unconfirmed stop. Clear update results when the selected CLI changes without enabling automatic checks in portable-only mode.
+
 - Add default-off `xlflow.lsp.portableOnly` for matching embedded-only check/server startup without an unprotected older-CLI fallback. Suppress automatic update checks while selected; manual checks remain available and already-running checks are not forcibly cancelled.
 
 - Strengthen the registered Designer save test to wait for the current editable host preview before its next edit, retaining the existing native dirty assertions and timeout without changing runtime guards.

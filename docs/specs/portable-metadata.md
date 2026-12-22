@@ -29,6 +29,17 @@ already started before selection, so selection is not an in-flight network kill;
 its automatic result prompt is suppressed. These are startup/metadata contracts,
 not a whole-editor sandbox or a VBE/native execution guarantee.
 
+The client manager invalidates pending lifecycle generations synchronously on
+stop/restart, and permanently on dispose, before availability refresh awaits.
+Start/stop/restart share one queue. Discovery/start/trace must settle before a
+queued stop can proceed; no timeout bypass, forced process kill or retroactive
+cancellation of a launch already handed to the library is promised. A retiring
+client remains owned until stop succeeds. A rejected stop blocks replacement,
+preserves the caller's error and provides a window-reload hint; library stop
+success does not establish OS-level complete termination. Selected CLI identity
+changes also invalidate old update status, without enabling automatic requests
+under portable-only or reusing an old CLI's pending manual result.
+
 ## Loading and compatibility
 
 Applicable generated values are indexed before retained portable values,
@@ -90,12 +101,13 @@ Name prefixes never imply library membership. The manifest describes collected m
 project's references. Consumers must obtain references from an authoritative
 project/workbook inventory; absent that, pass `Complete: false`. Do not invent
 references from source spelling, installed libraries, or the portable baseline.
-In this metadata-only change, callers supply `ReferenceInventory` directly to
-`LoadForProject`; production consumers still use the legacy loader. The separate
-Issue #1022 consumer integration plans explicit `[semantic] references_complete`
-and ordered `[[semantic.references]]` entries with these identity fields. Those
-keys have no effect in this metadata-only branch until that integration is
-included. Without an authoritative inventory, pass `Complete: false`. Setting
+Production consumers use the configured `[semantic] references_complete` and
+ordered `[[semantic.references]]` identities through `semanticrefs.Inventory`.
+Normal loading selects applicable generated and embedded metadata through
+`LoadForProject`; portable-only LSP loading selects applicable embedded metadata
+through `LoadEmbeddedForProject`, without consulting generated caches. The legacy
+compatibility loader applies only when no reference inventory was authored.
+Without an authoritative inventory, keep `Complete: false`. Setting
 `references_complete = true` certifies the list only and never turns a partial
 catalog into exhaustive namespace metadata.
 The VBA standard library is implicit in VBA, but its version still needs an

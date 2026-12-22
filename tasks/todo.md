@@ -1,5 +1,14 @@
 # Issue 1051 explicit portable LSP startup
 
+## PR 1067 review 6450905799
+
+- [x] Preserve the full formal review, additional/outside finding, both inline threads, comments, reactions, summary and statuses; compare the three observations with current 83e and merge base 5411 without reclassifying existing ordering as newly introduced code.
+- [x] Verify the Astra report/patch/manifest hashes and source fit, then adopt synchronous lifecycle epochs, permanent disposal and one queue with retained retiring ownership; preserve caller rejection and fail closed after unconfirmed stop. Add the explicit reload hint without process-kill or timeout overtaking.
+- [x] Invalidate update results for a changed selected CLI executable/version before the portable automatic-check return, retaining no automatic network, manual checks and reload behavior; old 83e fails the path-change control and the prepared fix passes completed/late/manual/new-pending ownership controls.
+- [x] Replace stale inventory-no-effect guidance with the current scoped loader contract, retaining reference-list completeness versus partial namespace completeness; adjacent English/Japanese guidance audit and docs check passed.
+- [x] The adopted lifecycle passes the 16 deferred phase/action controls, duplicate start, repeated stop refusal with original rejection/reload hint, startup/cleanup rejection, workspace internal/stale restart, and actual config-event availability/rejection ordering under strict unhandled-rejection handling. Retain unsettled-promise failure detection and the documented queue/process limits.
+- [ ] Integrate the approved Astra design, then run bounded fake/type/docs checks and normal hooks once before final commit/push, individual English review responses and full PR readback. Old 83e evidence and new-head CI/independent/actual review remain separate gates.
+
 ## PR 1067 main 5411 integration
 
 - [x] Fetch main 5411c2a15fa5ba1e24e4cbbf6bccd7bb39468927 and use an ordinary merge; resolve only CHANGELOG by retaining both portable-only and Tier 3 notes, retaining both task histories and main-owned catalog/workflow blobs.

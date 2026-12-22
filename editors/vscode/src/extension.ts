@@ -215,6 +215,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.workspace.onDidChangeConfiguration(async (event) => {
       const pathChanged = event.affectsConfiguration("xlflow.path");
       const lspChanged = event.affectsConfiguration("xlflow.lsp");
+      // Invalidate pending launches before any CLI availability or update await.
+      const restart =
+        pathChanged || lspChanged
+          ? clientManager?.restart().catch((error) => {
+              channels.output.error("xlflow language server restart failed: " + String(error));
+            })
+          : undefined;
       if (pathChanged) {
         capabilitiesService?.invalidate();
         rulesRegistry.invalidate();
@@ -223,13 +230,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         void capabilitiesService?.load();
         await updateService?.checkAutomatic(cliAvailability?.current());
       }
-      if (pathChanged || lspChanged) {
-        try {
-          await clientManager?.restart();
-        } catch (error) {
-          channels.output.error(`xlflow language server restart failed: ${String(error)}`);
-        }
-      }
+      await restart;
       if (pathChanged) {
         await refreshSelectedProject();
       }

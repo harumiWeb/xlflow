@@ -6,6 +6,30 @@ const { EventEmitter } = require("node:events");
 const esbuild = require("esbuild");
 
 async function main() {
+  let cli = "xlflow";
+  let enabled = true;
+  let workspaceURI = "file:///fake";
+  const hooks = {};
+  const active = new Set();
+  const history = [];
+  function deferred() {
+    const result = {};
+    result.promise = new Promise((resolve, reject) => {
+      result.resolve = resolve;
+      result.reject = reject;
+    });
+    return result;
+  }
+  function gate(key) {
+    const entered = deferred();
+    const wait = deferred();
+    hooks[key] = () => {
+      delete hooks[key];
+      entered.resolve();
+      return wait.promise;
+    };
+    return { entered: entered.promise, release: wait.resolve, reject: wait.reject };
+  }
   let portable = false,
     oldCLI = false,
     holdUpdate = false;
@@ -24,12 +48,24 @@ async function main() {
       fire() {}
       dispose() {}
     },
-    Uri: { parse: (value) => value },
+    Uri: { parse: (value) => value, joinPath: () => "config" },
+    FileType: { File: 1 },
     l10n: { t: (text) => text },
     workspace: {
       textDocuments: [],
+      fs: {
+        stat: async () => {
+          await hooks.project?.();
+          return { type: 1 };
+        },
+        readFile: async () => Buffer.alloc(0),
+      },
       getConfiguration: () => ({
-        get: (key, fallback) => (key === "lsp.portableOnly" ? portable : fallback),
+        get: (key, fallback) => {
+          if (key === "path") return cli;
+          if (key === "lsp.enabled") return enabled;
+          return key === "lsp.portableOnly" ? portable : fallback;
+        },
         inspect: () => undefined,
       }),
       createFileSystemWatcher: () => ({ dispose() {} }),
@@ -80,15 +116,26 @@ async function main() {
     }
     async start() {
       launches.push(this.options.args);
+      history.push([this.options.command, this.options.args.includes("--portable-only")]);
+      active.add(this);
+      await hooks.start?.();
       if (oldCLI) throw new Error("unknown flag: --portable-only");
     }
-    async stop() {}
-    async setTrace() {}
+    async stop() {
+      await hooks.stop?.();
+      active.delete(this);
+    }
+    async setTrace() {
+      await hooks.trace?.();
+    }
     async sendNotification() {}
   }
   const cache = {};
   const xlflow = {
-    resolveWorkspaceRoot: async () => undefined,
+    resolveWorkspaceRoot: async () => {
+      await hooks.root?.();
+      return { uri: { fsPath: "/fake", toString: () => workspaceURI } };
+    },
     runXlflowCommand: async (args) => {
       checks.push(args);
       return oldCLI ? 2 : 0;
@@ -96,10 +143,25 @@ async function main() {
   };
   function load(name) {
     if (cache[name]) return cache[name];
-    const code = esbuild.transformSync(
-      fs.readFileSync(path.join(__dirname, "../src", `${name}.ts`), "utf8"),
-      { loader: "ts", format: "cjs", target: "node20" },
-    ).code;
+    const updateRefIndex = process.argv.indexOf("--update-source-ref");
+    const source =
+      name === "updateCheck" && updateRefIndex !== -1
+        ? require("node:child_process").execFileSync(
+            "rtk",
+            [
+              "proxy",
+              "git",
+              "show",
+              `${process.argv[updateRefIndex + 1]}:editors/vscode/src/updateCheck.ts`,
+            ],
+            { encoding: "utf8" },
+          )
+        : fs.readFileSync(path.join(__dirname, "../src", `${name}.ts`), "utf8");
+    const code = esbuild.transformSync(source, {
+      loader: "ts",
+      format: "cjs",
+      target: "node20",
+    }).code;
     const module = { exports: {} };
     const requireFake = (id) => {
       if (id === "vscode") return vscode;
@@ -134,12 +196,256 @@ async function main() {
   const { XlflowLanguageClientManager, lspServerArgsForProject } = load("client");
   const { lspCheckArgs } = load("lspPolicy");
   const { XlflowUpdateService } = load("updateCheck");
-  const channels = { output: { info() {}, error() {}, appendLine() {}, show() {} }, trace: {} };
+  const errors = [];
+  const channels = {
+    output: {
+      info() {},
+      error(message) {
+        errors.push(message);
+      },
+      appendLine() {},
+      show() {},
+    },
+    trace: {},
+  };
   const context = {
     subscriptions: [],
     globalState: { get: () => undefined, update: async () => {} },
   };
   const manager = new XlflowLanguageClientManager(channels);
+  portable = false;
+  const first = gate("root");
+  const oldStart = manager.start();
+  await first.entered;
+  portable = true;
+  const nextStart = manager.restart();
+  first.release();
+  await Promise.all([oldStart, nextStart]);
+  console.log("discovery overlap", history, active.size);
+  assert.deepEqual(history, [["xlflow", true]]);
+  await manager.stop();
+  assert.equal(active.size, 0);
+  for (const phase of ["root", "project", "start", "trace"]) {
+    for (const action of ["stop", "dispose", "burst", "disable"]) {
+      const owner = new XlflowLanguageClientManager(channels);
+      portable = false;
+      enabled = true;
+      cli = "old";
+      history.length = 0;
+      const wait = gate(phase);
+      const starting = owner.start();
+      await wait.entered;
+      portable = true;
+      cli = "new";
+      const requests = [starting];
+      if (action === "stop") requests.push(owner.stop());
+      if (action === "dispose") owner.dispose();
+      if (action === "disable") {
+        enabled = false;
+        requests.push(owner.restart());
+      }
+      if (action === "burst") {
+        requests.push(owner.restart());
+        portable = false;
+        requests.push(owner.restart());
+        portable = true;
+        requests.push(owner.restart(), owner.start());
+      }
+      wait.release();
+      await Promise.all(requests);
+      if (action === "dispose") await owner.start();
+      const expected = phase === "start" || phase === "trace" ? [["old", false]] : [];
+      if (action === "burst") expected.push(["new", true]);
+      assert.deepEqual(history, expected, phase + "/" + action);
+      assert.equal(active.size, action === "burst" ? 1 : 0);
+      await owner.stop();
+      assert.equal(active.size, 0);
+    }
+  }
+  enabled = true;
+  portable = false;
+  cli = "xlflow";
+  history.length = 0;
+  await Promise.all([manager.start(), manager.start()]);
+  assert.equal(active.size, 1);
+  const heldStop = gate("stop");
+  portable = true;
+  const r = manager.restart();
+  await heldStop.entered;
+  assert.equal(history.length, 1);
+  const refused = new Error("stop refused");
+  heldStop.reject(refused);
+  await assert.rejects(r, (error) => error === refused);
+  assert.equal(active.size, 1);
+  const refusedAgain = gate("stop");
+  const again = manager.restart();
+  await refusedAgain.entered;
+  refusedAgain.reject(new Error("stop refused again"));
+  await assert.rejects(again, /stop refused again/);
+  assert.equal(active.size, 1);
+  assert.equal(history.length, 1, "repeated unconfirmed stop blocks every replacement");
+  assert.ok(errors.some((message) => message.includes("reload the VS Code window")));
+  await manager.restart();
+  assert.deepEqual(history, [
+    ["xlflow", false],
+    ["xlflow", true],
+  ]);
+  assert.equal(active.size, 1);
+  await manager.stop();
+  const failed = gate("start");
+  const rejected = manager.start();
+  await failed.entered;
+  const replacement = manager.restart();
+  failed.reject(new Error("unsupported"));
+  await assert.rejects(rejected, /will not retry/);
+  await replacement;
+  assert.equal(active.size, 1);
+  await manager.stop();
+  assert.equal(active.size, 0);
+  const stale = gate("root");
+  const pendingStart = manager.start();
+  await stale.entered;
+  cli = "changed-before-event";
+  const count = history.length;
+  stale.release();
+  await pendingStart;
+  assert.equal(history.length, count);
+  await manager.restart();
+  assert.deepEqual(history.at(-1), ["changed-before-event", true]);
+  const beforeWorkspaceRestart = history.length;
+  workspaceURI = "file:///changed-workspace";
+  await manager.restartIfWorkspaceChanged();
+  assert.equal(
+    history.length,
+    beforeWorkspaceRestart + 1,
+    "workspace restart must use the same queue without nesting it",
+  );
+  assert.equal(active.size, 1);
+  const prior = manager.client;
+  const workspace = gate("root");
+  const selected = manager.restartIfWorkspaceChanged();
+  await workspace.entered;
+  await manager.stop();
+  workspace.release();
+  await selected;
+  await prior.start();
+  assert.equal(active.size, 0, "no stale workspace or library restart");
+  cli = "xlflow";
+  const stalled = gate("start");
+  const interrupted = manager.start();
+  await stalled.entered;
+  const stopped = gate("stop");
+  stalled.reject(new Error("start failed"));
+  await stopped.entered;
+  stopped.reject(new Error("cleanup failed"));
+  await assert.rejects(interrupted, /will not retry/);
+  assert.equal(active.size, 1, "failed cleanup remains owned");
+  const held = gate("stop");
+  const retry = manager.restart();
+  await held.entered;
+  assert.equal(active.size, 1);
+  const priorCount = history.length;
+  held.release();
+  await retry;
+  assert.equal(history.length, priorCount + 1);
+  assert.equal(active.size, 1);
+  await manager.stop();
+  console.log("path drift, stale workspace and library restart, failed cleanup retry passed");
+  console.log("16 deferred cases, duplicate start, stop retry and startup rejection passed");
+
+  // Exercise the actual configuration event callback, not a copy of its order.
+  const extensionSource = fs.readFileSync(path.join(__dirname, "../src/extension.ts"), "utf8");
+  const callbackStart = extensionSource.indexOf(
+    "async (event) => {",
+    extensionSource.indexOf("vscode.workspace.onDidChangeConfiguration("),
+  );
+  const callbackEnd = extensionSource.indexOf("\n    }),", callbackStart);
+  assert.ok(callbackStart !== -1 && callbackEnd !== -1);
+  const callbackCode = esbuild.transformSync(
+    "module.exports = " + extensionSource.slice(callbackStart, callbackEnd + 6),
+    { loader: "ts", format: "cjs", target: "node20" },
+  ).code;
+  function configurationHandler(owner) {
+    const module = { exports: {} };
+    new Function(
+      "module",
+      "clientManager",
+      "channels",
+      "capabilitiesService",
+      "rulesRegistry",
+      "cliAvailability",
+      "updateService",
+      "refreshSelectedProject",
+      "testController",
+      callbackCode,
+    )(
+      module,
+      owner,
+      channels,
+      { invalidate() {}, load() {} },
+      { invalidate() {}, load: async () => {} },
+      {
+        refresh: async () => {
+          await hooks.refresh?.();
+        },
+        current() {},
+      },
+      { checkAutomatic: async () => {} },
+      async () => {},
+      { refreshAuto: async () => {} },
+    );
+    return module.exports;
+  }
+  const event = { affectsConfiguration: (key) => key === "xlflow.path" || key === "xlflow.lsp" };
+  const eventOwner = new XlflowLanguageClientManager(channels);
+  portable = false;
+  cli = "before-event";
+  history.length = 0;
+  const discovery = gate("root");
+  const availability = gate("refresh");
+  const eventStart = eventOwner.start();
+  await discovery.entered;
+  portable = true;
+  cli = "selected-B";
+  const changed = configurationHandler(eventOwner)(event);
+  await availability.entered;
+  discovery.release();
+  await eventStart;
+  assert.ok(history.every(([command, protectedMode]) => command === "selected-B" && protectedMode));
+  availability.release();
+  await changed;
+  assert.deepEqual(history, [["selected-B", true]]);
+  await eventOwner.stop();
+  assert.equal(active.size, 0);
+
+  portable = false;
+  cli = "already-running";
+  history.length = 0;
+  await eventOwner.start();
+  const blockedStop = gate("stop");
+  const blockedAvailability = gate("refresh");
+  portable = true;
+  cli = "selected-C";
+  const rejectedChange = configurationHandler(eventOwner)(event);
+  await Promise.all([blockedStop.entered, blockedAvailability.entered]);
+  blockedStop.reject(new Error("event stop refused"));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(
+    errors.some((message) => message.includes("event stop refused")),
+    "restart rejection is handled before availability resolves",
+  );
+  assert.equal(history.length, 1);
+  assert.equal(active.size, 1);
+  blockedAvailability.release();
+  await rejectedChange;
+  await eventOwner.stop();
+  assert.equal(active.size, 0);
+  console.log(
+    "repeated stop rejection, workspace internal restart and real config-event availability/rejection ordering passed",
+  );
+  cli = "xlflow";
+  portable = false;
+
   const service = new XlflowUpdateService(context);
   load("commands").registerCommands(context, manager, {}, service, channels, {}, {}, {});
   const available = { ok: true, executable: "fake-xlflow", version: "1.0.0" };
@@ -180,22 +486,89 @@ async function main() {
   portable = false;
   await service.checkAutomatic(available);
   assert.equal(updates.length, 2, "default automatic update remains available");
+  portable = true;
+  const otherCLI = { ok: true, executable: "cli-b", version: "2.0.0" };
+  await service.checkAutomatic(otherCLI);
+  assert.equal(
+    service.current().kind,
+    "unknown",
+    "portable CLI path change clears the previous CLI result",
+  );
+  assert.equal(updates.length, 2, "identity invalidation never starts automatic network");
+  await service.checkManual(otherCLI);
+  assert.equal(updates.at(-1).command, "cli-b", "manual check uses the selected executable");
+  assert.equal(service.current().kind, "available", "manual check can populate the new selection");
+  await service.checkAutomatic({ ...otherCLI, version: "3.0.0" });
+  assert.equal(
+    service.current().kind,
+    "unknown",
+    "same executable version change clears the old result",
+  );
+  await service.checkAutomatic({
+    ok: false,
+    executable: "missing-cli",
+    reason: "notFound",
+    message: "missing",
+  });
+  assert.equal(service.current().kind, "unknown");
+  assert.equal(
+    new XlflowUpdateService(context).current().kind,
+    "unknown",
+    "reload begins without a stale result",
+  );
   holdUpdate = true;
+  portable = false;
+  const beforeInFlight = updates.length;
   const inFlight = service.checkAutomatic(available);
-  assert.equal(updates.length, 3);
+  assert.equal(updates.length, beforeInFlight + 1);
   portable = true;
   const previousNotices = notices.length;
-  await service.checkAutomatic(available);
-  assert.equal(updates.length, 3, "opt-in admits no new automatic update");
+  await service.checkAutomatic(otherCLI);
+  assert.equal(updates.length, beforeInFlight + 1, "opt-in admits no new automatic update");
   pending.shift()();
   await inFlight;
+  assert.equal(
+    service.current().kind,
+    "unknown",
+    "late previous-CLI response cannot repopulate status",
+  );
   assert.equal(notices.length, previousNotices, "in-flight result does not prompt after opt-in");
+
+  portable = false;
+  const oldPending = service.checkAutomatic(available);
+  portable = true;
+  await service.checkAutomatic(otherCLI);
+  const newPending = service.checkManual(otherCLI);
+  const requestsWithBothPending = updates.length;
+  assert.equal(pending.length, 2, "manual new-CLI request must not borrow the old request");
+  pending.shift()();
+  await oldPending;
+  const sameSelection = service.checkManual(otherCLI);
+  assert.equal(
+    updates.length,
+    requestsWithBothPending,
+    "old completion must not clear the new pending request",
+  );
+  pending.shift()();
+  await Promise.all([newPending, sameSelection]);
+  assert.equal(service.current().kind, "available");
+  assert.equal(active.size, 0, "no fake client remains live");
+  assert.equal(pending.length, 0, "every fake update request settled");
+  assert.deepEqual(Object.keys(hooks), [], "every deferred lifecycle gate was consumed");
   console.log(
     "portable LSP config/check/launch, old CLI fail-closed, automatic/manual/in-flight update controls passed (fake boundaries)",
   );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
+let completed = false;
+process.once("beforeExit", () => {
+  if (!completed) throw new Error("unsettled fake lifecycle");
 });
+main()
+  .finally(() => {
+    completed = true;
+  })
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

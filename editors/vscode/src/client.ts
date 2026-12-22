@@ -39,14 +39,25 @@ class StartupLanguageClient extends LanguageClient {
     name: string,
     serverOptions: ServerOptions,
     clientOptions: LanguageClientOptions,
+    private readonly current: () => boolean,
     private readonly onInitialized: () => void,
   ) {
     super(id, name, serverOptions, clientOptions);
   }
 
+  public pendingStart?: Promise<void>;
+
   public override async start(): Promise<void> {
-    await super.start();
-    this.onInitialized();
+    // The library can call start again after a connection closes.
+    if (!this.current()) return;
+    const pending = super.start();
+    this.pendingStart = pending;
+    try {
+      await pending;
+      if (this.current()) this.onInitialized();
+    } finally {
+      if (this.pendingStart === pending) this.pendingStart = undefined;
+    }
   }
 }
 
@@ -360,7 +371,18 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
       throw new Error(vscode.l10n.t("The language server connection changed."));
     return result;
   }
-  private client: LanguageClient | undefined;
+  private client: StartupLanguageClient | undefined;
+  private retiring: StartupLanguageClient | undefined;
+  private epoch = 0;
+  private disposed = false;
+  private lifecycle = Promise.resolve();
+
+  private enqueue(operation: () => Promise<void>): Promise<void> {
+    const result = this.lifecycle.then(operation);
+    this.lifecycle = result.catch(() => undefined);
+    return result;
+  }
+
   private workspaceFolderKey: string | undefined;
   private suggestTimer: NodeJS.Timeout | undefined;
   private stateSubscription: vscode.Disposable | undefined;
@@ -380,7 +402,16 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
       (cliAvailabilityOrStartup instanceof StartupTelemetry ? cliAvailabilityOrStartup : undefined);
   }
 
-  public async start(): Promise<void> {
+  public start(): Promise<void> {
+    const epoch = this.epoch;
+    return this.enqueue(() => this.startOwned(epoch));
+  }
+
+  private async startOwned(epoch: number): Promise<void> {
+    const current = () => !this.disposed && epoch === this.epoch;
+    if (!current()) return;
+    if (this.retiring) await this.stopOwned();
+    if (!current()) return;
     const config = readConfig();
     if (!config.lspEnabled) {
       this.hasStarted = true;
@@ -402,6 +433,7 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
     this.startup?.mark("workspaceResolutionStart");
 
     const folder = await resolveWorkspaceRoot({ prompt: false, fallbackToFirst: true });
+    if (!current()) return;
     const cwd = folder?.uri.fsPath;
     const workspaceFolderKey = folder?.uri.toString();
     this.startup?.mark("workspaceResolutionComplete");
@@ -411,6 +443,14 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
       userFormSpecGlobForWorkspace(folder),
     ]);
     this.startup?.mark("projectConfigDiscoveryComplete");
+    if (!current() || this.client) return;
+    const latest = readConfig();
+    if (
+      !latest.lspEnabled ||
+      latest.path !== config.path ||
+      latest.lspPortableOnly !== config.lspPortableOnly
+    )
+      return;
     const args = lspServerArgsForProject(config, xlflowProject);
     const codeLens = lspCodeLensOptions(config, xlflowProject);
     const startupEnv =
@@ -482,16 +522,18 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
       },
     };
 
-    const client = new StartupLanguageClient(
+    const client: StartupLanguageClient = new StartupLanguageClient(
       "xlflow-vscode",
       "xlflow",
       serverOptions,
       clientOptions,
+      () => current() && this.client === client,
       () => telemetry?.mark("initializedSent"),
     );
     this.client = client;
     let processStartObserved = false;
     const stateSubscription = client.onDidChangeState((event) => {
+      if (!current() || this.client !== client) return;
       this.previewGeneration++;
       this.previewState.fire();
       // State.Starting is the closest public boundary to child-process spawn;
@@ -528,10 +570,12 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
       const startPromise = client.start();
       startAttemptTelemetry?.mark("initializeRequestSent");
       await startPromise;
+      if (!current()) return;
       this.workspaceFolderKey = workspaceFolderKey;
       this.previewGeneration++;
       this.previewState.fire();
       await client.setTrace(toProtocolTrace(config.lspTraceServer));
+      if (!current()) return;
       this.notifyActiveDocument(vscode.window.activeTextEditor?.document);
       const logDescription = args.includes("--log-file")
         ? ` with log file ${config.lspLogFile}`
@@ -540,13 +584,10 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
         `Started xlflow lsp --stdio${cwd === undefined ? "" : ` in ${cwd}`}${logDescription}`,
       );
     } catch (error) {
-      if (this.client === client) {
-        this.client = undefined;
-        this.workspaceFolderKey = undefined;
-      }
-      stateSubscription.dispose();
-      if (this.stateSubscription === stateSubscription) {
-        this.stateSubscription = undefined;
+      try {
+        await this.stopOwned();
+      } catch (cleanupError) {
+        this.channels.output.error(`Failed to stop xlflow lsp: ${String(cleanupError)}`);
       }
       startAttemptTelemetry?.mark("languageClientStartFailed", { outcome: "error" });
       this.channels.output.error(`Failed to start xlflow lsp --stdio: ${String(error)}`);
@@ -557,36 +598,59 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
     }
   }
 
-  public async stop(): Promise<void> {
+  public stop(): Promise<void> {
+    ++this.epoch;
+    return this.enqueue(() => this.stopOwned());
+  }
+
+  private async stopOwned(): Promise<void> {
     this.previewGeneration++;
     this.previewState.fire();
-    const client = this.client;
+    const client = this.retiring ?? this.client;
+    this.retiring = client;
     this.client = undefined;
     this.workspaceFolderKey = undefined;
     this.stateSubscription?.dispose();
     this.stateSubscription = undefined;
     this.clearPendingSuggest();
-    await client?.stop();
+    // Never drop a rejected stop or launch over a client still starting.
+    if (client) {
+      await client.pendingStart?.catch(() => undefined);
+      try {
+        await client.stop();
+      } catch (error) {
+        this.channels.output.error(
+          "LSP stop was not confirmed; the previous client remains owned and a replacement will not launch. If stopping keeps failing, reload the VS Code window before retrying. " +
+            String(error),
+        );
+        throw error;
+      }
+      this.retiring = undefined;
+    }
   }
 
   public async restart(): Promise<void> {
     this.channels.output.info("Restarting xlflow language server.");
-    await this.stop();
-    await this.start();
+    const epoch = ++this.epoch;
+    await this.enqueue(async () => {
+      await this.stopOwned();
+      await this.startOwned(epoch);
+    });
   }
 
   public async restartIfWorkspaceChanged(): Promise<void> {
     if (this.client === undefined) {
       return;
     }
+    const epoch = this.epoch;
     const folder = await resolveWorkspaceRoot({ prompt: false, fallbackToFirst: true });
+    if (epoch !== this.epoch || this.disposed) return;
     const nextWorkspaceFolderKey = folder?.uri.toString();
     if (nextWorkspaceFolderKey === this.workspaceFolderKey) {
       return;
     }
     this.channels.output.info("Restarting xlflow language server for selected workspace change.");
-    await this.stop();
-    await this.start();
+    await this.restart();
   }
 
   public notifyActiveDocument(document: vscode.TextDocument | undefined): void {
@@ -637,8 +701,11 @@ export class XlflowLanguageClientManager implements vscode.Disposable {
 
   public dispose(): void {
     this.clearPendingSuggest();
-    void this.stop();
-    this.previewState.dispose();
+    if (this.disposed) return;
+    this.disposed = true;
+    void this.stop()
+      .catch((error) => this.channels.output.error("Failed to stop xlflow lsp: " + String(error)))
+      .finally(() => this.previewState.dispose());
   }
 
   private clearPendingSuggest(): void {

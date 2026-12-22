@@ -23,3 +23,9 @@ native Excel execution or prove VBE compilation. Manual update checks remain
 available. Already-running update processes are not cancelled; new automatic
 checks and automatic result prompts are suppressed while selected. See
 [LSP startup policy](../commands/lsp) for WSL conflicts and default behavior.
+
+Changing the setting invalidates pending launches immediately, but an unsettled
+discovery/start/trace can delay the serialized restart. If stopping the previous
+client repeatedly fails, no replacement launches; reload the VS Code window
+before retrying. A change of CLI executable/version clears old update status
+even while automatic checks are disabled.

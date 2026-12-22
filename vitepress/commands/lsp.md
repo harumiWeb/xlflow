@@ -184,6 +184,17 @@ not forcibly cancelled (the existing service has no cancellation API); its
 automatic result no longer prompts while portable-only is selected. This is not
 a guarantee that a setting change terminates all in-flight network traffic.
 
+Configuration changes invalidate pending LSP launches before CLI availability
+checks. Lifecycle requests are serialized: a discovery, start or trace promise
+that has not settled can delay a later stop/restart. A normal launch already
+handed to the client library is not retroactively cancelled. A replacement is
+blocked until the previous client's stop succeeds; repeated stop failures keep
+that handle owned and require reloading the VS Code window before retrying.
+Library stop success is not proof of complete OS-process termination.
+Update results are invalidated when the selected CLI executable or version
+changes, including while automatic checks are disabled; manual checks remain
+available and stale in-flight results cannot repopulate the new CLI's status.
+
 ## Related
 
 - [lint](./lint)
