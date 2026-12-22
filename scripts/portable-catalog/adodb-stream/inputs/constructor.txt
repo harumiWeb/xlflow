@@ -1,0 +1,1 @@
+public Stream():base("ADODB.Stream")

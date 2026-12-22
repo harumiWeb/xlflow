@@ -1348,6 +1348,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `source_line_count`
 - `source_line_scans`
 - `source_lines`
+- `source_lock`
 - `source_newer_than_workbook`
 - `source_of_truth`
 - `source_out_of_sync`

@@ -1,0 +1,2 @@
+adReadAll = -1
+adReadLine = -2
