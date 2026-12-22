@@ -55,7 +55,7 @@ func TestADODBStreamSourceManifestAndPriorCatalogs(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, file := range files {
-		if filepath.Base(file) != "zz-portable-adodb-stream.json" {
+		if filepath.Base(file) != "zz-portable-adodb-stream.json" && filepath.Base(file) != "zz-portable-adodb-stream-mode.json" {
 			if err := prior.MergeJSON(read(file)); err != nil {
 				t.Fatal(err)
 			}
@@ -83,7 +83,13 @@ func TestADODBStreamSourceManifestAndPriorCatalogs(t *testing.T) {
 }
 
 func TestADODBStreamBoundedMembersConstantsAndOmissions(t *testing.T) {
-	db, err := vbadb.LoadBuiltin()
+	// A1 remains exactly its reviewed 12-member raw projection. A2 is tested separately.
+	raw, err := os.ReadFile("builtin/zz-portable-adodb-stream.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db := vbadb.New()
+	err = db.MergeJSON(raw)
 	if err != nil {
 		t.Fatal(err)
 	}
