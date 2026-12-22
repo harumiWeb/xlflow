@@ -77,6 +77,13 @@ selection/generation is still current. Same-selection callers share that manual
 check, and a changed selection is never retried. Discard clears and notifies the
 request's own checking state, including pre-spawn invalidation, without clearing
 a newer manual request's checking or completed result.
+Within the same CLI selection, a newer request retains ownership of its pending
+or completed status. Turning portable-only off does not restore an older
+automatic producer's right to replace a newer manual result or prompt, for either
+success or failure. Manual callers that share work keep the latest explicit
+intent authoritative, so an older joined caller cannot start another recovery
+after a newer manual request completed. Ordinary same-selection sharing remains;
+this does not cancel already-started traffic or install an update.
 Configured-path events invalidate both selections synchronously before awaiting
 the next availability probe. Update requests also retain that selection's
 generation, so A-to-B-to-A cannot reuse or publish an old A result even when the

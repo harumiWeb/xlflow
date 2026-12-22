@@ -1,5 +1,12 @@
 # Issue 1051 explicit portable LSP startup
 
+## PR 1067 review 6453512712
+
+- [x] Preserve the new c3db formal/summary/threads/status and owner-authorized scope separately; confirm old automatic success/error overwrites newer manual output after portable ON/OFF with fixed-source, self-owned fakes and ON-maintained controls.
+- [x] Keep the latest producer authoritative for success/error status and prompts within one CLI selection, including explicit manual intent order. Preserve shared automatic/manual recovery, default sharing, selection generations and portable suppression without cancelling existing traffic.
+- [x] Verify eight old negative controls, six old compatibility controls and fourteen adopted ON/OFF, completion/start orders, same-selection manual competition, sharing, pending prompt and ABA controls; prior Node scripts and type/bundle/docs pass. Prepare normal-hook delivery without changing provider/runtime guards.
+- [ ] Deliver normal-hook commit/push and English finding/PR full validated readbacks. Keep c3db CI/native/independent evidence and old ID2 uncertainty attributed to their original sources; new-head gates remain separate. Do not remove approved observation tests or task records solely to satisfy the service scope warning.
+
 ## PR 1067 review 6452857724
 
 - [x] Preserve completed 9751 CI/native/real Host evidence with source/ordered parents/full hashes and latest formal/inline/thread/comment/reaction/status pagination. Keep service scope/partial coverage separate from owner-approved Issue 1051 scope and newly unresolved findings.

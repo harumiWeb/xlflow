@@ -437,9 +437,139 @@ async function sharedAutomaticPolicy(XlflowUpdateService, mode) {
   console.log("shared automatic policy control passed", mode);
 }
 
+const producerModes = [
+  "off-success-last",
+  "off-error-last",
+  "off-success-first",
+  "off-error-first",
+  "on-success-last",
+  "on-error-last",
+  "manual-error-success",
+  "manual-error-error",
+  "joined-older-manual",
+  "manuals-share",
+  "auto-shares-manual",
+  "default-shared-auto",
+  "prompt-after-manual",
+  "path-aba",
+];
+
+async function producerOwnership(XlflowUpdateService, mode) {
+  cli = "producer-" + mode;
+  portable = false;
+  const before = requests.length,
+    beforeNotices = notices.length,
+    writes = [];
+  let releaseTiming;
+  const owner = new XlflowUpdateService({
+    globalState: {
+      get: () => undefined,
+      update: async (...args) => {
+        writes.push(args);
+        if (mode === "prompt-after-manual") {
+          await new Promise((resolve) => (releaseTiming = resolve));
+        }
+      },
+    },
+  });
+  const availability = { ok: true, executable: cli, version: "1.0.0" };
+  if (mode === "manuals-share" || mode === "auto-shares-manual") {
+    portable = true;
+    const first = owner.checkManual(availability);
+    let second;
+    if (mode === "manuals-share") second = owner.checkManual(availability);
+    else {
+      portable = false;
+      second = owner.checkAutomatic(availability);
+    }
+    assert.equal(requests.length, before + 1, "same current producer is shared");
+    pending(cli, "update").finish("2.0.0");
+    await Promise.all([first, second]);
+    assert.equal(owner.current().info.currentVersion, "2.0.0");
+    assert.ok(notices.length > beforeNotices);
+    assert.equal(writes.length, 0, "sharing manual work does not create automatic timing");
+    owner.dispose();
+    return;
+  }
+  const automatic = owner.checkAutomatic(availability);
+  const old = pending(cli, "update");
+  const joined =
+    mode === "joined-older-manual" || mode === "default-shared-auto"
+      ? owner.checkManual(availability)
+      : undefined;
+  if (mode === "default-shared-auto") {
+    old.finish("1.0.0");
+    await Promise.all([automatic, joined]);
+    assert.equal(requests.length, before + 1);
+    assert.equal(owner.current().info.currentVersion, "1.0.0");
+    assert.equal(writes.length, 1);
+    assert.ok(notices.length > beforeNotices);
+    owner.dispose();
+    return;
+  }
+  if (mode === "prompt-after-manual") {
+    old.finish("1.0.0");
+    await tick();
+    assert.equal(typeof releaseTiming, "function", "automatic prompt awaits timing publication");
+  }
+  portable = true;
+  if (mode === "path-aba") {
+    cli = "replacement";
+    owner.invalidateSelection();
+    cli = availability.executable;
+    owner.invalidateSelection();
+  }
+  const manual = owner.checkManual(availability);
+  const fresh = requests.slice(before).find((request) => request !== old && !request.settled);
+  assert.ok(fresh, "portable manual request has a distinct producer");
+  const oldFirst = mode.endsWith("first");
+  const finishOld = () => {
+    if (mode.includes("error") && !mode.endsWith("success")) old.fail();
+    else old.finish("1.0.0");
+  };
+  if (oldFirst) {
+    portable = false;
+    finishOld();
+    await automatic;
+    assert.equal(owner.current().kind, "checking", "old producer cannot replace pending manual");
+    assert.equal(
+      notices.length,
+      beforeNotices,
+      "old producer cannot prompt while manual is pending",
+    );
+  }
+  if (mode.startsWith("manual-error")) fresh.fail();
+  else fresh.finish("2.0.0");
+  await manual;
+  const expected = JSON.parse(JSON.stringify(owner.current()));
+  const afterManualNotices = notices.length;
+  assert.equal(expected.kind, mode.startsWith("manual-error") ? "error" : "available");
+  if (!mode.startsWith("on-")) portable = false;
+  if (mode === "prompt-after-manual") releaseTiming();
+  else if (!oldFirst) finishOld();
+  await automatic;
+  if (joined) await joined;
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(owner.current())),
+    expected,
+    "older producer must preserve the newer manual result after opt-out",
+  );
+  assert.equal(notices.length, afterManualNotices, "old result cannot display a superseded prompt");
+  assert.equal(requests.length, before + 2, "older joined intent cannot start a third recovery");
+  assert.equal(writes.length, mode === "prompt-after-manual" ? 1 : 0);
+  assert.ok(requests.slice(before).every((request) => request.settled));
+  owner.dispose();
+  console.log("update producer ownership control passed", mode);
+}
+
 async function main() {
   const { XlflowCliAvailabilityService } = load("cliAvailability");
   const { XlflowUpdateService } = load("updateCheck");
+  const producerCaseIndex = process.argv.indexOf("--producer-case");
+  if (producerCaseIndex !== -1) {
+    await producerOwnership(XlflowUpdateService, process.argv[producerCaseIndex + 1]);
+    return;
+  }
   const sharedCaseIndex = process.argv.indexOf("--shared-policy-case");
   if (sharedCaseIndex !== -1) {
     await sharedAutomaticPolicy(XlflowUpdateService, process.argv[sharedCaseIndex + 1]);
@@ -601,6 +731,7 @@ async function main() {
     await automaticPolicy(XlflowUpdateService, mode);
   }
   for (const mode of sharedPolicyModes) await sharedAutomaticPolicy(XlflowUpdateService, mode);
+  for (const mode of producerModes) await producerOwnership(XlflowUpdateService, mode);
   assert.ok(requests.every((r) => r.settled));
   console.log(
     "availability/update selection controls passed: pending migration, single-flight, ABA generation, stale manual, version, publish/execute rechecks, portable automatic and in-flight prompt boundaries",

@@ -54,6 +54,7 @@ export class XlflowUpdateService implements vscode.Disposable {
   private selectedCLI: string | undefined;
   private selectedExecutable: string | undefined;
   private generation = 0;
+  private manualIntent = 0;
   private pending:
     | {
         selection: string | undefined;
@@ -109,6 +110,7 @@ export class XlflowUpdateService implements vscode.Disposable {
     });
     if (
       status.kind === "available" &&
+      this.status === status &&
       generation === this.generation &&
       !readConfig().lspPortableOnly &&
       this.selectionIsCurrent(cliSelection(availability), availability.executable)
@@ -130,12 +132,15 @@ export class XlflowUpdateService implements vscode.Disposable {
     }
     this.selectCLI(availability);
     const generation = this.generation;
+    // An older coalesced caller must not recover after a newer explicit intent.
+    const manualIntent = ++this.manualIntent;
     let status = await this.check({
       manual: true,
       executable: availability.executable,
       currentVersionHint: cliVersionSummary(availability.version),
     });
     if (
+      manualIntent !== this.manualIntent ||
       generation !== this.generation ||
       !this.selectionIsCurrent(cliSelection(availability), availability.executable)
     ) {
@@ -152,6 +157,7 @@ export class XlflowUpdateService implements vscode.Disposable {
         shareAutomatic: false,
       });
       if (
+        manualIntent !== this.manualIntent ||
         generation !== this.generation ||
         !this.selectionIsCurrent(cliSelection(availability), availability.executable)
       ) {
@@ -159,6 +165,7 @@ export class XlflowUpdateService implements vscode.Disposable {
         return;
       }
     }
+    if (this.status !== status) return;
     if (status.kind === "available") {
       await this.showUpdateAvailable(status.info, availability.executable, true);
       return;
@@ -264,6 +271,7 @@ export class XlflowUpdateService implements vscode.Disposable {
     };
     this.setStatus({ kind: "checking" }, owner);
     if (
+      this.statusOwner !== owner ||
       generation !== this.generation ||
       !this.selectionIsCurrent(selection, options.executable) ||
       (!options.manual && readConfig().lspPortableOnly)
@@ -274,13 +282,15 @@ export class XlflowUpdateService implements vscode.Disposable {
       .then((result) => normalizeUpdateResult(result))
       .then(async (status) => {
         if (
+          this.statusOwner !== owner ||
           generation !== this.generation ||
           !this.selectionIsCurrent(selection, options.executable) ||
           (!options.manual && readConfig().lspPortableOnly)
         ) {
           return discard();
         }
-        this.setStatus(status);
+        // Opting out must not restore an older producer's publication rights.
+        this.setStatus(status, owner);
         if (!options.manual) {
           await this.context.globalState.update(
             lastCheckedKey(
@@ -294,6 +304,7 @@ export class XlflowUpdateService implements vscode.Disposable {
       })
       .catch(async (error) => {
         if (
+          this.statusOwner !== owner ||
           generation !== this.generation ||
           !this.selectionIsCurrent(selection, options.executable) ||
           (!options.manual && readConfig().lspPortableOnly)
@@ -304,7 +315,7 @@ export class XlflowUpdateService implements vscode.Disposable {
           kind: "error",
           message: error instanceof Error ? error.message : String(error),
         };
-        this.setStatus(status);
+        this.setStatus(status, owner);
         if (!options.manual) {
           await this.context.globalState.update(
             lastCheckedKey(options.executable, options.currentVersionHint),

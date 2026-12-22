@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep newer manual update results authoritative when portable-only is turned off before an older automatic request settles, including success/error status and delayed prompts.
+
 - Preserve explicit update checks that shared automatic work before portable-only opt-in, and clear only the discarded automatic request's own checking indicator without disturbing a newer manual result.
 
 - Keep portable-startup warnings limited to checks that actually started and still match the selected CLI/policy; discard late automatic-update status and timing results after portable-only opt-in while retaining explicit manual checks.
