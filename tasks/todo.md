@@ -2101,6 +2101,20 @@ CI or publication is claimed.
 
 # Issue1045 ADODB.Stream A1 scoped gate and bounded catalog
 
+## A1 resumption after merged prerequisite #1068
+
+### PR1069 strict HTML and documentation review correction
+
+- [x] Verify the fixed60c0 independent report and all479 raw hashes. Reproduce PI/CDATA CLI exit0 and replacement of both sentinel outputs, against unknown-tag rejection and normal positive controls. Validate the separate RTK prerequisite documentation minor.
+- [x] Reject processing instructions and unknown declarations explicitly in the local enum reader, add both-sentinel CLI regression cases, and remove RTK from the four portable Python command examples. The normal catalog bytes and provenance content are unchanged except for the required generator hash update.
+- [ ] Retain the catalog bytes and all provenance content except the updated generator hash; preserve all281 prior source/catalog paths. Run old/new controls, Win/Linux deterministic generation, existing suites and ordinary hooks, then update the existing PR with English validator/full readback and bounded evidence. Old60c0 CI/native and new-head acceptance remain separate.
+
+- [x] Confirm main25a2c724, merged #1068, no open PRs, all 104 research artifacts and 281 protected source/catalog paths. Rerun the original synthetic seven-mode gate on integrated main: unscoped positive and six scoped negatives pass, including batch folding and standalone writes.
+- [x] Update/read back Issue1045 with the accepted prerequisite and resumed bounded A1 scope; retain the historical gate failure and Devin full-review skip limitation.
+- [x] Add an independent immutable, licensed ADODB.Stream bundle and strict offline generator for class/twelve members/eight constants/ProgID; exclude ambiguous signatures/aliases/MSXML and new scoped profiles.
+- [ ] Verify fail-before-publication sentinels and source/license/syntax/evidence/type/optional/enum controls, twice-per-OS generation equality, scoped positives/negatives, reference priority and all 281 protected paths.
+- [ ] Run focused consumers and exact-head public-archive isolated Linux CLI/portable-only stdio, retain SHA/visibility boundaries, then normal hooks, push and a non-draft English PR with validator/full readback. Latest CI/native/independent/actual review remain separate gates; no merge here.
+
 - [x] Verify fresh main9f270c8d, openPR state, the 104-file research index and pinned source/schema contracts; update Issue1045 and validate/read back its concrete A1 scope.
 - [x] Measure owned synthetic metadata across Go lint batch/standalone seven modes and network-none Linux baseline/synthetic CLI/portable-only stdio three modes: gate FAILED because scoped batch lint folds qualified/projected constants into VB061, and standalone lint marks unreferenced constant writes VB060.
 - [x] Stop catalog data/generator implementation before adding A1. Report exact evidence and the unimplemented minimal proposal to use existing loadReferenceMetadata in both direct-runtime callers; binder/schema/diagnostic controls remain unchanged.
@@ -2113,4 +2127,4 @@ CI or publication is claimed.
 - [x] Add owned regression fixtures for scoped negative and unscoped/explicit metadata positive cases; record failure before the two-call fix.
 - [x] Route only projectConstantValuesContext and standalone array fallback through loadReferenceMetadata, preserving nil/error fail-open and existing loader/binder/schema/rule contracts.
 - [ ] Verify seven-mode synthetic before/after, explicit metadata/version/LCID/order/shadow/literal controls, Windows Go and bounded isolated Linux CLI/portable stdio; protect all 281 catalog paths.
-- [ ] Complete ordinary hooks, commit/push, non-draft prerequisite PR and English validator/readback, then hand off independent/latest CI/formal gates. Resume A1 only after prerequisite acceptance.
+- [x] Complete ordinary hooks, commit/push, non-draft prerequisite PR and English validator/readback; #1068 was accepted and merged at25a2c724 after independent/latest CI/CodeRabbit coverage. Devin full review was skipped for expired trial/no credits and was not counted as actual review. A1 may now resume.

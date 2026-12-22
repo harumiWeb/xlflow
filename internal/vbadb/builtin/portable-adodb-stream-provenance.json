@@ -1,0 +1,652 @@
+{
+  "catalog_revision": "portable-adodb-stream-a1",
+  "coverage": "partial-positive-only",
+  "generator": "scripts/portable-catalog/adodb-stream/generate.py",
+  "generator_sha256": "5baacb03acf6ccb38845348646d5a10517129ef3af72036f2e4e4daaa0bdb79d",
+  "shared_generator_sha256": "e059d8648378115a05e535d971d848e034aeb9755df39e8830e918a683b98a15",
+  "source_lock_sha256": "69c5a68d2deeeb1e8ed00768ffbbab69099491a55f5971eef8df27d94e372741",
+  "source_lock": {
+    "schema_version": 1,
+    "applicability": "legacy-unscoped-only; no portable reference profile",
+    "attribution": {
+      "MicrosoftDocs/VBA-Docs": "Microsoft Corporation and contributors. Documentation CC BY 4.0, code MIT; original licenses and notices retained. Selections and metadata projections are modifications; no endorsement implied.",
+      "MicrosoftDocs/office-developer-client-docs": "Microsoft Corporation and contributors. Documentation CC BY 4.0, code MIT; original licenses and notices retained. Selections and metadata projections are modifications; no endorsement implied.",
+      "NetOfficeFw/NetOffice": "Sebastian Lange and Jozef Izso. MIT; original copyright and permission notice retained. Reviewed constructor and ad-prefixed enum snippets only; no endorsement implied."
+    },
+    "sources": [
+      {
+        "id": "license-0",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "LICENSE",
+        "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+        "selection": "license-v1",
+        "path": "inputs/license-0.txt",
+        "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991"
+      },
+      {
+        "id": "license-1",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "LICENSE-CODE",
+        "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+        "selection": "license-v1",
+        "path": "inputs/license-1.txt",
+        "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+      },
+      {
+        "id": "license-2",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "ThirdPartyNotices",
+        "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+        "selection": "license-v1",
+        "path": "inputs/license-2.txt",
+        "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683"
+      },
+      {
+        "id": "license-3",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "LICENSE",
+        "source_sha256": "7183ef9749eb9b75e710a81a4c812a9405cc184f087500581a973e5929ac3f5e",
+        "selection": "license-v1",
+        "path": "inputs/license-3.txt",
+        "sha256": "7e7170e3cebf88a9f60c7b8421418323c09304da1af4d5e90f4da1dc1c8a2661"
+      },
+      {
+        "id": "license-4",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "LICENSE-CODE",
+        "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+        "selection": "license-v1",
+        "path": "inputs/license-4.txt",
+        "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+      },
+      {
+        "id": "license-5",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "ThirdPartyNotices",
+        "source_sha256": "d45b694be4373592e745f6c46b3f20b8465a1e2fb9c648b1e9b19de2843ac22b",
+        "selection": "license-v1",
+        "path": "inputs/license-5.txt",
+        "sha256": "9ab3deefcfba0ab15e5882a6a271400684f5ab05df9e2fd8ce5419cc61b24cfb"
+      },
+      {
+        "id": "license-6",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "LICENSE.txt",
+        "source_sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b",
+        "selection": "license-v1",
+        "path": "inputs/license-6.txt",
+        "sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b"
+      },
+      {
+        "id": "declarations",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "access/Concepts/Miscellaneous/stream-ado-for-visual-c-plus-plus-syntax.md",
+        "source_sha256": "99102c81db5cee712b498d623248568b793b98a06f878725505a6ebbcf10ca00",
+        "selection": "reference-v1",
+        "path": "inputs/declarations.txt",
+        "sha256": "aa725f88e69f8e828f3ac50a0ed4321ce0a967612f61ffd06f720709267b9993"
+      },
+      {
+        "id": "size",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "access/Concepts/Miscellaneous/size-property-ado-stream.md",
+        "source_sha256": "efd7ac1004a58809a7bcff9fa005f559e9382ec57ff451794200516d0f3e7f09",
+        "selection": "reference-v1",
+        "path": "inputs/size.txt",
+        "sha256": "e7a8bcb6d8724efeb302f2d256ba61600e715841a37c705f9fce4fdac3abf1ed"
+      },
+      {
+        "id": "constructor",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/ADODB/Classes/Stream.cs",
+        "source_sha256": "9fee129e02f18ffd341cc85a4b6d85151c427d2c767a0f7646c3597d308ba043",
+        "selection": "constructor-v1",
+        "path": "inputs/constructor.txt",
+        "sha256": "0de591097a446096a6671b7f79466ea50df261c8add6bbf3ad3e7097d8fff7bf"
+      },
+      {
+        "id": "object",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/stream-object-ado.md",
+        "source_sha256": "c636ee7685c8162e35af267c7695f6c2ec8e6bed0bc0b9532adb8a83707e77fc",
+        "selection": "reference-v1",
+        "path": "inputs/object.txt",
+        "sha256": "f1e6826053eea5a7af8490eaf3e75f6b60d5898ee81dd6561738963541ac1a4a"
+      },
+      {
+        "id": "Read",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/read-method-ado.md",
+        "source_sha256": "2b331efc4674e7e9f8aea1708fca3f7d502ef0d0f45d43f724a870f829d47e2a",
+        "selection": "reference-v1",
+        "path": "inputs/Read.txt",
+        "sha256": "e5bd6bf60de4cb727f17ef6622885048dab6c1e267bddf6ae53e64ebf7be9883"
+      },
+      {
+        "id": "LoadFromFile",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/loadfromfile-method-ado.md",
+        "source_sha256": "51d1f860a41e8bca4d560f15ef3dbfbf0cee48edd03a60f1c2fb10ba15306b1a",
+        "selection": "reference-v1",
+        "path": "inputs/LoadFromFile.txt",
+        "sha256": "4fc0ef633f77236f58af11697873d6a7e0e24a6baf36e9d964417a89c67453de"
+      },
+      {
+        "id": "State",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/state-property-ado.md",
+        "source_sha256": "87bd95762524c85c2e95e3d23890d75d0a0a08a293f84aab413aa5d90114770e",
+        "selection": "reference-v1",
+        "path": "inputs/State.txt",
+        "sha256": "7e8c9f16d9b141a72910e5515bd05a742227af43f5de45a53f8d280f04c4dc04"
+      },
+      {
+        "id": "WriteText",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/writetext-method-ado.md",
+        "source_sha256": "90d8eb20a8b6169795691ebf38d31ca52a74d5e94edad122523414bfbbbf516f",
+        "selection": "reference-v1",
+        "path": "inputs/WriteText.txt",
+        "sha256": "027a036a9420e6f3f6a4d84d33d4af5d4b88cd05a548a655521cfc74a07eaed5"
+      },
+      {
+        "id": "Charset",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/charset-property-ado.md",
+        "source_sha256": "8b609bf9121410db652971ea81f46cf588435384e679f52f67c1900a291a813e",
+        "selection": "reference-v1",
+        "path": "inputs/Charset.txt",
+        "sha256": "800398e8c1ee88d67e2fc55913d813761756c6855cd8d6a0ab8a1cf2caf8bc99"
+      },
+      {
+        "id": "ReadText",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/readtext-method-ado.md",
+        "source_sha256": "ec24856967dac0db3019f14456d7998d691688c35d0cdacc7ab687553b40abf9",
+        "selection": "reference-v1",
+        "path": "inputs/ReadText.txt",
+        "sha256": "74cf1740dbe810bc895351fd2017d3b72e43fd57356284944f8ce1422406f358"
+      },
+      {
+        "id": "EOS",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/eos-property-ado.md",
+        "source_sha256": "01b407146c13adea2a1c34bd5075eda143a485cee128cb4324880f9bf3a8a9b4",
+        "selection": "reference-v1",
+        "path": "inputs/EOS.txt",
+        "sha256": "f04cc0c855ab6fb51937ffe2a840f84f79444806f58075d68b1bf39618a377a0"
+      },
+      {
+        "id": "Type",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/type-property-ado-stream.md",
+        "source_sha256": "05a715fe9fc6d0c7562c5fd3edb91bde0b9a20cba66bd0370d7110a81613962c",
+        "selection": "reference-v1",
+        "path": "inputs/Type.txt",
+        "sha256": "85ff8eb9a19e722033a3d0a5c705cba9421bf5798516e9bef09fa36f54ae6774"
+      },
+      {
+        "id": "Write",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/write-method-ado.md",
+        "source_sha256": "3ae69bb206a4ea6000234998ced99eb9ed91eb3d528949a7116d7fd956414fdf",
+        "selection": "reference-v1",
+        "path": "inputs/Write.txt",
+        "sha256": "c872277eed6e93c771b8c43ea9fde512d33ed0c3f4e7f2cbda3f0ee7528bcf57"
+      },
+      {
+        "id": "Position",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/position-property-ado.md",
+        "source_sha256": "0ab2d411c2b5a5fd4f971a2fed57bf56e01380422b5d6308d8a61b1b1bedb53f",
+        "selection": "reference-v1",
+        "path": "inputs/Position.txt",
+        "sha256": "c9ab8b25785a4a998fd50e693998a70de6dffca985f6f4a4542cf5e13cc68c6e"
+      },
+      {
+        "id": "Close",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/close-method-ado.md",
+        "source_sha256": "54f91ff64840216516ac13bd899194df641498c013e792111351320c01fae1ca",
+        "selection": "reference-v1",
+        "path": "inputs/Close.txt",
+        "sha256": "0a7818b8c36eefccdd78acd7f7e35565e0c6da92f355e436f1b727f9c29b2958"
+      },
+      {
+        "id": "StreamTypeEnum",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/streamtypeenum.md",
+        "source_sha256": "d1c6b7e59c0d064748045fccbeccf5bfb2153df68bcaca412b2053d72d828d03",
+        "selection": "reference-v1",
+        "path": "inputs/StreamTypeEnum.txt",
+        "sha256": "4bfefe20b850405497681cabfa0f3eb841a0eadbe3309358473e1843eaa7a6ec"
+      },
+      {
+        "id": "net-StreamTypeEnum",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/ADODB/Enums/StreamTypeEnum.cs",
+        "source_sha256": "15b3f2aa49593b4dc99e9a3264d618a862d5f2980343c6ee624bf47cac5a2847",
+        "selection": "enum-csharp-v1",
+        "path": "inputs/net-StreamTypeEnum.txt",
+        "sha256": "ae5da66301d9d118766345fe36f676d58beef7d516eb8510d4ad17a937d74161"
+      },
+      {
+        "id": "SaveOptionsEnum",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/saveoptionsenum.md",
+        "source_sha256": "7389690c39747564a8e87b2c452042c6e65689e10086c1f33c67db1a6e7324c1",
+        "selection": "reference-v1",
+        "path": "inputs/SaveOptionsEnum.txt",
+        "sha256": "cdce883af6752cfdd0c756cfd1a13a04b856960245f24d6f4eae936da0b27ce9"
+      },
+      {
+        "id": "net-SaveOptionsEnum",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/ADODB/Enums/SaveOptionsEnum.cs",
+        "source_sha256": "41538aa1df1509e0dbd8e60ddb98e83fd70865b1c01402af8fad8331229a9190",
+        "selection": "enum-csharp-v1",
+        "path": "inputs/net-SaveOptionsEnum.txt",
+        "sha256": "b3cf83e0ec3763b855cc5a4a2c3da9814aec0deb45f7650e3a6c4832bafa4352"
+      },
+      {
+        "id": "StreamReadEnum",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/streamreadenum.md",
+        "source_sha256": "957dea7196f0e620211fab30fe6fc88b9b16b83c82b1b3f160c8b9595ee11220",
+        "selection": "reference-v1",
+        "path": "inputs/StreamReadEnum.txt",
+        "sha256": "6fa0e934be5c67d8251e03c87c2069c8804a9ef260db57c38d1a19bb2916e657"
+      },
+      {
+        "id": "net-StreamReadEnum",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/ADODB/Enums/StreamReadEnum.cs",
+        "source_sha256": "48211fe5dcb9cb48908bf106ba6ad05368367ecd60e1fd37747ddc51315d9899",
+        "selection": "enum-csharp-v1",
+        "path": "inputs/net-StreamReadEnum.txt",
+        "sha256": "7021ceef5621a77419911cf2c2c524880b0c573ba04fd5d132b3aa3ed3c5411d"
+      },
+      {
+        "id": "StreamWriteEnum",
+        "repository": "MicrosoftDocs/office-developer-client-docs",
+        "revision": "eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5",
+        "source_path": "docs/access/desktop-database-reference/streamwriteenum.md",
+        "source_sha256": "c476b7c5072c33767427813841c8bc71284d90682a69cf2ac049ec3a50bad20b",
+        "selection": "reference-v1",
+        "path": "inputs/StreamWriteEnum.txt",
+        "sha256": "368c29a106dc09e5e4fa64937ca5408711f7f08d7cfdb00bd767760e1e964c38"
+      },
+      {
+        "id": "net-StreamWriteEnum",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/ADODB/Enums/StreamWriteEnum.cs",
+        "source_sha256": "89ee3fbbd91b786a9776bd859df2baf38af97b6941d5da969abc81aee542b4bf",
+        "selection": "enum-csharp-v1",
+        "path": "inputs/net-StreamWriteEnum.txt",
+        "sha256": "e2e62a5bb59c35efd5cc80de87a69f9bc8e109217bf232596503aeb15eca248f"
+      }
+    ],
+    "members": [
+      {
+        "name": "Close",
+        "category": "methods",
+        "return_type": "",
+        "parameters": [],
+        "read_only": false,
+        "evidence": [
+          "[Close](https://msdn.microsoft.com/library/26a7cced-ebeb-70be-f5de-96a35711bc37%28Office.15%29.aspx)(void)"
+        ]
+      },
+      {
+        "name": "Read",
+        "category": "methods",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "NumBytes",
+            "type": "Long",
+            "optional": true
+          }
+        ],
+        "read_only": false,
+        "evidence": [
+          "[Read](https://msdn.microsoft.com/library/91c3ad34-f891-5be0-1fc1-c5c8a2ff07a4%28Office.15%29.aspx)(long _NumBytes_, VARIANT _*pVal_ )"
+        ]
+      },
+      {
+        "name": "ReadText",
+        "category": "methods",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "NumChars",
+            "type": "Long",
+            "optional": true
+          }
+        ],
+        "read_only": false,
+        "evidence": [
+          "[ReadText](https://msdn.microsoft.com/library/08f5bac4-dccd-696c-09a7-e1ba0cb38d79%28Office.15%29.aspx)(long _NumChars_, BSTR _*pbstr_ )"
+        ]
+      },
+      {
+        "name": "Write",
+        "category": "methods",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "Buffer",
+            "type": "Variant"
+          }
+        ],
+        "read_only": false,
+        "evidence": [
+          "[Write](https://msdn.microsoft.com/library/cabe4581-409f-7f05-bd59-d495bfb2c6fd%28Office.15%29.aspx)(VARIANT _Buffer_ )"
+        ]
+      },
+      {
+        "name": "WriteText",
+        "category": "methods",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "Data",
+            "type": "String"
+          },
+          {
+            "name": "Options",
+            "type": "ADODB.StreamWriteEnum",
+            "optional": true
+          }
+        ],
+        "read_only": false,
+        "evidence": [
+          "[WriteText](https://msdn.microsoft.com/library/1ca2d9d5-11f4-d088-6fc3-53240208bb09%28Office.15%29.aspx)(BSTR _Data_, StreamWriteEnum _Options_ =adWriteChar)"
+        ]
+      },
+      {
+        "name": "LoadFromFile",
+        "category": "methods",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "FileName",
+            "type": "String"
+          }
+        ],
+        "read_only": false,
+        "evidence": [
+          "[LoadFromFile](https://msdn.microsoft.com/library/33fd543f-bd24-9199-7540-2889b69221c8%28Office.15%29.aspx)(BSTR _FileName_ )"
+        ]
+      },
+      {
+        "name": "Charset",
+        "category": "properties",
+        "return_type": "String",
+        "parameters": [],
+        "read_only": false,
+        "evidence": [
+          "[get_Charset](https://msdn.microsoft.com/library/454f664e-6d62-eec9-487d-882c2f9503b0%28Office.15%29.aspx)(BSTR _*pbstrCharset_ ) **put_Charset** (BSTR _Charset_ )"
+        ]
+      },
+      {
+        "name": "Position",
+        "category": "properties",
+        "return_type": "Long",
+        "parameters": [],
+        "read_only": false,
+        "evidence": [
+          "[get_Position](https://msdn.microsoft.com/library/a07c9197-673b-ddf2-fca9-b0b54fbd67b4%28Office.15%29.aspx)(LONG _*pPos_ ) **put_Position** (LONG _Position_ )"
+        ]
+      },
+      {
+        "name": "Type",
+        "category": "properties",
+        "return_type": "ADODB.StreamTypeEnum",
+        "parameters": [],
+        "read_only": false,
+        "evidence": [
+          "[get_Type](https://msdn.microsoft.com/library/43872c74-51bf-47ae-6bdc-55d25b0dc84a%28Office.15%29.aspx)(StreamTypeEnum _*pType_ ) **put_Type** (StreamTypeEnum _Type_ )"
+        ]
+      },
+      {
+        "name": "Size",
+        "category": "properties",
+        "return_type": "Long",
+        "parameters": [],
+        "read_only": true,
+        "evidence": [
+          "[get_Size](size-property-ado-stream.md)(LONG _*pSize_ )",
+          "Returns a **Long** value that specifies the size of the stream in number of bytes."
+        ]
+      },
+      {
+        "name": "EOS",
+        "category": "properties",
+        "return_type": "Boolean",
+        "parameters": [],
+        "read_only": true,
+        "evidence": [
+          "[get_EOS](https://msdn.microsoft.com/library/97cd23ef-cca8-4dcc-2641-082a0e1b853c%28Office.15%29.aspx)(VARIANT_BOOL _*pEOS_ )"
+        ]
+      },
+      {
+        "name": "State",
+        "category": "properties",
+        "return_type": "Long",
+        "parameters": [],
+        "read_only": true,
+        "evidence": [
+          "[get_State](https://msdn.microsoft.com/library/ade0a50c-e2d8-23ac-4ea9-b012fedcd5db%28Office.15%29.aspx)(ObjectStateEnum _*pState_ )"
+        ]
+      }
+    ],
+    "limits": [
+      "Curated partial positives only; no namespace/absence proof, new profile, inferred COM identity/version/LCID, or automatic references.",
+      "Documentation applies to Access 2013/2016 or Office 2013; wrapper ADODB support versions do not establish TypeLib applicability.",
+      "Open, SaveToFile, CopyTo, Mode, wrapper-only stWrite aliases and MSXML are excluded. No passing-mode/default-value/collection assertions.",
+      "ReadText String is its BSTR declaration, not a non-null promise. Stream.Size Long may truncate large streams.",
+      "Type/Charset/Position get/put declarations do not guarantee runtime writeability for every state. No runtime state validation.",
+      "Each output uses atomic replacement after validation; the two files are not one filesystem transaction.",
+      "Startup hash snapshot detects later checkout drift, not code replacement before Python loads or drift after the final check."
+    ]
+  },
+  "facts": [
+    {
+      "member": {
+        "name": "Close"
+      },
+      "category": "methods",
+      "evidence": [
+        "[Close](https://msdn.microsoft.com/library/26a7cced-ebeb-70be-f5de-96a35711bc37%28Office.15%29.aspx)(void)"
+      ]
+    },
+    {
+      "member": {
+        "name": "Read",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "NumBytes",
+            "type": "Long",
+            "optional": true
+          }
+        ]
+      },
+      "category": "methods",
+      "evidence": [
+        "[Read](https://msdn.microsoft.com/library/91c3ad34-f891-5be0-1fc1-c5c8a2ff07a4%28Office.15%29.aspx)(long _NumBytes_, VARIANT _*pVal_ )"
+      ]
+    },
+    {
+      "member": {
+        "name": "ReadText",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "NumChars",
+            "type": "Long",
+            "optional": true
+          }
+        ]
+      },
+      "category": "methods",
+      "evidence": [
+        "[ReadText](https://msdn.microsoft.com/library/08f5bac4-dccd-696c-09a7-e1ba0cb38d79%28Office.15%29.aspx)(long _NumChars_, BSTR _*pbstr_ )"
+      ]
+    },
+    {
+      "member": {
+        "name": "Write",
+        "parameters": [
+          {
+            "name": "Buffer",
+            "type": "Variant"
+          }
+        ]
+      },
+      "category": "methods",
+      "evidence": [
+        "[Write](https://msdn.microsoft.com/library/cabe4581-409f-7f05-bd59-d495bfb2c6fd%28Office.15%29.aspx)(VARIANT _Buffer_ )"
+      ]
+    },
+    {
+      "member": {
+        "name": "WriteText",
+        "parameters": [
+          {
+            "name": "Data",
+            "type": "String"
+          },
+          {
+            "name": "Options",
+            "type": "ADODB.StreamWriteEnum",
+            "optional": true
+          }
+        ]
+      },
+      "category": "methods",
+      "evidence": [
+        "[WriteText](https://msdn.microsoft.com/library/1ca2d9d5-11f4-d088-6fc3-53240208bb09%28Office.15%29.aspx)(BSTR _Data_, StreamWriteEnum _Options_ =adWriteChar)"
+      ]
+    },
+    {
+      "member": {
+        "name": "LoadFromFile",
+        "parameters": [
+          {
+            "name": "FileName",
+            "type": "String"
+          }
+        ]
+      },
+      "category": "methods",
+      "evidence": [
+        "[LoadFromFile](https://msdn.microsoft.com/library/33fd543f-bd24-9199-7540-2889b69221c8%28Office.15%29.aspx)(BSTR _FileName_ )"
+      ]
+    },
+    {
+      "member": {
+        "name": "Charset",
+        "return_type": "String"
+      },
+      "category": "properties",
+      "evidence": [
+        "[get_Charset](https://msdn.microsoft.com/library/454f664e-6d62-eec9-487d-882c2f9503b0%28Office.15%29.aspx)(BSTR _*pbstrCharset_ ) **put_Charset** (BSTR _Charset_ )"
+      ]
+    },
+    {
+      "member": {
+        "name": "Position",
+        "return_type": "Long"
+      },
+      "category": "properties",
+      "evidence": [
+        "[get_Position](https://msdn.microsoft.com/library/a07c9197-673b-ddf2-fca9-b0b54fbd67b4%28Office.15%29.aspx)(LONG _*pPos_ ) **put_Position** (LONG _Position_ )"
+      ]
+    },
+    {
+      "member": {
+        "name": "Type",
+        "return_type": "ADODB.StreamTypeEnum"
+      },
+      "category": "properties",
+      "evidence": [
+        "[get_Type](https://msdn.microsoft.com/library/43872c74-51bf-47ae-6bdc-55d25b0dc84a%28Office.15%29.aspx)(StreamTypeEnum _*pType_ ) **put_Type** (StreamTypeEnum _Type_ )"
+      ]
+    },
+    {
+      "member": {
+        "name": "Size",
+        "return_type": "Long",
+        "read_only": true
+      },
+      "category": "properties",
+      "evidence": [
+        "[get_Size](size-property-ado-stream.md)(LONG _*pSize_ )",
+        "Returns a **Long** value that specifies the size of the stream in number of bytes."
+      ]
+    },
+    {
+      "member": {
+        "name": "EOS",
+        "return_type": "Boolean",
+        "read_only": true
+      },
+      "category": "properties",
+      "evidence": [
+        "[get_EOS](https://msdn.microsoft.com/library/97cd23ef-cca8-4dcc-2641-082a0e1b853c%28Office.15%29.aspx)(VARIANT_BOOL _*pEOS_ )"
+      ]
+    },
+    {
+      "member": {
+        "name": "State",
+        "return_type": "Long",
+        "read_only": true
+      },
+      "category": "properties",
+      "evidence": [
+        "[get_State](https://msdn.microsoft.com/library/ade0a50c-e2d8-23ac-4ea9-b012fedcd5db%28Office.15%29.aspx)(ObjectStateEnum _*pState_ )"
+      ]
+    }
+  ],
+  "output": {
+    "path": "zz-portable-adodb-stream.json",
+    "sha256": "a9665b31d00a84822a8329c49bad350139015eee84dfdbafe94fd40a923ab6cc",
+    "types": 1,
+    "members": 12,
+    "constants": 8,
+    "progids": 1
+  },
+  "changes": "Selected documentation and declaration/enum/constructor snippets, normalized whitespace, projected curated identifiers/signatures. No endorsement implied.",
+  "legacy_provenance": "All prior catalogs and provenance unchanged. No new reference profile or identity/version/LCID assertion."
+}

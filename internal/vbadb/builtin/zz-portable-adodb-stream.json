@@ -1,0 +1,160 @@
+{
+  "types": [
+    {
+      "name": "ADODB.Stream",
+      "library": "ADODB",
+      "kind": "class",
+      "source": "xlflow",
+      "confidence": "curated",
+      "methods": [
+        {
+          "name": "Close"
+        },
+        {
+          "name": "LoadFromFile",
+          "parameters": [
+            {
+              "name": "FileName",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "Read",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "NumBytes",
+              "type": "Long",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "ReadText",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "NumChars",
+              "type": "Long",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Write",
+          "parameters": [
+            {
+              "name": "Buffer",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "WriteText",
+          "parameters": [
+            {
+              "name": "Data",
+              "type": "String"
+            },
+            {
+              "name": "Options",
+              "type": "ADODB.StreamWriteEnum",
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "Charset",
+          "return_type": "String"
+        },
+        {
+          "name": "EOS",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "Position",
+          "return_type": "Long"
+        },
+        {
+          "name": "Size",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "State",
+          "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "Type",
+          "return_type": "ADODB.StreamTypeEnum"
+        }
+      ]
+    }
+  ],
+  "constants": [
+    {
+      "name": "adReadAll",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "-1",
+      "enum_group": "StreamReadEnum"
+    },
+    {
+      "name": "adReadLine",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "-2",
+      "enum_group": "StreamReadEnum"
+    },
+    {
+      "name": "adSaveCreateNotExist",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "SaveOptionsEnum"
+    },
+    {
+      "name": "adSaveCreateOverWrite",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "SaveOptionsEnum"
+    },
+    {
+      "name": "adTypeBinary",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "StreamTypeEnum"
+    },
+    {
+      "name": "adTypeText",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "StreamTypeEnum"
+    },
+    {
+      "name": "adWriteChar",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "StreamWriteEnum"
+    },
+    {
+      "name": "adWriteLine",
+      "library": "ADODB",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "StreamWriteEnum"
+    }
+  ],
+  "progids": {
+    "ADODB.Stream": "ADODB.Stream"
+  }
+}

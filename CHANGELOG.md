@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add a public-source ADODB.Stream partial catalog with twelve reviewed members, eight constants and its documented ProgID for historical unscoped metadata use. Configured references remain incomplete without independently applicable metadata; no ADODB profile is inferred.
+
 - Keep lint constant folding and standalone constant-write checks within the configured reference scope, so unavailable external constants do not produce array-bound or constant-write errors.
 
 - Add explicit `lsp --portable-only` startup for check and stdio: use embedded metadata without generated-cache reads or native bootstrap, retain incomplete-resolution warnings, and reject WSL opt-in conflicts before probing. Ordinary startup and explicit TypeDB generation remain unchanged.

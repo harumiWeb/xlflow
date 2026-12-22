@@ -151,6 +151,22 @@ endorsement is implied. See `docs/specs/portable-metadata.md` for coverage and
 redistribution limits; the documentation license is not asserted to cover
 arbitrary metadata extracted from installed Office products.
 
+The separate ADODB.Stream A1 bundle selects documentation/declarations from
+Microsoft Corporation and contributors' VBA-Docs revision
+`98410e36dbec545ad507cbca370a13c1b948b881` and
+[office-developer-client-docs](https://github.com/MicrosoftDocs/office-developer-client-docs/tree/eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5)
+revision `eedbd61ca40689e7cfed5e1cfd9440a9dc3ab7a5`. Documentation/content uses
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code uses MIT.
+NetOffice revision `193ef43d3185c93a82a197e9f773b1f130e3d53c` contributes only
+reviewed constructor and numeric enum snippets under MIT (Sebastian Lange and
+Jozef Izso). Selections, whitespace normalization and JSON projections are
+modifications; no endorsement is implied. All seven original license and notice
+texts are retained with the established whitespace normalization in
+`scripts/portable-catalog/adodb-stream/inputs`,
+with exact source paths, hashes, attribution and limitations in its lock and
+`portable-adodb-stream-provenance.json`. No proprietary Office metadata or wrapper
+helpers are imported. See the [A1 source guide](scripts/portable-catalog/adodb-stream/README.md).
+
 ### MIT
 
 The MIT Licence is a permissive licence. It generally allows use, copying, modification, distribution, and sublicensing, provided that the copyright notice and permission notice are included in copies or substantial portions of the software.

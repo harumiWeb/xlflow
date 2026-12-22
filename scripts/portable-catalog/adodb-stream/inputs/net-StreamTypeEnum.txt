@@ -1,0 +1,2 @@
+adTypeBinary = 1
+adTypeText = 2
