@@ -100,6 +100,9 @@ type Analyzer struct {
 	ConstantValues    map[string]constexpr.Value
 	formControlLookup map[string]userforms.Control
 	formControlsKnown bool
+	// Prepared with the existing revision-owned control lookup, never on a
+	// diagnostic query holding that revision's tree lease.
+	explicitFormPositiveName string
 	// TypeDBResolutionIncomplete is true when the production type database
 	// loaded with warnings. Type-dependent unresolved-name diagnostics must
 	// fail closed until the generated TypeLib view is complete.
@@ -4852,6 +4855,9 @@ type assignmentInferenceKey struct {
 // and earlier-assignment propagation independent.
 type typeInferenceState struct {
 	activeAssignments map[assignmentInferenceKey]struct{}
+	// Additional same-form knowledge is positive-only. Diagnostic consumers
+	// retain the established receiver boundary unless separately authorized.
+	explicitFormPositive bool
 }
 
 func (a Analyzer) inferWordTypeAt(doc Document, word string, offset int) (string, bool) {
@@ -5050,7 +5056,7 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 	}
 	receiverType, ok := a.interactiveReceiverTypeAt(doc, receiverExpr, offset)
 	if !ok {
-		receiverType, ok = a.resolveDocumentExpressionTypeAt(doc, receiverExpr, offset)
+		receiverType, ok = a.resolvePositiveDocumentExpressionTypeAtContext(doc, receiverExpr, offset, nil)
 	}
 	if !ok {
 		return nil, false
@@ -5155,8 +5161,8 @@ func (a Analyzer) ResolveExpressionType(expr string) (string, bool) {
 
 // ResolveDocumentExpressionTypeAt resolves an expression using the local
 // declarations and module context available at a source position. It is a
-// protocol-neutral adapter for analyzers that need the same type-chain policy
-// as completion and typed diagnostics without duplicating member resolution.
+// protocol-neutral positive query, including bounded same-form knowledge.
+// Diagnostic consumers use ResolveDocumentExpressionTypeForDiagnosticsAt.
 func (a Analyzer) ResolveDocumentExpressionTypeAt(doc Document, expr string, line int) (string, bool) {
 	if a.DB == nil {
 		return "", false
@@ -5165,12 +5171,23 @@ func (a Analyzer) ResolveDocumentExpressionTypeAt(doc Document, expr string, lin
 		line = 0
 	}
 	offset := byteOffsetForDocumentPosition(doc, Position{Line: line, Character: 0})
+	return a.resolvePositiveDocumentExpressionTypeAtContext(doc, expr, offset, nil)
+}
+
+// ResolveDocumentExpressionTypeForDiagnosticsAt preserves the established
+// diagnostic applicability of type knowledge. A positive-only form enrichment
+// cannot authorize a new negative result through this adapter.
+func (a Analyzer) ResolveDocumentExpressionTypeForDiagnosticsAt(doc Document, expr string, line int) (string, bool) {
+	if a.DB == nil {
+		return "", false
+	}
+	offset := byteOffsetForDocumentPosition(doc, Position{Line: max(0, line), Character: 0})
 	return a.resolveDocumentExpressionTypeAt(doc, expr, offset)
 }
 
 // DocumentExpressionTypeResolver owns the immutable document indexes used by
-// repeated type queries. Analyzer rules should create one resolver per source
-// revision rather than rebuilding document and UserForm indexes per expression.
+// repeated type queries. Analyzer rules use ResolveDiagnosticAt on one resolver
+// per revision rather than borrowing additional positive-only type knowledge.
 type DocumentExpressionTypeResolver struct {
 	analyzer    Analyzer
 	document    Document
@@ -5191,6 +5208,10 @@ func (a Analyzer) NewDocumentExpressionTypeResolver(doc Document) (*DocumentExpr
 	for _, control := range a.formControls(doc) {
 		a.formControlLookup[strings.ToLower(control.Name)] = control
 	}
+	a.explicitFormPositiveName = ""
+	if form, trusted := explicitOwnedForm(doc); trusted {
+		a.explicitFormPositiveName = form.Name
+	}
 	a.formControlsKnown = true
 	return &DocumentExpressionTypeResolver{
 		analyzer:    a,
@@ -5199,7 +5220,8 @@ func (a Analyzer) NewDocumentExpressionTypeResolver(doc Document) (*DocumentExpr
 	}, true
 }
 
-// ResolveAt resolves an expression using the prepared document revision.
+// ResolveAt resolves a positive expression using the prepared document revision.
+// Diagnostic consumers use ResolveDiagnosticAt on the same immutable indexes.
 func (r *DocumentExpressionTypeResolver) ResolveAt(expr string, line int) (string, bool) {
 	if r == nil {
 		return "", false
@@ -5208,7 +5230,24 @@ func (r *DocumentExpressionTypeResolver) ResolveAt(expr string, line int) (strin
 		line = 0
 	}
 	offset := byteOffsetForDocumentPosition(r.document, Position{Line: line, Character: 0})
+	return r.analyzer.resolvePositiveDocumentExpressionTypeAtContext(r.document, expr, offset, r.typeContext)
+}
+
+// ResolveDiagnosticAt reuses the same immutable indexes while withholding
+// type facts whose additional diagnostic applicability has not been accepted.
+func (r *DocumentExpressionTypeResolver) ResolveDiagnosticAt(expr string, line int) (string, bool) {
+	if r == nil {
+		return "", false
+	}
+	offset := byteOffsetForDocumentPosition(r.document, Position{Line: max(0, line), Character: 0})
 	return r.analyzer.resolveDocumentExpressionTypeAtContext(r.document, expr, offset, r.typeContext)
+}
+
+func (a Analyzer) resolvePositiveDocumentExpressionTypeAtContext(doc Document, expr string, offset int, ctx *documentTypeContext) (string, bool) {
+	return a.resolveDocumentExpressionTypeAtContextWithState(doc, expr, offset, ctx, &typeInferenceState{
+		activeAssignments:    make(map[assignmentInferenceKey]struct{}),
+		explicitFormPositive: true,
+	})
 }
 
 func (a Analyzer) resolveDocumentExpressionTypeAt(doc Document, expr string, offset int) (string, bool) {
@@ -5254,7 +5293,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		}
 		current = instance.Type
 		formMode = strings.EqualFold(current, "MSForms.UserForm")
-	} else if useDocument && !strings.Contains(parts[0], "(") && a.explicitOwnedFormReceiver(doc, base, offset, ctx) {
+	} else if useDocument && state.explicitFormPositive && !strings.Contains(parts[0], "(") && a.explicitOwnedFormReceiver(doc, base, offset, ctx) {
 		current = "MSForms.UserForm"
 		formMode = true
 	} else if useDocument {
@@ -5909,10 +5948,10 @@ func (a Analyzer) resolveMemberCompletionReceiverType(doc Document, pos Position
 	if doc.Snapshot == nil && strings.Contains(receiverExpr, "(") {
 		if index, ok := a.documentIndexFor(doc); ok {
 			ctx := newDocumentTypeContext(doc, documentLines(doc), nil, index)
-			return a.resolveDocumentExpressionTypeAtContext(doc, receiverExpr, offset, ctx)
+			return a.resolvePositiveDocumentExpressionTypeAtContext(doc, receiverExpr, offset, ctx)
 		}
 	}
-	return a.resolveDocumentExpressionTypeAt(doc, receiverExpr, offset)
+	return a.resolvePositiveDocumentExpressionTypeAtContext(doc, receiverExpr, offset, nil)
 }
 
 // lightweightProcedureExpressionType keeps the first interactive request from

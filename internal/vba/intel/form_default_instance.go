@@ -73,8 +73,15 @@ func (a Analyzer) explicitOwnedFormReceiver(doc Document, base string, offset in
 	if !strings.EqualFold(base, moduleNameForCurrentInstance(doc)) {
 		return false
 	}
-	form, ok := explicitOwnedForm(doc)
-	if !ok || !strings.EqualFold(base, form.Name) {
+	name := a.explicitFormPositiveName
+	if !a.formControlsKnown {
+		form, trusted := explicitOwnedForm(doc)
+		if !trusted {
+			return false
+		}
+		name = form.Name
+	}
+	if name == "" || !strings.EqualFold(base, name) {
 		return false
 	}
 	var index *documentIndex
@@ -82,6 +89,7 @@ func (a Analyzer) explicitOwnedFormReceiver(doc Document, base string, offset in
 		index = ctx.index
 	}
 	if index == nil {
+		var ok bool
 		index, ok = a.documentIndexFor(doc)
 		if !ok || index == nil {
 			return false

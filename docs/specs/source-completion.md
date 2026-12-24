@@ -64,6 +64,23 @@ inconclusive: these positives add no value-absence proof, diagnostic rule,
 severity change, or expansion of the standard-module VB029 read gate. The focused
 source tests do not establish a new VBE observation or oracle binding.
 
+Additional positive knowledge does not authorize its diagnostic use. The
+expression/provider adapters opt into that knowledge per query; shared private
+resolution remains conservative. Diagnostic consumers use
+`ResolveDocumentExpressionTypeForDiagnosticsAt` or the prepared resolver's
+`ResolveDiagnosticAt`, including batch/realtime and default-member consumers.
+Consequently `Set CustomerForm.txtName.Text` gains no new VB037 from this slice,
+while existing `Set Me.txtName.Text` and typed-local errors remain unchanged.
+Positive and diagnostic queries can share immutable indexes without sharing an
+applicability decision.
+
+The prepared resolver validates same-form qualification alongside its existing
+revision-owned control lookup. Queries reuse that immutable result rather than
+reacquiring the parsed tree lease during an outer realtime visit. Typed Designer
+field completions also yield to visible local/parameter declarations, preserving
+the established lexical completion path; explicit Me/default-owner control
+access retains its positive metadata.
+
 The binding rules follow [MS-VBAL simple names](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/e3af3398-f090-40db-ade6-de3a93589c76)
 and [member access](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/af3a4059-3059-4e79-8aa5-685324fb266a).
 The [VBA Enum statement](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/enum-statement)

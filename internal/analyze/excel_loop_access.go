@@ -1251,9 +1251,9 @@ func resolveExcelExpressionType(file parsedFile, db *vbadb.DB, expression string
 		return "", false
 	}
 	if file.ExpressionTypeResolver != nil {
-		return file.ExpressionTypeResolver.ResolveAt(expression, line)
+		return file.ExpressionTypeResolver.ResolveDiagnosticAt(expression, line)
 	}
-	return (intel.Analyzer{RootDir: rootDir, Config: cfg, DB: db, SourceOnly: file.sourceProject}).ResolveDocumentExpressionTypeAt(file.intelDocument(), expression, line)
+	return (intel.Analyzer{RootDir: rootDir, Config: cfg, DB: db, SourceOnly: file.sourceProject}).ResolveDocumentExpressionTypeForDiagnosticsAt(file.intelDocument(), expression, line)
 }
 
 func isExcelRangeExpression(file parsedFile, db *vbadb.DB, expression string, line int, rootDir string, cfg config.Config) bool {

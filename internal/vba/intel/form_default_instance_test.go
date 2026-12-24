@@ -1,11 +1,14 @@
 package intel
 
 import (
+	"context"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/harumiWeb/xlflow/internal/typedb"
+	"github.com/harumiWeb/xlflow/internal/vba/ast"
 )
 
 func explicitOwnedFormDocument(t *testing.T, body string) Document {
@@ -324,5 +327,139 @@ func TestExplicitOwnedFormDefaultInstanceRevisionIsolation(t *testing.T) {
 	t.Cleanup(reopened.RetireAndWait)
 	if typ, known := analyzer.ResolveDocumentExpressionTypeAt(reopened.Document(), "CustomerForm.txtName.Text", line); !known || typ != "String" {
 		t.Fatalf("same-version reopen = %q, %v", typ, known)
+	}
+}
+
+func TestExplicitOwnedFormDefaultInstanceDoesNotExpandSetDiagnostics(t *testing.T) {
+	analyzer := newTestAnalyzer(t)
+	analyzer.SourceOnly = true
+	analyzer.TypeDBResolutionIncomplete = true
+	for _, tc := range []struct {
+		name string
+		body string
+		want bool
+	}{
+		{"new default receiver", ` Set CustomerForm.txtName.Text = "owned"`, false},
+		{"existing Me receiver", ` Set Me.txtName.Text = "owned"`, true},
+		{"existing typed receiver", " Dim edit As MSForms.TextBox\n Set edit.Text = \"owned\"", true},
+		{"inferred new receiver", " Dim edit As Object\n Set edit = CustomerForm.txtName\n Set edit.Text = \"owned\"", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := explicitOwnedFormDocument(t, tc.body)
+			for _, result := range [][]Diagnostic{analyzer.Diagnostics(doc), analyzer.CompileEquivalentDiagnosticsContext(context.Background(), doc)} {
+				count := 0
+				for _, diagnostic := range result {
+					if diagnostic.Code == "VB037" {
+						count++
+						if diagnostic.Severity != "error" || diagnostic.Rule != "vba/type/set-not-allowed" {
+							t.Fatalf("changed known Set error: %+v", diagnostic)
+						}
+					}
+				}
+				if (count == 1) != tc.want || count > 1 {
+					t.Fatalf("VB037 count = %d, want error %v: %+v", count, tc.want, result)
+				}
+			}
+		})
+	}
+}
+
+func TestExplicitOwnedFormPositiveAndDiagnosticQueriesStayIndependent(t *testing.T) {
+	analyzer := newTestAnalyzer(t)
+	analyzer.SourceOnly = true
+	doc := explicitOwnedFormDocument(t, ` CustomerForm.txtName.Text = "owned"`)
+	line := ownedFormExpressionPosition(t, doc, "CustomerForm.txtName.Text").Line
+	resolver, ready := analyzer.NewDocumentExpressionTypeResolver(doc)
+	if !ready {
+		t.Fatal("prepared resolver unavailable")
+	}
+	for range 2 {
+		if typ, known := resolver.ResolveAt("CustomerForm.txtName.Text", line); !known || typ != "String" {
+			t.Fatalf("positive query = %q, %v", typ, known)
+		}
+		if typ, known := resolver.ResolveDiagnosticAt("CustomerForm.txtName.Text", line); known {
+			t.Fatalf("positive query leaked diagnostic knowledge %q", typ)
+		}
+		if typ, known := analyzer.ResolveDocumentExpressionTypeForDiagnosticsAt(doc, "CustomerForm.txtName.Text", line); known {
+			t.Fatalf("direct diagnostic query gained type %q", typ)
+		}
+		if typ, known := resolver.ResolveDiagnosticAt("Me.txtName.Text", line); !known || typ != "String" {
+			t.Fatalf("existing diagnostic receiver lost: %q, %v", typ, known)
+		}
+	}
+}
+
+func TestExplicitOwnedFormPreparedPositiveDoesNotBorrowTreeLease(t *testing.T) {
+	analyzer := newTestAnalyzer(t)
+	analyzer.SourceOnly = true
+	doc := explicitOwnedFormDocument(t, ` CustomerForm.txtName.Text = "owned"`)
+	snapshot := NewAnalysisSnapshot(doc)
+	t.Cleanup(snapshot.Retire)
+	resolver, ready := analyzer.NewDocumentExpressionTypeResolver(snapshot.Document())
+	if !ready {
+		t.Fatal("prepared resolver unavailable")
+	}
+	parsed, err := snapshot.ParsedDocument()
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := ownedFormExpressionPosition(t, doc, "CustomerForm.txtName.Text").Line
+	finished := make(chan error, 1)
+	go func() {
+		finished <- parsed.Read(func(_ ast.ParsedView) error {
+			typ, known := resolver.ResolveAt("CustomerForm.txtName.Text", line)
+			if !known || typ != "String" {
+				return context.Canceled
+			}
+			return nil
+		})
+	}()
+	select {
+	case err := <-finished:
+		if err != nil {
+			t.Fatal(err)
+		}
+		snapshot.RetireAndWait()
+	case <-time.After(2 * time.Second):
+		t.Fatal("prepared positive attempted a nested tree lease")
+	}
+}
+
+func TestExplicitOwnedFormTypedControlDoesNotDisplaceLocalCompletion(t *testing.T) {
+	for _, parameter := range []bool{false, true} {
+		analyzer := newTestAnalyzer(t)
+		analyzer.SourceOnly = true
+		doc := explicitOwnedFormDocument(t, " Dim txtName As Excel.Worksheet\n txtName.Cells = \"owned\"\n Me.txtName.Text = \"owned\"")
+		if parameter {
+			doc.Source = strings.Replace(doc.Source, "UserForm_Initialize()", "UserForm_Initialize(txtName As Excel.Worksheet)", 1)
+			doc.Source = strings.Replace(doc.Source, " Dim txtName As Excel.Worksheet\n", "", 1)
+		}
+		for _, snapshotBacked := range []bool{false, true} {
+			queryDoc := doc
+			if snapshotBacked {
+				snapshot := NewAnalysisSnapshot(doc)
+				t.Cleanup(snapshot.RetireAndWait)
+				queryDoc = snapshot.Document()
+			}
+			// Production interactive lookup can answer through the lightweight
+			// index, where Designer fields are appended after local filtering.
+			analyzer.WorkspaceSymbolQueryFunc = func(_ []Document, query WorkspaceSymbolQuery) ([]Symbol, error) {
+				syms, handled := analyzer.LightweightDocumentSymbols(queryDoc, query)
+				if !handled {
+					return nil, context.Canceled
+				}
+				return syms, nil
+			}
+			pos := ownedFormExpressionPosition(t, queryDoc, "txtName.Cells")
+			items, err := analyzer.Completions(queryDoc, pos, []Document{queryDoc})
+			if err != nil || !hasCompletion(items, "Cells") {
+				t.Fatalf("parameter=%v snapshot=%v: local Cells missing: %+v, %v", parameter, snapshotBacked, items, err)
+			}
+			pos = ownedFormExpressionPosition(t, queryDoc, "Me.txtName.Text")
+			items, err = analyzer.Completions(queryDoc, pos, []Document{queryDoc})
+			if err != nil || !hasCompletion(items, "Text") {
+				t.Fatalf("explicit Me control lost: %+v, %v", items, err)
+			}
+		}
 	}
 }

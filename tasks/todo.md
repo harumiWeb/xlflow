@@ -1,3 +1,13 @@
+# PR 1075 fix attempt 1: preserve diagnostic applicability
+
+- [x] Verify the independent report SHA and all 180 raw artifacts at fixed 6435e820; save current source, Issue/PR bodies and every paginated formal/inline/comment body.
+- [x] Reproduce the new default-instance VB037 against accepted Me/typed-local Set-error controls; separate additional positive type knowledge from diagnostic applicability without changing rule severity or broad diagnostic suppression.
+- [x] Keep shared private type resolution conservative by default and explicitly request the bounded positive in expression/provider APIs; audit the prepared/direct diagnostic consumers and preserve per-revision ownership.
+- [x] Verify the formal nested-tree-read and typed-control shadow reports. Prepare qualification beside the existing revision-owned control lookup before tree visits, and filter only typed Designer fields displaced by visible locals/parameters; no workspace cache/association contract is added.
+- [x] Windows/Linux old-target regressions fail and fixed controls pass; fixed diagnostic API payloads match base exactly and preserve known Me/typed Set errors. Linux completed Full diagnostics match base while provider Text remains positive; local/parameter Cells, explicit Me and default-owner controls pass. Owned old tree-probe children time out and are killed/waited on both OSes; fixed children return and retire normally.
+- [x] Prepare reviewed source/tests/docs and private evidence for ordinary-hook commit/push, individual English evidence replies and validated full Issue/PR readbacks.
+- [ ] CI/native/limited independent/actual acceptance, attempt-2 watch and parent completion remain coordinator gates after delivery; no merge or native oracle promotion.
+
 # Issue 1047 same-document explicit UserForm default-instance positives
 
 - [x] Verify the prior report SHA, all 154 raw artifacts and 38 fresh source snapshots against main b0965ebb; read current Issue 1047/1022/1023 and open PR state.

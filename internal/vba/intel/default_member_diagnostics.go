@@ -100,7 +100,7 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 					continue
 				}
 			}
-			receiverType, resolved := resolver.ResolveAt(target, callRange.Start.Line)
+			receiverType, resolved := resolver.ResolveDiagnosticAt(target, callRange.Start.Line)
 			if !resolved {
 				continue
 			}
@@ -141,7 +141,7 @@ func (a Analyzer) DefaultMemberDiagnosticsContext(ctx context.Context, doc Docum
 		rhsStart += assignment + 1
 		startLine, startColumn := logicalLine.positionForOffset(rhsStart)
 		endLine, endColumn := logicalLine.positionForOffset(rhsStart + len(rhs))
-		typ, resolved := resolver.ResolveAt(rhs, startLine)
+		typ, resolved := resolver.ResolveDiagnosticAt(rhs, startLine)
 		if !resolved {
 			continue
 		}
