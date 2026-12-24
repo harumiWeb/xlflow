@@ -1,3 +1,12 @@
+# PR 1075 final fix attempt 2: exact explicit Controls keys
+
+- [x] Save fresh c9b46a3 head/CI/scope, every formal/outside/inline/comment/reaction page and all review threads before changing product source.
+- [x] Reproduce formal 5046311617 with owned source: the quoted prefix of a compound Controls key incorrectly selects txtName metadata on the new explicit receiver path.
+- [x] Restrict only that new path to one complete string-literal key and known supplied control; keep unresolved/compound/variable/parenthesized/additional/malformed input unknown without a constant evaluator or a broad Me change.
+- [x] Windows/Linux focused controls pass. Thirty receiver/key API rows match between OSes, every Me payload and all diagnostic payloads remain unchanged, and eight incorrect explicit type selections become unknown. Literal/default/direct positives, qualification/shadow/overlay, baseline Set errors and prepared outer-tree-lease controls are retained.
+- [x] Prepare reviewed source/tests/docs and private evidence for ordinary-hook commit/push, individual English evidence reply and validated full Issue/PR readbacks. Old c9b evidence retains its original head.
+- [ ] New-head CI/native/limited independent/actual acceptance stays with the coordinator. No further automatic fix attempt, timer, paid review, native oracle, merge or release; new valid findings require owner judgment.
+
 # PR 1075 fix attempt 1: preserve diagnostic applicability
 
 - [x] Verify the independent report SHA and all 180 raw artifacts at fixed 6435e820; save current source, Issue/PR bodies and every paginated formal/inline/comment body.

@@ -340,7 +340,10 @@ func TestExplicitOwnedFormDefaultInstanceDoesNotExpandSetDiagnostics(t *testing.
 		want bool
 	}{
 		{"new default receiver", ` Set CustomerForm.txtName.Text = "owned"`, false},
+		{"new default literal Controls", ` Set CustomerForm.Controls("txtName").Text = "owned"`, false},
+		{"new default compound Controls", ` Set CustomerForm.Controls("txtName" & "Missing").Text = "owned"`, false},
 		{"existing Me receiver", ` Set Me.txtName.Text = "owned"`, true},
+		{"existing Me literal Controls", ` Set Me.Controls("txtName").Text = "owned"`, true},
 		{"existing typed receiver", " Dim edit As MSForms.TextBox\n Set edit.Text = \"owned\"", true},
 		{"inferred new receiver", " Dim edit As Object\n Set edit = CustomerForm.txtName\n Set edit.Text = \"owned\"", false},
 	} {
@@ -407,9 +410,11 @@ func TestExplicitOwnedFormPreparedPositiveDoesNotBorrowTreeLease(t *testing.T) {
 	finished := make(chan error, 1)
 	go func() {
 		finished <- parsed.Read(func(_ ast.ParsedView) error {
-			typ, known := resolver.ResolveAt("CustomerForm.txtName.Text", line)
-			if !known || typ != "String" {
-				return context.Canceled
+			for _, expr := range []string{"CustomerForm.txtName.Text", `CustomerForm.Controls("txtName").Text`} {
+				typ, known := resolver.ResolveAt(expr, line)
+				if !known || typ != "String" {
+					return context.Canceled
+				}
 			}
 			return nil
 		})
@@ -460,6 +465,112 @@ func TestExplicitOwnedFormTypedControlDoesNotDisplaceLocalCompletion(t *testing.
 			if err != nil || !hasCompletion(items, "Text") {
 				t.Fatalf("explicit Me control lost: %+v, %v", items, err)
 			}
+		}
+	}
+}
+
+func TestExplicitOwnedFormControlsRequireCompleteLiteral(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		args string
+		want bool
+	}{
+		{"literal", `("txtName")`, true},
+		{"literal whitespace", `( "txtName" )`, true},
+		{"missing name", `("txtNameMissing")`, false},
+		{"concatenated missing suffix", `("txtName" & "Missing")`, false},
+		{"unevaluated same value", `("txtName" & "")`, false},
+		{"variable", `(controlName)`, false},
+		{"nested expression", `(CStr("txtName"))`, false},
+		{"parenthesized literal", `(("txtName"))`, false},
+		{"escaped quote", `("txt""Name")`, false},
+		{"extra argument", `("txtName", 1)`, false},
+		{"empty extra argument", `("txtName",)`, false},
+		{"empty literal", `("")`, false},
+		{"missing closing parenthesis", `("txtName"`, false},
+		{"missing closing quote", `("txtName)`, false},
+		{"second call", `("txtName")("other")`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			analyzer := newTestAnalyzer(t)
+			analyzer.SourceOnly = true
+			// Keep the supplied document valid even for malformed query text,
+			// so parser recovery cannot mask the argument-selection boundary.
+			doc := explicitOwnedFormDocument(t, ` CustomerForm.txtName.Text = "owned"`)
+			line := ownedFormExpressionPosition(t, doc, "CustomerForm.txtName.Text").Line
+			expr := "CustomerForm.Controls" + tc.args + ".Text"
+			resolver, ready := analyzer.NewDocumentExpressionTypeResolver(doc)
+			if !ready {
+				t.Fatal("prepared resolver unavailable")
+			}
+			directType, directKnown := analyzer.ResolveDocumentExpressionTypeAt(doc, expr, line)
+			preparedType, preparedKnown := resolver.ResolveAt(expr, line)
+			for _, result := range []struct {
+				typ   string
+				known bool
+			}{{directType, directKnown}, {preparedType, preparedKnown}} {
+				if result.known != tc.want || result.known && result.typ != "String" {
+					t.Fatalf("%s = %q, %v; want known %v", expr, result.typ, result.known, tc.want)
+				}
+			}
+		})
+	}
+}
+
+func TestExplicitOwnedFormControlsProviderAndLegacyMe(t *testing.T) {
+	analyzer := newTestAnalyzer(t)
+	analyzer.SourceOnly = true
+	for _, tc := range []struct {
+		expr string
+		want bool
+	}{
+		{`CustomerForm.Controls("txtName").Text`, true},
+		{`CustomerForm.Controls("txtName" & "Missing").Text`, false},
+		{`CustomerForm.Controls(("txtName")).Text`, false},
+		{`CustomerForm.Controls("txt""Name").Text`, false},
+		{`CustomerForm.Controls("txtName", 1).Text`, false},
+		{`Me.Controls("txtName").Text`, true},
+		// Characterize the preexisting Me path without broadening this fix.
+		{`Me.Controls("txtName" & "Missing").Text`, true},
+		{`CustomerForm.txtName.Text`, true},
+	} {
+		doc := explicitOwnedFormDocument(t, " "+tc.expr+` = "owned"`)
+		pos := ownedFormExpressionPosition(t, doc, tc.expr)
+		wantCompletion := tc.want
+		if tc.expr == `Me.Controls("txtName" & "Missing").Text` {
+			// This legacy provider does not complete a compound argument,
+			// although its existing type/hover shortcut selects the prefix.
+			wantCompletion = false
+		}
+		items, err := analyzer.Completions(doc, pos, []Document{doc})
+		if err != nil || hasCompletion(items, "Text") != wantCompletion {
+			t.Fatalf("%s completion = %+v, %v; want Text %v", tc.expr, items, err, wantCompletion)
+		}
+		hover, err := analyzer.Hover(doc, pos, []Document{doc})
+		if err != nil || (hover != nil && strings.Contains(hover.Contents, "MSForms.TextBox.Text As String")) != tc.want {
+			t.Fatalf("%s hover = %+v, %v; want TextBox.Text %v", tc.expr, hover, err, tc.want)
+		}
+	}
+}
+
+func TestExplicitOwnedFormControlLiteralDecoding(t *testing.T) {
+	for _, tc := range []struct {
+		args string
+		want string
+	}{
+		{`("txtName")`, "txtName"},
+		{`( "txtName" )`, "txtName"},
+		{`("txt""Name")`, `txt"Name`},
+		{`("txtName" & "Missing")`, ""},
+		{`("txtName", 1)`, ""},
+		{`(("txtName"))`, ""},
+		{`(key)`, ""},
+		{`("txtName"`, ""},
+		{`("txtName)`, ""},
+		{`("txtName")("other")`, ""},
+	} {
+		if got := singleFormControlStringArgument(tc.args); got != tc.want {
+			t.Errorf("%s = %q, want %q", tc.args, got, tc.want)
 		}
 	}
 }

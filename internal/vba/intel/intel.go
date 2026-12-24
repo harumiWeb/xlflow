@@ -5285,6 +5285,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	}
 	var current string
 	formMode := false
+	explicitFormControls := false
 	baseUsesDefaultIndex := false
 	if useDocument && strings.EqualFold(base, "Me") {
 		instance, ok := a.currentInstanceType(doc)
@@ -5296,6 +5297,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	} else if useDocument && state.explicitFormPositive && !strings.Contains(parts[0], "(") && a.explicitOwnedFormReceiver(doc, base, offset, ctx) {
 		current = "MSForms.UserForm"
 		formMode = true
+		explicitFormControls = true
 	} else if useDocument {
 		if inferred, ok := a.inferWordTypeInfoAtContextWithState(doc, base, offset, ctx, state); ok {
 			current = inferred.Type
@@ -5351,12 +5353,22 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 				continue
 			}
 			if strings.EqualFold(member, "Controls") {
-				if controlName := firstStringArgument(args); controlName != "" {
+				controlName := ""
+				strictKey := explicitFormControls && called
+				if strictKey {
+					controlName = singleFormControlStringArgument(args)
+				} else {
+					controlName = firstStringArgument(args)
+				}
+				if controlName != "" {
 					if control, ok := a.resolveFormControl(doc, controlName); ok {
 						current = control.Type
 						formMode = false
 						continue
 					}
+				}
+				if strictKey {
+					return "", false
 				}
 			}
 		}

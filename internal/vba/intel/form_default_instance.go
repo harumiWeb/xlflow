@@ -106,3 +106,34 @@ func (a Analyzer) explicitOwnedFormReceiver(doc Document, base string, offset in
 	}
 	return true
 }
+
+// singleFormControlStringArgument requires the entire parenthesized argument
+// to be one closed VBA string literal before reusing the existing decoder.
+// A quoted prefix, expression, extra argument or call cannot select metadata.
+func singleFormControlStringArgument(args string) string {
+	args = strings.TrimSpace(args)
+	if len(args) < 4 || args[0] != '(' || args[len(args)-1] != ')' {
+		return ""
+	}
+	value := strings.TrimSpace(args[1 : len(args)-1])
+	if len(value) < 2 || value[0] != '"' {
+		return ""
+	}
+	for i := 1; i < len(value); i++ {
+		if value[i] == '\r' || value[i] == '\n' {
+			return ""
+		}
+		if value[i] != '"' {
+			continue
+		}
+		if i+1 < len(value) && value[i+1] == '"' {
+			i++
+			continue
+		}
+		if strings.TrimSpace(value[i+1:]) != "" {
+			return ""
+		}
+		return firstStringArgument(value)
+	}
+	return ""
+}
