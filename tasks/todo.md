@@ -2166,3 +2166,12 @@ CI or publication is claimed.
 - [x] Verify both sentinels, exact tables/numeric/owner/license/drift negatives, Win2/Linux2 generation and owning suites.
 - [ ] Verify final-head isolated Linux CLI/stdio, normal hooks/push/non-draftPR and English Issue/PR full validator readbacks.
 - [ ] New CI/native/limited independent/actual review remain separate gates; no merge/paid/COM/VBE/Windows production LSP/release.
+
+## B2 VBComponent.Type partial catalog
+
+- [x] Verify fresh47b2/221raw and publish validated1045 B2 scope/limits plan.
+- [x] Pass owned prototype scope/local authority/constant accessor/shadow/order/standalone gates before data.
+- [x] Add only independent Type RO property and five enum constants with strict four-role source selection, seven pinned inputs and old360/old members preserved.
+- [x] Preserve A1/B1/A2 strict guards and both sentinels; obtain WinLinux2 generation and owning suites.
+- [ ] Bind final-head isolated Linux CLI/stdio and ordinary hooks/push/non-draftPR/English full readbacks.
+- [ ] New CI/native/independent/actual source review remain separate gates; no merge/paid/COM/VBE/Windows production LSP/release.

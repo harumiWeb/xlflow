@@ -191,6 +191,18 @@ is implied. Original/selected hashes, exact paths and attribution are retained
 in its independent lock and `portable-adodb-stream-mode-provenance.json`.
 See the [A2 source guide](scripts/portable-catalog/adodb-stream-mode/README.md).
 
+The independent VBComponent.Type B2 bundle selects the object-specific Type
+table from VBA-Docs `98410e36dbec545ad507cbca370a13c1b948b881` (Microsoft
+Corporation and contributors; content CC BY 4.0, code MIT), and inherited getter
+and enum snippets from NetOffice `193ef43d3185c93a82a197e9f773b1f130e3d53c`
+(Sebastian Lange and Jozef Izso, MIT). Original LICENSE, LICENSE-CODE,
+ThirdPartyNotices and NetOffice LICENSE.txt texts are retained with established
+whitespace normalization in `scripts/portable-catalog/vbide-component-type/inputs`.
+Selection, normalization and projection are modifications; no endorsement is
+implied. Raw/selected hashes, attribution and applicability remain in its lock
+and `portable-vbide-component-type-provenance.json`.
+See the [B2 source guide](scripts/portable-catalog/vbide-component-type/README.md).
+
 ### MIT
 
 The MIT Licence is a permissive licence. It generally allows use, copying, modification, distribution, and sublicensing, provided that the copyright notice and permission notice are included in copies or substantial portions of the software.

@@ -1,0 +1,126 @@
+{
+  "catalog_revision": "portable-vbide-b2",
+  "coverage": "partial-positive-only",
+  "generator": "scripts/portable-catalog/vbide-component-type/generate.py",
+  "generator_sha256": "ef424f69438bd05e19485057a3296180393a3804df4e47a0b108bdf298cb87ba",
+  "shared_generator_sha256": "e059d8648378115a05e535d971d848e034aeb9755df39e8830e918a683b98a15",
+  "source_lock_sha256": "68243d02eca2f2bd85e55c14afabb622658c942a7e4b94451d5393f47255589b",
+  "source_lock": {
+    "schema_version": 1,
+    "applicability": "legacy-unscoped-only; no portable reference profile",
+    "attribution": {
+      "MicrosoftDocs/VBA-Docs": "Microsoft Corporation and contributors. Documentation CC BY 4.0, code MIT; original licenses and notices retained. Selections and metadata projections are modifications; no endorsement implied.",
+      "NetOfficeFw/NetOffice": "Sebastian Lange and Jozef Izso. MIT; original copyright and permission notice retained. Reviewed property and enum snippets only; selection and projection are modifications; no endorsement implied."
+    },
+    "sources": [
+      {
+        "id": "type",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "Language/Reference/Visual-Basic-Add-in-Model/properties-visual-basic-add-in-model.md",
+        "source_sha256": "0be05d147ce2e5d928945d9a8c9daa8f13e043402ffe39d65cca0861d5c1e611",
+        "selection": "b2-type-section-v1",
+        "path": "inputs/type.txt",
+        "sha256": "c95fc7fae3ab3314eb27cb31d3e1d0941057156d313f1d0405dd787c0927e06e"
+      },
+      {
+        "id": "getter",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/DispatchInterfaces/_VBComponent_Old.cs",
+        "source_sha256": "75a34869918f94117b8d3351e6fa0249634ef56798736b32690350d9889ec769",
+        "selection": "b2-owner-getter-v1",
+        "path": "inputs/getter.txt",
+        "sha256": "7494c2b55d38dd7fec3cf3a56b61ed09fe3091c25bda72c983450016dbd74fce"
+      },
+      {
+        "id": "enum",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "Source/VBIDE/Enums/vbext_ComponentType.cs",
+        "source_sha256": "b85f605423954764f8e84617e9e382c2e2c971a3206b5ef51ac848a104183774",
+        "selection": "b2-enum-v1",
+        "path": "inputs/enum.txt",
+        "sha256": "74fdf813162b6407cb8bc7f7ee94b66c70a59601b852f82348394387797257d8"
+      },
+      {
+        "id": "license-0",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "LICENSE",
+        "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+        "selection": "license-v1",
+        "path": "inputs/license-0.txt",
+        "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991"
+      },
+      {
+        "id": "license-1",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "LICENSE-CODE",
+        "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+        "selection": "license-v1",
+        "path": "inputs/license-1.txt",
+        "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+      },
+      {
+        "id": "license-2",
+        "repository": "MicrosoftDocs/VBA-Docs",
+        "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+        "source_path": "ThirdPartyNotices",
+        "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+        "selection": "license-v1",
+        "path": "inputs/license-2.txt",
+        "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683"
+      },
+      {
+        "id": "license-3",
+        "repository": "NetOfficeFw/NetOffice",
+        "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+        "source_path": "LICENSE.txt",
+        "source_sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b",
+        "selection": "license-v1",
+        "path": "inputs/license-3.txt",
+        "sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b"
+      }
+    ],
+    "member": {
+      "name": "Type",
+      "return_type": "VBIDE.vbext_ComponentType",
+      "parameters": [],
+      "read_only": true
+    },
+    "limits": [
+      "Partial positive-only metadata; no independent identity/version/LCID qualification.",
+      "No Item/default/element/enumerator/root VBE inference; no native execution guarantee."
+    ]
+  },
+  "facts": {
+    "member": {
+      "name": "Type",
+      "return_type": "VBIDE.vbext_ComponentType",
+      "parameters": [],
+      "read_only": true
+    },
+    "component_values": {
+      "vbext_ct_StdModule": "1",
+      "vbext_ct_ClassModule": "2",
+      "vbext_ct_MSForm": "3",
+      "vbext_ct_ActiveXDesigner": "11",
+      "vbext_ct_Document": "100"
+    },
+    "excluded_roles": {
+      "Window": "validated, not projected",
+      "Reference": "validated, not projected",
+      "VBProject": "validated, not projected"
+    }
+  },
+  "output": {
+    "path": "zz-portable-vbide-component-type.json",
+    "sha256": "296aae44c48a63ec49a1fae0096a2e68febd6d455ace69994591b687f58e13d0",
+    "members": 1,
+    "constants": 5
+  },
+  "changes": "Selected public sections/getter/enum; normalized whitespace; projected curated metadata. No endorsement implied.",
+  "limits": "Historical unscoped correction/fill only; no profile/LCID/default/element inference; partial misses cannot prove absence."
+}
