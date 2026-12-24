@@ -5254,6 +5254,9 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		}
 		current = instance.Type
 		formMode = strings.EqualFold(current, "MSForms.UserForm")
+	} else if useDocument && !strings.Contains(parts[0], "(") && a.explicitOwnedFormReceiver(doc, base, offset, ctx) {
+		current = "MSForms.UserForm"
+		formMode = true
 	} else if useDocument {
 		if inferred, ok := a.inferWordTypeInfoAtContextWithState(doc, base, offset, ctx, state); ok {
 			current = inferred.Type
@@ -5566,14 +5569,22 @@ func (a Analyzer) indexedMemberResultType(name string) (string, bool) {
 
 func (a Analyzer) formControlSymbols(doc Document) []Symbol {
 	controls := a.formControls(doc)
+	_, typedOwner := explicitOwnedForm(doc)
 	out := make([]Symbol, 0, len(controls))
 	for _, control := range controls {
+		returnType := ""
+		if typedOwner && a.DB != nil {
+			if typ, ok := a.DB.ResolveType(control.Type); ok {
+				returnType = typ.Name
+			}
+		}
 		out = append(out, Symbol{
-			Name:   control.Name,
-			Kind:   "field",
-			Detail: control.Name + " As " + control.Type,
-			File:   firstNonEmpty(doc.URI, doc.Path),
-			Module: a.formName(doc),
+			Name:       control.Name,
+			Kind:       "field",
+			Detail:     control.Name + " As " + control.Type,
+			ReturnType: returnType,
+			File:       firstNonEmpty(doc.URI, doc.Path),
+			Module:     a.formName(doc),
 			Range: Range{
 				Start: Position{Line: max(0, control.StartLine-1), Character: max(0, control.StartColumn-1)},
 				End:   Position{Line: max(0, control.EndLine-1), Character: max(0, control.EndColumn-1)},

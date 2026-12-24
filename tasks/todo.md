@@ -1,3 +1,13 @@
+# Issue 1047 same-document explicit UserForm default-instance positives
+
+- [x] Verify the prior report SHA, all 154 raw artifacts and 38 fresh source snapshots against main b0965ebb; read current Issue 1047/1022/1023 and open PR state.
+- [x] Publish the bounded English Issue 1047 slice before implementation; validate its source and complete GitHub readback without closing broader acceptance.
+- [x] Connect only a trusted same-document `.frm` with matching owner and explicit `VB_PredeclaredId = True` to existing form/control expression knowledge; retain unknown/missing/false/shadow/conditional and cross-document boundaries.
+- [x] Cover completion, hover, expression and control-field return type positives, Me/control/Controls compatibility, qualification/shadow/partial-source negatives, and immutable revision/cache behavior with focused Windows/Linux tests.
+- [x] Observe bounded CLI lint/analyze and Linux portable-only stdio fixture differences; preserve split unsaved Designer and FormSpec-only limitations without adding association/cache authority. Only the same-form default chain changes among the 25 Linux provider observations; CLI success retains incomplete capability warnings.
+- [x] Prepare the reviewed source/tests/docs for ordinary-hook commit/push and validated English non-draft PR delivery, with private raw paths/hashes and a Japanese report.
+- [ ] Coordinator acceptance of new CI/native/independent actual gates remains separate. Full gold/inventory/oracle/1199/performance and parent acceptance remain outstanding; no merge or oracle promotion in this slice.
+
 # Issue 1051 explicit portable LSP startup
 
 ## PR 1067 review 6453512712

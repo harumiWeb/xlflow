@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Resolve same-document UserForm default-instance control chains for expression types, hover and completion when the owned `.frm` explicitly declares `VB_PredeclaredId = True`. Preserve incomplete qualification, shadowing and source-association boundaries without expanding diagnostics.
+
 - Add partial `Scripting.FileSystemObject.GetFileName` metadata with required conservative Variant input and documented String return, preserving scoped local authority.
 
 - Add a public-source partial `VBIDE.VBProject.FileName` read-only String property for historical unscoped metadata; scoped local authority and incomplete-reference boundaries remain unchanged.
