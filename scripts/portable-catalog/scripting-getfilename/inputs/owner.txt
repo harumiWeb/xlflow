@@ -1,0 +1,19 @@
+---
+title: FileSystemObject object
+keywords: vblr6.chm2181927
+f1_keywords:
+- vblr6.chm2181927
+api_name:
+- Office.FileSystemObject
+ms.assetid: 7ad2dad3-c6d8-90a6-77a5-c712da8316f3
+ms.date: 11/12/2018
+ms.localizationpriority: high
+---
+
+# FileSystemObject object
+
+Provides access to a computer's file system.
+
+## Syntax
+
+**Scripting.FileSystemObject**

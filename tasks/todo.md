@@ -2184,3 +2184,12 @@ CI or publication is claimed.
 - [x] Preserve prior strict guards; WinLinux2 identical generation and owning suites.
 - [ ] Exact-head isolated Linux CLI/stdio, ordinary hooks/push/non-draftPR and English fullreadbacks.
 - [ ] New CI/native/independent/actual review remain coordinator gates; no worker merge/COM/VBE/paid/release.
+
+## C1 Scripting.GetFileName partial catalog
+
+- [x] Verify plan1015/fresh467e/old388 and publish1045 conservative-Variant/RemarksString scope/fullreadback.
+- [x] Pass owned scope/local full-field authority/cache/order/shadow and bounded real-site before/after gates before data.
+- [x] Add only independent GetFileName method, strict selected source/license controls and old388/FSO fields preserved.
+- [ ] Preserve prior guards; WinLinux2 generation, related suites and final-head Linux CLI/stdio.
+- [ ] Normal hooks/push/non-draftPR and English fullreadbacks; new CI/native/independent/actual remain coordinator gates.
+- [ ] No new1047 binder/diagnostics, COM/VBE/Windows production LSP/paid/merge/tag/release.

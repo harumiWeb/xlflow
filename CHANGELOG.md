@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add partial `Scripting.FileSystemObject.GetFileName` metadata with required conservative Variant input and documented String return, preserving scoped local authority.
+
 - Add a public-source partial `VBIDE.VBProject.FileName` read-only String property for historical unscoped metadata; scoped local authority and incomplete-reference boundaries remain unchanged.
 
 - Add partial VBComponent.Type read-only metadata and five component-kind constants for historical unscoped use, preserving scoped local authority and unsupported-reference incompleteness.

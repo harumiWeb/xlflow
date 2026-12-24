@@ -214,6 +214,15 @@ retained in `scripts/portable-catalog/vbide-project-filename/inputs` and
 `portable-vbide-project-filename-provenance.json`. No endorsement is implied.
 See the [B3 source guide](scripts/portable-catalog/vbide-project-filename/README.md).
 
+The independent Scripting.GetFileName C1 bundle retains primary receiver, parts,
+Remarks and NOTE from VBA-Docs98410, including its input "path string" wording.
+The exact input type remains unspecified and is conservatively represented as
+Variant under the existing Tier2 contract; String return has explicit Remarks
+evidence. Three original license/notice texts, raw/selected hashes and change
+attribution are retained in `scripts/portable-catalog/scripting-getfilename` and
+its output provenance. No native/profile qualification or endorsement is implied.
+See the [C1 source guide](scripts/portable-catalog/scripting-getfilename/README.md).
+
 ### MIT
 
 The MIT Licence is a permissive licence. It generally allows use, copying, modification, distribution, and sublicensing, provided that the copyright notice and permission notice are included in copies or substantial portions of the software.

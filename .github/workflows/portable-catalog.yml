@@ -36,3 +36,5 @@ jobs:
           python scripts/portable-catalog/vbide-component-type/test_generate.py -v
           python scripts/portable-catalog/vbide-project-filename/generate.py check
           python scripts/portable-catalog/vbide-project-filename/test_generate.py -v
+          python scripts/portable-catalog/scripting-getfilename/generate.py check
+          python scripts/portable-catalog/scripting-getfilename/test_generate.py -v

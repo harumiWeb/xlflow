@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "applicability": "legacy-unscoped-only; no portable reference profile",
+  "attribution": {
+    "MicrosoftDocs/VBA-Docs": "Microsoft Corporation and contributors. Documentation CC BY 4.0, code MIT; original licenses and notices retained. Selections and metadata projections are modifications; no endorsement implied."
+  },
+  "sources": [
+    {
+      "id": "method",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "Language/Reference/User-Interface-Help/getfilename-method-visual-basic-for-applications.md",
+      "source_sha256": "5cc34ac33bfcbb71298500093ffbfd136a96cb09ed997d735a77b9e1151bb184",
+      "selection": "reference-v1",
+      "path": "inputs/method.txt",
+      "sha256": "c5299d289f4ed1d1b9dde12ddfa43237c361de24d08d9707b8b8dc7160c60a54"
+    },
+    {
+      "id": "owner",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "Language/Reference/User-Interface-Help/filesystemobject-object.md",
+      "source_sha256": "0b5b43baf0d39ef211f6fc28b00c92676a6bc6212517ddbcc7aee2656a2e970b",
+      "selection": "signature-v1",
+      "path": "inputs/owner.txt",
+      "sha256": "b5806eb5323b1907326e94a652bf2dcd05d2ed834619935abef3a81265f07ffa"
+    },
+    {
+      "id": "license-0",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "LICENSE",
+      "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+      "selection": "license-v1",
+      "path": "inputs/license-0.txt",
+      "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991"
+    },
+    {
+      "id": "license-1",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "LICENSE-CODE",
+      "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+      "selection": "license-v1",
+      "path": "inputs/license-1.txt",
+      "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+    },
+    {
+      "id": "license-2",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "ThirdPartyNotices",
+      "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+      "selection": "license-v1",
+      "path": "inputs/license-2.txt",
+      "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683"
+    }
+  ],
+  "member": {
+    "name": "GetFileName",
+    "return_type": "String",
+    "parameters": [
+      {
+        "name": "pathspec",
+        "type": "Variant"
+      }
+    ]
+  },
+  "limits": [
+    "Historical unscoped curated positive/correction/fill only; scoped matching local authority and more expressive generated ParamArray contracts are unchanged.",
+    "The NOTE calls the input a provided path string; the part table does not declare its precise COM type. Variant follows the existing Tier2 unspecified-type contract and is not native VT_VARIANT proof.",
+    "String return is supported by the explicitly retained Remarks; no optional/default/passing-mode or readonly/property assertion is made.",
+    "No source-to-exact Scripting profile/LCID qualification, new type, alias, ProgID, default/collection, file-existence or path-resolution assertion.",
+    "Partial positive metadata and bounded API queries do not establish canonical project binding, complete namespaces, VBE compilation or performance."
+  ]
+}
