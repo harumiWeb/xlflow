@@ -1,0 +1,23 @@
+{
+  "types": [
+    {
+      "name": "Scripting.FileSystemObject",
+      "library": "Scripting",
+      "source": "xlflow",
+      "confidence": "curated",
+      "methods": [
+        {
+          "name": "GetFileName",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "pathspec",
+              "type": "Variant"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "constants": []
+}
