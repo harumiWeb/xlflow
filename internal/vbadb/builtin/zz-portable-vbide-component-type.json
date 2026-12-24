@@ -1,0 +1,54 @@
+{
+  "types": [
+    {
+      "name": "VBIDE.VBComponent",
+      "library": "VBIDE",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "Type",
+          "return_type": "VBIDE.vbext_ComponentType",
+          "read_only": true
+        }
+      ]
+    }
+  ],
+  "constants": [
+    {
+      "name": "vbext_ct_ActiveXDesigner",
+      "library": "VBIDE",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "vbext_ComponentType"
+    },
+    {
+      "name": "vbext_ct_ClassModule",
+      "library": "VBIDE",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "vbext_ComponentType"
+    },
+    {
+      "name": "vbext_ct_Document",
+      "library": "VBIDE",
+      "type": "Long",
+      "value": "100",
+      "enum_group": "vbext_ComponentType"
+    },
+    {
+      "name": "vbext_ct_MSForm",
+      "library": "VBIDE",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "vbext_ComponentType"
+    },
+    {
+      "name": "vbext_ct_StdModule",
+      "library": "VBIDE",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "vbext_ComponentType"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+namespace NetOffice.VBIDEApi
+public class _VBComponent_Old : COMObject
+public NetOffice.VBIDEApi.Enums.vbext_ComponentType Type
+		{
+			get
+			{
+				return Factory.ExecuteEnumPropertyGet<NetOffice.VBIDEApi.Enums.vbext_ComponentType>(this, "Type");
+			}
+		}

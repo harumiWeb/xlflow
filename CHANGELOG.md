@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add partial VBComponent.Type read-only metadata and five component-kind constants for historical unscoped use, preserving scoped local authority and unsupported-reference incompleteness.
+
 - Add partial ADODB.Stream.Mode and nine ConnectModeEnum constants for historical unscoped metadata. Preserve scoped local authority and unsupported-reference incompleteness; runtime state and valid flag combinations remain unmodeled.
 
 - Consume chained call/index groups individually so a known default returning Variant cannot lend its original collection's members or diagnostics to the next group. Reuse the request-local document index for snapshotless parenthesized completion.
