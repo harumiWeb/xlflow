@@ -1,0 +1,7 @@
+## VBProject
+
+Represents a [project](../../Glossary/vbe-glossary.md#project).
+
+### Remarks
+
+Use the **VBProject** object to set [properties](../../Glossary/vbe-glossary.md#property) for the project, and to access the **[VBComponents](collections-visual-basic-add-in-model.md#vbcomponents)** and **[References](collections-visual-basic-add-in-model.md#references)** collections.

@@ -1,0 +1,2 @@
+namespace NetOffice.VBIDEApi
+public class _VBProject_Old : _ProjectTemplate
