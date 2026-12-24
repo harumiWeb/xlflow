@@ -1,3 +1,32 @@
+# PR 1075 final fix attempt 2: exact explicit Controls keys
+
+- [x] Save fresh c9b46a3 head/CI/scope, every formal/outside/inline/comment/reaction page and all review threads before changing product source.
+- [x] Reproduce formal 5046311617 with owned source: the quoted prefix of a compound Controls key incorrectly selects txtName metadata on the new explicit receiver path.
+- [x] Restrict only that new path to one complete string-literal key and known supplied control; keep unresolved/compound/variable/parenthesized/additional/malformed input unknown without a constant evaluator or a broad Me change.
+- [x] Windows/Linux focused controls pass. Thirty receiver/key API rows match between OSes, every Me payload and all diagnostic payloads remain unchanged, and eight incorrect explicit type selections become unknown. Literal/default/direct positives, qualification/shadow/overlay, baseline Set errors and prepared outer-tree-lease controls are retained.
+- [x] Prepare reviewed source/tests/docs and private evidence for ordinary-hook commit/push, individual English evidence reply and validated full Issue/PR readbacks. Old c9b evidence retains its original head.
+- [ ] New-head CI/native/limited independent/actual acceptance stays with the coordinator. No further automatic fix attempt, timer, paid review, native oracle, merge or release; new valid findings require owner judgment.
+
+# PR 1075 fix attempt 1: preserve diagnostic applicability
+
+- [x] Verify the independent report SHA and all 180 raw artifacts at fixed 6435e820; save current source, Issue/PR bodies and every paginated formal/inline/comment body.
+- [x] Reproduce the new default-instance VB037 against accepted Me/typed-local Set-error controls; separate additional positive type knowledge from diagnostic applicability without changing rule severity or broad diagnostic suppression.
+- [x] Keep shared private type resolution conservative by default and explicitly request the bounded positive in expression/provider APIs; audit the prepared/direct diagnostic consumers and preserve per-revision ownership.
+- [x] Verify the formal nested-tree-read and typed-control shadow reports. Prepare qualification beside the existing revision-owned control lookup before tree visits, and filter only typed Designer fields displaced by visible locals/parameters; no workspace cache/association contract is added.
+- [x] Windows/Linux old-target regressions fail and fixed controls pass; fixed diagnostic API payloads match base exactly and preserve known Me/typed Set errors. Linux completed Full diagnostics match base while provider Text remains positive; local/parameter Cells, explicit Me and default-owner controls pass. Owned old tree-probe children time out and are killed/waited on both OSes; fixed children return and retire normally.
+- [x] Prepare reviewed source/tests/docs and private evidence for ordinary-hook commit/push, individual English evidence replies and validated full Issue/PR readbacks.
+- [ ] CI/native/limited independent/actual acceptance, attempt-2 watch and parent completion remain coordinator gates after delivery; no merge or native oracle promotion.
+
+# Issue 1047 same-document explicit UserForm default-instance positives
+
+- [x] Verify the prior report SHA, all 154 raw artifacts and 38 fresh source snapshots against main b0965ebb; read current Issue 1047/1022/1023 and open PR state.
+- [x] Publish the bounded English Issue 1047 slice before implementation; validate its source and complete GitHub readback without closing broader acceptance.
+- [x] Connect only a trusted same-document `.frm` with matching owner and explicit `VB_PredeclaredId = True` to existing form/control expression knowledge; retain unknown/missing/false/shadow/conditional and cross-document boundaries.
+- [x] Cover completion, hover, expression and control-field return type positives, Me/control/Controls compatibility, qualification/shadow/partial-source negatives, and immutable revision/cache behavior with focused Windows/Linux tests.
+- [x] Observe bounded CLI lint/analyze and Linux portable-only stdio fixture differences; preserve split unsaved Designer and FormSpec-only limitations without adding association/cache authority. Only the same-form default chain changes among the 25 Linux provider observations; CLI success retains incomplete capability warnings.
+- [x] Prepare the reviewed source/tests/docs for ordinary-hook commit/push and validated English non-draft PR delivery, with private raw paths/hashes and a Japanese report.
+- [ ] Coordinator acceptance of new CI/native/independent actual gates remains separate. Full gold/inventory/oracle/1199/performance and parent acceptance remain outstanding; no merge or oracle promotion in this slice.
+
 # Issue 1051 explicit portable LSP startup
 
 ## PR 1067 review 6453512712

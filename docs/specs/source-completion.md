@@ -42,6 +42,52 @@ their useful member path. General source class/UDT **instance** member resolutio
 and source-root component classification are separate contracts and are not
 expanded here.
 
+Within one caller-owned `.frm` document, an explicitly predeclared UserForm
+also feeds the existing expression-type, hover and member-completion path:
+`CustomerForm.txtName.Text` uses that owner's supplied control type. This
+additional positive requires a trusted `form` module kind, a recognized complete
+UserForm designer, a matching explicit `VB_Name`, and exactly one Boolean
+`VB_PredeclaredId = True`. Conditional directives, recovered source, conflicting
+identities, duplicate controls, and visible value declarations that shadow the
+form name withhold this path. Omitted/false/unknown attributes and ordinary
+classes gain no new qualification. Existing root binding and `Me` behavior remain
+separate contracts.
+
+Projected control fields carry a return type only for that trusted same-document
+owner and an existing matching TypeDB type. Neither a FormSpec name nor a supplied
+or saved sibling Designer establishes this additional typed default-instance
+path. Split-source unsaved Designer reconciliation and cross-document source
+instance chains remain separate work. Revision-scoped expression resolvers retain
+their own document/control snapshot; a renamed or removed control cannot borrow
+an older revision's new positive. Partial metadata and unknown controls remain
+inconclusive: these positives add no value-absence proof, diagnostic rule,
+severity change, or expansion of the standard-module VB029 read gate. The focused
+source tests do not establish a new VBE observation or oracle binding.
+
+Additional positive knowledge does not authorize its diagnostic use. The
+expression/provider adapters opt into that knowledge per query; shared private
+resolution remains conservative. Diagnostic consumers use
+`ResolveDocumentExpressionTypeForDiagnosticsAt` or the prepared resolver's
+`ResolveDiagnosticAt`, including batch/realtime and default-member consumers.
+Consequently `Set CustomerForm.txtName.Text` gains no new VB037 from this slice,
+while existing `Set Me.txtName.Text` and typed-local errors remain unchanged.
+Positive and diagnostic queries can share immutable indexes without sharing an
+applicability decision.
+
+The prepared resolver validates same-form qualification alongside its existing
+revision-owned control lookup. Queries reuse that immutable result rather than
+reacquiring the parsed tree lease during an outer realtime visit. Typed Designer
+field completions also yield to visible local/parameter declarations, preserving
+the established lexical completion path; explicit Me/default-owner control
+access retains its positive metadata.
+
+For this additional explicit-owner path, `Controls(...)` selects a supplied
+control only from one complete string-literal argument. Concatenation, variables,
+parenthesized expressions, additional arguments, trailing calls and unclosed
+input remain unknown; no constant-expression evaluator is introduced. Doubled
+quotes are decoded only after the complete literal is established, and a missing
+supplied name remains inconclusive. The preexisting Me shortcut is unchanged.
+
 The binding rules follow [MS-VBAL simple names](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/e3af3398-f090-40db-ade6-de3a93589c76)
 and [member access](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/af3a4059-3059-4e79-8aa5-685324fb266a).
 The [VBA Enum statement](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/enum-statement)

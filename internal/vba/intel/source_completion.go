@@ -68,8 +68,12 @@ func sourceValueQualifier(sym Symbol) bool {
 // This filter belongs to completion: it does not change diagnostic binding.
 func (a Analyzer) completionScopeSymbols(doc Document, procedure string, syms []Symbol) []Symbol {
 	shadowed := make(map[string]bool)
+	localValues := make(map[string]bool)
 	enums := make(map[string]bool)
 	for _, sym := range syms {
+		if isLocalSymbol(sym) && a.sameDocumentSymbol(doc, sym) && a.visibleCompletionSymbol(doc, procedure, sym) {
+			localValues[strings.ToLower(sym.Name)] = true
+		}
 		if strings.EqualFold(sym.Kind, "enum") && a.sameDocumentSymbol(doc, sym) {
 			enums[strings.ToLower(sym.Name)] = true
 		}
@@ -80,6 +84,11 @@ func (a Analyzer) completionScopeSymbols(doc Document, procedure string, syms []
 	}
 	out := make([]Symbol, 0, len(syms))
 	for _, sym := range syms {
+		// Typed Designer projections must not win before a visible local or
+		// parameter. Keep their established marker and the general scope rules.
+		if strings.EqualFold(sym.Kind, "field") && sym.ModuleKind == "" && sym.Visibility == "" && sym.Parent == "" && sym.ReturnType != "" && a.sameDocumentSymbol(doc, sym) && localValues[strings.ToLower(sym.Name)] {
+			continue
+		}
 		if strings.EqualFold(sym.Kind, "module") && enums[strings.ToLower(sym.Name)] {
 			continue
 		}

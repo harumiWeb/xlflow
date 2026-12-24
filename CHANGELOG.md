@@ -4,6 +4,12 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Require one complete string-literal Controls key on the additional explicit UserForm receiver path, avoiding type/hover attribution from a concatenated prefix while retaining literal controls and existing Me behavior.
+
+- Keep additional same-form positive type knowledge out of diagnostic consumers, preserving existing Set errors without expanding negative coverage. Reuse prepared qualification without nested tree reads and preserve local/parameter precedence over typed Designer field completions.
+
+- Resolve same-document UserForm default-instance control chains for expression types, hover and completion when the owned `.frm` explicitly declares `VB_PredeclaredId = True`. Preserve incomplete qualification, shadowing and source-association boundaries without expanding diagnostics.
+
 - Add partial `Scripting.FileSystemObject.GetFileName` metadata with required conservative Variant input and documented String return, preserving scoped local authority.
 
 - Add a public-source partial `VBIDE.VBProject.FileName` read-only String property for historical unscoped metadata; scoped local authority and incomplete-reference boundaries remain unchanged.
