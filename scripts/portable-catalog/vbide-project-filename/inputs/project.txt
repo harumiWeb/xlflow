@@ -1,0 +1,9 @@
+namespace NetOffice.VBIDEApi
+public class _VBProject : _VBProject_Old
+public string FileName
+		{
+			get
+			{
+				return Factory.ExecuteStringPropertyGet(this, "FileName");
+			}
+		}

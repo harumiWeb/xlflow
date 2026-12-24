@@ -2175,3 +2175,12 @@ CI or publication is claimed.
 - [x] Preserve A1/B1/A2 strict guards and both sentinels; obtain WinLinux2 generation and owning suites.
 - [ ] Bind final-head isolated Linux CLI/stdio and ordinary hooks/push/non-draftPR/English full readbacks.
 - [ ] New CI/native/independent/actual source review remain separate gates; no merge/paid/COM/VBE/Windows production LSP/release.
+
+## B3 VBProject.FileName partial catalog
+
+- [x] Validate plan992/source gate/fresh3488896/373 protected and publish1045 source-role limits/fullreadback.
+- [x] Pass owned scope/local authority/portable-cache/shadow/reference-order gates before data.
+- [x] Add independent String RO FileName only with strict owner/getter source/license controls and old373 preserved.
+- [x] Preserve prior strict guards; WinLinux2 identical generation and owning suites.
+- [ ] Exact-head isolated Linux CLI/stdio, ordinary hooks/push/non-draftPR and English fullreadbacks.
+- [ ] New CI/native/independent/actual review remain coordinator gates; no worker merge/COM/VBE/paid/release.

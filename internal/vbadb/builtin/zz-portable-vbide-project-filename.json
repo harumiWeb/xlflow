@@ -1,0 +1,18 @@
+{
+  "types": [
+    {
+      "name": "VBIDE.VBProject",
+      "library": "VBIDE",
+      "source": "xlflow",
+      "confidence": "curated",
+      "properties": [
+        {
+          "name": "FileName",
+          "return_type": "String",
+          "read_only": true
+        }
+      ]
+    }
+  ],
+  "constants": []
+}

@@ -203,6 +203,17 @@ implied. Raw/selected hashes, attribution and applicability remain in its lock
 and `portable-vbide-component-type-provenance.json`.
 See the [B2 source guide](scripts/portable-catalog/vbide-component-type/README.md).
 
+The independent VBProject.FileName B3 bundle selects project/host-document path
+prose from the same VBA-Docs revision and public owner/getter/inheritance
+declarations from the same NetOffice revision. Receiver ownership, String and
+getter-only facts are attributed to NetOffice; the primary consolidated page
+does not enumerate Applies To. These curated facts are not native TypeLib or
+identity/version/LCID qualification. Original four license/notice texts,
+raw/selected hashes, whitespace-normalization and modification attribution are
+retained in `scripts/portable-catalog/vbide-project-filename/inputs` and
+`portable-vbide-project-filename-provenance.json`. No endorsement is implied.
+See the [B3 source guide](scripts/portable-catalog/vbide-project-filename/README.md).
+
 ### MIT
 
 The MIT Licence is a permissive licence. It generally allows use, copying, modification, distribution, and sublicensing, provided that the copyright notice and permission notice are included in copies or substantial portions of the software.

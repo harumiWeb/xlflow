@@ -34,3 +34,5 @@ jobs:
           python scripts/portable-catalog/adodb-stream-mode/test_generate.py -v
           python scripts/portable-catalog/vbide-component-type/generate.py check
           python scripts/portable-catalog/vbide-component-type/test_generate.py -v
+          python scripts/portable-catalog/vbide-project-filename/generate.py check
+          python scripts/portable-catalog/vbide-project-filename/test_generate.py -v

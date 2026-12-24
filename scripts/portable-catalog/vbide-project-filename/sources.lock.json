@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "applicability": "legacy-unscoped-only; no portable reference profile",
+  "attribution": {
+    "MicrosoftDocs/VBA-Docs": "Microsoft Corporation and contributors. Documentation CC BY 4.0, code MIT; original licenses and notices retained. Selections and metadata projections are modifications; no endorsement implied.",
+    "NetOfficeFw/NetOffice": "Sebastian Lange and Jozef Izso. MIT; original copyright and permission notice retained. Reviewed public owner/getter/inheritance snippets only; selection and projection are modifications; no endorsement implied."
+  },
+  "sources": [
+    {
+      "id": "props",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "Language/Reference/Visual-Basic-Add-in-Model/properties-visual-basic-add-in-model.md",
+      "source_sha256": "0be05d147ce2e5d928945d9a8c9daa8f13e043402ffe39d65cca0861d5c1e611",
+      "selection": "b3-filename-section-v1",
+      "path": "inputs/props.txt",
+      "sha256": "7341051089d535c4427579652c6f88e5ca1a22e2ba73d1dd13a74f15522065cc"
+    },
+    {
+      "id": "objects",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "Language/Reference/Visual-Basic-Add-in-Model/objects-visual-basic-add-in-model.md",
+      "source_sha256": "097063f42b434f61ea9a3e550eee673a647f1804c688a07d065a8c49120df1ba",
+      "selection": "b3-vbproject-section-v1",
+      "path": "inputs/objects.txt",
+      "sha256": "571888ea09de0f6a9dc3de4840e92a9cbb0cd1a662df82aeca9f3bcd3cbdcabf"
+    },
+    {
+      "id": "project",
+      "repository": "NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/VBIDE/DispatchInterfaces/_VBProject.cs",
+      "source_sha256": "f2990370b7f99203ab4eb09f7a3b2f5a4fed91194ec2d2c51fd6c6d7d67f25f1",
+      "selection": "b3-project-getter-v1",
+      "path": "inputs/project.txt",
+      "sha256": "fb31a40551b8ca51cabff9ce2ea47d46e1e8d33c9c86a351bded31a1621d4baa"
+    },
+    {
+      "id": "project-old",
+      "repository": "NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/VBIDE/DispatchInterfaces/_VBProject_Old.cs",
+      "source_sha256": "00b4e622eaab06eeda4aecdc7f751db4b28212c990c175ba25a3d4884eb29a53",
+      "selection": "b3-owner-chain-v1",
+      "path": "inputs/project-old.txt",
+      "sha256": "707ba6baf48a23c1465d2387edeab9b0c9d7f0bc710df452d285ce3ae137d43c"
+    },
+    {
+      "id": "project-class",
+      "repository": "NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "Source/VBIDE/Classes/VBProject.cs",
+      "source_sha256": "f61cffd1b6d8f0f7b7152cdf7b9fe058a30dae1ae3e07460aae642076c5424a8",
+      "selection": "b3-owner-chain-v1",
+      "path": "inputs/project-class.txt",
+      "sha256": "4c77f9c10b120c6ccf0cc968b3283d7c20e110f715af5f366260333a6906c5e9"
+    },
+    {
+      "id": "license-0",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "LICENSE",
+      "source_sha256": "8b4b326e154373693cfa6db9b3a77b26c45e1b269c140d20f945e7460cc6c6ea",
+      "selection": "license-v1",
+      "path": "inputs/license-0.txt",
+      "sha256": "3f01bc9e1fb76a8b9a3302648ffe5aa69b979852b43a418bf9a242e412236991"
+    },
+    {
+      "id": "license-1",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "LICENSE-CODE",
+      "source_sha256": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+      "selection": "license-v1",
+      "path": "inputs/license-1.txt",
+      "sha256": "72f3485b222651683a05737bf04c2382f6cb5326c1564d7eda54e31ef7e7a5a0"
+    },
+    {
+      "id": "license-2",
+      "repository": "MicrosoftDocs/VBA-Docs",
+      "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
+      "source_path": "ThirdPartyNotices",
+      "source_sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683",
+      "selection": "license-v1",
+      "path": "inputs/license-2.txt",
+      "sha256": "6a5ea4e4109b59cad5db1436cb1a1e5e4b001cc8c83909d81167caf7c556d683"
+    },
+    {
+      "id": "license-3",
+      "repository": "NetOfficeFw/NetOffice",
+      "revision": "193ef43d3185c93a82a197e9f773b1f130e3d53c",
+      "source_path": "LICENSE.txt",
+      "source_sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b",
+      "selection": "license-v1",
+      "path": "inputs/license-3.txt",
+      "sha256": "129ba7f813549405e2b8d2691cbe88ce3a71b607b25342e867c9d50f3259289b"
+    }
+  ],
+  "member": {
+    "name": "FileName",
+    "return_type": "String",
+    "parameters": [],
+    "read_only": true
+  },
+  "limits": [
+    "Historical unscoped curated positive/correction/fill only; scoped matching local authority is unchanged.",
+    "Primary FileName omits its Applies To enumeration; receiver/String/get-only facts are from pinned public NetOffice declarations, not a Microsoft-only claim.",
+    "Partial positive-only data is not native namespace completeness, identity/version/LCID qualification or VBE execution evidence.",
+    "No upstream VBE/ActiveVBProject, Item/default/element, runtime availability, saved state, path existence or exception inference."
+  ]
+}

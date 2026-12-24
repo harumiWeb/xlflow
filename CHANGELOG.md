@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add a public-source partial `VBIDE.VBProject.FileName` read-only String property for historical unscoped metadata; scoped local authority and incomplete-reference boundaries remain unchanged.
+
 - Add partial VBComponent.Type read-only metadata and five component-kind constants for historical unscoped use, preserving scoped local authority and unsupported-reference incompleteness.
 
 - Add partial ADODB.Stream.Mode and nine ConnectModeEnum constants for historical unscoped metadata. Preserve scoped local authority and unsupported-reference incompleteness; runtime state and valid flag combinations remain unmodeled.
