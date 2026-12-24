@@ -1,3 +1,12 @@
+# Issue 1076: positive-only Me.Controls keys and With receivers
+
+- [x] Verify prior 293 raw and Astra 170 raw/source patch evidence against fresh main; record and validate the English Issue plan before implementation.
+- [x] Restrict Me positive key selection and the three With provider entries without enabling new explicit-owner authority or changing diagnostic consumers.
+- [x] Prevent failed control-key resolution from borrowing an outer With receiver or falling through to global completions; retain independent known-inner and unrelated legacy controls.
+- [x] Add focused source/snapshot/direct/prepared/provider/diagnostic regressions and recheck qualification, shadow, conditional, revision and outer-tree-lease controls on Windows/Linux. Main-source overlays fail the new regression on both OSes; production 58-row payloads match the reviewed proposal exactly and retain all four existing Set diagnostics.
+- [ ] Verify exact committed source with empty HOME/config/cache/TypeDB and network-none Linux portable CLI/stdio; preserve full payloads and ranges.
+- [ ] Complete normal-hook commit/push and a non-draft English PR with validated full Issue/PR readbacks. New CI/native/independent/actual acceptance remains separate; no merge/release or parent completion.
+
 # PR 1075 final fix attempt 2: exact explicit Controls keys
 
 - [x] Save fresh c9b46a3 head/CI/scope, every formal/outside/inline/comment/reaction page and all review threads before changing product source.

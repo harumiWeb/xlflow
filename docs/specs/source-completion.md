@@ -81,12 +81,22 @@ field completions also yield to visible local/parameter declarations, preserving
 the established lexical completion path; explicit Me/default-owner control
 access retains its positive metadata.
 
-For this additional explicit-owner path, `Controls(...)` selects a supplied
-control only from one complete string-literal argument. Concatenation, variables,
-parenthesized expressions, additional arguments, trailing calls and unclosed
+For positive Me queries and the additional explicit-owner path, `Controls(...)`
+selects a supplied control only from one complete string-literal argument.
+Concatenation, variables, parenthesized expressions, additional arguments, trailing calls and unclosed
 input remain unknown; no constant-expression evaluator is introduced. Doubled
 quotes are decoded only after the complete literal is established, and a missing
-supplied name remains inconclusive. The preexisting Me shortcut is unchanged.
+supplied name remains inconclusive. This also filters aliases inferred from a Me
+control access. Existing diagnostic consumers retain their prior key-selection
+behavior, including the computed-key Set diagnostic; no new native evidence is
+implied by retaining it.
+
+Relative With hover and completion use a separate positive purpose that filters
+control keys without granting the additional explicit-owner eligibility. An
+unresolved control receiver cannot borrow a surrounding With receiver or fall
+through to general identifier completions. An independently resolved inner
+receiver still supplies its own type. Unrelated unknown With receivers retain
+their existing behavior; general With binding is outside this correction.
 
 The binding rules follow [MS-VBAL simple names](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/e3af3398-f090-40db-ade6-de3a93589c76)
 and [member access](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/af3a4059-3059-4e79-8aa5-685324fb266a).

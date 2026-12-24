@@ -1455,6 +1455,9 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 		return nil, nil
 	}
 	if memberPrefix, receiverType, ok := a.withBlockMemberCompletionContext(doc, pos, prefix); ok {
+		if receiverType == "" {
+			return nil, nil
+		}
 		return a.memberCompletions(receiverType, memberPrefix), nil
 	}
 	memberPrefix, receiverExpr, memberMode := memberCompletionContext(prefix)
@@ -4858,6 +4861,10 @@ type typeInferenceState struct {
 	// Additional same-form knowledge is positive-only. Diagnostic consumers
 	// retain the established receiver boundary unless separately authorized.
 	explicitFormPositive bool
+	// With providers filter control keys without enabling explicit-owner lookup.
+	positiveWith bool
+	// A failed control key cannot borrow an enclosing With receiver or globals.
+	unresolvedControl bool
 }
 
 func (a Analyzer) inferWordTypeAt(doc Document, word string, offset int) (string, bool) {
@@ -5036,7 +5043,7 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 		receiverExpr = ""
 	}
 	if receiverExpr == "" {
-		receiverType, ok := a.withBlockTypeAt(doc, wordRange.Start, offset)
+		receiverType, ok := a.positiveWithBlockTypeAt(doc, wordRange.Start, offset)
 		if !ok {
 			return nil, false
 		}
@@ -5354,7 +5361,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 			}
 			if strings.EqualFold(member, "Controls") {
 				controlName := ""
-				strictKey := explicitFormControls && called
+				strictKey := called && (explicitFormControls || state.explicitFormPositive || state.positiveWith)
 				if strictKey {
 					controlName = singleFormControlStringArgument(args)
 				} else {
@@ -5368,6 +5375,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 					}
 				}
 				if strictKey {
+					state.unresolvedControl = true
 					return "", false
 				}
 			}
@@ -5436,6 +5444,21 @@ func (a Analyzer) withBlockTypeAt(doc Document, pos Position, offset int) (strin
 }
 
 func (a Analyzer) withBlockTypeAtContext(doc Document, pos Position, offset int, ctx *documentTypeContext) (string, bool) {
+	return a.withReceiverTypeAt(doc, pos, offset, ctx, nil)
+}
+
+func (a Analyzer) positiveWithBlockTypeAt(doc Document, pos Position, offset int) (string, bool) {
+	return a.withReceiverTypeAt(doc, pos, offset, nil, newPositiveWithState())
+}
+
+func newPositiveWithState() *typeInferenceState {
+	return &typeInferenceState{
+		activeAssignments: make(map[assignmentInferenceKey]struct{}),
+		positiveWith:      true,
+	}
+}
+
+func (a Analyzer) withReceiverTypeAt(doc Document, pos Position, offset int, ctx *documentTypeContext, state *typeInferenceState) (string, bool) {
 	index := (*documentIndex)(nil)
 	if ctx != nil {
 		index = ctx.index
@@ -5459,12 +5482,19 @@ func (a Analyzer) withBlockTypeAtContext(doc Document, pos Position, offset int,
 	var stack []string
 	for i := len(chain) - 1; i >= 0; i-- {
 		candidate := index.withBlocks[chain[i]]
-		typ, found := a.resolveWithExpressionTypeAtContext(doc, candidate.receiver, stack, offset, ctx)
+		typ, found := a.resolveWithExpressionTypeAtContext(doc, candidate.receiver, stack, offset, ctx, state)
 		if !found {
 			stack = append(stack, "")
 			continue
 		}
+		if state != nil {
+			state.unresolvedControl = false
+		}
 		stack = append(stack, typ)
+	}
+	// An unresolved control must not borrow a surrounding With receiver.
+	if state != nil && state.unresolvedControl {
+		return "", false
 	}
 	for i := len(stack) - 1; i >= 0; i-- {
 		if stack[i] != "" {
@@ -5474,13 +5504,16 @@ func (a Analyzer) withBlockTypeAtContext(doc Document, pos Position, offset int,
 	return "", false
 }
 
-func (a Analyzer) resolveWithExpressionTypeAtContext(doc Document, expr string, stack []string, offset int, ctx *documentTypeContext) (string, bool) {
+func (a Analyzer) resolveWithExpressionTypeAtContext(doc Document, expr string, stack []string, offset int, ctx *documentTypeContext, state *typeInferenceState) (string, bool) {
 	expr = strings.TrimSpace(expr)
 	if strings.HasPrefix(expr, ".") {
 		if len(stack) == 0 || stack[len(stack)-1] == "" {
 			return "", false
 		}
 		return a.resolveMemberChainFromType(stack[len(stack)-1], expr)
+	}
+	if state != nil {
+		return a.resolveDocumentExpressionTypeAtContextWithState(doc, expr, offset, ctx, state)
 	}
 	return a.resolveDocumentExpressionTypeAtContext(doc, expr, offset, ctx)
 }
@@ -5947,7 +5980,7 @@ func (a Analyzer) memberCompletions(receiverType, prefix string) []Completion {
 func (a Analyzer) resolveMemberCompletionReceiverType(doc Document, pos Position, receiverExpr string) (string, bool) {
 	offset := byteOffsetForDocumentPosition(doc, pos)
 	if strings.HasPrefix(strings.TrimSpace(receiverExpr), ".") {
-		receiverType, ok := a.withBlockTypeAt(doc, pos, offset)
+		receiverType, ok := a.positiveWithBlockTypeAt(doc, pos, offset)
 		if !ok {
 			return "", false
 		}
@@ -6596,7 +6629,12 @@ func (a Analyzer) withBlockMemberCompletionContext(doc Document, pos Position, p
 	if strings.TrimSpace(beforeDot) != "" && !withRelativeDotPrefix(beforeDot) {
 		return "", "", false
 	}
-	typ, ok := a.withBlockTypeAt(doc, pos, byteOffsetForDocumentPosition(doc, pos))
+	state := newPositiveWithState()
+	typ, ok := a.withReceiverTypeAt(doc, pos, byteOffsetForDocumentPosition(doc, pos), nil, state)
+	if state.unresolvedControl {
+		// Keep this a member position, without offering unrelated global names.
+		return wordPrefix, "", true
+	}
 	if !ok {
 		return "", "", false
 	}

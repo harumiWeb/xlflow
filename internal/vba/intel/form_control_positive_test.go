@@ -1,0 +1,139 @@
+package intel
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+)
+
+func TestPositiveFormControlReceivers(t *testing.T) {
+	const literal = `Me.Controls("txtName")`
+	const computed = `Me.Controls("txtName" & "Missing")`
+	with := func(receivers ...string) string {
+		var body strings.Builder
+		for _, receiver := range receivers {
+			fmt.Fprintf(&body, " With %s\n", receiver)
+		}
+		body.WriteString("  .Text = \"owned\" ' query\n")
+		for range receivers {
+			body.WriteString(" End With\n")
+		}
+		return body.String()
+	}
+	for _, tc := range []struct {
+		name, body, expression, wantType     string
+		wantMember, blockGlobals, noMetadata bool
+	}{
+		{name: "direct literal", body: ` Me.Controls("txtName").Text = "owned" ' query`, expression: literal + ".Text", wantType: "String", wantMember: true},
+		{name: "direct computed", body: ` Me.Controls("txtName" & "Missing").Text = "owned" ' query`, expression: computed + ".Text", blockGlobals: true},
+		{name: "direct field", body: ` Me.txtName.Text = "owned" ' query`, expression: "Me.txtName.Text", wantType: "String", wantMember: true},
+		{name: "alias computed", body: " Dim obj As Object\n Set obj = " + computed + "\n obj.Text = \"owned\" ' query", expression: "obj.Text", blockGlobals: true},
+		{name: "alias literal", body: " Dim obj As Object\n Set obj = " + literal + "\n obj.Text = \"owned\" ' query", expression: "obj.Text", wantType: "String", wantMember: true},
+		{name: "typed local", body: " Dim obj As MSForms.TextBox\n obj.Text = \"owned\" ' query", expression: "obj.Text", wantType: "String", wantMember: true},
+		{name: "with literal", body: with(literal), expression: literal + ".Text", wantType: "String", wantMember: true},
+		{name: "with computed", body: with(computed), expression: computed + ".Text", blockGlobals: true},
+		{name: "nested computed", body: with("Me.txtName", computed), expression: computed + ".Text", blockGlobals: true},
+		{name: "nested literal", body: with("Me.txtName", literal), expression: literal + ".Text", wantType: "String", wantMember: true},
+		{name: "nested missing", body: with("Me.txtName", `Me.Controls("gone")`), expression: `Me.Controls("gone").Text`, blockGlobals: true},
+		{name: "nested variable", body: with("Me.txtName", "Me.Controls(key)"), expression: "Me.Controls(key).Text", blockGlobals: true},
+		{name: "nested extra argument", body: with("Me.txtName", `Me.Controls("txtName", 1)`), expression: `Me.Controls("txtName", 1).Text`, blockGlobals: true},
+		{name: "nested wrapped literal", body: with("Me.txtName", `Me.Controls(("txtName"))`), expression: `Me.Controls(("txtName")).Text`, blockGlobals: true},
+		{name: "nested trailing call", body: with("Me.txtName", `Me.Controls("txtName")()`), expression: `Me.Controls("txtName")().Text`, blockGlobals: true},
+		{name: "nested escaped missing", body: with("Me.txtName", `Me.Controls("txt""Name")`), expression: `Me.Controls("txt""Name").Text`, blockGlobals: true},
+		{name: "dependent relative after unknown", body: with("Me.txtName", computed, ".Parent"), expression: computed + ".Text", blockGlobals: true},
+		{name: "independent inner literal", body: with(computed, literal), expression: literal + ".Text", wantType: "String", wantMember: true},
+		{name: "with alias computed", body: " Dim obj As Object\n Set obj = " + computed + "\n" + with("Me.txtName", "obj"), expression: "obj.Text", blockGlobals: true},
+		{name: "with alias literal", body: " Dim obj As Object\n Set obj = " + literal + "\n" + with("obj"), expression: "obj.Text", wantType: "String", wantMember: true},
+		// Preserve generic With fallback: this correction only marks failed control keys.
+		{name: "unrelated unknown receiver", body: with("Me.txtName", "unknownObj"), expression: "unknownObj.Text", wantMember: true},
+		// The new With purpose must not enable explicit default-owner eligibility.
+		{name: "qualified with literal", body: with(`CustomerForm.Controls("txtName")`), expression: `CustomerForm.Controls("txtName").Text`, wantType: "String"},
+		{name: "qualified with computed", body: with(`CustomerForm.Controls("txtName" & "Missing")`), expression: `CustomerForm.Controls("txtName" & "Missing").Text`},
+		{name: "relative root literal", body: with("Me", `.Controls("txtName")`), expression: `.Controls("txtName").Text`},
+		{name: "relative root computed", body: with("Me", `.Controls("txtName" & "Missing")`), expression: `.Controls("txtName" & "Missing").Text`},
+		{name: "qualified shadow", body: " Dim CustomerForm As Object\n" + with(`CustomerForm.Controls("txtName")`), expression: `CustomerForm.Controls("txtName").Text`},
+		{name: "conditional source", body: "#If DEBUG Then\n Dim key As String\n#End If\n" + with(computed), expression: computed + ".Text", blockGlobals: true},
+		{name: "no supplied metadata", body: with(literal), expression: literal + ".Text", blockGlobals: true, noMetadata: true},
+	} {
+		for _, snapshotBacked := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/snapshot=%t", tc.name, snapshotBacked), func(t *testing.T) {
+				a := newTestAnalyzer(t)
+				a.SourceOnly = true
+				doc := explicitOwnedFormDocument(t, tc.body)
+				if tc.noMetadata {
+					doc.Path = strings.TrimSuffix(doc.Path, ".frm") + ".bas"
+				}
+				if snapshotBacked {
+					snapshot := NewAnalysisSnapshot(doc)
+					t.Cleanup(snapshot.RetireAndWait)
+					doc = snapshot.Document()
+				}
+				var pos Position
+				for line, source := range strings.Split(doc.Source, "\n") {
+					if strings.Contains(source, "' query") {
+						pos = Position{Line: line, Character: utf16Len(source[:strings.LastIndex(source, ".Text")+1]) + 2}
+					}
+				}
+				if pos.Line == 0 {
+					t.Fatal("query position missing")
+				}
+				resolver, ready := a.NewDocumentExpressionTypeResolver(doc)
+				if !ready {
+					t.Fatal("prepared resolver unavailable")
+				}
+				for name, query := range map[string]func(string, int) (string, bool){
+					"direct":   func(expr string, line int) (string, bool) { return a.ResolveDocumentExpressionTypeAt(doc, expr, line) },
+					"prepared": resolver.ResolveAt,
+				} {
+					if typ, known := query(tc.expression, pos.Line); typ != tc.wantType || known != (tc.wantType != "") {
+						t.Fatalf("%s type = %q,%v; want %q", name, typ, known, tc.wantType)
+					}
+				}
+				items, err := a.Completions(doc, pos, []Document{doc})
+				if err != nil || hasCompletion(items, "Text") != tc.wantMember || tc.blockGlobals && len(items) != 0 {
+					t.Fatalf("completion = %+v,%v; member=%v block globals=%v", items, err, tc.wantMember, tc.blockGlobals)
+				}
+				hover, err := a.Hover(doc, pos, []Document{doc})
+				if err != nil || (hover != nil && strings.Contains(hover.Contents, "MSForms.TextBox.Text As String")) != tc.wantMember {
+					t.Fatalf("hover = %+v,%v; want member %v", hover, err, tc.wantMember)
+				}
+				if tc.wantMember && (hover.Range.Start.Line != pos.Line || hover.Range.End.Line != pos.Line || hover.Range.End.Character-hover.Range.Start.Character != 4) {
+					t.Fatalf("hover range = %+v; want the complete Text token", hover.Range)
+				}
+			})
+		}
+	}
+}
+
+func TestPositiveFormControlDiagnosticsRemainIndependent(t *testing.T) {
+	a := newTestAnalyzer(t)
+	a.SourceOnly = true
+	expressions := []string{"Me.txtName.Text", `Me.Controls("txtName").Text`, "edit.Text", `Me.Controls("txtName" & "Missing").Text`}
+	body := " Set " + expressions[0] + " = \"owned\"\n Set " + expressions[1] + " = \"owned\"\n Dim edit As MSForms.TextBox\n Set " + expressions[2] + " = \"owned\"\n Set " + expressions[3] + " = \"owned\""
+	doc := explicitOwnedFormDocument(t, body)
+	for name, diagnostics := range map[string][]Diagnostic{"all": a.Diagnostics(doc), "compile equivalent": a.CompileEquivalentDiagnosticsContext(context.Background(), doc)} {
+		if len(diagnostics) != 4 {
+			t.Fatalf("%s diagnostics = %+v; want the three known controls and existing computed diagnostic", name, diagnostics)
+		}
+		for i, diagnostic := range diagnostics {
+			line := []int{9, 10, 12, 13}[i]
+			if diagnostic.Code != "VB037" || diagnostic.Severity != "error" || diagnostic.Range != (Range{Start: Position{Line: line, Character: 5}, End: Position{Line: line, Character: 5 + utf16Len(expressions[i])}}) {
+				t.Fatalf("%s diagnostic %d = %+v", name, i, diagnostic)
+			}
+		}
+	}
+	r, ready := a.NewDocumentExpressionTypeResolver(doc)
+	if !ready {
+		t.Fatal("prepared resolver unavailable")
+	}
+	for range 2 {
+		if _, known := r.ResolveAt(expressions[3], 13); known {
+			t.Fatal("positive computed key borrowed quoted prefix")
+		}
+		// Compatibility only: this does not add native evidence for this diagnostic.
+		if typ, known := r.ResolveDiagnosticAt(expressions[3], 13); !known || typ != "String" {
+			t.Fatalf("diagnostic receiver changed: %q,%v", typ, known)
+		}
+	}
+}

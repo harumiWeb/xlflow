@@ -4,7 +4,7 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
-- Require one complete string-literal Controls key on the additional explicit UserForm receiver path, avoiding type/hover attribution from a concatenated prefix while retaining literal controls and existing Me behavior.
+- Require one complete string-literal Controls key for positive UserForm queries, including Me aliases and nested With receivers. Avoid quoted-prefix type/hover attribution, outer-receiver borrowing and unrelated global completions while retaining literal controls and existing diagnostic applicability.
 
 - Keep additional same-form positive type knowledge out of diagnostic consumers, preserving existing Set errors without expanding negative coverage. Reuse prepared qualification without nested tree reads and preserve local/parameter precedence over typed Designer field completions.
 
