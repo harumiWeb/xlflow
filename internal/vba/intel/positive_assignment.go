@@ -16,7 +16,7 @@ func (idx *documentIndex) positiveAssignmentExpression(assignment typedAssignmen
 	// The shared index can capture a Set inside a comment. Only positive
 	// continuation recovery checks the code prefix before its indexed RHS.
 	prefix := idx.source[idx.lineStarts[line]:start]
-	if len(stripLineComment(prefix)) != len(prefix) {
+	if len(stripLineComment(prefix)) != len(prefix) || positiveAssignmentPrefixStartsRemComment(prefix) {
 		return assignment.expression
 	}
 	var expression strings.Builder
@@ -75,6 +75,20 @@ func meControlAssignment(expression string) bool {
 	}
 	member, _, called := strings.Cut(parts[1], "(")
 	return called && strings.EqualFold(strings.TrimSpace(member), "Controls")
+}
+
+func positiveAssignmentPrefixStartsRemComment(prefix string) bool {
+	for _, statement := range splitRecoveryStatements(prefix) {
+		word := strings.TrimSpace(statement)
+		if len(word) < 3 || !strings.EqualFold(word[:3], "rem") {
+			continue
+		}
+		// Rem consumes the rest of the physical line, including later colons.
+		if len(word) == 3 || word[3] == ' ' || word[3] == '\t' {
+			return true
+		}
+	}
+	return false
 }
 
 func positiveAssignmentQuotesClosed(text string) bool {

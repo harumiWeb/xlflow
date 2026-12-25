@@ -117,9 +117,14 @@ authorize a quoted prefix or introduce constant-expression evaluation.
 Before joining explicit continuations, positive recovery checks the physical
 line prefix before the indexed RHS for an unquoted apostrophe comment. Such a
 comment cannot supply a recovered control type; apostrophes inside strings,
-including doubled quotes, do not reject a live assignment. This local guard
-does not filter the shared assignment index or change diagnostic inference.
-Existing Rem and noncontinued-comment behavior is outside this recovery guard.
+including doubled quotes, do not reject a live assignment. The guard also checks
+every quote-aware colon-separated statement in that prefix for a complete
+case-insensitive Rem keyword followed by its end, ASCII space or tab. Once Rem
+starts a comment, later colons belong to that comment; checking only the last
+statement would wrongly recover `Rem note: Set alias = ...`. Quoted Rem, quoted
+colons, Reminder identifiers and live colon-separated assignments remain code.
+This local positive guard does not filter the shared assignment index, change
+diagnostic inference or correct existing noncontinued-comment behavior.
 
 Recovery uses the index's existing CR/LF/CRLF line starts and ends without
 rewriting authored bytes. This aligns the positive adapter with the established

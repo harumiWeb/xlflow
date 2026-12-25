@@ -1,3 +1,10 @@
+# PR 1077 owner-authorized Rem continuation guard
+
+- [x] Verify report373aa233/all raw and 1728 observations at cc898, record the limited e7676 scope and validated English Issue plan, and reproduce formal5053173003 on both OSes before runtime changes.
+- [x] Reject positive continuation recovery when any quote-aware colon statement in the physical RHS prefix starts a complete Rem keyword; 102 new subtests per OS retain the apostrophe guard and live quoted/identifier/colon controls.
+- [x] Preserve shared indexes/diagnostics/noncontinued comments and prior matrices: product API matches the all-prefix private candidate, all diagnostic/parser payloads and four VB037 errors remain equal, Windows/Linux owning/focused suites pass, and prepared leases keep the three-second bound.
+- [ ] Verify exact committed isolated Linux CLI/stdio, deliver normal-hook commit/push to the same PR and validated full English reply/Issue/PR readbacks. New CI/native/independent/actual remain separate gates; no merge or other finding adoption.
+
 # PR 1077 owner-authorized commented continuation guard
 
 - [x] Verify report e082cc1f and all inherited raw evidence at ab67; limit this follow-up to formal 5052696612 under Item452 e7664.

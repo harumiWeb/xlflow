@@ -349,6 +349,87 @@ func TestPositiveFormControlCommentedContinuations(t *testing.T) {
 	}
 }
 
+func TestPositiveFormControlRemContinuations(t *testing.T) {
+	for _, tc := range []struct {
+		name, statement string
+		wantControl     bool
+	}{
+		{"Rem direct", "Rem Set box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem after code", "x = 1: Rem Set box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem note colon", "Rem note: Set box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem multiple colons", "x = 1: Rem note: x = 2: Set box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem quoted colon note", "Rem \"note: ignored\": Set box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem mixed case", "rEm Set box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem tab", "\tRem\tSet box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem spaces", "  REM   Set box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem immediate colon", "Rem: Set box = Me.Controls( _\n \"txtName\")\n", false},
+		{"Rem complete first fragment", "Rem Set box = Me.Controls(\"txtName\") _\n\n", false},
+		{"quoted Rem live", "Debug.Print \"Rem\": Set box = Me.Controls( _\n \"txtName\")\n", true},
+		{"quoted colon live", "Debug.Print \"x: Rem\": Set box = Me.Controls( _\n \"txtName\")\n", true},
+		{"doubled quotes live", "Debug.Print \"say \"\"Rem:\"\"\": Set box = Me.Controls( _\n \"txtName\")\n", true},
+		{"quoted apostrophe live", "Debug.Print \"Rem's\": Set box = Me.Controls( _\n \"txtName\")\n", true},
+		{"Reminder identifier live", "Reminder = 1: Set box = Me.Controls( _\n \"txtName\")\n", true},
+		{"member Rem live", "holder.Rem = 1: Set box = Me.Controls( _\n \"txtName\")\n", true},
+		{"valid colon live", "x = 1: Set box = Me.Controls( _\n \"txtName\")\n", true},
+	} {
+		for _, eol := range []string{"\n", "\r\n", "\r"} {
+			for _, backed := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/eol=%q/snapshot=%t", tc.name, eol, backed), func(t *testing.T) {
+					a := newTestAnalyzer(t)
+					a.SourceOnly = true
+					doc := explicitOwnedFormDocument(t, " Dim box As Object\n "+tc.statement+" box.Text = \"owned\" ' query")
+					doc.Source = strings.Replace(doc.Source, "End\nAttribute", " Begin MSForms.TextBox Text\n End\nEnd\nAttribute", 1)
+					doc.Source = strings.ReplaceAll(doc.Source, "\n", eol)
+					original := doc.Source
+					if backed {
+						snapshot := NewAnalysisSnapshot(doc)
+						t.Cleanup(snapshot.RetireAndWait)
+						doc = snapshot.Document()
+					}
+					var pos Position
+					for line, text := range normalizedLines(doc.Source) {
+						if strings.Contains(text, "' query") {
+							pos = Position{Line: line, Character: 2}
+						}
+					}
+					want := "Object"
+					if tc.wantControl {
+						want = "MSForms.TextBox"
+					}
+					hover, err := a.Hover(doc, pos, []Document{doc})
+					if err != nil || hover == nil || !strings.Contains(hover.Contents, "box As "+want) {
+						t.Fatalf("identifier hover = %+v,%v; want %s", hover, err, want)
+					}
+					if hover.Range != (Range{Start: Position{Line: pos.Line, Character: 1}, End: Position{Line: pos.Line, Character: 4}}) || doc.Source != original {
+						t.Fatalf("identifier range/source changed: %+v", hover.Range)
+					}
+					resolver, ok := a.NewDocumentExpressionTypeResolver(doc)
+					if !ok {
+						t.Fatal("prepared resolver unavailable")
+					}
+					for _, query := range []func(string, int) (string, bool){resolver.ResolveAt, func(expr string, line int) (string, bool) { return a.ResolveDocumentExpressionTypeAt(doc, expr, line) }} {
+						if typ, known := query("box", pos.Line); !known || typ != want {
+							t.Fatalf("alias type = %q,%v; want %s", typ, known, want)
+						}
+					}
+					pos.Character = 7
+					member, err := a.Hover(doc, pos, []Document{doc})
+					if err != nil || tc.wantControl && (member == nil || !strings.Contains(member.Contents, "MSForms.TextBox.Text As String")) || !tc.wantControl && member != nil {
+						t.Fatalf("member hover = %+v,%v; want control %v", member, err, tc.wantControl)
+					}
+					if member != nil && member.Range != (Range{Start: Position{Line: pos.Line, Character: 5}, End: Position{Line: pos.Line, Character: 9}}) {
+						t.Fatalf("member range = %+v", member.Range)
+					}
+					items, err := a.Completions(doc, pos, []Document{doc})
+					if err != nil || hasCompletion(items, "Text") != tc.wantControl || !tc.wantControl && len(items) != 0 {
+						t.Fatalf("completion = %+v,%v; want control %v", items, err, tc.wantControl)
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestPositiveFormControlContinuationOwnership(t *testing.T) {
 	// Exercise recovery ownership directly: an undeclared identifier in Other
 	// follows unrelated legacy hover fallback, outside this control-key slice.
