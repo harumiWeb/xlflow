@@ -4955,7 +4955,15 @@ func (a Analyzer) inferWordTypeInfoAtContextWithState(doc Document, word string,
 		}
 		state.activeAssignments[key] = struct{}{}
 		defer delete(state.activeAssignments, key)
-		if typ, ok := a.resolveDocumentExpressionTypeAtContextWithState(doc, assignment.expression, assignment.offset, ctx, state); ok {
+		expression := assignment.expression
+		if state.positiveWith || state.explicitFormPositive {
+			if complete := index.positiveAssignmentExpression(assignment, lookupOffset); complete != expression && meControlAssignment(complete) {
+				if instance, ok := a.currentInstanceType(doc); ok && strings.EqualFold(instance.Type, "MSForms.UserForm") {
+					expression = complete
+				}
+			}
+		}
+		if typ, ok := a.resolveDocumentExpressionTypeAtContextWithState(doc, expression, assignment.offset, ctx, state); ok {
 			return inferredType{Type: typ, Source: "inferred from Set assignment"}, true
 		}
 		break

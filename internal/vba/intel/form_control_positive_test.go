@@ -198,3 +198,101 @@ func TestPositiveFormControlHoverBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestPositiveFormControlContinuedAliases(t *testing.T) {
+	for _, tc := range []struct {
+		name, rhs string
+		known     bool
+	}{
+		{"literal", "Me.Controls(\"txtName\" _\n )", true},
+		{"crlf", "Me.Controls(\"txtName\" _\r\n )", true},
+		{"multiple", "Me.Controls( _\n \"txtName\" _\n )", true},
+		{"receiver continuation", "Me. _\n Controls(\"txtName\")", true},
+		{"final comment", "Me.Controls(\"txtName\" _\n ) ' comment _\n Debug.Print \"next statement\"", true},
+		{"colon boundary", "Me.Controls(\"txtName\" _\n ): Debug.Print \"next statement\"", true},
+		{"quoted underscore", "Me.Controls(\"txt_Name\" _\n )", true},
+		{"doubled quote missing", "Me.Controls(\"txt\"\"Name\" _\n )", false},
+		{"computed", "Me.Controls(\"txtName\" _\n & \"Missing\")", false},
+		{"variable", "Me.Controls( _\n key)", false},
+		{"extra argument", "Me.Controls(\"txtName\" _\n , 1)", false},
+		{"unclosed", "Me.Controls(\"txtName\" _\n Debug.Print \"next statement\"\n )", false},
+		{"no continuation", "Me.Controls(\"txtName\"\n )", false},
+		{"comment boundary", "Me.Controls(\"txtName\" _\n ' do not borrow the next line\n )", false},
+		{"comment after underscore", "Me.Controls(\"txtName\" _ ' uncertain continuation\n )", false},
+		{"underscore inside string", "Me.Controls(\"txtName _\n \")", false},
+		{"colon before continuation", "Me.Controls(\"txtName\": _\n )", false},
+		{"different statement", "Me.Controls(\"txtName\" _\n Set other = Me.txtName\n )", false},
+	} {
+		for _, backed := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/snapshot=%t", tc.name, backed), func(t *testing.T) {
+				a := newTestAnalyzer(t)
+				a.SourceOnly = true
+				doc := explicitOwnedFormDocument(t, " Dim obj As Object\n Set obj = "+tc.rhs+"\n obj.Text = \"owned\" ' query")
+				doc.Source = strings.Replace(doc.Source, "End\nAttribute", " Begin MSForms.TextBox txt_Name\n End\n Begin MSForms.TextBox Text\n End\nEnd\nAttribute", 1)
+				if backed {
+					snapshot := NewAnalysisSnapshot(doc)
+					t.Cleanup(snapshot.RetireAndWait)
+					doc = snapshot.Document()
+				}
+				var line int
+				for i, text := range strings.Split(doc.Source, "\n") {
+					if strings.Contains(text, "' query") {
+						line = i
+					}
+				}
+				want := "obj As Object"
+				if tc.known {
+					want = "obj As MSForms.TextBox"
+				}
+				hover, err := a.Hover(doc, Position{Line: line, Character: 2}, []Document{doc})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if hover == nil || !strings.Contains(hover.Contents, want) {
+					t.Fatalf("identifier hover = %+v,%v; want %s", hover, err, want)
+				}
+				if hover.Range != (Range{Start: Position{Line: line, Character: 1}, End: Position{Line: line, Character: 4}}) {
+					t.Fatalf("identifier hover range = %+v", hover.Range)
+				}
+				resolver, ok := a.NewDocumentExpressionTypeResolver(doc)
+				if !ok {
+					t.Fatal("prepared resolver unavailable")
+				}
+				for _, query := range []func(string, int) (string, bool){resolver.ResolveAt, func(expr string, line int) (string, bool) { return a.ResolveDocumentExpressionTypeAt(doc, expr, line) }} {
+					typ, known := query("obj.Text", line)
+					if known != tc.known || tc.known && typ != "String" {
+						t.Fatalf("member type = %q,%v; want known=%v", typ, known, tc.known)
+					}
+				}
+				memberPosition := Position{Line: line, Character: 7}
+				member, err := a.Hover(doc, memberPosition, []Document{doc})
+				if err != nil || tc.known && (member == nil || !strings.Contains(member.Contents, "MSForms.TextBox.Text As String")) || !tc.known && member != nil {
+					t.Fatalf("member hover = %+v,%v; known=%v", member, err, tc.known)
+				}
+				items, err := a.Completions(doc, memberPosition, []Document{doc})
+				if err != nil || hasCompletion(items, "Text") != tc.known || !tc.known && len(items) != 0 {
+					t.Fatalf("completion = %+v,%v; known=%v", items, err, tc.known)
+				}
+			})
+		}
+	}
+}
+
+func TestPositiveFormControlContinuationOwnership(t *testing.T) {
+	// Exercise recovery ownership directly: an undeclared identifier in Other
+	// follows unrelated legacy hover fallback, outside this control-key slice.
+	source := "Private Sub First()\n Set obj = Me.Controls(\"txtName\" _\nEnd Sub\nPrivate Sub Other()\n )\nEnd Sub\n"
+	lines := strings.Split(source, "\n")
+	procedures, procedureLines := procedureIndexForLines(lines)
+	index := buildDocumentIndex(source, lines, procedures, procedureLines, nil)
+	assignment, ok := index.nearestAssignment("obj", "First", Position{Line: 2})
+	if !ok {
+		t.Fatal("owned assignment missing")
+	}
+	for _, limit := range []int{assignment.offset + len(assignment.expression), len(source)} {
+		expression := index.positiveAssignmentExpression(assignment, limit)
+		if strings.Contains(expression, "Other") || strings.Contains(expression, ")") {
+			t.Fatalf("recovery borrowed a different procedure: %q", expression)
+		}
+	}
+}

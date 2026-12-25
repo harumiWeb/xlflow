@@ -105,6 +105,15 @@ refining an Object alias from a Set assignment, while preserving literal aliases
 and concrete declared types. These hover adapters do not change diagnostic
 inference or establish that an unknown runtime control is absent.
 
+Positive alias queries may recover a complete explicitly continued assignment
+before validating a Me.Controls key in an existing UserForm receiver. Recovery
+uses the owned source offsets and procedure boundary, stops at the first
+noncontinued physical line or unquoted colon, and does not borrow future text
+beyond the query. Quoted underscores are preserved; unclosed strings and
+uncertain continuations remain unresolved. The shared physical-line assignment
+index and diagnostic inference keep their existing behavior. Recovery does not
+authorize a quoted prefix or introduce constant-expression evaluation.
+
 The binding rules follow [MS-VBAL simple names](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/e3af3398-f090-40db-ade6-de3a93589c76)
 and [member access](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/af3a4059-3059-4e79-8aa5-685324fb266a).
 The [VBA Enum statement](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/enum-statement)

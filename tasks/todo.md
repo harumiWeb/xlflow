@@ -1,3 +1,10 @@
+# PR 1077 final fix attempt 2: complete positive alias assignments
+
+- [x] Verify report/raw hashes and formal 5051329396 at e354; preserve source-owned before/after evidence.
+- [x] Recover only owned explicit continuations for positive alias inference before strict key validation; leave shared assignment indexes and diagnostic callers unchanged.
+- [x] Cover CRLF, multiple continuations, comments, quoted underscores, colon boundaries and unrelated/procedure lines; retain prior hover, With, qualification, diagnostics and prepared-lease controls on Windows/Linux.
+- [ ] Verify exact committed portable consumers, use normal hooks and update the same PR with validated English evidence replies/readbacks. New-head CI/native/independent/actual acceptance is separate; no merge or third automatic fix.
+
 # PR 1077 fix attempt 1: preserve positive hover resolution boundaries
 
 - [x] Verify fixed-head formal comments 5051021226/5051021233 and prior raw hashes; retain source-owned before/after payloads.
