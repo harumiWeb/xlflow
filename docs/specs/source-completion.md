@@ -114,6 +114,17 @@ uncertain continuations remain unresolved. The shared physical-line assignment
 index and diagnostic inference keep their existing behavior. Recovery does not
 authorize a quoted prefix or introduce constant-expression evaluation.
 
+Recovery uses the index's existing CR/LF/CRLF line starts and ends without
+rewriting authored bytes. This aligns the positive adapter with the established
+position/index contract; it does not expand raw parser acceptance or remove
+existing CR-only parser diagnostics. Supplied trailing members are validated by
+the existing full-chain resolver, while unknown members remain inconclusive.
+For a query after a colon on the closing line, the selected statement's end is
+compared with the exact query offset. Line-only expression APIs still query the
+line start and do not gain knowledge of later statements. Recovered receiver
+provenance also prevents unrelated control-name hover fallback for scalar,
+Variant or unresolved member-chain results; diagnostic inference is unchanged.
+
 The binding rules follow [MS-VBAL simple names](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/e3af3398-f090-40db-ade6-de3a93589c76)
 and [member access](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/af3a4059-3059-4e79-8aa5-685324fb266a).
 The [VBA Enum statement](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/enum-statement)

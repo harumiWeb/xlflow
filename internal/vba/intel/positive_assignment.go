@@ -12,12 +12,10 @@ func (idx *documentIndex) positiveAssignmentExpression(assignment typedAssignmen
 	line := positionForSourceMap(idx.source, idx.lineStarts, idx.lineEnds, start).Line
 	var expression strings.Builder
 	continued := false
-	for start < len(idx.source) {
-		end := strings.IndexByte(idx.source[start:], '\n')
-		if end < 0 {
-			end = len(idx.source)
-		} else {
-			end += start
+	for start < len(idx.source) && line >= 0 && line < len(idx.lineEnds) {
+		end := idx.lineEnds[line]
+		if end < start || end > len(idx.source) {
+			return assignment.expression
 		}
 		raw := strings.TrimSuffix(idx.source[start:end], "\r")
 		code := stripLineComment(raw)
@@ -27,7 +25,11 @@ func (idx *documentIndex) positiveAssignmentExpression(assignment typedAssignmen
 			if !continued {
 				return assignment.expression
 			}
-			if end > lookupOffset || !positiveAssignmentQuotesClosed(fragment) {
+			fragmentEnd := end
+			if len(statements) > 1 {
+				fragmentEnd = start + len(fragment)
+			}
+			if fragmentEnd > lookupOffset || !positiveAssignmentQuotesClosed(fragment) {
 				return assignment.expression
 			}
 			expression.WriteString(fragment)
@@ -43,8 +45,11 @@ func (idx *documentIndex) positiveAssignmentExpression(assignment typedAssignmen
 		expression.WriteString(trimExplicitContinuation(fragment))
 		expression.WriteByte(' ')
 		continued = true
-		start = end + 1
 		line++
+		if line >= len(idx.lineStarts) {
+			return assignment.expression
+		}
+		start = idx.lineStarts[line]
 		if !strings.EqualFold(procedureNameAt(idx.procedures, idx.procedureLines, Position{Line: line}), assignment.procedure) {
 			return assignment.expression
 		}
@@ -56,7 +61,7 @@ func (idx *documentIndex) positiveAssignmentExpression(assignment typedAssignmen
 // establish the form receiver and validate the entire Controls key.
 func meControlAssignment(expression string) bool {
 	parts := splitMemberExpression(expression)
-	if len(parts) != 2 || !strings.EqualFold(strings.TrimSpace(parts[0]), "Me") {
+	if len(parts) < 2 || !strings.EqualFold(strings.TrimSpace(parts[0]), "Me") {
 		return false
 	}
 	member, _, called := strings.Cut(parts[1], "(")

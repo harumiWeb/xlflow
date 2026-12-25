@@ -1,3 +1,11 @@
+# PR 1077 owner-authorized follow-up: three bounded recovery findings
+
+- [x] Verify the prior report/raw artifacts and formal 5051540126/130/134 at 07ec; document the CR-only parser/index/CLI/LSP contract before implementation.
+- [x] Recover provided trailing members and use the selected statement end for position-aware queries while preserving strict keys, unknown-member provenance and procedure/future-text ownership.
+- [x] Align only the positive adapter with the existing CR-aware immutable line map; retain raw parser behavior and diagnostics without a new input policy or VBE claim.
+- [ ] Verify Windows/Linux new regressions and owning/focused suites, previous payload matrices, diagnostics and prepared leases; check exact-head Linux isolated CLI/stdio.
+- [ ] Deliver through normal hooks to the same PR with validated English replies and Issue/PR readbacks. CI/native/independent/actual are separate new-head gates; no merge or adoption of unrelated findings.
+
 # PR 1077 final fix attempt 2: complete positive alias assignments
 
 - [x] Verify report/raw hashes and formal 5051329396 at e354; preserve source-owned before/after evidence.

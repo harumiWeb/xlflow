@@ -296,3 +296,116 @@ func TestPositiveFormControlContinuationOwnership(t *testing.T) {
 		}
 	}
 }
+
+func TestPositiveFormControlRecoveryBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name, rhs, want string
+		sameLine        bool
+	}{
+		{"literal", "Me.Controls(\"txtName\" _\n )", "MSForms.TextBox", false},
+		{"trailing text", "Me.Controls(\"txtName\" _\n ).Text", "String", false},
+		{"trailing variant", "Me.Controls(\"txtName\" _\n ).Value", "Variant", false},
+		{"unsupported parent", "Me.Controls(\"txtName\" _\n ).Parent", "Object", false},
+		{"unknown member", "Me.Controls(\"txtName\" _\n ).UnknownMember", "Object", false},
+		{"computed text", "Me.Controls(\"txtName\" _\n & \"Missing\").Text", "Object", false},
+		{"unclosed", "Me.Controls(\"txtName\" _\n ", "Object", false},
+		{"same-line literal", "Me.Controls(\"txtName\" _\n )", "MSForms.TextBox", true},
+		{"same-line text", "Me.Controls(\"txtName\" _\n ).Text", "String", true},
+		{"same-line computed", "Me.Controls(\"txtName\" _\n & \"Missing\")", "Object", true},
+	} {
+		for _, eol := range []string{"\n", "\r\n", "\r"} {
+			for _, backed := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/eol=%q/snapshot=%t", tc.name, eol, backed), func(t *testing.T) {
+					a := newTestAnalyzer(t)
+					a.SourceOnly = true
+					query := "\n obj.Text = \"owned\" ' query"
+					if tc.sameLine {
+						query = ": Debug.Print obj.Text ' query"
+					}
+					doc := explicitOwnedFormDocument(t, " Dim obj As Object\n Set obj = "+tc.rhs+query)
+					doc.Source = strings.Replace(doc.Source, "End\nAttribute", " Begin MSForms.TextBox Text\n End\nEnd\nAttribute", 1)
+					doc.Source = strings.ReplaceAll(doc.Source, "\n", eol)
+					original := doc.Source
+					if backed {
+						snapshot := NewAnalysisSnapshot(doc)
+						t.Cleanup(snapshot.RetireAndWait)
+						doc = snapshot.Document()
+					}
+					var position Position
+					for line, text := range normalizedLines(doc.Source) {
+						if strings.Contains(text, "' query") {
+							position = Position{Line: line, Character: utf16Len(text[:strings.LastIndex(text, "obj.Text")]) + 1}
+						}
+					}
+					hover, err := a.Hover(doc, position, []Document{doc})
+					if err != nil || hover == nil || !strings.Contains(hover.Contents, "obj As "+tc.want) {
+						t.Fatalf("identifier = %+v,%v; want %s", hover, err, tc.want)
+					}
+					wantRange := Range{Start: Position{Line: position.Line, Character: position.Character - 1}, End: Position{Line: position.Line, Character: position.Character + 2}}
+					if hover.Range != wantRange || doc.Source != original {
+						t.Fatalf("source/range changed: %+v, want %+v", hover.Range, wantRange)
+					}
+					if !tc.sameLine {
+						memberPosition := Position{Line: position.Line, Character: position.Character + 5}
+						member, err := a.Hover(doc, memberPosition, []Document{doc})
+						if err != nil || tc.want == "MSForms.TextBox" && (member == nil || !strings.Contains(member.Contents, "MSForms.TextBox.Text As String")) || tc.want != "MSForms.TextBox" && member != nil {
+							t.Fatalf("member = %+v,%v; receiver=%s", member, err, tc.want)
+						}
+						items, err := a.Completions(doc, memberPosition, []Document{doc})
+						if err != nil || hasCompletion(items, "Text") != (tc.want == "MSForms.TextBox") || tc.want != "MSForms.TextBox" && len(items) != 0 {
+							t.Fatalf("completion = %+v,%v", items, err)
+						}
+					}
+					resolver, ok := a.NewDocumentExpressionTypeResolver(doc)
+					if !ok {
+						t.Fatal("prepared resolver unavailable")
+					}
+					wantLineType := tc.want
+					if tc.sameLine {
+						// A line-only query precedes completion of the continued RHS.
+						wantLineType = "Object"
+					}
+					if typ, known := resolver.ResolveAt("obj", position.Line); !known || typ != wantLineType {
+						t.Fatalf("line-start expression = %q,%v; want %s", typ, known, wantLineType)
+					}
+				})
+			}
+		}
+	}
+}
+
+func TestPositiveRecoveredControlWithMembers(t *testing.T) {
+	for _, suffix := range []string{"", ".Text", ".Value", ".Parent"} {
+		for _, independent := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/independent=%t", suffix, independent), func(t *testing.T) {
+				a := newTestAnalyzer(t)
+				a.SourceOnly = true
+				body := " Dim obj As Object\n Set obj = Me.Controls(\"txtName\" _\n )" + suffix + "\n With obj\n"
+				if independent {
+					body += " With Me.txtName\n"
+				}
+				body += " .Text = \"owned\" ' query\n End With\n"
+				if independent {
+					body += " End With\n"
+				}
+				doc := explicitOwnedFormDocument(t, body)
+				doc.Source = strings.Replace(doc.Source, "End\nAttribute", " Begin MSForms.TextBox Text\n End\nEnd\nAttribute", 1)
+				var pos Position
+				for line, text := range normalizedLines(doc.Source) {
+					if strings.Contains(text, "' query") {
+						pos = Position{Line: line, Character: 4}
+					}
+				}
+				want := suffix == "" || independent
+				hover, err := a.Hover(doc, pos, []Document{doc})
+				if err != nil || want && (hover == nil || !strings.Contains(hover.Contents, "MSForms.TextBox.Text As String")) || !want && hover != nil {
+					t.Fatalf("hover = %+v,%v; want member=%v", hover, err, want)
+				}
+				items, err := a.Completions(doc, pos, []Document{doc})
+				if err != nil || hasCompletion(items, "Text") != want || !want && len(items) != 0 {
+					t.Fatalf("completion = %+v,%v; want member=%v", items, err, want)
+				}
+			})
+		}
+	}
+}

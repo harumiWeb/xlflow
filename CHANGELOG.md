@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve continued UserForm aliases through supplied trailing members and queries after a closing-line colon. Align positive recovery with existing CR-aware source positions while retaining raw parser diagnostics and unknown-receiver boundaries.
+
 - Preserve literal UserForm aliases across explicit line continuations in positive expression, hover and completion queries. Keep complete-key validation, assignment ownership and existing diagnostic inference intact.
 
 - Keep rejected UserForm control receivers unresolved in member hover instead of borrowing an unrelated control's name. Apply complete-key selection to Object-alias identifier hover while preserving literal aliases, declared types and existing diagnostics.

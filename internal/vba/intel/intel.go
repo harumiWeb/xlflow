@@ -4865,6 +4865,8 @@ type typeInferenceState struct {
 	positiveWith bool
 	// A failed control key cannot borrow an enclosing With receiver or globals.
 	unresolvedControl bool
+	// Keep recovered control-derived receivers from unqualified hover fallback.
+	recoveredControlAlias bool
 }
 
 func (a Analyzer) inferWordTypeAt(doc Document, word string, offset int) (string, bool) {
@@ -4956,15 +4958,24 @@ func (a Analyzer) inferWordTypeInfoAtContextWithState(doc Document, word string,
 		state.activeAssignments[key] = struct{}{}
 		defer delete(state.activeAssignments, key)
 		expression := assignment.expression
+		recoveredControl := false
 		if state.positiveWith || state.explicitFormPositive {
 			if complete := index.positiveAssignmentExpression(assignment, lookupOffset); complete != expression && meControlAssignment(complete) {
 				if instance, ok := a.currentInstanceType(doc); ok && strings.EqualFold(instance.Type, "MSForms.UserForm") {
 					expression = complete
+					recoveredControl = true
+					state.recoveredControlAlias = true
 				}
 			}
 		}
 		if typ, ok := a.resolveDocumentExpressionTypeAtContextWithState(doc, expression, assignment.offset, ctx, state); ok {
+			if recoveredControl && isObjectFallbackType(typ) {
+				state.unresolvedControl = true
+			}
 			return inferredType{Type: typ, Source: "inferred from Set assignment"}, true
+		}
+		if recoveredControl {
+			state.unresolvedControl = true
 		}
 		break
 	}
@@ -5071,7 +5082,7 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 		}
 		member, ok := a.DB.ResolveMember(receiverType, word)
 		if !ok {
-			return nil, false
+			return nil, state.recoveredControlAlias
 		}
 		return &Hover{Contents: memberHover(receiverType, member, a.memberKind(receiverType, word)), Range: wordRange}, true
 	}
@@ -5080,11 +5091,13 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 			return &Hover{Contents: variableHover(word, control.Type, "UserForm control"), Range: wordRange}, true
 		}
 	}
+	recoveredReceiver := false
 	receiverType, ok := a.interactiveReceiverTypeAt(doc, receiverExpr, offset)
 	if !ok {
 		state := newPositiveWithState()
 		state.explicitFormPositive = true
 		receiverType, ok = a.resolveDocumentExpressionTypeAtContextWithState(doc, receiverExpr, offset, nil, state)
+		recoveredReceiver = state.recoveredControlAlias
 		if state.unresolvedControl {
 			return nil, true
 		}
@@ -5102,7 +5115,7 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 	}
 	member, ok := a.DB.ResolveMember(receiverType, word)
 	if !ok {
-		return nil, false
+		return nil, recoveredReceiver
 	}
 	return &Hover{Contents: memberHover(receiverType, member, a.memberKind(receiverType, word)), Range: wordRange}, true
 }
