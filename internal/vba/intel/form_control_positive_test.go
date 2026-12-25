@@ -137,3 +137,64 @@ func TestPositiveFormControlDiagnosticsRemainIndependent(t *testing.T) {
 		}
 	}
 }
+
+func TestPositiveFormControlHoverBoundaries(t *testing.T) {
+	const literal = `Me.Controls("txtName")`
+	const computed = `Me.Controls("txtName" & "Missing")`
+	for _, tc := range []struct {
+		name, body, word, want string
+	}{
+		{"with rejected key", " With " + computed + "\n .Text = \"owned\" ' query\n End With", "Text", ""},
+		{"direct rejected key", " " + computed + ".Text = \"owned\" ' query", "Text", ""},
+		{"alias member rejected key", " Dim obj As Object\n Set obj = " + computed + "\n obj.Text = \"owned\" ' query", "Text", ""},
+		{"with alias rejected key", " Dim obj As Object\n Set obj = " + computed + "\n With obj\n .Text = \"owned\" ' query\n End With", "Text", ""},
+		{"with alias literal", " Dim obj As Object\n Set obj = " + literal + "\n With obj\n .Text = \"owned\" ' query\n End With", "Text", "MSForms.TextBox.Text As String"},
+		{"with literal", " With " + literal + "\n .Text = \"owned\" ' query\n End With", "Text", "MSForms.TextBox.Text As String"},
+		{"direct literal", " " + literal + ".Text = \"owned\" ' query", "Text", "MSForms.TextBox.Text As String"},
+		{"independent inner literal", " With " + computed + "\n With " + literal + "\n .Text = \"owned\" ' query\n End With\n End With", "Text", "MSForms.TextBox.Text As String"},
+		{"dependent inner unknown", " With " + computed + "\n With .Parent\n .Text = \"owned\" ' query\n End With\n End With", "Text", ""},
+		{"alias identifier rejected key", " Dim obj As Object\n Set obj = " + computed + "\n obj.Text = \"owned\" ' query", "obj", "obj As Object"},
+		{"alias identifier literal", " Dim obj As Object\n Set obj = " + literal + "\n obj.Text = \"owned\" ' query", "obj", "obj As MSForms.TextBox"},
+		{"declared identifier", " Dim obj As MSForms.TextBox\n Set obj = " + computed + "\n obj.Text = \"owned\" ' query", "obj", "obj As MSForms.TextBox"},
+	} {
+		for _, backed := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/snapshot=%t", tc.name, backed), func(t *testing.T) {
+				a := newTestAnalyzer(t)
+				a.SourceOnly = true
+				doc := explicitOwnedFormDocument(t, tc.body)
+				// A separate control with the member's name must never supply its hover.
+				doc.Source = strings.Replace(doc.Source, "End\nAttribute", " Begin MSForms.TextBox Text\n End\nEnd\nAttribute", 1)
+				if !strings.Contains(doc.Source, "TextBox Text") {
+					t.Fatal("collision control missing")
+				}
+				if backed {
+					snapshot := NewAnalysisSnapshot(doc)
+					t.Cleanup(snapshot.RetireAndWait)
+					doc = snapshot.Document()
+				}
+				var pos Position
+				for line, source := range strings.Split(doc.Source, "\n") {
+					if strings.Contains(source, "' query") {
+						pos = Position{Line: line, Character: utf16Len(source[:strings.Index(source, tc.word)]) + 1}
+					}
+				}
+				hover, err := a.Hover(doc, pos, []Document{doc})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if tc.want == "" {
+					if hover != nil {
+						t.Fatalf("rejected receiver borrowed hover: %+v", hover)
+					}
+					return
+				}
+				if hover == nil || !strings.Contains(hover.Contents, tc.want) {
+					t.Fatalf("hover = %+v; want %q", hover, tc.want)
+				}
+				if hover.Range.Start != (Position{Line: pos.Line, Character: pos.Character - 1}) || hover.Range.End != (Position{Line: pos.Line, Character: pos.Character - 1 + utf16Len(tc.word)}) {
+					t.Fatalf("hover range = %+v; want complete %s token", hover.Range, tc.word)
+				}
+			})
+		}
+	}
+}

@@ -1373,7 +1373,7 @@ func (a Analyzer) Hover(doc Document, pos Position, open []Document) (*Hover, er
 		}
 		return &Hover{Contents: variableHover(word, typ, inferred.Source), Range: r}, nil
 	}
-	if inferred, ok := a.inferWordTypeInfoAt(doc, word, byteOffsetForDocumentPosition(doc, pos)); ok {
+	if inferred, ok := a.inferPositiveHoverWordTypeInfoAt(doc, word, byteOffsetForDocumentPosition(doc, pos)); ok {
 		typ := inferred.Type
 		if dbType, found := a.DB.ResolveType(typ); found {
 			return &Hover{Contents: variableHover(word, dbType.Name, inferred.Source), Range: r}, nil
@@ -4876,6 +4876,12 @@ func (a Analyzer) inferWordTypeInfoAt(doc Document, word string, offset int) (in
 	return a.inferWordTypeInfoAtContext(doc, word, offset, nil)
 }
 
+// Hover must not refine an Object alias from only a Controls key's quoted prefix.
+// Diagnostic callers retain inferWordTypeInfoAt and its existing applicability.
+func (a Analyzer) inferPositiveHoverWordTypeInfoAt(doc Document, word string, offset int) (inferredType, bool) {
+	return a.inferWordTypeInfoAtContextWithState(doc, word, offset, nil, newPositiveWithState())
+}
+
 func (a Analyzer) inferWordTypeInfoAtContext(doc Document, word string, offset int, ctx *documentTypeContext) (inferredType, bool) {
 	return a.inferWordTypeInfoAtContextWithState(doc, word, offset, ctx, &typeInferenceState{
 		activeAssignments: make(map[assignmentInferenceKey]struct{}),
@@ -5043,7 +5049,12 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 		receiverExpr = ""
 	}
 	if receiverExpr == "" {
-		receiverType, ok := a.positiveWithBlockTypeAt(doc, wordRange.Start, offset)
+		state := newPositiveWithState()
+		receiverType, ok := a.withReceiverTypeAt(doc, wordRange.Start, offset, nil, state)
+		if state.unresolvedControl {
+			// This is a handled member position, not an unqualified control name.
+			return nil, true
+		}
 		if !ok {
 			return nil, false
 		}
@@ -5063,7 +5074,12 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 	}
 	receiverType, ok := a.interactiveReceiverTypeAt(doc, receiverExpr, offset)
 	if !ok {
-		receiverType, ok = a.resolvePositiveDocumentExpressionTypeAtContext(doc, receiverExpr, offset, nil)
+		state := newPositiveWithState()
+		state.explicitFormPositive = true
+		receiverType, ok = a.resolveDocumentExpressionTypeAtContextWithState(doc, receiverExpr, offset, nil, state)
+		if state.unresolvedControl {
+			return nil, true
+		}
 	}
 	if !ok {
 		return nil, false
@@ -5487,7 +5503,9 @@ func (a Analyzer) withReceiverTypeAt(doc Document, pos Position, offset int, ctx
 			stack = append(stack, "")
 			continue
 		}
-		if state != nil {
+		if state != nil && !isObjectFallbackType(typ) {
+			// A declared Object fallback from a rejected alias is not a known
+			// independent receiver; retain the rejection for positive providers.
 			state.unresolvedControl = false
 		}
 		stack = append(stack, typ)

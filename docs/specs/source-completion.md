@@ -98,6 +98,13 @@ through to general identifier completions. An independently resolved inner
 receiver still supplies its own type. Unrelated unknown With receivers retain
 their existing behavior; general With binding is outside this correction.
 
+Member hover retains a rejected control receiver as a handled, unresolved member
+position. It cannot fall back to an unrelated unqualified Designer control with
+the member's name. Identifier hover also uses positive key selection when
+refining an Object alias from a Set assignment, while preserving literal aliases
+and concrete declared types. These hover adapters do not change diagnostic
+inference or establish that an unknown runtime control is absent.
+
 The binding rules follow [MS-VBAL simple names](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/e3af3398-f090-40db-ade6-de3a93589c76)
 and [member access](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/af3a4059-3059-4e79-8aa5-685324fb266a).
 The [VBA Enum statement](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/enum-statement)

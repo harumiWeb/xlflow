@@ -1,3 +1,11 @@
+# PR 1077 fix attempt 1: preserve positive hover resolution boundaries
+
+- [x] Verify fixed-head formal comments 5051021226/5051021233 and prior raw hashes; retain source-owned before/after payloads.
+- [x] Preserve handled-but-unresolved control provenance for With/direct/alias member hover, and use strict positive inference only in identifier hover; retain independent inner With and literal/declared-type positives.
+- [x] Add collision and alias-identifier regressions; verify Windows/Linux providers, four existing Set diagnostics, qualification/shadow/conditional/revision and bounded outer-lease controls without changing guards or rerunning the timed-out full analyze suite.
+- [x] Prepare the verified correction for normal hooks, same-PR commit/push and validated English Issue/PR evidence replies. Preserve old-head evidence; new-head CI/native/independent/actual acceptance remains a separate coordinator gate.
+- [ ] Accept new-head CI/native/independent/actual evidence; keep the original full-analyze timeout and pre-existing public-Hover outer-lease limitation separate. No merge or oracle promotion in this fix attempt.
+
 # Issue 1076: positive-only Me.Controls keys and With receivers
 
 - [x] Verify prior 293 raw and Astra 170 raw/source patch evidence against fresh main; record and validate the English Issue plan before implementation.
