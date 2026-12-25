@@ -4,7 +4,17 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
-- Require one complete string-literal Controls key on the additional explicit UserForm receiver path, avoiding type/hover attribution from a concatenated prefix while retaining literal controls and existing Me behavior.
+- Prevent Rem-commented continued UserForm assignments from supplying positive alias metadata, including comments before later colons. Preserve quoted tokens, live assignments and existing diagnostics.
+
+- Prevent apostrophe-commented continued UserForm assignments from supplying positive alias metadata, while preserving quoted apostrophes, live continuations and existing diagnostics.
+
+- Preserve continued UserForm aliases through supplied trailing members and queries after a closing-line colon. Align positive recovery with existing CR-aware source positions while retaining raw parser diagnostics and unknown-receiver boundaries.
+
+- Preserve literal UserForm aliases across explicit line continuations in positive expression, hover and completion queries. Keep complete-key validation, assignment ownership and existing diagnostic inference intact.
+
+- Keep rejected UserForm control receivers unresolved in member hover instead of borrowing an unrelated control's name. Apply complete-key selection to Object-alias identifier hover while preserving literal aliases, declared types and existing diagnostics.
+
+- Require one complete string-literal Controls key for positive UserForm queries, including Me aliases and nested With receivers. Avoid quoted-prefix type/hover attribution, outer-receiver borrowing and unrelated global completions while retaining literal controls and existing diagnostic applicability.
 
 - Keep additional same-form positive type knowledge out of diagnostic consumers, preserving existing Set errors without expanding negative coverage. Reuse prepared qualification without nested tree reads and preserve local/parameter precedence over typed Designer field completions.
 

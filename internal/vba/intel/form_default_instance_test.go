@@ -410,11 +410,21 @@ func TestExplicitOwnedFormPreparedPositiveDoesNotBorrowTreeLease(t *testing.T) {
 	finished := make(chan error, 1)
 	go func() {
 		finished <- parsed.Read(func(_ ast.ParsedView) error {
-			for _, expr := range []string{"CustomerForm.txtName.Text", `CustomerForm.Controls("txtName").Text`} {
+			for _, expr := range []string{"CustomerForm.txtName.Text", `CustomerForm.Controls("txtName").Text`, `Me.Controls("txtName").Text`} {
 				typ, known := resolver.ResolveAt(expr, line)
 				if !known || typ != "String" {
 					return context.Canceled
 				}
+			}
+			const computed = `Me.Controls("txtName" & "Missing").Text`
+			if _, known := resolver.ResolveAt(computed, line); known {
+				return context.Canceled
+			}
+			if typ, known := resolver.ResolveDiagnosticAt(computed, line); !known || typ != "String" {
+				return context.Canceled
+			}
+			if _, known := resolver.ResolveAt(computed, line); known {
+				return context.Canceled
 			}
 			return nil
 		})
@@ -517,7 +527,7 @@ func TestExplicitOwnedFormControlsRequireCompleteLiteral(t *testing.T) {
 	}
 }
 
-func TestExplicitOwnedFormControlsProviderAndLegacyMe(t *testing.T) {
+func TestExplicitOwnedFormControlsProviderBoundary(t *testing.T) {
 	analyzer := newTestAnalyzer(t)
 	analyzer.SourceOnly = true
 	for _, tc := range []struct {
@@ -530,21 +540,15 @@ func TestExplicitOwnedFormControlsProviderAndLegacyMe(t *testing.T) {
 		{`CustomerForm.Controls("txt""Name").Text`, false},
 		{`CustomerForm.Controls("txtName", 1).Text`, false},
 		{`Me.Controls("txtName").Text`, true},
-		// Characterize the preexisting Me path without broadening this fix.
-		{`Me.Controls("txtName" & "Missing").Text`, true},
+		// Positive Me queries no longer borrow metadata from a quoted prefix.
+		{`Me.Controls("txtName" & "Missing").Text`, false},
 		{`CustomerForm.txtName.Text`, true},
 	} {
 		doc := explicitOwnedFormDocument(t, " "+tc.expr+` = "owned"`)
 		pos := ownedFormExpressionPosition(t, doc, tc.expr)
-		wantCompletion := tc.want
-		if tc.expr == `Me.Controls("txtName" & "Missing").Text` {
-			// This legacy provider does not complete a compound argument,
-			// although its existing type/hover shortcut selects the prefix.
-			wantCompletion = false
-		}
 		items, err := analyzer.Completions(doc, pos, []Document{doc})
-		if err != nil || hasCompletion(items, "Text") != wantCompletion {
-			t.Fatalf("%s completion = %+v, %v; want Text %v", tc.expr, items, err, wantCompletion)
+		if err != nil || hasCompletion(items, "Text") != tc.want {
+			t.Fatalf("%s completion = %+v, %v; want Text %v", tc.expr, items, err, tc.want)
 		}
 		hover, err := analyzer.Hover(doc, pos, []Document{doc})
 		if err != nil || (hover != nil && strings.Contains(hover.Contents, "MSForms.TextBox.Text As String")) != tc.want {

@@ -81,12 +81,61 @@ field completions also yield to visible local/parameter declarations, preserving
 the established lexical completion path; explicit Me/default-owner control
 access retains its positive metadata.
 
-For this additional explicit-owner path, `Controls(...)` selects a supplied
-control only from one complete string-literal argument. Concatenation, variables,
-parenthesized expressions, additional arguments, trailing calls and unclosed
+For positive Me queries and the additional explicit-owner path, `Controls(...)`
+selects a supplied control only from one complete string-literal argument.
+Concatenation, variables, parenthesized expressions, additional arguments, trailing calls and unclosed
 input remain unknown; no constant-expression evaluator is introduced. Doubled
 quotes are decoded only after the complete literal is established, and a missing
-supplied name remains inconclusive. The preexisting Me shortcut is unchanged.
+supplied name remains inconclusive. This also filters aliases inferred from a Me
+control access. Existing diagnostic consumers retain their prior key-selection
+behavior, including the computed-key Set diagnostic; no new native evidence is
+implied by retaining it.
+
+Relative With hover and completion use a separate positive purpose that filters
+control keys without granting the additional explicit-owner eligibility. An
+unresolved control receiver cannot borrow a surrounding With receiver or fall
+through to general identifier completions. An independently resolved inner
+receiver still supplies its own type. Unrelated unknown With receivers retain
+their existing behavior; general With binding is outside this correction.
+
+Member hover retains a rejected control receiver as a handled, unresolved member
+position. It cannot fall back to an unrelated unqualified Designer control with
+the member's name. Identifier hover also uses positive key selection when
+refining an Object alias from a Set assignment, while preserving literal aliases
+and concrete declared types. These hover adapters do not change diagnostic
+inference or establish that an unknown runtime control is absent.
+
+Positive alias queries may recover a complete explicitly continued assignment
+before validating a Me.Controls key in an existing UserForm receiver. Recovery
+uses the owned source offsets and procedure boundary, stops at the first
+noncontinued physical line or unquoted colon, and does not borrow future text
+beyond the query. Quoted underscores are preserved; unclosed strings and
+uncertain continuations remain unresolved. The shared physical-line assignment
+index and diagnostic inference keep their existing behavior. Recovery does not
+authorize a quoted prefix or introduce constant-expression evaluation.
+
+Before joining explicit continuations, positive recovery checks the physical
+line prefix before the indexed RHS for an unquoted apostrophe comment. Such a
+comment cannot supply a recovered control type; apostrophes inside strings,
+including doubled quotes, do not reject a live assignment. The guard also checks
+every quote-aware colon-separated statement in that prefix for a complete
+case-insensitive Rem keyword followed by its end, ASCII space or tab. Once Rem
+starts a comment, later colons belong to that comment; checking only the last
+statement would wrongly recover `Rem note: Set alias = ...`. Quoted Rem, quoted
+colons, Reminder identifiers and live colon-separated assignments remain code.
+This local positive guard does not filter the shared assignment index, change
+diagnostic inference or correct existing noncontinued-comment behavior.
+
+Recovery uses the index's existing CR/LF/CRLF line starts and ends without
+rewriting authored bytes. This aligns the positive adapter with the established
+position/index contract; it does not expand raw parser acceptance or remove
+existing CR-only parser diagnostics. Supplied trailing members are validated by
+the existing full-chain resolver, while unknown members remain inconclusive.
+For a query after a colon on the closing line, the selected statement's end is
+compared with the exact query offset. Line-only expression APIs still query the
+line start and do not gain knowledge of later statements. Recovered receiver
+provenance also prevents unrelated control-name hover fallback for scalar,
+Variant or unresolved member-chain results; diagnostic inference is unchanged.
 
 The binding rules follow [MS-VBAL simple names](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/e3af3398-f090-40db-ade6-de3a93589c76)
 and [member access](https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/af3a4059-3059-4e79-8aa5-685324fb266a).

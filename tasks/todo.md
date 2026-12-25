@@ -1,3 +1,49 @@
+# PR 1077 owner-authorized Rem continuation guard
+
+- [x] Verify report373aa233/all raw and 1728 observations at cc898, record the limited e7676 scope and validated English Issue plan, and reproduce formal5053173003 on both OSes before runtime changes.
+- [x] Reject positive continuation recovery when any quote-aware colon statement in the physical RHS prefix starts a complete Rem keyword; 102 new subtests per OS retain the apostrophe guard and live quoted/identifier/colon controls.
+- [x] Preserve shared indexes/diagnostics/noncontinued comments and prior matrices: product API matches the all-prefix private candidate, all diagnostic/parser payloads and four VB037 errors remain equal, Windows/Linux owning/focused suites pass, and prepared leases keep the three-second bound.
+- [ ] Verify exact committed isolated Linux CLI/stdio, deliver normal-hook commit/push to the same PR and validated full English reply/Issue/PR readbacks. New CI/native/independent/actual remain separate gates; no merge or other finding adoption.
+
+# PR 1077 owner-authorized commented continuation guard
+
+- [x] Verify report e082cc1f and all inherited raw evidence at ab67; limit this follow-up to formal 5052696612 under Item452 e7664.
+- [x] Record failing source-owned controls on both OSes, then reject positive continuation recovery when the physical prefix before its RHS contains an unquoted apostrophe. Quoted apostrophes/doubled quotes and shared assignment/diagnostic semantics remain unchanged.
+- [x] Compare Windows/Linux before/after full payloads and prior matrices: only 24 authorized comment-positive rows per OS change, diagnostic/parser payloads and all four VB037 errors remain equal, and prepared leases keep the three-second bound. Owning intel/LSP and focused analyze suites pass on both OSes; Rem/noncontinued-comment and old local timeout limits remain separate.
+- [ ] Run owning/focused suites and exact committed isolated Linux CLI/stdio, then normal hooks, same-PR push and English reply/Issue/PR validator/full readbacks. New-head CI/native/independent/actual remain separate gates; no merge or adoption of other findings.
+
+# PR 1077 owner-authorized follow-up: three bounded recovery findings
+
+- [x] Verify the prior report/raw artifacts and formal 5051540126/130/134 at 07ec; document the CR-only parser/index/CLI/LSP contract before implementation.
+- [x] Recover provided trailing members and use the selected statement end for position-aware queries while preserving strict keys, unknown-member provenance and procedure/future-text ownership.
+- [x] Align only the positive adapter with the existing CR-aware immutable line map; retain raw parser behavior and diagnostics without a new input policy or VBE claim.
+- [ ] Verify Windows/Linux new regressions and owning/focused suites, previous payload matrices, diagnostics and prepared leases; check exact-head Linux isolated CLI/stdio.
+- [ ] Deliver through normal hooks to the same PR with validated English replies and Issue/PR readbacks. CI/native/independent/actual are separate new-head gates; no merge or adoption of unrelated findings.
+
+# PR 1077 final fix attempt 2: complete positive alias assignments
+
+- [x] Verify report/raw hashes and formal 5051329396 at e354; preserve source-owned before/after evidence.
+- [x] Recover only owned explicit continuations for positive alias inference before strict key validation; leave shared assignment indexes and diagnostic callers unchanged.
+- [x] Cover CRLF, multiple continuations, comments, quoted underscores, colon boundaries and unrelated/procedure lines; retain prior hover, With, qualification, diagnostics and prepared-lease controls on Windows/Linux.
+- [ ] Verify exact committed portable consumers, use normal hooks and update the same PR with validated English evidence replies/readbacks. New-head CI/native/independent/actual acceptance is separate; no merge or third automatic fix.
+
+# PR 1077 fix attempt 1: preserve positive hover resolution boundaries
+
+- [x] Verify fixed-head formal comments 5051021226/5051021233 and prior raw hashes; retain source-owned before/after payloads.
+- [x] Preserve handled-but-unresolved control provenance for With/direct/alias member hover, and use strict positive inference only in identifier hover; retain independent inner With and literal/declared-type positives.
+- [x] Add collision and alias-identifier regressions; verify Windows/Linux providers, four existing Set diagnostics, qualification/shadow/conditional/revision and bounded outer-lease controls without changing guards or rerunning the timed-out full analyze suite.
+- [x] Prepare the verified correction for normal hooks, same-PR commit/push and validated English Issue/PR evidence replies. Preserve old-head evidence; new-head CI/native/independent/actual acceptance remains a separate coordinator gate.
+- [ ] Accept new-head CI/native/independent/actual evidence; keep the original full-analyze timeout and pre-existing public-Hover outer-lease limitation separate. No merge or oracle promotion in this fix attempt.
+
+# Issue 1076: positive-only Me.Controls keys and With receivers
+
+- [x] Verify prior 293 raw and Astra 170 raw/source patch evidence against fresh main; record and validate the English Issue plan before implementation.
+- [x] Restrict Me positive key selection and the three With provider entries without enabling new explicit-owner authority or changing diagnostic consumers.
+- [x] Prevent failed control-key resolution from borrowing an outer With receiver or falling through to global completions; retain independent known-inner and unrelated legacy controls.
+- [x] Add focused source/snapshot/direct/prepared/provider/diagnostic regressions and recheck qualification, shadow, conditional, revision and outer-tree-lease controls on Windows/Linux. Main-source overlays fail the new regression on both OSes; production 58-row payloads match the reviewed proposal exactly and retain all four existing Set diagnostics.
+- [ ] Verify exact committed source with empty HOME/config/cache/TypeDB and network-none Linux portable CLI/stdio; preserve full payloads and ranges.
+- [ ] Complete normal-hook commit/push and a non-draft English PR with validated full Issue/PR readbacks. New CI/native/independent/actual acceptance remains separate; no merge/release or parent completion.
+
 # PR 1075 final fix attempt 2: exact explicit Controls keys
 
 - [x] Save fresh c9b46a3 head/CI/scope, every formal/outside/inline/comment/reaction page and all review threads before changing product source.
