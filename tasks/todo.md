@@ -1,3 +1,10 @@
+# PR 1077 owner-authorized commented continuation guard
+
+- [x] Verify report e082cc1f and all inherited raw evidence at ab67; limit this follow-up to formal 5052696612 under Item452 e7664.
+- [x] Record failing source-owned controls on both OSes, then reject positive continuation recovery when the physical prefix before its RHS contains an unquoted apostrophe. Quoted apostrophes/doubled quotes and shared assignment/diagnostic semantics remain unchanged.
+- [x] Compare Windows/Linux before/after full payloads and prior matrices: only 24 authorized comment-positive rows per OS change, diagnostic/parser payloads and all four VB037 errors remain equal, and prepared leases keep the three-second bound. Owning intel/LSP and focused analyze suites pass on both OSes; Rem/noncontinued-comment and old local timeout limits remain separate.
+- [ ] Run owning/focused suites and exact committed isolated Linux CLI/stdio, then normal hooks, same-PR push and English reply/Issue/PR validator/full readbacks. New-head CI/native/independent/actual remain separate gates; no merge or adoption of other findings.
+
 # PR 1077 owner-authorized follow-up: three bounded recovery findings
 
 - [x] Verify the prior report/raw artifacts and formal 5051540126/130/134 at 07ec; document the CR-only parser/index/CLI/LSP contract before implementation.

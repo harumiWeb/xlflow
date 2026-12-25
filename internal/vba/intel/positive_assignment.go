@@ -10,6 +10,15 @@ func (idx *documentIndex) positiveAssignmentExpression(assignment typedAssignmen
 		return assignment.expression
 	}
 	line := positionForSourceMap(idx.source, idx.lineStarts, idx.lineEnds, start).Line
+	if line < 0 || line >= len(idx.lineStarts) {
+		return assignment.expression
+	}
+	// The shared index can capture a Set inside a comment. Only positive
+	// continuation recovery checks the code prefix before its indexed RHS.
+	prefix := idx.source[idx.lineStarts[line]:start]
+	if len(stripLineComment(prefix)) != len(prefix) {
+		return assignment.expression
+	}
 	var expression strings.Builder
 	continued := false
 	for start < len(idx.source) && line >= 0 && line < len(idx.lineEnds) {

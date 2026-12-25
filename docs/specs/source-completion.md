@@ -114,6 +114,13 @@ uncertain continuations remain unresolved. The shared physical-line assignment
 index and diagnostic inference keep their existing behavior. Recovery does not
 authorize a quoted prefix or introduce constant-expression evaluation.
 
+Before joining explicit continuations, positive recovery checks the physical
+line prefix before the indexed RHS for an unquoted apostrophe comment. Such a
+comment cannot supply a recovered control type; apostrophes inside strings,
+including doubled quotes, do not reject a live assignment. This local guard
+does not filter the shared assignment index or change diagnostic inference.
+Existing Rem and noncontinued-comment behavior is outside this recovery guard.
+
 Recovery uses the index's existing CR/LF/CRLF line starts and ends without
 rewriting authored bytes. This aligns the positive adapter with the established
 position/index contract; it does not expand raw parser acceptance or remove

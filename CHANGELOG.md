@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Prevent apostrophe-commented continued UserForm assignments from supplying positive alias metadata, while preserving quoted apostrophes, live continuations and existing diagnostics.
+
 - Preserve continued UserForm aliases through supplied trailing members and queries after a closing-line colon. Align positive recovery with existing CR-aware source positions while retaining raw parser diagnostics and unknown-receiver boundaries.
 
 - Preserve literal UserForm aliases across explicit line continuations in positive expression, hover and completion queries. Keep complete-key validation, assignment ownership and existing diagnostic inference intact.
