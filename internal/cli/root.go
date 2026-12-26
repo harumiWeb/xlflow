@@ -218,6 +218,9 @@ func (a *app) rootCommand() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+			if commandJSONOnly(cmd) {
+				a.json = true
+			}
 			if err := a.requireCoordinationPolicy(cmd); err != nil {
 				return err
 			}
@@ -5890,6 +5893,7 @@ func (a *app) inspectCommand() *cobra.Command {
 		a.inspectCellCommand(flags),
 		a.inspectCallsCommand(flags),
 		a.inspectSymbolsCommand(flags),
+		a.inspectFormPositiveCommand(flags),
 		a.inspectReferencesCommand(flags),
 	)
 	return cmd

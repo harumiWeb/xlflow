@@ -91,6 +91,7 @@ func buildDescriptors() []Descriptor {
 		cli("diff", "diff", workbookRead),
 		cli("inspect.calls", "inspect calls", sourceRead),
 		cli("inspect.symbols", "inspect symbols", sourceRead),
+		cli("inspect.form-positive", "inspect form-positive", sourceRead),
 		cli("inspect.references", "inspect references", sourceRead),
 		cli("impact", "impact", sourceRead),
 		cli("graph.dependencies", "graph dependencies", sourceRead),

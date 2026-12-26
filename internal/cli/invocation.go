@@ -11,6 +11,14 @@ import (
 	"github.com/harumiWeb/xlflow/internal/output"
 )
 
+const jsonOnlyAnnotation = "xlflow-json-only"
+
+// A leaf opts in explicitly; neither parents nor unrelated commands inherit
+// this output policy. It must apply before parsing/Args/preflight can fail.
+func commandJSONOnly(cmd *cobra.Command) bool {
+	return cmd != nil && cmd.Annotations[jsonOnlyAnnotation] == "true"
+}
+
 func (a *app) configureInvocationErrors(cmd *cobra.Command) {
 	if !cmd.HasParent() {
 		cmd.SetFlagErrorFunc(func(cmd *cobra.Command, err error) error {
@@ -18,7 +26,7 @@ func (a *app) configureInvocationErrors(cmd *cobra.Command) {
 			if len(a.rawArgs) > 0 {
 				jsonOutput = flagErrorRequestsJSON(cmd, a.rawArgs)
 			}
-			return a.writeArgumentFailure(cmd, err, jsonOutput)
+			return a.writeArgumentFailure(cmd, err, jsonOutput || commandJSONOnly(cmd))
 		})
 	}
 	if validate := cmd.Args; validate != nil {
@@ -34,7 +42,7 @@ func (a *app) configureInvocationErrors(cmd *cobra.Command) {
 			if _, ok := unknownCommandName(err); ok {
 				return err
 			}
-			return a.writeArgumentFailure(cmd, err, a.json)
+			return a.writeArgumentFailure(cmd, err, a.json || commandJSONOnly(cmd))
 		}
 	}
 	for _, child := range cmd.Commands() {

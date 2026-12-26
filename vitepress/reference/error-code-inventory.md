@@ -644,6 +644,9 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `form_new_requires_sidecar`
 - `form_not_found`
 - `form_path`
+- `form_positive_input_invalid`
+- `form_positive_metadata_failed`
+- `form_positive_query_failed`
 - `form_snapshot_args_invalid`
 - `form_snapshot_write_failed`
 - `form_spec`

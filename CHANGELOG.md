@@ -4,6 +4,12 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Read saved-form positive query inputs through a request-owned Go `os.Root`; preserve static path and descriptor identity checks and Unix nonblocking opening, and explicitly reject unsupported platforms without a legacy fallback.
+
+- Keep the saved-form query CLI's early validation/preflight failures in JSON and reject malformed manifest UTF-8 before it can select a replacement-character path. Clarify the text-only control limitation.
+
+- Add `inspect form-positive` for one-shot JSON hover/completion from an explicitly asserted, SHA256-pinned saved UserForm code/Designer pair. Ordinary diagnostics and LSP remain unchanged.
+
 - Keep file-channel hashes from concealing conditional Rem comments in the opt-in owned-form API's hover/completion, preserving live date/file-channel expressions and ordinary diagnostics.
 
 - Exclude conditional Rem comment contents from the opt-in owned-form positive API's hover and completion, while preserving live branch expressions, quoted text and existing diagnostics.

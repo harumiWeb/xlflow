@@ -86,6 +86,7 @@ xlflow [--json] inspect used-range [<sheet>] [--sheet <name>] [--max-rows <n>] [
 xlflow [--json] inspect cell [<sheet!A1>] [--sheet <name> --address <A1>] [--session] [--format text|json|markdown]
 xlflow [--json] inspect calls [--path <dir-or-file>] [--from <module-or-procedure>] [--to <name>] [--include-members] [--include-builtins] [--format text|json|markdown]
 xlflow [--json] inspect symbols [--path <dir-or-file>] [--include-private] [--include-labels] [--module <name>] [--format text|json|markdown]
+xlflow inspect form-positive --manifest <project-relative.json> --query hover|completion --position <line:character> [--format json]
 xlflow [--json] impact <Module.Procedure> [--path <dir-or-file>] [--direction callers|callees|both] [--depth <n>]
 xlflow [--json] graph dependencies [--path <dir-or-file>] [--module <name>]
 xlflow [--json] inspect-gui

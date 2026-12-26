@@ -26,3 +26,11 @@ For syntax, run `xlflow fmt --help`, `xlflow lint --help`,
 `xlflow analyze --help`, `xlflow rules --help`, `xlflow fix --help`, or
 `xlflow check --help`. For execution metadata, run
 `xlflow capabilities --json`.
+
+To inspect positive types from an explicitly owned saved UserForm pair, use
+`xlflow inspect form-positive --manifest pair.json --query hover --position 3:20`
+or `--query completion`. It returns JSON and requires a version-1 manifest
+with exact code/Designer hashes; see the inspect command documentation. Input
+positions are 1-based UTF-16, while returned ranges are 0-based UTF-16. It reads
+only the selected pair using embedded partial metadata, does not alter lint or
+analyze, and does not connect LSP or unsaved buffers. Unknown is not absence.
