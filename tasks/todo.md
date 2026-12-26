@@ -1,3 +1,11 @@
+# PR 1078 A1 correction attempt 1
+
+- [x] Verify report6b7da6ae/all raw, formal6512041904 and four inline roots at e67e; retain inherited ordinary-frm defects and record the positive-only correction plan before runtime edits.
+- [x] Add meaningful red/green regressions for malformed chains, statement-aware hover, spaced literal completion and first-hop form capability; retain actual full UTF-16 payload ranges and conservative receivers.
+- [x] Implement only facade receiver/topology checks and provided-Me capability consumption; keep ordinary resolution and diagnostic authority unchanged.
+- [x] Run Windows/Linux owning/focused and Linux race checks; prepare the exact-head consumer and four English evidence replies with validated Issue/PR delivery. Committed-head, hook/push and persisted-body evidence belongs to the private delivery report.
+- [x] Keep new CI/native/independent/actual acceptance separate, preserve old timeout/public-Hover/CR parser/oracle0/parent limits, and do not merge or broaden loader/binder authority.
+
 # Issue 1047 owner-approved A1 positive form API
 
 - [x] Verify the private design report/hash inventory, fresh main and existing contracts; record the bounded English A1 plan with validator/full readback before implementation.

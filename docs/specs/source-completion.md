@@ -176,6 +176,17 @@ gain no new positive. Partial metadata and unknown names do not prove absence.
 Hover/completion return actual member payloads and UTF-16 token replacement
 ranges, without global fallback or adding controls to the root Me list.
 
+The facade rejects empty member segments, trailing-dot expression inputs and
+unbalanced call/string input before shared resolution. A completion dot trigger
+still resolves its complete receiver before the dot. Its own quote- and
+parenthesis-aware receiver extraction excludes statement prefixes such as
+`Debug.Print` and `If`, preserves spaces inside complete Controls calls, and
+cannot borrow Me from a qualified receiver, quoted text or a closed enclosing
+call. A provided control view belongs only to the initial Me instance: once a
+non-control member such as Caption returns String, later hops cannot reuse that
+form's controls. These bounds apply to the supplied-view purpose only; existing
+ordinary resolution and diagnostic applicability are unchanged.
+
 Binding checks the complete owner/lifecycle/generation, component, path, URI,
 version and source-hash cohort. A well-formed mismatch withholds controls without
 disk or sibling fallback. Producers must change lifecycle on reopen, generation

@@ -82,9 +82,18 @@ func (q *PositiveFormQueries) resolve(expr string, offset int) (string, bool) {
 	if q.analyzer.DB == nil {
 		return "", false
 	}
+	expr = strings.TrimSpace(expr)
+	if strings.HasSuffix(expr, ".") || !positiveFormBalancedExpression(expr) {
+		return "", false
+	}
 	parts := splitMemberExpression(expr)
 	if len(parts) == 0 || !strings.EqualFold(strings.TrimSpace(parts[0]), "Me") {
 		return "", false
+	}
+	for _, part := range parts {
+		if part == "" {
+			return "", false
+		}
 	}
 	state := &typeInferenceState{
 		activeAssignments:    make(map[assignmentInferenceKey]struct{}),
@@ -119,7 +128,7 @@ func (q *PositiveFormQueries) Hover(pos Position) (*Hover, error) {
 	if !strings.HasSuffix(before, ".") {
 		return nil, nil
 	}
-	receiver := expressionBefore(strings.TrimSuffix(before, "."))
+	receiver := positiveFormReceiver(strings.TrimSuffix(before, "."))
 	offset := byteOffsetForDocumentPosition(q.document, pos)
 	if strings.EqualFold(receiver, "Me") {
 		state := &typeInferenceState{formPositiveBinding: &q.binding}
@@ -155,10 +164,12 @@ func (q *PositiveFormQueries) Completions(pos Position) ([]Completion, error) {
 	if !positiveFormCodePrefix(prefix) {
 		return nil, nil
 	}
-	memberPrefix, receiver, ok := memberCompletionContext(prefix)
-	if !ok {
+	memberPrefix := currentIdentifierPrefix(prefix)
+	before := strings.TrimRight(prefix[:len(prefix)-len(memberPrefix)], " \t")
+	if !strings.HasSuffix(before, ".") {
 		return nil, nil
 	}
+	receiver := positiveFormReceiver(strings.TrimSuffix(before, "."))
 	typ, known := q.resolve(receiver, byteOffsetForDocumentPosition(q.document, pos))
 	if !known {
 		return nil, nil
@@ -174,6 +185,96 @@ func (q *PositiveFormQueries) Completions(pos Position) ([]Completion, error) {
 
 func positiveFormCodePrefix(prefix string) bool {
 	return commentStartIndex(prefix) < 0 && !insideOpenString(prefix) && !positiveAssignmentPrefixStartsRemComment(prefix)
+}
+
+// Keep the facade's explicit receiver without statement keywords or whitespace
+// splitting inside calls. Candidates inside a call disappear when that call
+// closes; its enclosing receiver remains. No source/global binding is inferred.
+func positiveFormReceiver(prefix string) string {
+	type candidate struct{ start, depth int }
+	var candidates []candidate
+	depth, inString := 0, false
+	for index := 0; index < len(prefix); index++ {
+		ch := prefix[index]
+		if ch == '"' {
+			if inString && index+1 < len(prefix) && prefix[index+1] == '"' {
+				index++
+				continue
+			}
+			inString = !inString
+			continue
+		}
+		if inString {
+			continue
+		}
+		switch ch {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth < 0 {
+				return ""
+			}
+			for len(candidates) > 0 && candidates[len(candidates)-1].depth > depth {
+				candidates = candidates[:len(candidates)-1]
+			}
+		case ':':
+			if depth == 0 {
+				candidates = nil
+			}
+		}
+		if index+2 > len(prefix) || !strings.EqualFold(prefix[index:index+2], "Me") {
+			continue
+		}
+		if index > 0 {
+			previous, _ := lastRune(prefix[:index])
+			if !strings.ContainsRune(" \t=<>+-*/\\^&:,;(", previous) {
+				continue
+			}
+			before := strings.TrimRight(prefix[:index], " \t")
+			if strings.HasSuffix(before, ".") {
+				continue
+			}
+		}
+		after := strings.TrimLeft(prefix[index+2:], " \t")
+		if after != "" && !strings.HasPrefix(after, ".") {
+			continue
+		}
+		for len(candidates) > 0 && candidates[len(candidates)-1].depth >= depth {
+			candidates = candidates[:len(candidates)-1]
+		}
+		candidates = append(candidates, candidate{index, depth})
+	}
+	if inString || len(candidates) == 0 || candidates[len(candidates)-1].depth != depth {
+		return ""
+	}
+	return strings.TrimSpace(prefix[candidates[len(candidates)-1].start:])
+}
+
+func positiveFormBalancedExpression(expr string) bool {
+	depth, inString := 0, false
+	for index := 0; index < len(expr); index++ {
+		switch expr[index] {
+		case '"':
+			if inString && index+1 < len(expr) && expr[index+1] == '"' {
+				index++
+			} else {
+				inString = !inString
+			}
+		case '(':
+			if !inString {
+				depth++
+			}
+		case ')':
+			if !inString {
+				depth--
+				if depth < 0 {
+					return false
+				}
+			}
+		}
+	}
+	return depth == 0 && !inString
 }
 
 // This private copy prevents caller DB aliases and returned result edits from

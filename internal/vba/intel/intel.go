@@ -5432,6 +5432,11 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		receiverType := current
 		if info, ok := a.DB.ResolveMember(receiverType, member); ok && info.ReturnType != "" {
 			current = info.ReturnType
+			if providedMe {
+				// The supplied view belongs only to the initial Me instance. A
+				// returned property cannot borrow its controls on a later hop.
+				formMode = false
+			}
 		} else {
 			return "", false
 		}
