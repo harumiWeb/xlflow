@@ -218,6 +218,9 @@ func (a *app) rootCommand() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+			if commandJSONOnly(cmd) {
+				a.json = true
+			}
 			if err := a.requireCoordinationPolicy(cmd); err != nil {
 				return err
 			}

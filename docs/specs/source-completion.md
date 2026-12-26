@@ -263,6 +263,18 @@ existing `source_encoding_invalid`/exit 1 projection. Config errors retain
 codes and exit 3. Ordinary lint/analyze/CLI/LSP diagnostics and shared resolver
 authority are unchanged. This slice does not close #1047 or its parent gates.
 
+The leaf's explicit JSON-only policy also covers flag/argument validation and
+root preflight errors, before RunE. Other CLI output defaults are unchanged;
+help remains normal CLI help. Invalid manifest UTF-8 is rejected before JSON
+string decoding, so those invalid bytes cannot silently select another path
+through replacement characters.
+Valid Unicode filenames, including a literal U+FFFD, retain their normal meaning.
+
+Only controls declared in the `.frm` text are supplied. Controls stored only
+in the paired `.frx` have no supplied facts and remain unknown. Recognizing a
+GUID-root exported form does not read its binary control stream or establish
+native VBE acceptance.
+
 ## Protocol and panel
 
 Module, Enum, Enum member and UDT candidates use LSP Module, Enum, EnumMember and

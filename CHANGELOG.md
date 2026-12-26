@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep the saved-form query CLI's early validation/preflight failures in JSON and reject malformed manifest UTF-8 before it can select a replacement-character path. Clarify the text-only control limitation.
+
 - Add `inspect form-positive` for one-shot JSON hover/completion from an explicitly asserted, SHA256-pinned saved UserForm code/Designer pair. Ordinary diagnostics and LSP remain unchanged.
 
 - Keep file-channel hashes from concealing conditional Rem comments in the opt-in owned-form API's hover/completion, preserving live date/file-channel expressions and ordinary diagnostics.

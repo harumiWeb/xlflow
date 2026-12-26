@@ -276,6 +276,15 @@ changes require a new invocation and reviewed pins. Ordinary lint/analyze and
 LSP are unchanged; there is no unsaved-buffer, canonical FormSpec, workbook,
 generated-cache or COM acquisition.
 
+Flag/argument and preflight failures also use JSON without an explicit `--json`
+flag. Invalid UTF-8 in the manifest is rejected before strings become paths;
+valid Unicode filenames remain supported. Ordinary commands and help keep their
+existing output defaults.
+
+Only controls declared in the `.frm` text are read. A control stored only in the
+paired `.frx` returns the same unknown result. GUID-root recognition does not
+load the binary control stream or prove native form/compiler behavior.
+
 ## Related
 
 - [export-image](./export-image)

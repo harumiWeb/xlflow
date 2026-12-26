@@ -2294,6 +2294,13 @@ CI or publication is claimed.
 
 ## A2a explicit saved-form positive CLI
 
+### PR1079 fix attempt1
+
+- [x] Validate formal5059716870/875, prior200raw and owned both-OS public CLI reproduction before edits.
+- [x] Add leaf-only early JSON policy and raw manifest UTF8 guard with red/green regressions; preserve ordinary defaults/A1/diagnostics.
+- [ ] Document text-only/FRX limitation without native claim; validate Win/Linux focused and exact-head isolated CLI payloads.
+- [ ] Normal hooks/push and English individual/Issue/PR full validated readbacks; new CI/native/independent/actual remain separate gates.
+
 - [x] Verify fresh main89e8/prior80raw and publish bounded Issue1047 plan with full validated readback.
 - [x] Implement JSON-only request-local manifest loader and A1 hover/completion command; keep diagnostics, LSP and shared cache unchanged.
 - [ ] Add meaningful invalid-input/unknown/immutable cohort regressions; preserve A1 143 nodes and typed-Set VB037 on Windows/Linux.

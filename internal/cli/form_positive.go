@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf16"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 
@@ -49,8 +50,9 @@ type formPositivePayload struct {
 func (a *app) inspectFormPositiveCommand(flags *inspectSharedFlags) *cobra.Command {
 	var manifest, query, position string
 	cmd := &cobra.Command{
-		Use: "form-positive", Short: "Query an explicitly owned saved UserForm pair (JSON only)", Args: cobra.NoArgs,
-		Long: "Read a version-1 explicit pair manifest and query A1 Me direct/literal-Controls positives. Always emits JSON; only --format json is accepted for this subcommand. Paths are relative to the current project root. --position is 1-based line:UTF-16-character; payload ranges are 0-based UTF-16. No Excel, discovery, generated TypeDB, diagnostics or LSP adapter is used. Unknown is not absence.",
+		Use: "form-positive", Short: "Query an explicitly owned saved UserForm pair (JSON only)", Args: cobra.ExactArgs(0),
+		Annotations: map[string]string{jsonOnlyAnnotation: "true"},
+		Long:        "Read a version-1 explicit pair manifest and query A1 Me direct/literal-Controls positives. Always emits JSON; only --format json is accepted for this subcommand. Paths are relative to the current project root. --position is 1-based line:UTF-16-character; payload ranges are 0-based UTF-16. No Excel, discovery, generated TypeDB, diagnostics or LSP adapter is used. Unknown is not absence.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a.json = true // This dedicated command always emits the JSON envelope.
 			fail := func(err error) error {
@@ -140,6 +142,9 @@ func validateFormPositivePosition(source string, pos intel.Position) error {
 
 func decodeFormPositiveManifest(data []byte) (formPositiveManifest, error) {
 	var manifest formPositiveManifest
+	if !utf8.Valid(data) {
+		return manifest, fmt.Errorf("manifest must be valid UTF-8")
+	}
 	allowed := map[string]bool{"schemaVersion": true, "component": true, "assertion": true, "code": true, "designer": true, "codeSHA256": true, "designerSHA256": true}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	first, err := decoder.Token()
