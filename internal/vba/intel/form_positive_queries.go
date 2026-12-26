@@ -184,7 +184,7 @@ func (q *PositiveFormQueries) Completions(pos Position) ([]Completion, error) {
 }
 
 func positiveFormCodePrefix(prefix string) bool {
-	if commentStartIndex(prefix) >= 0 || insideOpenString(prefix) || positiveAssignmentPrefixStartsRemComment(prefix) {
+	if commentStartIndex(prefix) >= 0 || insideOpenString(prefix) || positiveAssignmentPrefixStartsRemComment(prefix) || positiveFormConditionalRem(prefix) {
 		return false
 	}
 	// Reuse the read-only lexical bounds for conditional branches as well as
@@ -192,6 +192,64 @@ func positiveFormCodePrefix(prefix string) bool {
 	// receiver extraction must not turn its contents into a code expression.
 	_, codeEnd := defaultMemberStatementBounds(prefix)
 	return codeEnd == len(prefix)
+}
+
+// Check branch-start Rem before the date-aware statement scan. Pairing a
+// file-channel # with a later # inside its comment can otherwise hide Else Rem.
+// This provider-only pass does not interpret hash delimiters or bind names.
+func positiveFormConditionalRem(prefix string) bool {
+	depth, quoted := 0, false
+	for i := 0; i < len(prefix); i++ {
+		ch := prefix[i]
+		if ch == '"' {
+			if quoted && i+1 < len(prefix) && prefix[i+1] == '"' {
+				i++
+				continue
+			}
+			quoted = !quoted
+			continue
+		}
+		if quoted {
+			continue
+		}
+		if ch == '(' {
+			depth++
+		} else if ch == ')' && depth > 0 {
+			depth--
+		}
+		if depth != 0 || !isIdentStartRune(rune(ch)) {
+			continue
+		}
+		if i > 0 {
+			previous, _ := lastRune(prefix[:i])
+			if isIdentRune(previous) || previous > 127 || previous == '.' || previous == '[' {
+				continue
+			}
+		}
+		start, end := i, i+1
+		for end < len(prefix) && isIdentRune(rune(prefix[end])) {
+			end++
+		}
+		i = end - 1
+		if !strings.EqualFold(prefix[start:end], "then") && !strings.EqualFold(prefix[start:end], "else") {
+			continue
+		}
+		previous := start - 1
+		for previous >= 0 && (prefix[previous] == ' ' || prefix[previous] == '\t') {
+			previous--
+		}
+		if previous >= 0 && prefix[previous] == '.' && !defaultMemberDecimalPoint(prefix[:previous]) {
+			continue
+		}
+		if previous > 0 && prefix[previous] == '!' && (prefix[previous-1] == ' ' || prefix[previous-1] == '\t') {
+			continue
+		}
+		rest := strings.TrimLeft(prefix[end:], " \t")
+		if len(rest) >= 3 && strings.EqualFold(rest[:3], "rem") && (len(rest) == 3 || rest[3] == ' ' || rest[3] == '\t') {
+			return true
+		}
+	}
+	return false
 }
 
 // Keep the facade's explicit receiver without statement keywords or whitespace

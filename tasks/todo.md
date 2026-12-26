@@ -1,3 +1,11 @@
+# PR 1078 owner-approved file-channel Rem correction
+
+- [x] Verify report1181/all raw and formal5058837579, then publish/read back the limited English Issue plan before runtime edits.
+- [x] Add complete-view public-provider red/green controls for file-channel/comment hashes, direct/literal controls and live quote/date/identifier/member/named/call/colon boundaries on both OSes.
+- [x] Add only a facade conditional Rem prepass before date pairing; preserve shared scanners/resolver/diagnostics/ownership and existing130/112/72 regressions.
+- [ ] Run owning/focused/race and exact-head isolated original/boundary/conditional/new API consumers, then normal hooks commit/push and validated English individual/Issue/PR full readbacks.
+- [x] Keep new CI/native/independent/actual separate, do not merge, return any other finding for owner judgment and preserve old timeout/public-Hover/CR/oracle0/parent limits.
+
 # PR 1078 A1 correction attempt 2
 
 - [x] Verify reportf696f99d/all raw and actual6512178738/root5058647120, preserve introduced-hover versus existing completion/tab/colon attribution and record the limited plan before runtime changes.

@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep file-channel hashes from concealing conditional Rem comments in the opt-in owned-form API's hover/completion, preserving live date/file-channel expressions and ordinary diagnostics.
+
 - Exclude conditional Rem comment contents from the opt-in owned-form positive API's hover and completion, while preserving live branch expressions, quoted text and existing diagnostics.
 
 - Bound the explicit owned-form positive API to complete member chains and the initial Me instance. Preserve statement-context hover and spaced literal Controls completion without changing ordinary resolution or diagnostics.

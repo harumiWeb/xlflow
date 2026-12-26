@@ -194,6 +194,13 @@ callers. Quoted keywords/colons, named arguments inside calls, member names and
 live branch expressions retain their actual hover/completion payloads. Lexical
 controls for parser-rejected inputs do not establish accepted producer syntax.
 
+Before the date-aware scan, the facade checks complete branch-start Rem tokens
+outside strings/calls and qualified member names. This provider-only prepass
+does not pair hash delimiters: a Print file-channel marker cannot borrow a hash
+inside the trailing Rem comment and conceal Else Rem. Live date literals/file
+channels, quoted tokens, named arguments and identifier boundaries remain code.
+It does not change the shared statement scanner or diagnostic applicability.
+
 Binding checks the complete owner/lifecycle/generation, component, path, URI,
 version and source-hash cohort. A well-formed mismatch withholds controls without
 disk or sibling fallback. Producers must change lifecycle on reopen, generation

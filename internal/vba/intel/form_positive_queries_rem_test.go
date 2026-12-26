@@ -90,6 +90,8 @@ func TestFormPositiveQueriesRemLexicalBoundaries(t *testing.T) {
 		"[Then] Rem Me.", "[Else] Rem Me.",
 		`Call Consume(Else:=Other("Then Rem:", Me.`,
 		`Debug.Print "Then Else Rem: ""Rem""": Me.`,
+		"Debug.Print #12:30:00#, Me.", "holder ! Else Rem Me.",
+		"Call Consume Else:=Me.", "Reminder = Me.",
 	} {
 		if !positiveFormCodePrefix(prefix) {
 			t.Errorf("non-comment prefix rejected: %q", prefix)
