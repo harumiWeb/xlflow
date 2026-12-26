@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add an explicit synthetic saved-inventory profile and strictly paired contract-3 evidence to the developer-only bounded catalog measurements, preserving incomplete references and legacy evidence semantics.
+
 - Read saved-form positive query inputs through a request-owned Go `os.Root`; preserve static path and descriptor identity checks and Unix nonblocking opening, and explicitly reject unsupported platforms without a legacy fallback.
 
 - Keep the saved-form query CLI's early validation/preflight failures in JSON and reject malformed manifest UTF-8 before it can select a replacement-character path. Clarify the text-only control limitation.

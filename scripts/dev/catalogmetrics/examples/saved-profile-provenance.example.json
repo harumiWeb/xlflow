@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "producer": {
+    "name": "Source-owned synthetic fixture writer",
+    "revision": "REPLACE_WITH_PRODUCER_COMMIT"
+  },
+  "fixture": {
+    "revision": "REPLACE_WITH_FIXTURE_COMMIT",
+    "sha256": "REPLACE_WITH_SYNTHETIC_FIXTURE_SHA256"
+  },
+  "ownership_assertion": "caller-provided; not authenticated",
+  "source_role": "synthetic-stored-reference-snapshot",
+  "license_evidence": [
+    {
+      "path": "NOTICE.txt",
+      "sha256": "REPLACE_WITH_NOTICE_BYTES_SHA256"
+    }
+  ],
+  "modifications": "Generated with the existing synthetic fixture writer; not extracted from private Office material."
+}

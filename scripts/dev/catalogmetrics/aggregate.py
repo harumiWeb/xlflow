@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 import hashlib
 from itertools import zip_longest
 import json
+import re
 from pathlib import Path
 
 
@@ -29,7 +30,7 @@ def file_digest(path):
 def verify_run(root):
     seal = read_json(root / "seal.json")
     if "evidence_contract" in seal:
-        if seal["evidence_contract"] not in (1, 2):
+        if seal["evidence_contract"] not in (1, 2, 3):
             raise ValueError("unsupported evidence contract")
         for field in ("lexical_results_sha256", "gold_ledger_sha256", "gold_results_sha256"):
             if not seal.get(field):
@@ -51,7 +52,113 @@ def verify_run(root):
             raise ValueError("lexical stream missing")
         if file_digest(root / "lexical-results.json") != seal["lexical_results_sha256"]:
             raise ValueError("lexical results digest mismatch")
+    if seal.get("evidence_contract") == 3:
+        verify_saved_profile(root, seal)
     return seal
+
+
+def strict_saved_json(path):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("duplicate saved-profile field")
+            result[key] = value
+        return result
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs)
+
+
+def verify_saved_profile(root, seal):
+    """Contract 3 is an explicitly incomplete, owner-asserted bounded cohort.
+
+    This checks producer evidence consistency, not workbook authenticity or
+    licensing rights. It never opens a raw inventory or follows reference paths.
+    """
+    if type(seal.get("evidence_contract")) is not int or strict_saved_json(root / "seal.json") != seal:
+        raise ValueError("saved-profile seal mismatch")
+    identity = ("saved_profile_sha256", "saved_profile_manifest_sha256",
+                "saved_inventory_sha256", "saved_provenance_sha256",
+                "reference_profiles_sha256", "selection_sha256")
+    sha = lambda value: isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+    revision = lambda value: isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None
+    if any(not sha(seal.get(field)) for field in identity):
+        raise ValueError("saved-profile digest identity required")
+    for field in ("source_sha", "compiled_revision", "collector_head_sha"):
+        if not revision(seal.get(field)):
+            raise ValueError("saved-profile compiled/source revision required")
+    if (seal.get("collection_mode") != "bounded-canonical-selected-files-saved-incomplete"
+            or seal.get("cache_mode") not in ("cold", "warm")
+            or seal.get("project_binding_complete") is not False
+            or seal.get("reference_list_complete") is not False
+            or type(seal.get("authoritative_corpus_reference_profiles")) is not int
+            or seal["authoritative_corpus_reference_profiles"] != 0
+            or type(seal.get("gold_sites")) is not int or seal["gold_sites"] != 0
+            or read_json(root / "gold-results.json") != []
+            or seal.get("gold_ledger_sha256") != seal["selection_sha256"]
+            or seal.get("lexical_profile") != "legacy-unscoped-catalog-presence"
+            or seal.get("source_role") != "owner-asserted-stored-incomplete"
+            or not revision(seal.get("cohort_revision"))):
+        raise ValueError("saved-profile scope or completeness violation")
+    profile_path = root / "saved-profile.json"
+    if file_digest(profile_path) != seal["saved_profile_sha256"] or seal["reference_profiles_sha256"] != seal["saved_profile_sha256"]:
+        raise ValueError("saved-profile descriptor digest mismatch")
+    p = strict_saved_json(profile_path)
+    expected_fields = {"schema_version", "name", "project_id", "role", "origin", "cohort_revision",
+                       "manifest_sha256", "inventory_sha256", "provenance_sha256", "license_sha256",
+                       "selection_sha256", "selected_source_sha256", "selected_inventory_sha256",
+                       "reference_list_complete", "selected_reference_count", "decoded_reference_count",
+                       "excluded_reference_count", "has_selection_warnings", "incomplete_reasons"}
+    if not isinstance(p, dict) or set(p) != expected_fields:
+        raise ValueError("saved-profile descriptor fields mismatch")
+    if (type(p["schema_version"]) is not int or p["schema_version"] != 1
+            or not isinstance(p["name"], str) or not re.fullmatch(r"saved-incomplete:[A-Za-z0-9_-]{1,64}", p["name"])
+            or not isinstance(p["project_id"], str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", p["project_id"])
+            or p["origin"] != "source-owned-synthetic" or p["role"] != seal["source_role"]
+            or p["reference_list_complete"] is not False
+            or type(p["has_selection_warnings"]) is not bool
+            or not sha(p["selected_inventory_sha256"])
+            or p["incomplete_reasons"] != ["effective-identity-and-installed-availability-unknown",
+                                           "reference-list-incomplete", "selected-project-incomplete"]):
+        raise ValueError("saved-profile descriptor scope mismatch")
+    for field, sealed in (("manifest_sha256", "saved_profile_manifest_sha256"),
+                          ("inventory_sha256", "saved_inventory_sha256"),
+                          ("provenance_sha256", "saved_provenance_sha256"),
+                          ("selection_sha256", "selection_sha256"), ("cohort_revision", "cohort_revision")):
+        if p[field] != seal[sealed]:
+            raise ValueError("saved-profile input identity mismatch")
+    licenses = p["license_sha256"]
+    if not isinstance(licenses, list) or not 1 <= len(licenses) <= 8 or any(not sha(x) for x in licenses) or licenses != sorted(licenses):
+        raise ValueError("saved-profile license identities required")
+    counts = [p[field] for field in ("selected_reference_count", "decoded_reference_count", "excluded_reference_count")]
+    if any(type(x) is not int or x < 0 for x in counts) or counts[0] + counts[2] != counts[1]:
+        raise ValueError("saved-profile selection counts mismatch")
+    selected = p["selected_source_sha256"]
+    if not isinstance(selected, dict) or not 1 <= len(selected) <= 8 or selected != seal.get("selected_source_sha256"):
+        raise ValueError("saved-profile source cohort mismatch")
+    for name, value in selected.items():
+        parts = name.split("/")
+        if (len(parts) < 2 or parts[0] != p["project_id"] or any(x in ("", ".", "..") for x in parts)
+                or "\\" in name or ":" in name or not sha(value)):
+            raise ValueError("saved-profile source identity invalid")
+    if type(seal.get("selected_documents")) is not int or seal["selected_documents"] != len(selected):
+        raise ValueError("saved-profile document count mismatch")
+    if seal["profiles"] != [{"name": p["name"], "evidence": p["role"], "inventory": {"complete": False}}]:
+        raise ValueError("saved-profile public profile mismatch")
+    if seal["profiles"][0]["inventory"]["complete"] is not False:
+        raise ValueError("saved-profile reference completeness must be boolean false")
+    seen = set()
+    for r in rows(root / "sites.jsonl"):
+        if (r["id"] in seen or r["profile"] != p["name"] or r["project"] != p["project_id"]
+                or r["project"] + "/" + r["file"] not in selected
+                or r["reference_list_complete"] is not False or r["project_binding_complete"] is not False
+                or r["state"] not in ("resolved", "incomplete")
+                or type(r["namespace_complete"]) is not bool):
+            raise ValueError("saved-profile row cohort/completeness violation")
+        if r["fact"] == "call" and r["canonical_binding"] == "external" and (r["state"] != "incomplete" or r["library"] != "unknown"):
+            raise ValueError("saved-profile external placeholder promoted")
+        seen.add(r["id"])
+    if len(seen) != seal["site_rows"] or not seen:
+        raise ValueError("saved-profile row denominator mismatch")
 
 
 CALL_CLASSIFICATION_POLICY = "canonical-external-call-is-unverified-v1"
@@ -67,11 +174,18 @@ def exported_input(root, seal):
                        "binding_implementation_sha256", "selected_source_sha256", "gold_ledger_sha256",
                        "gold_results_sha256", "lexical_results_sha256", "parser", "go_version",
                        "goos", "goarch", "python_version")
-    return {
+    result = {
         "scope": {field: seal.get(field, "unknown") for field in scope_fields},
         "identity": {"seal_sha256": file_digest(root / "seal.json"),
                      **{field: seal.get(field, "unknown") for field in identity_fields}},
     }
+    if seal.get("evidence_contract") == 3:
+        for field in ("source_role", "reference_list_complete", "authoritative_corpus_reference_profiles", "lexical_profile"):
+            result["scope"][field] = seal[field]
+        for field in ("cohort_revision", "saved_profile_sha256", "saved_profile_manifest_sha256",
+                      "saved_inventory_sha256", "saved_provenance_sha256"):
+            result["identity"][field] = seal[field]
+    return result
 
 
 def measurement_row(source):
@@ -195,6 +309,8 @@ def aggregate(root):
 
 def compare(before, after):
     b, a = verify_run(before), verify_run(after)
+    if 3 in (b.get("evidence_contract"), a.get("evidence_contract")) and b.get("evidence_contract") != a.get("evidence_contract"):
+        raise ValueError("unpaired comparison: evidence_contract")
     if 2 in (b.get("evidence_contract"), a.get("evidence_contract")) and b.get("evidence_contract") != a.get("evidence_contract"):
         raise ValueError("unpaired comparison: evidence_contract")
     if b.get("gold_ledger_sha256") != a.get("gold_ledger_sha256"):
@@ -226,6 +342,11 @@ def compare(before, after):
     for field in ("collection_mode", "selection_sha256", "cache_mode", "reference_profiles_sha256"):
         if b.get(field) != a.get(field):
             raise ValueError(f"unpaired comparison: {field}")
+    if b.get("evidence_contract") == 3:
+        for field in ("saved_profile_sha256", "saved_profile_manifest_sha256", "saved_inventory_sha256",
+                      "saved_provenance_sha256", "cohort_revision", "source_role", "lexical_profile"):
+            if b[field] != a[field]:
+                raise ValueError(f"unpaired comparison: {field}")
     if b.get("python_version") != a.get("python_version"):
         raise ValueError("unpaired comparison: python_version")
     changes = []

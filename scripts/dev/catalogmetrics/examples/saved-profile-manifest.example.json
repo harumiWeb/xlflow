@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "profile_id": "example",
+  "cohort_revision": "REPLACE_WITH_SOURCE_COHORT_COMMIT",
+  "selection_sha256": "REPLACE_WITH_EXACT_SITES_JSONL_SHA256",
+  "cohort": {
+    "project_id": "REPLACE_WITH_EXISTING_PROJECT_ID",
+    "assertion": "explicit-owner-asserted-saved-pair",
+    "selected_documents": [
+      {
+        "path": "Main.bas",
+        "sha256": "REPLACE_WITH_SOURCE_BYTES_SHA256"
+      }
+    ]
+  },
+  "inventory": {
+    "path": "private/inventory.json",
+    "sha256": "REPLACE_WITH_REVIEWED_INVENTORY_BYTES_SHA256",
+    "origin": "source-owned-synthetic",
+    "provenance_record": {
+      "path": "private/provenance.json",
+      "sha256": "REPLACE_WITH_PROVENANCE_BYTES_SHA256"
+    }
+  }
+}

@@ -156,6 +156,98 @@ digest. Output contains no timestamps, absolute temporary paths or timings.
 `inventory.json` validates licensed source counts and provenance. Never refresh
 sources or snapshots to accommodate a measurement delta.
 
+## Explicit saved-incomplete profile (bounded only)
+
+`bounded --saved-profile-manifest profile.json` opts into one caller-asserted
+source cohort and one **source-owned synthetic** saved inventory. It replaces
+the six counterfactual profiles for that invocation only. Without this flag,
+bounded contract 2 and its six profiles are unchanged; full collection remains
+contract 1. An explicitly empty or missing manifest is an input error.
+
+Use the templates in [examples](examples/) after replacing every placeholder.
+They are documentation examples, not captured evidence or runnable fixtures.
+The manifest is strict UTF-8 JSON, schema version 1 (64 KiB maximum):
+
+- `profile_id`: 1–64 ASCII letters, digits, underscores or hyphens.
+- `cohort_revision`: the full Git commit containing the selected source blobs.
+  It is separate from each run's `--source-sha` runtime/catalog revision. Each
+  selected file must match both its declared hash and that cohort commit blob.
+- `selection_sha256`: SHA256 of the exact `--sites` bytes.
+- `cohort`: one existing project ID, the literal
+  `explicit-owner-asserted-saved-pair` assertion, and the exact selected-document
+  path/hash set. The existing 32-site, eight-file, 256 KiB source limits apply.
+- `inventory`: canonical manifest-relative path, exact-byte SHA256,
+  `origin=source-owned-synthetic`, and a path/hash `provenance_record`.
+
+The provenance record is also bounded to 64 KiB. Its schema version is 1; it
+names a producer/revision, fixture revision/hash, nonempty modification notice,
+the literal `ownership_assertion="caller-provided; not authenticated"` and
+`source_role="synthetic-stored-reference-snapshot"`, and one to eight nonempty
+license evidence files with exact hashes (each at most 256 KiB). License paths
+are relative to the provenance record. Inventory/provenance paths use canonical
+slash spelling and exact directory-entry case. These checks bind supplied bytes
+and assertions; they do not authenticate ownership or certify licensing rights.
+
+The adapter reads at most the existing saved-review limit of 192 MiB and calls
+`DecodeReviewedInventory`, `ConfigFromSavedInventory` and `Inventory`. It does
+not open a workbook, resolve reference paths, write TOML, acquire TypeLibs or use
+ambient generated metadata. Raw identity/ordering/zero-versus-unknown semantics
+come from the existing reader. This is not another saved-workbook parser.
+Consistent empty or unsupported inventories are successful **incomplete**
+observations. Invalid JSON, projection, provenance, hashes or cohort assertions
+fail without a successful seal and do not fall back to a counterfactual profile.
+Any incomplete output directory after a later failure is not accepted evidence.
+
+Only applicable named REGISTERED entries are selected. Unknown/effective/broken
+status and excluded groups retain the existing reader/selector semantics.
+Reference-list and project-binding completeness remain false; partial metadata
+misses never prove absence. Local/project positives, external type queries and
+canonical value/call observations remain separate. Unchecked external call
+placeholders stay incomplete. Inventory provision is not successful binding.
+
+Saved runs emit **evidence contract 3** and a digest-bound `saved-profile.json`.
+The descriptor contains only safe role/IDs, hashes, counts and fixed incomplete
+reasons: no raw reference strings, free-form provenance/warnings, license text
+or absolute local paths. The manifest/inventory/provenance/selected-inventory
+digests and exact source cohort remain traceable; retain the actual inputs in a
+separate private bundle. A hash alone cannot reconstruct them. Private Office
+workbooks, extracted product metadata and derived catalogs are outside this
+profile's scope. A documentation source license is not their publication permit.
+`decoded_reference_count` counts the reader's decoded list, not an authoritative
+total: unsupported raw groups can withhold that list. Warning presence and the
+incomplete reasons remain visible even when its decoded count is zero.
+
+Current aggregation validates contract 3's descriptor, scope, input identities,
+row cohort/multiplicity and explicit incompleteness. Earlier readers reject
+contract 3. Comparisons reject 1/2-to-3 pairs, altered inventory/provenance/cohort,
+selection, profiles or cache identities. The same cohort can be paired across
+different runtime/catalog commits only with the existing source/build guards.
+Raw and auxiliary result digests remain mandatory; historical 1/2 meanings and
+original seals are not rewritten.
+
+Occurrence/unique denominators retain unknown and unsupported facts in their
+fixed demand/measurement cohort. Failed invocations, unselected scope and the
+separate legacy lexical stream do not become resolved semantic observations.
+The fixed 200-query lexical stream remains explicitly labeled legacy unscoped
+catalog presence. Saved bounded runs keep `gold-results.json=[]`, `gold_sites=0`
+and the FP/FN gate **unavailable**, not zero or passed. The existing 24-site gold
+ledger and 16-project/378-source provenance do not independently qualify this
+profile for diagnostic accuracy, complete corpus inventories or absence proof.
+Cold/warm remains resolver reuse, not a performance measurement. Oracle and
+1199-procedure performance acceptance remain outside this slice.
+
+### Functional checks
+
+Run the owning Go developer package through `scripts/dev/go.ps1` on Windows,
+and ordinary Go on Linux; Python discovery covers strict aggregation and legacy
+reader compatibility. These checks use synthetic fixtures, not the full corpus:
+
+```sh
+rtk python -m unittest discover -s scripts/dev/catalogmetrics -p 'test_*.py'
+```
+
+The acceptance mapping is in [saved-profile-tests.md](saved-profile-tests.md).
+
 ## Gold evaluation and remaining acceptance gates
 
 `gold.jsonl` pins 24 real licensed-corpus sites with file digests and exact source

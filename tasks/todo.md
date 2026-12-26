@@ -2332,3 +2332,10 @@ CI or publication is claimed.
 - [ ] Preserve prior guards; WinLinux2 generation, related suites and final-head Linux CLI/stdio.
 - [ ] Normal hooks/push/non-draftPR and English fullreadbacks; new CI/native/independent/actual remain coordinator gates.
 - [ ] No new1047 binder/diagnostics, COM/VBE/Windows production LSP/paid/merge/tag/release.
+
+# Issue1044 explicit incomplete saved-inventory measurement profile
+
+- [x] Verify clean fresh-main base and approved private design; publish the bounded English scope and 28-case plan with validated full readback before code edits.
+- [x] Reuse existing saved inventory decoder/selector in a single-project explicit profile; keep production authority and legacy profile contracts unchanged.
+- [x] Verify Windows/Linux owning Go/Python controls; retain exact-head bounded consumer receipts and source identities in the private delivery report.
+- [x] Prepare reviewed source for normal-hook commit/push and new non-draft PR; record actual publication readbacks and pending external acceptance gates in the private report.
