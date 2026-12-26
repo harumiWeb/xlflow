@@ -2332,3 +2332,18 @@ CI or publication is claimed.
 - [ ] Preserve prior guards; WinLinux2 generation, related suites and final-head Linux CLI/stdio.
 - [ ] Normal hooks/push/non-draftPR and English fullreadbacks; new CI/native/independent/actual remain coordinator gates.
 - [ ] No new1047 binder/diagnostics, COM/VBE/Windows production LSP/paid/merge/tag/release.
+
+# Issue1044 explicit incomplete saved-inventory measurement profile
+
+- [x] Verify clean fresh-main base and approved private design; publish the bounded English scope and 28-case plan with validated full readback before code edits.
+- [x] Reuse existing saved inventory decoder/selector in a single-project explicit profile; keep production authority and legacy profile contracts unchanged.
+- [x] Verify Windows/Linux owning Go/Python controls; retain exact-head bounded consumer receipts and source identities in the private delivery report.
+- [x] Prepare reviewed source for normal-hook commit/push and new non-draft PR; record actual publication readbacks and pending external acceptance gates in the private report.
+
+# PR1083 review correction attempt 1 of 2
+
+- [x] Pin clean 8dc01cc4 and fresh formal/inline/additional/thread evidence; classify only the received three inline/two additional findings.
+- [x] Include the coordinator-added independent P2 Python-selection propagation using one owned fixture and child-process observations; never run full corpus/gold or a production LSP for this correction.
+- [x] Show functional red/green for corpus project grammar and exact commit identity; strengthen the duplicate-field test and bound historical blob reads before buffering if supported by the existing input contract.
+- [x] Preserve valid old payloads, legacy 1/2 and strict incomplete 3, denominators and unavailable FP/FN; run necessary Windows/Linux owning and Python controls without corpus/benchmark or dynamic-race experiments.
+- [ ] Deliver only valid in-scope fixes with normal hooks/push and English reply/Issue/PR full GET validators; keep new-head external gates and out-of-scope observations separate, without merge or paid review.

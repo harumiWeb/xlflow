@@ -6,7 +6,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"runtime"
@@ -119,6 +118,10 @@ func preselect(corpusRoot string, manifest corpus.Manifest, sites []goldSite) ([
 }
 
 func boundedRows(inputs []selectedDocument, sites []goldSite, metadata, cacheMode string, build func(procedureir.BuildOptions, []byte) (procedureir.DocumentIR, error)) ([]row, error) {
+	return boundedRowsWithProfiles(inputs, sites, metadata, cacheMode, build, profiles())
+}
+
+func boundedRowsWithProfiles(inputs []selectedDocument, sites []goldSite, metadata, cacheMode string, build func(procedureir.BuildOptions, []byte) (procedureir.DocumentIR, error), chosen []profile) ([]row, error) {
 	docs := map[string][]procedureir.DocumentIR{}
 	for _, input := range inputs {
 		doc, err := build(procedureir.BuildOptions{Path: input.path, ModuleKind: input.kind}, input.body)
@@ -133,7 +136,7 @@ func boundedRows(inputs []selectedDocument, sites []goldSite, metadata, cacheMod
 	}
 	sort.Strings(projects)
 	result := []row{}
-	for _, mode := range profiles() {
+	for _, mode := range chosen {
 		loaded, err := typedb.LoadForProject(metadata, mode.Inventory)
 		if err != nil {
 			return nil, err
@@ -194,11 +197,19 @@ func runBounded(args []string) (resultErr error) {
 	source := flags.String("source-sha", "", "exact runtime SHA")
 	selection := flags.String("sites", "", "subset of existing gold-site JSONL schema")
 	cache := flags.String("cache-mode", "cold", "cold or warm resolver reuse; not a performance result")
+	savedManifest := flags.String("saved-profile-manifest", "", "explicit single-cohort synthetic saved-inventory measurement manifest")
+	python := pythonFlag(flags)
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
+	if flags.NArg() != 0 {
+		return fmt.Errorf("unexpected bounded arguments")
+	}
 	if *out == "" || *source == "" || *selection == "" || (*cache != "cold" && *cache != "warm") {
 		return fmt.Errorf("require --out --source-sha --sites and cold/warm cache mode")
+	}
+	if err := python.prepare(); err != nil {
+		return err
 	}
 	abs, err := filepath.Abs(*root)
 	if err != nil {
@@ -241,6 +252,21 @@ func runBounded(args []string) (resultErr error) {
 	if err != nil {
 		return err
 	}
+	chosen := profiles()
+	var saved *savedProfileEvidence
+	savedProvided := false
+	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "saved-profile-manifest" {
+			savedProvided = true
+		}
+	})
+	if savedProvided {
+		mode, evidence, err := loadSavedProfile(*root, *savedManifest, ledger, inputs)
+		if err != nil {
+			return err
+		}
+		chosen, saved = []profile{mode}, &evidence
+	}
 	work, err := os.MkdirTemp("", "metrics-bounded-")
 	if err != nil {
 		return err
@@ -250,7 +276,7 @@ func runBounded(args []string) (resultErr error) {
 	if err := os.Mkdir(metadata, 0o755); err != nil {
 		return err
 	}
-	rows, err := boundedRows(inputs, sites, metadata, *cache, procedureir.BuildSource)
+	rows, err := boundedRowsWithProfiles(inputs, sites, metadata, *cache, procedureir.BuildSource, chosen)
 	if err != nil {
 		return err
 	}
@@ -286,7 +312,7 @@ func runBounded(args []string) (resultErr error) {
 	if err != nil {
 		return err
 	}
-	python, err := exec.Command("python3", "--version").Output()
+	pythonVersion, err := python.version(false)
 	if err != nil {
 		return err
 	}
@@ -296,7 +322,7 @@ func runBounded(args []string) (resultErr error) {
 		"selection_sha256": digest(ledger), "gold_ledger_sha256": digest(ledger), "gold_sites": 0,
 		"site_rows": len(rows), "raw_sha256": digest(raw), "parser": parser,
 		"go_version": runtime.Version(), "goos": runtime.GOOS, "goarch": runtime.GOARCH,
-		"python_version": strings.TrimSpace(string(python)), "profiles": profiles(),
+		"python_version": pythonVersion, "profiles": profiles(),
 		"selected_documents": len(inputs), "project_binding_complete": false,
 		"oracle": "not executed; unbound", "generated_cache": "invocation-owned empty directory; never ambient",
 		"interpretation": "Selected-file canonical research; gold diagnostics not evaluated; not corpus accuracy or performance evidence",
@@ -326,6 +352,22 @@ func runBounded(args []string) (resultErr error) {
 	seal["binding_implementation_sha256"], err = treeDigestExcept(filepath.Join(*root, "internal"), "vbadb/builtin")
 	if err != nil {
 		return err
+	}
+	if saved != nil {
+		if err := writeJSON(filepath.Join(*out, "saved-profile.json"), saved); err != nil {
+			return err
+		}
+		body, err := os.ReadFile(filepath.Join(*out, "saved-profile.json"))
+		if err != nil {
+			return err
+		}
+		seal["evidence_contract"], seal["collection_mode"] = 3, savedProfileMode
+		seal["reference_profiles_sha256"], seal["saved_profile_sha256"] = digest(body), digest(body)
+		seal["profiles"] = []map[string]any{{"name": saved.Name, "evidence": saved.Role, "inventory": map[string]any{"complete": false}}}
+		seal["saved_profile_manifest_sha256"], seal["saved_inventory_sha256"], seal["saved_provenance_sha256"] = saved.ManifestSHA256, saved.InventorySHA256, saved.ProvenanceSHA256
+		seal["cohort_revision"], seal["source_role"] = saved.CohortRevision, saved.Role
+		seal["reference_list_complete"], seal["authoritative_corpus_reference_profiles"] = false, 0
+		seal["lexical_profile"] = "legacy-unscoped-catalog-presence"
 	}
 	return writeJSON(filepath.Join(*out, "seal.json"), seal)
 }

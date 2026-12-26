@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"unicode/utf16"
@@ -115,7 +114,7 @@ func loadGold(root string, ledger []byte) (sites []goldSite, resultErr error) {
 	return sites, scanner.Err()
 }
 
-func evaluateGold(repo string, ws corpus.MaterializedWorkspace, mode profile, metadata string, gold []goldSite) ([]goldResult, error) {
+func evaluateGold(repo string, ws corpus.MaterializedWorkspace, mode profile, metadata string, gold []goldSite, python *pythonInterpreter) ([]goldResult, error) {
 	sites := []goldSite{}
 	wanted := map[string]bool{}
 	for _, s := range gold {
@@ -215,7 +214,7 @@ func evaluateGold(repo string, ws corpus.MaterializedWorkspace, mode profile, me
 	if err := writeJSON(requestPath, request); err != nil {
 		return nil, err
 	}
-	cmd := exec.Command("python3", filepath.Join(repo, "scripts/dev/catalogmetrics/lsp_probe.py"), requestPath)
+	cmd := python.command(filepath.Join(repo, "scripts/dev/catalogmetrics/lsp_probe.py"), requestPath)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	body, err := cmd.Output()
