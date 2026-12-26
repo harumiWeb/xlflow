@@ -4863,6 +4863,8 @@ type typeInferenceState struct {
 	explicitFormPositive bool
 	// With providers filter control keys without enabling explicit-owner lookup.
 	positiveWith bool
+	// Only the API-only facade supplies this detached, positive Me view.
+	formPositiveBinding *formPositiveBinding
 	// A failed control key cannot borrow an enclosing With receiver or globals.
 	unresolvedControl bool
 	// Keep recovered control-derived receivers from unqualified hover fallback.
@@ -5329,6 +5331,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	}
 	var current string
 	formMode := false
+	providedMe := state.formPositiveBinding != nil && strings.EqualFold(strings.TrimSpace(parts[0]), "Me")
 	explicitFormControls := false
 	baseUsesDefaultIndex := false
 	if useDocument && strings.EqualFold(base, "Me") {
@@ -5391,7 +5394,11 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 			continue
 		}
 		if formMode {
-			if control, ok := a.resolveFormControl(doc, member); ok {
+			control, controlKnown := userforms.Control{}, false
+			if !providedMe || !called {
+				control, controlKnown = a.controlForPositiveFormState(doc, member, state, providedMe)
+			}
+			if controlKnown {
 				current = control.Type
 				formMode = false
 				continue
@@ -5405,7 +5412,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 					controlName = firstStringArgument(args)
 				}
 				if controlName != "" {
-					if control, ok := a.resolveFormControl(doc, controlName); ok {
+					if control, ok := a.controlForPositiveFormState(doc, controlName, state, providedMe); ok {
 						current = control.Type
 						formMode = false
 						continue
@@ -5425,6 +5432,11 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		receiverType := current
 		if info, ok := a.DB.ResolveMember(receiverType, member); ok && info.ReturnType != "" {
 			current = info.ReturnType
+			if providedMe {
+				// The supplied view belongs only to the initial Me instance. A
+				// returned property cannot borrow its controls on a later hop.
+				formMode = false
+			}
 		} else {
 			return "", false
 		}

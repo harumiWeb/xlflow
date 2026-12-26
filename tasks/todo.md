@@ -1,3 +1,35 @@
+# PR 1078 owner-approved file-channel Rem correction
+
+- [x] Verify report1181/all raw and formal5058837579, then publish/read back the limited English Issue plan before runtime edits.
+- [x] Add complete-view public-provider red/green controls for file-channel/comment hashes, direct/literal controls and live quote/date/identifier/member/named/call/colon boundaries on both OSes.
+- [x] Add only a facade conditional Rem prepass before date pairing; preserve shared scanners/resolver/diagnostics/ownership and existing130/112/72 regressions.
+- [ ] Run owning/focused/race and exact-head isolated original/boundary/conditional/new API consumers, then normal hooks commit/push and validated English individual/Issue/PR full readbacks.
+- [x] Keep new CI/native/independent/actual separate, do not merge, return any other finding for owner judgment and preserve old timeout/public-Hover/CR/oracle0/parent limits.
+
+# PR 1078 A1 correction attempt 2
+
+- [x] Verify reportf696f99d/all raw and actual6512178738/root5058647120, preserve introduced-hover versus existing completion/tab/colon attribution and record the limited plan before runtime changes.
+- [x] Add both-OS red/green conditional Rem provider regressions and positive identifier/named-Else, quoted/doubled-quoted text/colon, member and nested-call controls with actual full ranges.
+- [x] Reuse read-only lexical statement bounds only in the facade provider guard; keep shared helpers, resolver/diagnostic authority, pair/revision/digest/qualification and explicit expression-query contracts unchanged.
+- [ ] Run necessary owning/focused/race and exact-head isolated original/boundary/comment consumers, normal hook commit/push, one English evidence reply and Issue/PR full validated readbacks.
+- [x] Keep new CI/native/independent/actual separate and do not merge; any later new valid finding returns to the owner without a third automatic fix. Preserve old timeout/public-Hover/CR parser/oracle0/parent limits.
+
+# PR 1078 A1 correction attempt 1
+
+- [x] Verify report6b7da6ae/all raw, formal6512041904 and four inline roots at e67e; retain inherited ordinary-frm defects and record the positive-only correction plan before runtime edits.
+- [x] Add meaningful red/green regressions for malformed chains, statement-aware hover, spaced literal completion and first-hop form capability; retain actual full UTF-16 payload ranges and conservative receivers.
+- [x] Implement only facade receiver/topology checks and provided-Me capability consumption; keep ordinary resolution and diagnostic authority unchanged.
+- [x] Run Windows/Linux owning/focused and Linux race checks; prepare the exact-head consumer and four English evidence replies with validated Issue/PR delivery. Committed-head, hook/push and persisted-body evidence belongs to the private delivery report.
+- [x] Keep new CI/native/independent/actual acceptance separate, preserve old timeout/public-Hover/CR parser/oracle0/parent limits, and do not merge or broaden loader/binder authority.
+
+# Issue 1047 owner-approved A1 positive form API
+
+- [x] Verify the private design report/hash inventory, fresh main and existing contracts; record the bounded English A1 plan with validator/full readback before implementation.
+- [x] Implement a copied explicit code/frm positive view and a PositiveFormQueries facade without diagnostic methods. Keep Me direct/literal Controls isolated from default-instance, bare-name and diagnostic authority.
+- [x] Promote meaningful identity/revision/digest/path/immutability/qualification/lifetime/lease controls; verify actual API hover/completion ranges and unchanged diagnostic/typed Set payloads on Windows/Linux.
+- [x] Run Windows/Linux owning and focused checks, Linux race checks and the API-only executable example. Prepare a committed-head consumer and validated Issue/PR delivery; final exact-head and remote evidence belong to the private delivery report. CI/native/independent/actual remain coordinator gates; no merge or parent completion.
+- [x] Preserve ordinary CLI/LSP/loaders/shared binder/cache behavior and the old full-analyze timeout/public-Hover/CR parser limitations; no oracle/corpus1199/benchmark/COM/VBE/paid/release.
+
 # PR 1077 owner-authorized Rem continuation guard
 
 - [x] Verify report373aa233/all raw and 1728 observations at cc898, record the limited e7676 scope and validated English Issue plan, and reproduce formal5053173003 on both OSes before runtime changes.
