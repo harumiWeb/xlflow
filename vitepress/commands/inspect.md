@@ -265,7 +265,10 @@ Static symlink/alias and regular-file/identity checks remain in place. Root
 containment does not make the static no-symlink checks atomic.
 
 On Windows and Unix, the standard API anchors operations to a directory handle,
-including when the directory is renamed. Windows also rejects reserved device
+including when the directory is renamed. If the project directory is renamed
+during a request, the retained pathname checks may reject the request even
+though rooted file operations still reference the opened directory.
+Windows also rejects reserved device
 names. Unix opens retain `O_NONBLOCK` so FIFO opening does not wait for a writer
 before descriptor rejection. Other targets (including JavaScript, Plan 9 and
 WASI) return an explicit unsupported input error. JavaScript cannot provide the
