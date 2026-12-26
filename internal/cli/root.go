@@ -5890,6 +5890,7 @@ func (a *app) inspectCommand() *cobra.Command {
 		a.inspectCellCommand(flags),
 		a.inspectCallsCommand(flags),
 		a.inspectSymbolsCommand(flags),
+		a.inspectFormPositiveCommand(flags),
 		a.inspectReferencesCommand(flags),
 	)
 	return cmd

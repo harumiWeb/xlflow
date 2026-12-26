@@ -20,6 +20,7 @@ xlflow inspect range --sheet <sheet> --address <range> --session
 xlflow inspect form <name> [--runtime|--designer|--both]
 xlflow inspect calls [--path <dir-or-file>] [--from <module-or-procedure>] [--to <name>]
 xlflow inspect symbols [--path <dir-or-file>] [--include-private] [--include-labels] [--module <name>]
+xlflow inspect form-positive --manifest pair.json --query hover|completion --position <line:character>
 ```
 
 ## Options and Arguments
@@ -222,6 +223,58 @@ Successful `--json` output uses the xlflow envelope plus command-specific fields
   }
 }
 ```
+
+## Explicit saved UserForm positive queries
+
+`inspect form-positive` returns JSON hover or completion from one explicitly
+owned saved code/Designer pair. Run it in a configured project. A manifest such
+as `pair.json` has exactly these fields (replace both placeholders with the
+SHA256 of the exact UTF-8-without-BOM file bytes):
+
+```json
+{
+  "schemaVersion": 1,
+  "component": "CustomerForm",
+  "assertion": "explicit-owned-pair",
+  "code": "src/forms/code/CustomerForm.bas",
+  "designer": "src/forms/CustomerForm.frm",
+  "codeSHA256": "<64 hexadecimal digits>",
+  "designerSHA256": "<64 hexadecimal digits>"
+}
+```
+
+```sh
+xlflow inspect form-positive --manifest pair.json --query hover --position 3:20
+xlflow inspect form-positive --manifest pair.json --query completion --position 3:20
+```
+
+Paths, including the manifest argument, are canonical slash-separated paths
+relative to the current project root. Code must already be eligible as form
+code in the configured source inventory; Designer must be inside the configured
+forms root. The assertion explicitly selects their relationship, not their
+basenames. There is no discovery, implicit manifest, symlink following or pin
+refresh. Unknown/duplicate fields, unsupported versions, collisions, stale
+hashes and incomplete/conditional source fail closed.
+
+Input coordinates are 1-based line/UTF-16 character. JSON `inspect` contains
+`target="form-positive"`, `schemaVersion=1`, `query`, the validated `manifest`,
+`revision`, a 0-based `position`, `hover` and `completions`. Nested A1 fields
+retain names such as `Contents`, `Range`, `Label`, `Detail` and `ReplaceRange`;
+all returned ranges are 0-based UTF-16. Unknown is successful null hover/empty
+completion, not a missing-control diagnostic. Embedded metadata is partial.
+
+Only Me direct and complete literal Controls receivers gain supplied control
+facts. False/missing predeclared attributes do not add default-instance rights;
+bare, alias, relative With and computed receivers gain no new authority. The
+command always writes JSON (`--format json` is optional). Invalid setup uses
+`form_positive_input_invalid`/exit 2; invalid source encoding retains
+`source_encoding_invalid`/exit 1, and missing/invalid project config retains
+`config_error`/exit 2. Unexpected metadata/query failures exit 3.
+
+Every invocation creates and closes its own immutable snapshot. Later disk
+changes require a new invocation and reviewed pins. Ordinary lint/analyze and
+LSP are unchanged; there is no unsaved-buffer, canonical FormSpec, workbook,
+generated-cache or COM acquisition.
 
 ## Related
 

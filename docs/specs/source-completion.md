@@ -210,12 +210,58 @@ remains an old immutable cohort; it cannot detect external edits by itself.
 snapshots; later queries are unknown/empty. Independent queries may share the
 view. Callers must not mutate inputs or the TypeDB concurrently with construction.
 
-No ordinary CLI/LSP producer opts in. Loader, invalidation, manifest,
+No ordinary CLI/LSP producer opts in. A separate one-shot CLI producer is
+specified below. Shared loader, invalidation,
 canonical-FormSpec, unsaved-sibling association and shared binder/cache contracts
 are unchanged. The capability is positive-only; diagnostic queries retain their
 existing payloads, including typed Set errors. This API does not fix arbitrary
 outer-tree-read reentry in the existing public Hover provider, prove parser
 acceptance of additional newlines, or provide native VBE/oracle evidence.
+
+## One-shot explicit pair CLI (A2a)
+
+`inspect form-positive` is the only CLI producer opting into A1. It requires the
+current project's config and a single flat version-1 JSON manifest. The exact
+seven fields are `schemaVersion`, `component`, `assertion`, `code`, `designer`,
+`codeSHA256` and `designerSHA256`. The assertion must be `explicit-owned-pair`.
+Unknown/duplicate/case-variant fields, trailing JSON and unsupported versions
+are rejected. There is no implicit manifest path, list or automatic pin update.
+
+Manifest, code and Designer paths are canonical slash-separated relative paths
+from the current project root, not from the manifest directory. Absolute,
+traversing, aliased/symlink and colliding physical identities are rejected. Code
+must already have `form` eligibility under the existing configured inventory;
+Designer must be a raw `.frm` inside the configured forms root. These filters
+do not establish a relationship. The manifest's explicit ownership assertion
+selects the pair even when their basenames differ; no sibling is discovered.
+
+The producer reads only the specified regular files into request-local owned
+copies. UTF-8 without BOM and exact source-byte SHA256 pins are required, followed
+by A1's detached syntax/identity/qualification checks. Owner identity combines
+the canonical manifest path and manifest-byte SHA256; lifecycle/generation are 1
+and document versions are 0 within this saved request. No object or state is
+reused between requests. Disk edits after reading do not mutate the snapshot;
+the next request rereads both files and must match the supplied pins. This is
+pinned snapshot semantics, not an atomic filesystem transaction or a security
+credential. There is no watcher, last-good fallback or shared invalidation.
+
+Only `--query hover|completion` is exposed, with required `--position` in
+1-based line/UTF-16 character coordinates. Positions outside the source or
+inside a surrogate pair are rejected; the line-end insertion position is valid.
+JSON `inspect` contains target `form-positive`, schemaVersion 1, the validated
+manifest/revision, 0-based Position, Hover (or null), and Completions (or []).
+Nested A1 payloads retain their Go field names and full 0-based UTF-16 ranges.
+Both absent payloads mean a successful unknown result, never an absence proof.
+The embedded TypeDB is partial, with its warning returned. No generated cache,
+reference acquisition, workbook/Excel/WSL delegation or LSP producer is invoked.
+
+The command always emits the normal JSON envelope. Explicit `--format json` is
+accepted; other explicit formats fail. Setup/input failures use
+`form_positive_input_invalid`/exit 2, except source encoding failures retain the
+existing `source_encoding_invalid`/exit 1 projection. Config errors retain
+`config_error`/exit 2. Unexpected embedded/query failures use dedicated error
+codes and exit 3. Ordinary lint/analyze/CLI/LSP diagnostics and shared resolver
+authority are unchanged. This slice does not close #1047 or its parent gates.
 
 ## Protocol and panel
 

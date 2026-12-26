@@ -2292,6 +2292,14 @@ CI or publication is claimed.
 - [ ] Exact-head isolated Linux CLI/stdio, ordinary hooks/push/non-draftPR and English fullreadbacks.
 - [ ] New CI/native/independent/actual review remain coordinator gates; no worker merge/COM/VBE/paid/release.
 
+## A2a explicit saved-form positive CLI
+
+- [x] Verify fresh main89e8/prior80raw and publish bounded Issue1047 plan with full validated readback.
+- [x] Implement JSON-only request-local manifest loader and A1 hover/completion command; keep diagnostics, LSP and shared cache unchanged.
+- [ ] Add meaningful invalid-input/unknown/immutable cohort regressions; preserve A1 143 nodes and typed-Set VB037 on Windows/Linux.
+- [ ] Verify exact-head network-none real CLI payloads, docs/help, normal hooks and validated non-draft PR; new CI/native/independent/actual remain separate gates.
+- [ ] No merge, COM/VBE/oracle promotion, full corpus1199 or performance completion.
+
 ## C1 Scripting.GetFileName partial catalog
 
 - [x] Verify plan1015/fresh467e/old388 and publish1045 conservative-Variant/RemarksString scope/fullreadback.
