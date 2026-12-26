@@ -158,6 +158,25 @@ sources or snapshots to accommodate a measurement delta.
 
 ## Explicit saved-incomplete profile (bounded only)
 
+Both collector entry points accept `--python-executable` as an explicit
+developer-only choice of one Python 3 executable path or command. The default
+remains `python3`; it never falls back to another interpreter. An explicit
+choice is checked with `--version` before collection and must report Python 3
+(for example, `Python 3.12.10`). Empty values, startup failures and other version
+responses fail the run. Pass a path containing spaces as one shell argument;
+do not include arguments such as `-3` in the executable value. For PowerShell:
+
+```powershell
+rtk powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\dev\go.ps1 run -buildvcs=true ./scripts/dev/catalogmetrics bounded --root . --source-sha SOURCE_SHA --sites selected-sites.jsonl --saved-profile-manifest profile.json --python-executable 'C:\Program Files\Python312\python.exe' --cache-mode cold --out selected-cold
+```
+
+Use the actual installed path, not this illustrative path. This option records
+the version in the existing `python_version` seal field, not a private executable
+path, and does not alter the evidence schema or reference completeness. It does
+not install Python or modify PATH, Store aliases or system configuration. The
+Linux CI test job runs the catalogmetrics Python unittest discovery alongside
+the existing evidence-reader checks; it adds no Python package dependency.
+
 `bounded --saved-profile-manifest profile.json` opts into one caller-asserted
 source cohort and one **source-owned synthetic** saved inventory. It replaces
 the six counterfactual profiles for that invocation only. Without this flag,

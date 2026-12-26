@@ -6,7 +6,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"runtime"
@@ -199,6 +198,7 @@ func runBounded(args []string) (resultErr error) {
 	selection := flags.String("sites", "", "subset of existing gold-site JSONL schema")
 	cache := flags.String("cache-mode", "cold", "cold or warm resolver reuse; not a performance result")
 	savedManifest := flags.String("saved-profile-manifest", "", "explicit single-cohort synthetic saved-inventory measurement manifest")
+	python := pythonFlag(flags)
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -207,6 +207,9 @@ func runBounded(args []string) (resultErr error) {
 	}
 	if *out == "" || *source == "" || *selection == "" || (*cache != "cold" && *cache != "warm") {
 		return fmt.Errorf("require --out --source-sha --sites and cold/warm cache mode")
+	}
+	if err := python.prepare(); err != nil {
+		return err
 	}
 	abs, err := filepath.Abs(*root)
 	if err != nil {
@@ -309,7 +312,7 @@ func runBounded(args []string) (resultErr error) {
 	if err != nil {
 		return err
 	}
-	python, err := exec.Command("python3", "--version").Output()
+	pythonVersion, err := python.version(false)
 	if err != nil {
 		return err
 	}
@@ -319,7 +322,7 @@ func runBounded(args []string) (resultErr error) {
 		"selection_sha256": digest(ledger), "gold_ledger_sha256": digest(ledger), "gold_sites": 0,
 		"site_rows": len(rows), "raw_sha256": digest(raw), "parser": parser,
 		"go_version": runtime.Version(), "goos": runtime.GOOS, "goarch": runtime.GOARCH,
-		"python_version": strings.TrimSpace(string(python)), "profiles": profiles(),
+		"python_version": pythonVersion, "profiles": profiles(),
 		"selected_documents": len(inputs), "project_binding_complete": false,
 		"oracle": "not executed; unbound", "generated_cache": "invocation-owned empty directory; never ambient",
 		"interpretation": "Selected-file canonical research; gold diagnostics not evaluated; not corpus accuracy or performance evidence",

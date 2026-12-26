@@ -128,9 +128,13 @@ func run() (resultErr error) {
 	sourceSHA := flag.String("source-sha", "", "exact baseline/target runtime revision")
 	selected := flag.String("profiles", "no-reference,portable-only,reordered,broken,unknown-identity,wrong-version", "comma-separated profile names")
 	goldPath := flag.String("gold", "", "optional pinned ledger; also collect lint/analyze/real LSP diagnostics")
+	python := pythonFlag(flag.CommandLine)
 	flag.Parse()
 	if *out == "" || *sourceSHA == "" {
 		return fmt.Errorf("--out and --source-sha are required")
+	}
+	if err := python.prepare(); err != nil {
+		return err
 	}
 	var err error
 	*root, err = filepath.Abs(*root)
@@ -344,7 +348,7 @@ func run() (resultErr error) {
 	if err != nil {
 		return err
 	}
-	pythonVersion, err := exec.Command("python3", "--version").CombinedOutput()
+	pythonVersion, err := python.version(true)
 	if err != nil {
 		return err
 	}
@@ -361,7 +365,7 @@ func run() (resultErr error) {
 		"source_sha": sha, "collector_head_sha": head, "collector_tree_sha256": collectorDigest,
 		"compiled_revision": compiledSHA,
 		"go_version":        runtime.Version(), "goos": runtime.GOOS, "goarch": runtime.GOARCH, "parser": build,
-		"python_version":  strings.TrimSpace(string(pythonVersion)),
+		"python_version":  pythonVersion,
 		"manifest_sha256": digest(manifestBody), "corpus_tree_sha256": corpusDigest, "metadata_tree_sha256": metadataDigest,
 		"binding_implementation_sha256": bindingDigest,
 		"generated_cache":               "invocation-owned empty directory; never ambient", "profiles": chosen, "projects": records,
