@@ -2,6 +2,17 @@
 
 package cli
 
-import "os"
+import (
+	"fmt"
+	"os"
+	"runtime"
+)
 
-func openFormPositiveFile(path string) (*os.File, error) { return os.Open(path) }
+const formPositiveRootSupported = runtime.GOOS == "windows"
+
+func openFormPositiveFile(root *os.Root, path string) (*os.File, error) {
+	if !formPositiveRootSupported {
+		return nil, fmt.Errorf("form-positive rooted input reading is unsupported on %s", runtime.GOOS)
+	}
+	return root.Open(path)
+}

@@ -2294,6 +2294,14 @@ CI or publication is claimed.
 
 ## A2a explicit saved-form positive CLI
 
+### PR1079 owner-approved standard rooted input reading
+
+- [x] Confirm clean c115 head and owner scope; verify Go 1.26.12 and official os.Root contracts.
+- [x] Anchor relative input reads to one request-owned os.Root, preserve Unix nonblocking opening and static/descriptor checks, and reject unsupported targets explicitly.
+- [x] Run bounded Windows/Linux ordinary-file, static-invalid, JSON and positive/unknown controls; retain dynamic replacement tests without running experiments.
+- [x] Prepare reviewed source for normal-hook commit/push; retain delivery receipts, English PR/Issue full readbacks and Japanese report with raw hashes in the private artifact directory.
+- [x] Keep new-head CI/native/independent/actual and all parent/previous unresolved gates separate; no merge, paid review, COM/VBE, corpus or benchmark expansion.
+
 ### PR1079 owner-approved FIFO availability correction
 
 - [x] Verify b155 head, original FIFO outside review/barrier receipts and attempt2 lint logs; preserve old fac failures.

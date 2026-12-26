@@ -19,7 +19,8 @@ func TestFormPositiveFileFIFOReplacementDoesNotWaitForWriter(t *testing.T) {
 	const childEnv = "XLFLOW_FORM_POSITIVE_FIFO_CHILD"
 	if path := os.Getenv(childEnv); path != "" {
 		var opened *os.File
-		data, _, err := readFormPositiveFileWithOpen(path, func(path string) (*os.File, error) {
+		files := formPositiveTestRoot(t, filepath.Dir(path))
+		data, _, err := readFormPositiveFileWithOpen(files, filepath.Base(path), func(name string) (*os.File, error) {
 			// The real Lstat/regular check has completed. Replace only this
 			// owned input before invoking the real platform opener, with no writer.
 			if err := os.Remove(path); err != nil {
@@ -29,7 +30,7 @@ func TestFormPositiveFileFIFOReplacementDoesNotWaitForWriter(t *testing.T) {
 				return nil, err
 			}
 			var err error
-			opened, err = openFormPositiveFile(path)
+			opened, err = openFormPositiveFile(files, name)
 			return opened, err
 		})
 		if err == nil || !strings.Contains(err.Error(), "remain the selected regular file") || data != nil {
@@ -71,7 +72,7 @@ func TestFormPositiveFileRejectsUnixSymlink(t *testing.T) {
 	if err := os.Symlink(path, link); err != nil {
 		t.Fatal(err)
 	}
-	if data, _, err := readFormPositiveFile(link); err == nil || data != nil {
+	if data, _, err := readFormPositiveFile(formPositiveTestRoot(t, filepath.Dir(path)), filepath.Base(link)); err == nil || data != nil {
 		t.Fatalf("symlink accepted: %q %v", data, err)
 	}
 	if _, err := formPositivePath(filepath.Dir(path), filepath.Base(link)); err == nil {
@@ -85,14 +86,15 @@ func TestFormPositiveFileRejectsUnixRegularReplacement(t *testing.T) {
 	if err := os.WriteFile(path, []byte("original"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	data, _, err := readFormPositiveFileWithOpen(path, func(path string) (*os.File, error) {
+	files := formPositiveTestRoot(t, root)
+	data, _, err := readFormPositiveFileWithOpen(files, filepath.Base(path), func(name string) (*os.File, error) {
 		if err := os.Rename(path, filepath.Join(root, "original.bas")); err != nil {
 			return nil, err
 		}
 		if err := os.WriteFile(path, []byte("replacement"), 0600); err != nil {
 			return nil, err
 		}
-		return openFormPositiveFile(path)
+		return openFormPositiveFile(files, name)
 	})
 	if err == nil || !strings.Contains(err.Error(), "remain the selected regular file") || data != nil {
 		t.Fatalf("replacement accepted: %q %v", data, err)

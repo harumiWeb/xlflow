@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"unicode/utf16"
@@ -201,9 +202,14 @@ func decodeFormPositiveManifest(data []byte) (formPositiveManifest, error) {
 // Read each explicitly named file once. Pins bind those exact copies to the
 // manifest cohort, even if disk changes later; no prior request can be reused.
 func loadFormPositivePair(root string, cfg config.Config, manifestPath string) (intel.OwnedFormPairInput, formPositiveManifest, error) {
-	var input intel.OwnedFormPairInput
-	var supplied formPositiveManifest
-	root, err := filepath.Abs(root)
+	return loadFormPositivePairWithOpenRoot(root, cfg, manifestPath, os.OpenRoot)
+}
+
+func loadFormPositivePairWithOpenRoot(root string, cfg config.Config, manifestPath string, openRoot func(string) (*os.Root, error)) (input intel.OwnedFormPairInput, supplied formPositiveManifest, err error) {
+	if !formPositiveRootSupported {
+		return input, supplied, fmt.Errorf("form-positive rooted input reading is unsupported on %s", runtime.GOOS)
+	}
+	root, err = filepath.Abs(root)
 	if err != nil {
 		return input, supplied, err
 	}
@@ -211,11 +217,20 @@ func loadFormPositivePair(root string, cfg config.Config, manifestPath string) (
 	if err != nil {
 		return input, supplied, err
 	}
+	files, err := openRoot(root)
+	if err != nil {
+		return input, supplied, err
+	}
+	defer func() {
+		if closeErr := files.Close(); err == nil {
+			err = closeErr
+		}
+	}()
 	manifestFile, err := formPositivePath(root, manifestPath)
 	if err != nil {
 		return input, supplied, err
 	}
-	data, manifestInfo, err := readFormPositiveFile(manifestFile)
+	data, manifestInfo, err := readFormPositiveFile(files, manifestPath)
 	if err != nil {
 		return input, supplied, err
 	}
@@ -246,11 +261,11 @@ func loadFormPositivePair(root string, cfg config.Config, manifestPath string) (
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return input, supplied, fmt.Errorf("designer must be inside the configured forms root")
 	}
-	codeData, codeInfo, err := readFormPositiveFile(code)
+	codeData, codeInfo, err := readFormPositiveFile(files, supplied.Code)
 	if err != nil {
 		return input, supplied, err
 	}
-	designerData, designerInfo, err := readFormPositiveFile(designer)
+	designerData, designerInfo, err := readFormPositiveFile(files, supplied.Designer)
 	if err != nil {
 		return input, supplied, err
 	}
@@ -289,14 +304,16 @@ func formPositivePath(root, value string) (string, error) {
 	return full, nil
 }
 
-func readFormPositiveFile(path string) (data []byte, info os.FileInfo, err error) {
-	return readFormPositiveFileWithOpen(path, openFormPositiveFile)
+func readFormPositiveFile(root *os.Root, path string) (data []byte, info os.FileInfo, err error) {
+	return readFormPositiveFileWithOpen(root, path, func(path string) (*os.File, error) {
+		return openFormPositiveFile(root, path)
+	})
 }
 
 // The opener is request-local so descriptor replacement races can be tested
 // without mutable process-wide hooks. All eligibility checks remain here.
-func readFormPositiveFileWithOpen(path string, open func(string) (*os.File, error)) (data []byte, info os.FileInfo, err error) {
-	before, err := os.Lstat(path)
+func readFormPositiveFileWithOpen(root *os.Root, path string, open func(string) (*os.File, error)) (data []byte, info os.FileInfo, err error) {
+	before, err := root.Lstat(path)
 	if err != nil {
 		return nil, nil, err
 	}

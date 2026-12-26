@@ -256,6 +256,24 @@ basenames. There is no discovery, implicit manifest, symlink following or pin
 refresh. Unknown/duplicate fields, unsupported versions, collisions, stale
 hashes and incomplete/conditional source fail closed.
 
+Each request opens the explicit project directory once with Go's
+[`os.OpenRoot` / `os.Root`](https://pkg.go.dev/os@go1.26.12#Root) and reads the
+three relative inputs through that root. File handles close after each read;
+the root closes before the query proceeds. Open, stat, read and close failures
+use the existing input-error envelope, without a legacy path-opening fallback.
+Static symlink/alias and regular-file/identity checks remain in place. Root
+containment does not make the static no-symlink checks atomic.
+
+On Windows and Unix, the standard API anchors operations to a directory handle,
+including when the directory is renamed. Windows also rejects reserved device
+names. Unix opens retain `O_NONBLOCK` so FIFO opening does not wait for a writer
+before descriptor rejection. Other targets (including JavaScript, Plan 9 and
+WASI) return an explicit unsupported input error. JavaScript cannot provide the
+documented containment guarantee, and JavaScript/Plan 9 do not track directory
+renames. These API guarantees do not exclude mount boundaries, Linux bind
+mounts, `/proc` or device files, and do not bound all filesystem I/O. They are
+not a filesystem sandbox or native form/compiler evidence.
+
 Input coordinates are 1-based line/UTF-16 character. JSON `inspect` contains
 `target="form-positive"`, `schemaVersion=1`, `query`, the validated `manifest`,
 `revision`, a 0-based `position`, `hover` and `completions`. Nested A1 fields
