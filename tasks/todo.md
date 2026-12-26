@@ -2292,6 +2292,38 @@ CI or publication is claimed.
 - [ ] Exact-head isolated Linux CLI/stdio, ordinary hooks/push/non-draftPR and English fullreadbacks.
 - [ ] New CI/native/independent/actual review remain coordinator gates; no worker merge/COM/VBE/paid/release.
 
+## A2a explicit saved-form positive CLI
+
+### PR1079 owner-approved standard rooted input reading
+
+- [x] Confirm clean c115 head and owner scope; verify Go 1.26.12 and official os.Root contracts.
+- [x] Anchor relative input reads to one request-owned os.Root, preserve Unix nonblocking opening and static/descriptor checks, and reject unsupported targets explicitly.
+- [x] Run bounded Windows/Linux ordinary-file, static-invalid, JSON and positive/unknown controls; retain dynamic replacement tests without running experiments.
+- [x] Prepare reviewed source for normal-hook commit/push; retain delivery receipts, English PR/Issue full readbacks and Japanese report with raw hashes in the private artifact directory.
+- [x] Keep new-head CI/native/independent/actual and all parent/previous unresolved gates separate; no merge, paid review, COM/VBE, corpus or benchmark expansion.
+
+### PR1079 owner-approved FIFO availability correction
+
+- [x] Verify b155 head, original FIFO outside review/barrier receipts and attempt2 lint logs; preserve old fac failures.
+- [x] Add deterministic process-bounded regular-to-FIFO replacement regressions; keep path, symlink, regular-file and descriptor identity checks.
+- [x] Use a form-positive-local Unix nonblocking opener with the existing unix/!unix conventions; retain the Windows normal opener and existing dependencies.
+- [ ] Verify Windows/Linux CLI66 and focused A1_23, early JSON/UTF8 and exact-head isolated public CLI payloads; keep diagnostics and shared authorities unchanged.
+- [ ] Run normal hooks, commit/push this PR, and validate/read back the individual reply plus Issue/PR updates; new CI/native/independent/actual remain separate gates.
+- [ ] No merge, new review request, paid/COM/VBE/production LSP, full corpus1199, benchmark, timeout/skip/assert/guard weakening.
+
+### PR1079 fix attempt1
+
+- [x] Validate formal5059716870/875, prior200raw and owned both-OS public CLI reproduction before edits.
+- [x] Add leaf-only early JSON policy and raw manifest UTF8 guard with red/green regressions; preserve ordinary defaults/A1/diagnostics.
+- [ ] Document text-only/FRX limitation without native claim; validate Win/Linux focused and exact-head isolated CLI payloads.
+- [ ] Normal hooks/push and English individual/Issue/PR full validated readbacks; new CI/native/independent/actual remain separate gates.
+
+- [x] Verify fresh main89e8/prior80raw and publish bounded Issue1047 plan with full validated readback.
+- [x] Implement JSON-only request-local manifest loader and A1 hover/completion command; keep diagnostics, LSP and shared cache unchanged.
+- [ ] Add meaningful invalid-input/unknown/immutable cohort regressions; preserve A1 143 nodes and typed-Set VB037 on Windows/Linux.
+- [ ] Verify exact-head network-none real CLI payloads, docs/help, normal hooks and validated non-draft PR; new CI/native/independent/actual remain separate gates.
+- [ ] No merge, COM/VBE/oracle promotion, full corpus1199 or performance completion.
+
 ## C1 Scripting.GetFileName partial catalog
 
 - [x] Verify plan1015/fresh467e/old388 and publish1045 conservative-Variant/RemarksString scope/fullreadback.

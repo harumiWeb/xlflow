@@ -64,6 +64,7 @@ func TestShouldDelegateInspectCommand(t *testing.T) {
 		{name: "cell", want: false},
 		{name: "cell", session: true, want: true},
 		{name: "unknown", want: false},
+		{name: "form-positive", want: false},
 	}
 	for _, tt := range cases {
 		t.Run(fmt.Sprintf("%s/session=%v", tt.name, tt.session), func(t *testing.T) {

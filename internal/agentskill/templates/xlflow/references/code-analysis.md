@@ -33,6 +33,15 @@ only when the initial evidence shows that it is necessary.
 
 ## Interpret Results Conservatively
 
+For a caller-owned saved UserForm code/Designer pair, use
+`xlflow inspect form-positive --manifest pair.json --query hover --position 3:20`
+or `--query completion`. This is JSON-only and uses explicit Me positives, not
+diagnostics or the LSP. Read `xlflow inspect form-positive --help` and the
+`inspect` command documentation for the version-1 manifest. Pin exact source
+bytes; never synthesize ownership from a basename or an event association.
+Unknown/empty is not evidence of an undeclared control. Regenerate pins only
+after explicitly reviewing changes; the command never refreshes them itself.
+
 Use confirmed incoming dependencies to estimate blast radius and choose tests.
 Use confirmed outgoing dependencies to understand prerequisites, collaborators,
 and data flow.
