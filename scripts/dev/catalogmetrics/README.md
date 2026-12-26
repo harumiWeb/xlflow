@@ -185,6 +185,16 @@ the six counterfactual profiles for that invocation only. Without this flag,
 bounded contract 2 and its six profiles are unchanged; full collection remains
 contract 1. An explicitly empty or missing manifest is an input error.
 
+Operators must own/control the input files and their containing directories and
+keep all inputs and completed evidence bundles stable while collecting or reading
+them. Caller provenance assertions, canonical path spelling, pre-open regular-file
+checks and content digests do not authenticate OS ownership, exclude other writers
+or guarantee unchanged inputs throughout a run. Concurrent filesystem-change
+protection remains unimplemented; this developer workflow does not establish an
+OS sandbox, atomic pathname/handle identity or time-bounded I/O guarantee.
+Future defensive input guarantees are tracked separately in
+[#1084](https://github.com/harumiWeb/xlflow/issues/1084).
+
 Use the templates in [examples](examples/) after replacing every placeholder.
 They are documentation examples, not captured evidence or runnable fixtures.
 The manifest is strict UTF-8 JSON, schema version 1 (64 KiB maximum):
