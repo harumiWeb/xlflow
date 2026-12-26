@@ -290,6 +290,12 @@ func formPositivePath(root, value string) (string, error) {
 }
 
 func readFormPositiveFile(path string) (data []byte, info os.FileInfo, err error) {
+	return readFormPositiveFileWithOpen(path, openFormPositiveFile)
+}
+
+// The opener is request-local so descriptor replacement races can be tested
+// without mutable process-wide hooks. All eligibility checks remain here.
+func readFormPositiveFileWithOpen(path string, open func(string) (*os.File, error)) (data []byte, info os.FileInfo, err error) {
 	before, err := os.Lstat(path)
 	if err != nil {
 		return nil, nil, err
@@ -297,7 +303,7 @@ func readFormPositiveFile(path string) (data []byte, info os.FileInfo, err error
 	if !before.Mode().IsRegular() {
 		return nil, nil, fmt.Errorf("input must be a regular file")
 	}
-	file, err := os.Open(path)
+	file, err := open(path)
 	if err != nil {
 		return nil, nil, err
 	}

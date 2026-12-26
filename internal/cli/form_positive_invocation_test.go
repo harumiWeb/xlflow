@@ -81,8 +81,9 @@ func TestInspectFormPositiveGUIDTextWithoutInlineControls(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, m.Designer), []byte(source), 0644); err != nil {
 		t.Fatal(err)
 	}
-	// This inert sentinel tests that no binary facts are acquired. It is not a
-	// valid native FRX fixture or evidence that VBE accepts the form.
+	// This inert sentinel checks only that output gains no binary control facts;
+	// it cannot detect a read whose bytes are discarded. It is not a valid native
+	// FRX fixture or evidence that VBE accepts the form.
 	if err := os.WriteFile(filepath.Join(root, "src/forms/CustomerForm.frx"), []byte("owned inert unread sentinel"), 0644); err != nil {
 		t.Fatal(err)
 	}

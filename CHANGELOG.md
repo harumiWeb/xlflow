@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Reject FIFO replacements without waiting for a writer in Unix saved-form positive queries; preserve descriptor identity checks and Windows file opening.
+
 - Keep the saved-form query CLI's early validation/preflight failures in JSON and reject malformed manifest UTF-8 before it can select a replacement-character path. Clarify the text-only control limitation.
 
 - Add `inspect form-positive` for one-shot JSON hover/completion from an explicitly asserted, SHA256-pinned saved UserForm code/Designer pair. Ordinary diagnostics and LSP remain unchanged.

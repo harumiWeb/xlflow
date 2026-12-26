@@ -2294,6 +2294,15 @@ CI or publication is claimed.
 
 ## A2a explicit saved-form positive CLI
 
+### PR1079 owner-approved FIFO availability correction
+
+- [x] Verify b155 head, original FIFO outside review/barrier receipts and attempt2 lint logs; preserve old fac failures.
+- [x] Add deterministic process-bounded regular-to-FIFO replacement regressions; keep path, symlink, regular-file and descriptor identity checks.
+- [x] Use a form-positive-local Unix nonblocking opener with the existing unix/!unix conventions; retain the Windows normal opener and existing dependencies.
+- [ ] Verify Windows/Linux CLI66 and focused A1_23, early JSON/UTF8 and exact-head isolated public CLI payloads; keep diagnostics and shared authorities unchanged.
+- [ ] Run normal hooks, commit/push this PR, and validate/read back the individual reply plus Issue/PR updates; new CI/native/independent/actual remain separate gates.
+- [ ] No merge, new review request, paid/COM/VBE/production LSP, full corpus1199, benchmark, timeout/skip/assert/guard weakening.
+
 ### PR1079 fix attempt1
 
 - [x] Validate formal5059716870/875, prior200raw and owned both-OS public CLI reproduction before edits.
