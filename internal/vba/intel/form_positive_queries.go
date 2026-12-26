@@ -184,7 +184,14 @@ func (q *PositiveFormQueries) Completions(pos Position) ([]Completion, error) {
 }
 
 func positiveFormCodePrefix(prefix string) bool {
-	return commentStartIndex(prefix) < 0 && !insideOpenString(prefix) && !positiveAssignmentPrefixStartsRemComment(prefix)
+	if commentStartIndex(prefix) >= 0 || insideOpenString(prefix) || positiveAssignmentPrefixStartsRemComment(prefix) {
+		return false
+	}
+	// Reuse the read-only lexical bounds for conditional branches as well as
+	// colon statements. A Rem after Then/Else consumes the remaining text;
+	// receiver extraction must not turn its contents into a code expression.
+	_, codeEnd := defaultMemberStatementBounds(prefix)
+	return codeEnd == len(prefix)
 }
 
 // Keep the facade's explicit receiver without statement keywords or whitespace

@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Exclude conditional Rem comment contents from the opt-in owned-form positive API's hover and completion, while preserving live branch expressions, quoted text and existing diagnostics.
+
 - Bound the explicit owned-form positive API to complete member chains and the initial Me instance. Preserve statement-context hover and spaced literal Controls completion without changing ordinary resolution or diagnostics.
 
 - Add an opt-in Go positive-query API for explicitly owned immutable UserForm code/Designer pairs. Supply Me control types, hover and member completion without changing ordinary CLI/LSP association, default-instance eligibility or diagnostics.

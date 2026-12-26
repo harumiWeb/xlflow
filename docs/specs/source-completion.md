@@ -187,6 +187,13 @@ non-control member such as Caption returns String, later hops cannot reuse that
 form's controls. These bounds apply to the supplied-view purpose only; existing
 ordinary resolution and diagnostic applicability are unchanged.
 
+The facade's provider guard also excludes Rem comments after a conditional
+Then or Else boundary, including tabs and colons inside the comment. It uses
+the existing read-only lexical statement bounds without changing diagnostic
+callers. Quoted keywords/colons, named arguments inside calls, member names and
+live branch expressions retain their actual hover/completion payloads. Lexical
+controls for parser-rejected inputs do not establish accepted producer syntax.
+
 Binding checks the complete owner/lifecycle/generation, component, path, URI,
 version and source-hash cohort. A well-formed mismatch withholds controls without
 disk or sibling fallback. Producers must change lifecycle on reopen, generation

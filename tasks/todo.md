@@ -1,3 +1,11 @@
+# PR 1078 A1 correction attempt 2
+
+- [x] Verify reportf696f99d/all raw and actual6512178738/root5058647120, preserve introduced-hover versus existing completion/tab/colon attribution and record the limited plan before runtime changes.
+- [x] Add both-OS red/green conditional Rem provider regressions and positive identifier/named-Else, quoted/doubled-quoted text/colon, member and nested-call controls with actual full ranges.
+- [x] Reuse read-only lexical statement bounds only in the facade provider guard; keep shared helpers, resolver/diagnostic authority, pair/revision/digest/qualification and explicit expression-query contracts unchanged.
+- [ ] Run necessary owning/focused/race and exact-head isolated original/boundary/comment consumers, normal hook commit/push, one English evidence reply and Issue/PR full validated readbacks.
+- [x] Keep new CI/native/independent/actual separate and do not merge; any later new valid finding returns to the owner without a third automatic fix. Preserve old timeout/public-Hover/CR parser/oracle0/parent limits.
+
 # PR 1078 A1 correction attempt 1
 
 - [x] Verify report6b7da6ae/all raw, formal6512041904 and four inline roots at e67e; retain inherited ordinary-frm defects and record the positive-only correction plan before runtime edits.
