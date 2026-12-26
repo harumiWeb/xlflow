@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add an opt-in Go positive-query API for explicitly owned immutable UserForm code/Designer pairs. Supply Me control types, hover and member completion without changing ordinary CLI/LSP association, default-instance eligibility or diagnostics.
+
 - Prevent Rem-commented continued UserForm assignments from supplying positive alias metadata, including comments before later colons. Preserve quoted tokens, live assignments and existing diagnostics.
 
 - Prevent apostrophe-commented continued UserForm assignments from supplying positive alias metadata, while preserving quoted apostrophes, live continuations and existing diagnostics.

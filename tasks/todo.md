@@ -1,3 +1,11 @@
+# Issue 1047 owner-approved A1 positive form API
+
+- [x] Verify the private design report/hash inventory, fresh main and existing contracts; record the bounded English A1 plan with validator/full readback before implementation.
+- [x] Implement a copied explicit code/frm positive view and a PositiveFormQueries facade without diagnostic methods. Keep Me direct/literal Controls isolated from default-instance, bare-name and diagnostic authority.
+- [x] Promote meaningful identity/revision/digest/path/immutability/qualification/lifetime/lease controls; verify actual API hover/completion ranges and unchanged diagnostic/typed Set payloads on Windows/Linux.
+- [x] Run Windows/Linux owning and focused checks, Linux race checks and the API-only executable example. Prepare a committed-head consumer and validated Issue/PR delivery; final exact-head and remote evidence belong to the private delivery report. CI/native/independent/actual remain coordinator gates; no merge or parent completion.
+- [x] Preserve ordinary CLI/LSP/loaders/shared binder/cache behavior and the old full-analyze timeout/public-Hover/CR parser limitations; no oracle/corpus1199/benchmark/COM/VBE/paid/release.
+
 # PR 1077 owner-authorized Rem continuation guard
 
 - [x] Verify report373aa233/all raw and 1728 observations at cc898, record the limited e7676 scope and validated English Issue plan, and reproduce formal5053173003 on both OSes before runtime changes.

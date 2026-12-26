@@ -145,6 +145,53 @@ the distinction between that type position and `Module.Enum.Member` values, and
 between same-module and foreign Private qualification. Completion does not
 change analyzer diagnostics or treat editor protocol tests as VBE evidence.
 
+## Explicit owned form positive API (A1)
+
+An API-only producer can prepare `intel.PrepareOwnedFormPositiveView` from an
+`OwnedFormPairInput`, then bind it through
+`Analyzer.NewPositiveFormQueries(current, view)`. The producer must already own
+the explicit code/Designer relationship: a `form` code-behind `.bas` and a
+separate raw `.frm`, a component name, owner identity, nonzero lifecycle and
+generation, document versions and SHA-256 pins of the exact source bytes.
+Paths are canonical logical or absolute identities, not discovery requests.
+Basenames, event-only associations, FormSpec names and matching digests do not
+establish ownership. The assertion is trusted producer input, not a security
+credential. An adapter must not manufacture it from inferred associations.
+
+Preparation validates detached syntax, recognized complete Designer identity,
+module-name consistency and unique control names. Conditional, incomplete,
+conflicting and colliding inputs are rejected. A supplied analysis snapshot must
+match and remain owned during construction; preparation never leases its tree.
+The immutable view retains copied control facts without parsed resources.
+Queries copy source and TypeDB data and expose only `ResolveAt`, `Hover`,
+`Completions` and `Close`, with no diagnostic methods. The executable Go example
+in `internal/vba/intel/form_positive_example_test.go` demonstrates the caller.
+
+Only explicit `Me.control` and `Me.Controls("complete literal")` receivers gain
+these control facts, subject to existing TypeDB availability and full-chain
+member lookup. Missing or False `VB_PredeclaredId` does not prevent the existing
+Me-instance positive and grants no default-instance eligibility. Bare names,
+aliases, relative With, default owners, computed/wrapped keys and unclosed input
+gain no new positive. Partial metadata and unknown names do not prove absence.
+Hover/completion return actual member payloads and UTF-16 token replacement
+ranges, without global fallback or adding controls to the root Me list.
+
+Binding checks the complete owner/lifecycle/generation, component, path, URI,
+version and source-hash cohort. A well-formed mismatch withholds controls without
+disk or sibling fallback. Producers must change lifecycle on reopen, generation
+when either revision changes, and bind a new current request. An existing query
+remains an old immutable cohort; it cannot detect external edits by itself.
+`Close` waits for its readers and releases its copies without retiring caller
+snapshots; later queries are unknown/empty. Independent queries may share the
+view. Callers must not mutate inputs or the TypeDB concurrently with construction.
+
+No ordinary CLI/LSP producer opts in. Loader, invalidation, manifest,
+canonical-FormSpec, unsaved-sibling association and shared binder/cache contracts
+are unchanged. The capability is positive-only; diagnostic queries retain their
+existing payloads, including typed Set errors. This API does not fix arbitrary
+outer-tree-read reentry in the existing public Hover provider, prove parser
+acceptance of additional newlines, or provide native VBE/oracle evidence.
+
 ## Protocol and panel
 
 Module, Enum, Enum member and UDT candidates use LSP Module, Enum, EnumMember and
