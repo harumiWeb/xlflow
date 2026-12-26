@@ -28,16 +28,16 @@ func pythonFlag(flags *flag.FlagSet) *pythonInterpreter {
 	return p
 }
 
-func (p *pythonInterpreter) command() *exec.Cmd {
+func (p *pythonInterpreter) command(args ...string) *exec.Cmd {
 	// One executable, not a shell command: do not split or strip path quoting.
-	return exec.Command(p.executable, "--version")
+	return exec.Command(p.executable, args...)
 }
 
 func (p *pythonInterpreter) prepare() error {
 	if !p.explicit || p.prepared != "" {
 		return nil
 	}
-	body, err := p.command().CombinedOutput()
+	body, err := p.command("--version").CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("--python-executable version probe failed: %w", err)
 	}
@@ -60,9 +60,9 @@ func (p *pythonInterpreter) version(combined bool) (string, error) {
 	var body []byte
 	var err error
 	if combined {
-		body, err = p.command().CombinedOutput()
+		body, err = p.command("--version").CombinedOutput()
 	} else {
-		body, err = p.command().Output()
+		body, err = p.command("--version").Output()
 	}
 	return strings.TrimSpace(string(body)), err
 }

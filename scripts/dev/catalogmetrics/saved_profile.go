@@ -11,6 +11,8 @@ import (
 	"reflect"
 	"regexp"
 	"sort"
+	"strconv"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/harumiWeb/xlflow/internal/pack/vbaproject"
@@ -233,6 +235,10 @@ func loadSavedProfile(root, manifestPath string, selection []byte, inputs []sele
 	if len(inputs) == 0 || len(m.Cohort.SelectedDocuments) != len(inputs) {
 		return fail("source cohort")
 	}
+	objectType, err := exec.Command("git", "--no-replace-objects", "-C", root, "cat-file", "-t", m.CohortRevision).Output()
+	if err != nil || strings.TrimSpace(string(objectType)) != "commit" {
+		return fail("cohort revision must identify a commit")
+	}
 	declared := map[string]string{}
 	for _, document := range m.Cohort.SelectedDocuments {
 		if !savedDigest.MatchString(document.SHA256) || declared[document.Path] != "" {
@@ -248,7 +254,16 @@ func loadSavedProfile(root, manifestPath string, selection []byte, inputs []sele
 		// Read the exact cohort commit blob, not the working-tree file or a
 		// trimmed textual git helper. Runtime and cohort revisions may differ.
 		path := filepath.ToSlash(filepath.Join("testdata/static-analysis-corpus", input.project.Path, input.path))
-		blob, err := exec.Command("git", "-C", root, "show", m.CohortRevision+":"+path).Output()
+		spec := m.CohortRevision + ":" + path
+		objectType, err := exec.Command("git", "--no-replace-objects", "-C", root, "cat-file", "-t", spec).Output()
+		if err != nil || strings.TrimSpace(string(objectType)) != "blob" {
+			return fail("cohort commit blob")
+		}
+		size, err := exec.Command("git", "--no-replace-objects", "-C", root, "cat-file", "-s", spec).Output()
+		if err != nil || strings.TrimSpace(string(size)) != strconv.Itoa(len(input.body)) {
+			return fail("cohort commit blob size")
+		}
+		blob, err := exec.Command("git", "--no-replace-objects", "-C", root, "show", spec).Output()
 		if err != nil || digest(blob) != digest(input.body) {
 			return fail("cohort commit blob")
 		}

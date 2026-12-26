@@ -288,7 +288,7 @@ func run() (resultErr error) {
 				}
 			}
 			if mode.Name == "no-reference" || mode.Name == "portable-only" {
-				results, err := evaluateGold(*root, ws, mode, metadata, gold)
+				results, err := evaluateGold(*root, ws, mode, metadata, gold, python)
 				if err != nil {
 					return errors.Join(err, ws.Close())
 				}

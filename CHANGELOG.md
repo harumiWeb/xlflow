@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Developer catalog measurement: align saved-cohort project IDs and commit/blob preflight with the declared contract, strengthen duplicate-field regression coverage, and share the selected Python with gold probes.
+
 - Developer catalog measurement: allow an explicit Python 3 executable while retaining the `python3` default, and run evidence-reader Python tests in Linux CI.
 
 - Add an explicit synthetic saved-inventory profile and strictly paired contract-3 evidence to the developer-only bounded catalog measurements, preserving incomplete references and legacy evidence semantics.

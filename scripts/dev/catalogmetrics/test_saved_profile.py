@@ -71,6 +71,27 @@ class SavedProfileEvidenceTest(unittest.TestCase):
             self.assertFalse(summary["collection_scope"]["reference_list_complete"])
             self.assertTrue(aggregate.compare(root / "first", root / "second")["new_false_positive_gate"].startswith("unavailable"))
 
+    def test_corpus_project_id_grammar(self):
+        for project in ("fixture.v1", "a" * 80, "a-b_0", "0", "Fixture", ".fixture", "a/b"):
+            with self.subTest(project=project), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp) / "run"
+                s, p, r = self.fixture(root)
+                p["project_id"] = r["project"] = project
+                p["selected_source_sha256"] = {project + "/Main.bas": sha("source")}
+                s["selected_source_sha256"] = p["selected_source_sha256"]
+                (root / "sites.jsonl").write_text(json.dumps(r) + "\n", encoding="utf-8")
+                s["raw_sha256"] = aggregate.file_digest(root / "sites.jsonl")
+                self.write(root, s, p)
+                if project in ("Fixture", ".fixture", "a/b"):
+                    with self.assertRaisesRegex(ValueError, "descriptor scope mismatch"):
+                        aggregate.verify_run(root)
+                else:
+                    summary = aggregate.aggregate(root)
+                    self.assertEqual(summary["groups"][0]["occurrence_denominator"], 1)
+                    self.assertEqual(summary["groups"][0]["occurrences"], {"incomplete": 1})
+                    self.assertFalse(summary["collection_scope"]["reference_list_complete"])
+                    self.assertEqual(summary["gold"], [])
+
     def test_rejects_semantic_scope_tampering_even_with_refreshed_descriptor_hash(self):
         mutations = [
             ("origin", "private-office"), ("role", "authoritative"), ("reference_list_complete", True),
@@ -207,7 +228,7 @@ class SavedProfileEvidenceTest(unittest.TestCase):
             s["saved_profile_sha256"] = aggregate.file_digest(root / "saved-profile.json")
             s["reference_profiles_sha256"] = s["saved_profile_sha256"]
             (root / "seal.json").write_text(json.dumps(s), encoding="utf-8")
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, "duplicate saved-profile field"):
                 aggregate.verify_run(root)
             self.write(root, s, p)
             (root / "saved-profile.json").write_text(json.dumps(dict(p, name="tampered")), encoding="utf-8")

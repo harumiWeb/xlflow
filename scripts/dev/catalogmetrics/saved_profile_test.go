@@ -142,6 +142,81 @@ func TestSavedProfilePreflightAndSafeEvidence(t *testing.T) {
 	}
 }
 
+func TestSavedProfileCohortRevisionRequiresCommit(t *testing.T) {
+	f := savedFixtureForTest(t)
+	commit := f.manifest.CohortRevision
+	if _, err := git(f.root, "tag", "-a", "fixture-tag", "-m", "annotated fixture tag"); err != nil {
+		t.Fatal(err)
+	}
+	for _, spec := range []string{"HEAD^{tree}", "HEAD:testdata/static-analysis-corpus/Main.bas", "refs/tags/fixture-tag"} {
+		t.Run(spec, func(t *testing.T) {
+			object, err := git(f.root, "rev-parse", spec)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.manifest.CohortRevision = object
+			f.writeManifest(t)
+			if _, _, err := loadSavedProfile(f.root, f.manifestPath, f.selection, f.inputs); err == nil {
+				t.Fatal("non-commit cohort object accepted")
+			}
+		})
+	}
+	f.manifest.CohortRevision = commit
+	f.writeManifest(t)
+	if _, evidence, err := loadSavedProfile(f.root, f.manifestPath, f.selection, f.inputs); err != nil || evidence.CohortRevision != commit {
+		t.Fatalf("exact valid commit identity changed: %+v %v", evidence, err)
+	}
+}
+
+func TestSavedProfileCohortBlobSizeBeforeContent(t *testing.T) {
+	for _, sameSize := range []bool{false, true} {
+		t.Run(fmt.Sprint(sameSize), func(t *testing.T) {
+			f := savedFixtureForTest(t)
+			body := append([]byte{}, f.inputs[0].body...)
+			if sameSize {
+				body[0] = 'o'
+			} else {
+				body = append(body, []byte("extra bytes\n")...)
+			}
+			path := filepath.Join(f.root, "testdata/static-analysis-corpus/Main.bas")
+			if err := os.WriteFile(path, body, 0600); err != nil {
+				t.Fatal(err)
+			}
+			for _, args := range [][]string{{"add", path}, {"commit", "--quiet", "-m", "different historical fixture content"}} {
+				if _, err := git(f.root, args...); err != nil {
+					t.Fatal(err)
+				}
+			}
+			revision, err := git(f.root, "rev-parse", "HEAD")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, f.inputs[0].body, 0600); err != nil {
+				t.Fatal(err)
+			}
+			f.manifest.CohortRevision = revision
+			f.writeManifest(t)
+			trace := filepath.Join(t.TempDir(), "git-trace.log")
+			t.Setenv("GIT_TRACE", filepath.ToSlash(trace))
+			if _, _, err := loadSavedProfile(f.root, f.manifestPath, f.selection, f.inputs); err == nil {
+				t.Fatal("different historical content accepted")
+			}
+			log, err := os.ReadFile(trace)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Logf("same-size=%v; observed Git commands:\n%s", sameSize, log)
+			if !strings.Contains(string(log), "cat-file -s ") {
+				t.Fatal("historical blob size was not checked before content")
+			}
+			readContent := strings.Contains(string(log), " show ")
+			if readContent != sameSize {
+				t.Fatalf("content read=%v, expected only for equal-size digest control %v", readContent, sameSize)
+			}
+		})
+	}
+}
+
 func TestSavedProfileRejectsInvalidManifest(t *testing.T) {
 	f := savedFixtureForTest(t)
 	original, _ := json.Marshal(f.manifest)

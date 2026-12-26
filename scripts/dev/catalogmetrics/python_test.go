@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -13,6 +14,27 @@ import (
 // The test binary provides version responses only in a child test process.
 func TestMain(m *testing.M) {
 	if response := os.Getenv("CATALOGMETRICS_PYTHON_TEST_RESPONSE"); response != "" {
+		if record := os.Getenv("CATALOGMETRICS_PYTHON_TEST_RECORD"); record != "" {
+			executable, err := os.Executable()
+			if err != nil {
+				os.Exit(5)
+			}
+			f, err := os.OpenFile(record, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+			if err != nil {
+				os.Exit(5)
+			}
+			err = json.NewEncoder(f).Encode(map[string]any{"executable": executable, "args": os.Args[1:]})
+			closeErr := f.Close()
+			if err != nil || closeErr != nil {
+				os.Exit(5)
+			}
+		}
+		if len(os.Args) == 3 && strings.HasSuffix(os.Args[1], "lsp_probe.py") {
+			if _, err := fmt.Fprint(os.Stdout, "[]"); err != nil {
+				os.Exit(5)
+			}
+			os.Exit(0)
+		}
 		if len(os.Args) != 2 || os.Args[1] != "--version" {
 			os.Exit(4)
 		}
@@ -37,12 +59,18 @@ func TestPythonExecutableFlag(t *testing.T) {
 	if p.executable != "python3" || p.explicit {
 		t.Fatalf("legacy default changed: %+v", p)
 	}
+	if !reflect.DeepEqual(p.command("probe.py", "request.json").Args, []string{"python3", "probe.py", "request.json"}) {
+		t.Fatal("default processing command changed")
+	}
 	path := `C:\Program Files\Python 3\python.exe`
 	if err := flags.Parse([]string{"--python-executable", path}); err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(p.command().Args, []string{path, "--version"}) {
-		t.Fatalf("path split or shell quoting added: %q", p.command().Args)
+	if !reflect.DeepEqual(p.command("--version").Args, []string{path, "--version"}) {
+		t.Fatalf("path split or shell quoting added: %q", p.command("--version").Args)
+	}
+	if !reflect.DeepEqual(p.command("probe with spaces.py", "request with spaces.json").Args, []string{path, "probe with spaces.py", "request with spaces.json"}) {
+		t.Fatal("processing command split its executable or arguments")
 	}
 	for _, args := range [][]string{{"--python-executable="}, {"--python-executable", "   "}, {"--python-executable", "bad\x00path"}, {"--python-executable"}} {
 		if err := runBounded(args); err == nil || !strings.Contains(err.Error(), "python-executable") {

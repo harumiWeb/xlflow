@@ -172,7 +172,9 @@ rtk powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\dev\go.ps1 run
 
 Use the actual installed path, not this illustrative path. This option records
 the version in the existing `python_version` seal field, not a private executable
-path, and does not alter the evidence schema or reference completeness. It does
+path. The same selected interpreter runs the full collector's gold probe; its
+version stamp and processing command share one selection. This does not alter
+the evidence schema or reference completeness. It does
 not install Python or modify PATH, Store aliases or system configuration. The
 Linux CI test job runs the catalogmetrics Python unittest discovery alongside
 the existing evidence-reader checks; it adds no Python package dependency.
@@ -191,10 +193,15 @@ The manifest is strict UTF-8 JSON, schema version 1 (64 KiB maximum):
 - `cohort_revision`: the full Git commit containing the selected source blobs.
   It is separate from each run's `--source-sha` runtime/catalog revision. Each
   selected file must match both its declared hash and that cohort commit blob.
+  The supplied object must itself be a commit, rather than a tree or annotated
+  tag; its exact SHA is retained. Each source object must be a blob of the
+  selected file's byte size before its content is read, then its digest is checked.
 - `selection_sha256`: SHA256 of the exact `--sites` bytes.
 - `cohort`: one existing project ID, the literal
   `explicit-owner-asserted-saved-pair` assertion, and the exact selected-document
   path/hash set. The existing 32-site, eight-file, 256 KiB source limits apply.
+  Project IDs follow the corpus grammar `[a-z0-9][a-z0-9._-]*`, including dots,
+  without the separate `profile_id` length restriction.
 - `inventory`: canonical manifest-relative path, exact-byte SHA256,
   `origin=source-owned-synthetic`, and a path/hash `provenance_record`.
 

@@ -112,7 +112,7 @@ def verify_saved_profile(root, seal):
         raise ValueError("saved-profile descriptor fields mismatch")
     if (type(p["schema_version"]) is not int or p["schema_version"] != 1
             or not isinstance(p["name"], str) or not re.fullmatch(r"saved-incomplete:[A-Za-z0-9_-]{1,64}", p["name"])
-            or not isinstance(p["project_id"], str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", p["project_id"])
+            or not isinstance(p["project_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", p["project_id"])
             or p["origin"] != "source-owned-synthetic" or p["role"] != seal["source_role"]
             or p["reference_list_complete"] is not False
             or type(p["has_selection_warnings"]) is not bool
