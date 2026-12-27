@@ -74,6 +74,11 @@ semantic seal/raw, query implementation revision, plan and query bytes; an old
 semantic seal does not certify a later query execution. Existing contracts 1/2/3
 and their readers retain their meanings. FP/FN stays unavailable and oracle0.
 
+The detached verifier checks structural consistency and recorded digests; it
+trusts the producer for owned-pair project/file attribution, revision, AST and
+request-lifetime validation and does not independently replay those checks or
+authenticate ownership.
+
 Inputs must be caller-controlled and stable while read. Pins and regular-file
 checks do not provide OS ownership, exclusion or concurrent-mutation guarantees;
 the deferred filesystem hardening in #1084 is unchanged.
