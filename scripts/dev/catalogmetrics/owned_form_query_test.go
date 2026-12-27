@@ -247,3 +247,63 @@ func TestOwnedQueryPreservesCorpusProjectIdentity(t *testing.T) {
 	}
 	t.Fatal("existing pinned fixture missing")
 }
+
+func TestOwnedQueryPinnedPlanTransport(t *testing.T) {
+	original, rows, db := ownedQueryFixture(t, "Me.txtName.Text")
+	dir := t.TempDir()
+	files := map[string][]byte{"Code.bas": []byte(original.Code.Source), "Designer.frm": []byte(original.Designer.Source), "NOTICE.txt": []byte("Source-owned synthetic test data; MIT, harumiWeb.")}
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), body, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	prov := ownedQueryProvenance{SchemaVersion: 1, SourceRole: "source-owned-explicit-form-pair", OwnershipAssertion: "caller-provided; not authenticated", CodeSHA256: original.CodeSHA256, DesignerSHA256: original.DesignerSHA256, NoticeSHA256: digest(files["NOTICE.txt"])}
+	if err := writeJSON(filepath.Join(dir, "provenance.json"), prov); err != nil {
+		t.Fatal(err)
+	}
+	body, err := os.ReadFile(filepath.Join(dir, "provenance.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := ownedQueryPlan{SchemaVersion: 1, Owner: original.Revision.Owner, Lifecycle: 1, Generation: 1, Component: original.Component, Assertion: string(original.Assertion), Project: "fixture", CodeFile: "Main.bas", Code: savedFile{Path: "Code.bas", SHA256: original.CodeSHA256}, Designer: savedFile{Path: "Designer.frm", SHA256: original.DesignerSHA256}, Provenance: savedFile{Path: "provenance.json", SHA256: digest(body)}, Notice: savedFile{Path: "NOTICE.txt", SHA256: prov.NoticeSHA256}, CodeVersion: 1, DesignerVersion: 2}
+	path := filepath.Join(dir, "plan.json")
+	if err := writeJSON(path, plan); err != nil {
+		t.Fatal(err)
+	}
+	hashes := map[string]string{"fixture/Main.bas": original.CodeSHA256}
+	pair, project, hash, err := loadOwnedQueryPlan(path, hashes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := queryOwnedRows(rows, project, pair, db)
+	if err != nil || result[0].Status != "catalog_member_positive" || !savedDigest.MatchString(hash) {
+		t.Fatalf("pinned transport %+v %v", result, err)
+	}
+	if _, _, _, err := loadOwnedQueryPlan(path, map[string]string{}); err == nil {
+		t.Fatal("foreign semantic cohort accepted")
+	}
+	planBytes, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(planBytes, &fields); err != nil {
+		t.Fatal(err)
+	}
+	delete(fields, "code_version")
+	if err := writeJSON(path, fields); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := loadOwnedQueryPlan(path, hashes); err == nil {
+		t.Fatal("missing version promoted to known zero")
+	}
+	if err := writeJSON(path, plan); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "Code.bas"), []byte("changed"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := loadOwnedQueryPlan(path, hashes); err == nil {
+		t.Fatal("changed pinned bytes accepted")
+	}
+}

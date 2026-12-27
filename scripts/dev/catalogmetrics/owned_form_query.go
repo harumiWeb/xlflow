@@ -251,48 +251,12 @@ func runOwnedFormQuery(args []string) error {
 	project := ""
 	planHash := ""
 	if *planPath != "" {
-		data, err := readSavedInput(*planPath, 1<<20)
+		pair, project, planHash, err = loadOwnedQueryPlan(*planPath, hashes)
 		if err != nil {
 			return err
 		}
-		planHash = digest(data)
-		var p ownedQueryPlan
-		if err := strictSavedJSON(data, &p); err != nil {
-			return err
-		}
-		if p.SchemaVersion != 1 {
-			return fmt.Errorf("unsupported query plan")
-		}
-		parent := filepath.Dir(*planPath)
-		code, err := readPinnedSavedInput(parent, p.Code, 256<<10)
-		if err != nil {
-			return err
-		}
-		designer, err := readPinnedSavedInput(parent, p.Designer, 256<<10)
-		if err != nil {
-			return err
-		}
-		for _, f := range []savedFile{p.Provenance, p.Notice} {
-			if _, err := readPinnedSavedInput(parent, f, 1<<20); err != nil {
-				return err
-			}
-		}
-		provenanceBytes, err := readPinnedSavedInput(parent, p.Provenance, 1<<20)
-		if err != nil {
-			return err
-		}
-		var provenance ownedQueryProvenance
-		if strictSavedJSON(provenanceBytes, &provenance) != nil || provenance.SchemaVersion != 1 || provenance.SourceRole != "source-owned-explicit-form-pair" || provenance.OwnershipAssertion != "caller-provided; not authenticated" || provenance.CodeSHA256 != p.Code.SHA256 || provenance.DesignerSHA256 != p.Designer.SHA256 || provenance.NoticeSHA256 != p.Notice.SHA256 {
-			return fmt.Errorf("invalid owned query provenance")
-		}
-		if hashes[p.Project+"/"+p.CodeFile] != digest(code) {
-			return fmt.Errorf("pair is not selected semantic source")
-		}
-		project = p.Project
-		pair = &intel.OwnedFormPairInput{Code: intel.Document{Path: p.CodeFile, Source: string(code), ModuleKind: "form", Version: p.CodeVersion}, Designer: intel.Document{Path: p.Designer.Path, Source: string(designer), ModuleKind: "form", Version: p.DesignerVersion}, Component: p.Component, Assertion: intel.FormPairAssertion(p.Assertion), Revision: intel.FormPairRevision{Owner: p.Owner, Lifecycle: p.Lifecycle, Generation: p.Generation}, CodeSHA256: p.Code.SHA256, DesignerSHA256: p.Designer.SHA256}
-		pair.Code.URI = p.CodeURI
-		pair.Designer.URI = p.DesignerURI
 	}
+
 	revision, err := git(*root, "rev-parse", "HEAD")
 	if err != nil {
 		return err
@@ -333,4 +297,61 @@ func ownedQuerySelectedInputs(root string, selection []byte) ([]selectedDocument
 		return nil, err
 	}
 	return preselect(corpusRoot, manifest, sites)
+}
+
+func loadOwnedQueryPlan(planPath string, hashes map[string]string) (*intel.OwnedFormPairInput, string, string, error) {
+	data, err := readSavedInput(planPath, 1<<20)
+	if err != nil {
+		return nil, "", "", err
+	}
+	planHash := digest(data)
+	var p ownedQueryPlan
+	if err := strictSavedJSON(data, &p); err != nil {
+		return nil, "", "", err
+	}
+	if p.SchemaVersion != 1 {
+		return nil, "", "", fmt.Errorf("unsupported query plan")
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return nil, "", "", err
+	}
+	for _, key := range []string{"code_version", "designer_version"} {
+		value, present := fields[key]
+		if !present || bytes.Equal(bytes.TrimSpace(value), []byte("null")) {
+			return nil, "", "", fmt.Errorf("explicit document versions are required")
+		}
+	}
+	parent := filepath.Dir(planPath)
+	code, err := readPinnedSavedInput(parent, p.Code, 256<<10)
+	if err != nil {
+		return nil, "", "", err
+	}
+	designer, err := readPinnedSavedInput(parent, p.Designer, 256<<10)
+	if err != nil {
+		return nil, "", "", err
+	}
+	notice, err := readPinnedSavedInput(parent, p.Notice, 1<<20)
+	if err != nil {
+		return nil, "", "", err
+	}
+	if len(bytes.TrimSpace(notice)) == 0 {
+		return nil, "", "", fmt.Errorf("owned query notice is empty")
+	}
+	provenanceBytes, err := readPinnedSavedInput(parent, p.Provenance, 1<<20)
+	if err != nil {
+		return nil, "", "", err
+	}
+	var provenance ownedQueryProvenance
+	if strictSavedJSON(provenanceBytes, &provenance) != nil || provenance.SchemaVersion != 1 || provenance.SourceRole != "source-owned-explicit-form-pair" || provenance.OwnershipAssertion != "caller-provided; not authenticated" || provenance.CodeSHA256 != p.Code.SHA256 || provenance.DesignerSHA256 != p.Designer.SHA256 || provenance.NoticeSHA256 != p.Notice.SHA256 {
+		return nil, "", "", fmt.Errorf("invalid owned query provenance")
+	}
+	if hashes[p.Project+"/"+p.CodeFile] != digest(code) {
+		return nil, "", "", fmt.Errorf("pair is not selected semantic source")
+	}
+	project := p.Project
+	pair := &intel.OwnedFormPairInput{Code: intel.Document{Path: p.CodeFile, Source: string(code), ModuleKind: "form", Version: p.CodeVersion}, Designer: intel.Document{Path: p.Designer.Path, Source: string(designer), ModuleKind: "form", Version: p.DesignerVersion}, Component: p.Component, Assertion: intel.FormPairAssertion(p.Assertion), Revision: intel.FormPairRevision{Owner: p.Owner, Lifecycle: p.Lifecycle, Generation: p.Generation}, CodeSHA256: p.Code.SHA256, DesignerSHA256: p.Designer.SHA256}
+	pair.Code.URI = p.CodeURI
+	pair.Designer.URI = p.DesignerURI
+	return pair, project, planHash, nil
 }

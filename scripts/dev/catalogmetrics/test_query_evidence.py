@@ -39,6 +39,7 @@ class QueryEvidenceTest(unittest.TestCase):
 
     def test_P18_seal_and_scope_tampering(self):
         for field, value in [("schema_version", 2), ("producer_seal_sha256", saved.sha("other")),
+                             ("schema_version", True), ("oracle", False),
                              ("semantic_raw_sha256", saved.sha("other")), ("semantic_runtime_sha", "e" * 40),
                              ("semantic_rows", 2), ("semantic_rows_modified", True), ("oracle", 1),
                              ("FPFN", "passed"), ("query_raw_sha256", saved.sha("other"))]:

@@ -29,6 +29,8 @@ def verify(root, semantic):
         raise ValueError("unsupported query seal")
     if not re.fullmatch(r"[0-9a-f]{40}", seal["query_runtime_sha"]) or (seal["query_plan_sha256"] and not re.fullmatch(r"[0-9a-f]{64}", seal["query_plan_sha256"])):
         raise ValueError("invalid query implementation or plan identity")
+    if type(seal["semantic_rows"]) is not int or type(seal["oracle"]) is not int:
+        raise ValueError("invalid query counts")
     if (seal["producer_seal_sha256"] != basis["seal_sha256"] or seal["semantic_raw_sha256"] != basis["seal"]["raw_sha256"] or seal["semantic_runtime_sha"] != basis["seal"]["source_sha"] or seal["semantic_rows_modified"] is not False or seal["FPFN"] != "unavailable" or seal["oracle"] != 0):
         raise ValueError("query semantic identity mismatch")
     if aggregate.file_digest(root / "queries.json") != seal["query_raw_sha256"]:
@@ -46,6 +48,8 @@ def verify(root, semantic):
             raise ValueError("invalid query result")
         if (q["member_info"] is not None) != (q["status"] == "catalog_member_positive"):
             raise ValueError("query positive payload mismatch")
+        if q["status"] == "catalog_member_positive" and (not isinstance(q["member_info"], dict) or str(q["member_info"].get("name", "")).casefold() != q["member"].casefold()):
+            raise ValueError("query member identity mismatch")
         if q["attempted"] and (not seal["query_plan_sha256"] or source["fact"] != "member-expression" or not q["receiver_type"] or not q["member"]):
             raise ValueError("attempted query without proof identity")
         if not q["reason"]:
