@@ -330,6 +330,33 @@ func TestExportedFRXRejectsUnvalidatedAnonymousControl(t *testing.T) {
 	}
 }
 
+func TestReadExportedFRXAttributeWhitespace(t *testing.T) {
+	for _, tc := range []struct {
+		name, attributes string
+		valid            bool
+	}{
+		{"sole-tab", "Attribute\tVB_Name = \"UserForm1\"\n", true},
+		{"conflicting-tab", "Attribute VB_Name = \"UserForm1\"\nAttribute\tVB_Name = \"Other\"\n", false},
+		{"duplicate-tab", "Attribute\tVB_Name = \"UserForm1\"\nAttribute\tVB_Name = \"UserForm1\"\n", false},
+		{"tab-inline-comment", "Attribute\tVB_Name = \"UserForm1\" ' component name\n", true},
+		{"distinct-token", "AttributeX VB_Name = \"Other\"\nAttribute\tVB_Name = \"UserForm1\"\n", true},
+		{"tab-component-mismatch", "Attribute\tVB_Name = \"Other\"\n", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := exportedInput(t, nil)
+			in.Designer = []byte("VERSION 5.00\nBegin VB.UserForm UserForm1\n OleObjectBlob = \"UserForm1.frx\":0000\nEnd\n" + tc.attributes)
+			pinExported(&in)
+			got, err := ReadExportedFRX(in)
+			if tc.valid && (err != nil || got == nil) {
+				t.Fatalf("valid attribute rejected: %v", err)
+			}
+			if !tc.valid && (err == nil || got != nil) {
+				t.Fatal("accepted duplicate or mismatched component declaration")
+			}
+		})
+	}
+}
+
 func TestReadExportedFRXRootReference(t *testing.T) {
 	const blob = " OleObjectBlob = \"UserForm1.frx\":0000\n"
 	for _, tc := range []struct {

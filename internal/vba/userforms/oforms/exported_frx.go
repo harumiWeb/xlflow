@@ -157,7 +157,8 @@ func exportedRootReference(source []byte, component string) (string, uint64, err
 			if exportedRootRE.MatchString(trimmed) {
 				return invalid()
 			}
-			if !strings.HasPrefix(strings.ToLower(trimmed), "attribute ") {
+			fields := strings.Fields(trimmed)
+			if len(fields) == 0 || !strings.EqualFold(fields[0], "Attribute") {
 				if names == 0 && strings.EqualFold(trimmed, "End") {
 					return invalid()
 				}
