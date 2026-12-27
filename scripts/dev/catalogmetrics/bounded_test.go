@@ -99,6 +99,62 @@ func TestBoundedPreselectionAndCanonicalReasons(t *testing.T) {
 	}
 }
 
+func TestBoundedOwnedFixtureRequiresExplicitSeparateOptIn(t *testing.T) {
+	root := t.TempDir()
+	projectRoot := filepath.Join(root, "projects", "third_party", corpus.OwnedQueryP01ProjectID)
+	if err := os.MkdirAll(projectRoot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := []byte("Option Explicit\nPrivate Sub X(txtName As Object)\n Debug.Print Me.txtName.Text\nEnd Sub\n")
+	if err := os.WriteFile(filepath.Join(projectRoot, "Main.bas"), body, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	manifest := corpus.Manifest{Projects: []corpus.Project{{
+		ID: corpus.OwnedQueryP01ProjectID, Path: "projects/third_party/" + corpus.OwnedQueryP01ProjectID,
+		Enabled: false, Source: corpus.Source{Origin: corpus.OriginOwnedFixture},
+		Classifications: []corpus.Classification{{Path: "Main.bas", Kind: corpus.ModuleKindForm}},
+	}}}
+	site := goldSite{ID: "p01", Project: corpus.OwnedQueryP01ProjectID, File: "Main.bas", SourceSHA256: digest(body)}
+	if _, err := preselect(root, manifest, []goldSite{site}); err == nil {
+		t.Fatal("default bounded selection admitted a disabled fixture")
+	}
+	inputs, err := preselectWithFixture(root, manifest, []goldSite{site}, corpus.OwnedQueryP01ProjectID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inputs) != 1 || inputs[0].kind != "form" || inputs[0].project.Source.Origin != corpus.OriginOwnedFixture {
+		t.Fatalf("registered fixture selection = %+v", inputs)
+	}
+	if _, err := preselectWithFixture(root, manifest, []goldSite{site}, "other-fixture"); err == nil {
+		t.Fatal("unknown fixture opt-in accepted")
+	}
+	otherRoot := filepath.Join(root, "projects", "third_party", "real-project")
+	if err := os.MkdirAll(otherRoot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	otherBody := []byte("Public Sub Main()\nEnd Sub\n")
+	if err := os.WriteFile(filepath.Join(otherRoot, "Main.bas"), otherBody, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	manifest.Projects = append(manifest.Projects, corpus.Project{ID: "real-project", Path: "projects/third_party/real-project", Enabled: true})
+	other := goldSite{ID: "ordinary", Project: "real-project", File: "Main.bas", SourceSHA256: digest(otherBody)}
+	if _, err := preselectWithFixture(root, manifest, []goldSite{site, other}, corpus.OwnedQueryP01ProjectID); err == nil {
+		t.Fatal("fixture and real-project selection was mixed")
+	}
+}
+
+func TestBoundedFixtureRequiresSavedIncompleteProfile(t *testing.T) {
+	if err := validateFixtureProfile("", ""); err != nil {
+		t.Fatalf("legacy/default profile changed: %v", err)
+	}
+	if err := validateFixtureProfile(corpus.OwnedQueryP01ProjectID, ""); err == nil {
+		t.Fatal("fixture without strict contract-3 profile accepted")
+	}
+	if err := validateFixtureProfile(corpus.OwnedQueryP01ProjectID, "profile.json"); err != nil {
+		t.Fatalf("fixture with explicit saved profile rejected: %v", err)
+	}
+}
+
 func TestBoundedMissingAnchorFailsInsteadOfDroppingDenominator(t *testing.T) {
 	input := selectedDocument{project: corpus.Project{ID: "fixture"}, path: "Main.bas", kind: "standard", body: []byte("Public Sub Main()\nEnd Sub\n")}
 	_, err := boundedRows([]selectedDocument{input}, []goldSite{{ID: "missing", Project: "fixture", File: "Main.bas", SourceRange: span{99, 1, 99, 2}}}, t.TempDir(), "cold", procedureir.BuildSource)

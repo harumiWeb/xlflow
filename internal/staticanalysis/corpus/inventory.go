@@ -27,6 +27,7 @@ func equalSourceCounts(a, b SourceCounts) bool {
 type ProjectInventory struct {
 	ID       string          `json:"id"`
 	Profile  string          `json:"profile"`
+	Origin   string          `json:"origin"`
 	Enabled  bool            `json:"enabled"`
 	Path     string          `json:"path"`
 	Expected SourceInventory `json:"expected"`
@@ -38,14 +39,15 @@ type ProjectInventory struct {
 // IDs/names. The aggregate counts include all manifest entries, including
 // explicitly disabled projects.
 type InventoryReport struct {
-	Projects      []ProjectInventory `json:"projects"`
-	ProjectCount  int                `json:"project_count"`
-	EnabledCount  int                `json:"enabled_count"`
-	DisabledCount int                `json:"disabled_count"`
-	Profiles      []ProfileInventory `json:"profiles"`
-	Sources       SourceInventory    `json:"sources"`
-	Missing       []string           `json:"missing,omitempty"`
-	Unexpected    []string           `json:"unexpected,omitempty"`
+	Projects        []ProjectInventory         `json:"projects"`
+	ProjectCount    int                        `json:"project_count"`
+	EnabledCount    int                        `json:"enabled_count"`
+	DisabledCount   int                        `json:"disabled_count"`
+	Profiles        []ProfileInventory         `json:"profiles"`
+	Sources         SourceInventory            `json:"sources"`
+	SourcesByOrigin map[string]SourceInventory `json:"sources_by_origin"`
+	Missing         []string                   `json:"missing,omitempty"`
+	Unexpected      []string                   `json:"unexpected,omitempty"`
 }
 
 // ProfileInventory is a deterministic profile count in an InventoryReport.
@@ -124,10 +126,16 @@ func BuildInventory(corpusRoot string, manifest Manifest) (InventoryReport, erro
 		}
 		expected := SourceInventory{Bas: project.SourceCounts.Bas, Cls: project.SourceCounts.Cls, Frm: project.SourceCounts.Frm}
 		report.Projects = append(report.Projects, ProjectInventory{
-			ID: project.ID, Profile: project.Profile, Enabled: project.Enabled,
+			ID: project.ID, Profile: project.Profile, Origin: project.Source.Origin, Enabled: project.Enabled,
 			Path: project.Path, Expected: expected, Actual: observed,
 		})
 		report.Sources = addSourceCounts(report.Sources, observed)
+		if project.Source.Origin != "" {
+			if report.SourcesByOrigin == nil {
+				report.SourcesByOrigin = make(map[string]SourceInventory)
+			}
+			report.SourcesByOrigin[project.Source.Origin] = addSourceCounts(report.SourcesByOrigin[project.Source.Origin], observed)
+		}
 		profileCounts[project.Profile]++
 		if project.Enabled {
 			report.EnabledCount++
@@ -203,6 +211,33 @@ func validateInventoryReport(corpusRoot string, manifest Manifest, report *Inven
 		}
 	}
 	for _, project := range manifest.Projects {
+		if project.Source.Origin == OriginOwnedFixture {
+			source, err := containedPath(corpusRoot, project.Source.Path)
+			if err != nil {
+				return fmt.Errorf("project %q owned source path: %w", project.ID, err)
+			}
+			destination, err := containedPath(corpusRoot, project.Path)
+			if err != nil {
+				return fmt.Errorf("project %q owned destination path: %w", project.ID, err)
+			}
+			if err := verifyOwnedFixtureSource(corpusRoot, project, source); err != nil {
+				return fmt.Errorf("project %q registered source: %w", project.ID, err)
+			}
+			if err := verifyOwnedFixtureSource(corpusRoot, project, destination); err != nil {
+				return fmt.Errorf("project %q registered destination: %w", project.ID, err)
+			}
+			sourceDigest, err := TreeDigest(source)
+			if err != nil {
+				return fmt.Errorf("project %q source digest: %w", project.ID, err)
+			}
+			destinationDigest, err := TreeDigest(destination)
+			if err != nil {
+				return fmt.Errorf("project %q destination digest: %w", project.ID, err)
+			}
+			if sourceDigest != destinationDigest {
+				return fmt.Errorf("project %q source and registered destination differ", project.ID)
+			}
+		}
 		if _, ok := observed[project.ID]; !ok {
 			if _, alreadyMissing := missing[project.ID]; !alreadyMissing {
 				validation.Missing = append(validation.Missing, project.ID)
@@ -374,6 +409,15 @@ func (s DiagnosticSummary) ByRule() []RuleDiagnosticSummary {
 func FormatInventorySummary(report InventoryReport) string {
 	var builder strings.Builder
 	fmt.Fprintf(&builder, "corpus inventory: projects=%d enabled=%d disabled=%d bas=%d cls=%d frm=%d total=%d\n", report.ProjectCount, report.EnabledCount, report.DisabledCount, report.Sources.Bas, report.Sources.Cls, report.Sources.Frm, report.Sources.Total())
+	origins := make([]string, 0, len(report.SourcesByOrigin))
+	for origin := range report.SourcesByOrigin {
+		origins = append(origins, origin)
+	}
+	sort.Strings(origins)
+	for _, origin := range origins {
+		counts := report.SourcesByOrigin[origin]
+		fmt.Fprintf(&builder, "  origin=%s bas=%d cls=%d frm=%d total=%d\n", origin, counts.Bas, counts.Cls, counts.Frm, counts.Total())
+	}
 	for _, profile := range report.Profiles {
 		fmt.Fprintf(&builder, "  profile=%s projects=%d\n", profile.Profile, profile.Count)
 	}

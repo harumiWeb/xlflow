@@ -236,7 +236,7 @@ func TestOwnedQueryPreservesCorpusProjectIdentity(t *testing.T) {
 		if json.Unmarshal([]byte(line), &site) != nil || site.ID != "candidate-msforms-type" {
 			continue
 		}
-		inputs, err := ownedQuerySelectedInputs(root, []byte(line+"\n"))
+		inputs, err := ownedQuerySelectedInputs(root, []byte(line+"\n"), "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -246,6 +246,39 @@ func TestOwnedQueryPreservesCorpusProjectIdentity(t *testing.T) {
 		return
 	}
 	t.Fatal("existing pinned fixture missing")
+}
+
+func TestOwnedQueryFixtureSelectionIsExplicitAndPinned(t *testing.T) {
+	root, err := filepath.Abs("../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	site := goldSite{
+		ID: "owned-query-p01", Project: "owned-query-p01", File: "Main.bas",
+		SourceSHA256: "ba5547c380754cd6375e5ae6e29da03daa8fec3abd2bd89ee6286bcaa5a982d1",
+		SourceRange:  span{StartLine: 3, StartColumn: 14, EndLine: 3, EndColumn: 29},
+		Token:        "Me.txtName.Text", Kind: "member-expression", Library: "MSForms",
+		ReferenceProfile: "saved-incomplete-fixture", ExpectedBinding: "positive-query-only",
+		Evidence: []string{"registered repository-owned P01 source fixture"}, Stratum: "synthetic-fixture",
+		Oracle: "not-executed; not VBE evidence", Diagnostics: map[string]expectation{},
+	}
+	for _, surface := range []string{"lint", "analyze", "lsp"} {
+		site.Diagnostics[surface] = expectation{Verdict: "inconclusive", Code: "not-diagnostic-authority", Severity: "none"}
+	}
+	line, err := json.Marshal(site)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ownedQuerySelectedInputs(root, append(line, '\n'), ""); err == nil {
+		t.Fatal("disabled fixture was selected without explicit opt-in")
+	}
+	inputs, err := ownedQuerySelectedInputs(root, append(line, '\n'), "owned-query-p01")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inputs) != 1 || inputs[0].project.Source.Origin != "xlflow-owned-fixture" || inputs[0].kind != "form" || digest(inputs[0].body) != site.SourceSHA256 {
+		t.Fatalf("fixture selection identity = %+v", inputs)
+	}
 }
 
 func TestOwnedQueryPinnedPlanTransport(t *testing.T) {
@@ -271,7 +304,11 @@ func TestOwnedQueryPinnedPlanTransport(t *testing.T) {
 		t.Fatal(err)
 	}
 	hashes := map[string]string{"fixture/Main.bas": original.CodeSHA256}
-	pair, project, hash, err := loadOwnedQueryPlan(path, hashes)
+	root, err := filepath.Abs("../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pair, project, hash, err := loadOwnedQueryPlan(root, path, hashes, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -279,7 +316,7 @@ func TestOwnedQueryPinnedPlanTransport(t *testing.T) {
 	if err != nil || result[0].Status != "catalog_member_positive" || !savedDigest.MatchString(hash) {
 		t.Fatalf("pinned transport %+v %v", result, err)
 	}
-	if _, _, _, err := loadOwnedQueryPlan(path, map[string]string{}); err == nil {
+	if _, _, _, err := loadOwnedQueryPlan(root, path, map[string]string{}, ""); err == nil {
 		t.Fatal("foreign semantic cohort accepted")
 	}
 	planBytes, err := os.ReadFile(path)
@@ -294,7 +331,7 @@ func TestOwnedQueryPinnedPlanTransport(t *testing.T) {
 	if err := writeJSON(path, fields); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, err := loadOwnedQueryPlan(path, hashes); err == nil {
+	if _, _, _, err := loadOwnedQueryPlan(root, path, hashes, ""); err == nil {
 		t.Fatal("missing version promoted to known zero")
 	}
 	if err := writeJSON(path, plan); err != nil {
@@ -303,7 +340,49 @@ func TestOwnedQueryPinnedPlanTransport(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "Code.bas"), []byte("changed"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, err := loadOwnedQueryPlan(path, hashes); err == nil {
+	if _, _, _, err := loadOwnedQueryPlan(root, path, hashes, ""); err == nil {
 		t.Fatal("changed pinned bytes accepted")
+	}
+}
+
+func TestOwnedQueryRegisteredFixturePlanRequiresBothPinnedPairBlobs(t *testing.T) {
+	original, _, _ := ownedQueryFixture(t, "Me.txtName.Text")
+	if original.CodeSHA256 != "ba5547c380754cd6375e5ae6e29da03daa8fec3abd2bd89ee6286bcaa5a982d1" || original.DesignerSHA256 != "bffb5bfce9d0b9dd070b232511ce87cb5ef8432c1c8cc530438c4ea5dc2b4e87" {
+		t.Fatalf("P01 test bytes changed: %s %s", original.CodeSHA256, original.DesignerSHA256)
+	}
+	dir := t.TempDir()
+	files := map[string][]byte{"Code.bas": []byte(original.Code.Source), "Designer.frm": []byte(original.Designer.Source), "NOTICE.txt": []byte("Repository-owned P01 fixture under the repository MIT license.")}
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), body, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	prov := ownedQueryProvenance{SchemaVersion: 1, SourceRole: "source-owned-explicit-form-pair", OwnershipAssertion: "caller-provided; not authenticated", CodeSHA256: original.CodeSHA256, DesignerSHA256: original.DesignerSHA256, NoticeSHA256: digest(files["NOTICE.txt"])}
+	if err := writeJSON(filepath.Join(dir, "provenance.json"), prov); err != nil {
+		t.Fatal(err)
+	}
+	provenanceBytes, err := os.ReadFile(filepath.Join(dir, "provenance.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := ownedQueryPlan{SchemaVersion: 1, Owner: original.Revision.Owner, Lifecycle: 1, Generation: 1, Component: original.Component, Assertion: string(original.Assertion), Project: "owned-query-p01", CodeFile: "Main.bas", Code: savedFile{Path: "Code.bas", SHA256: original.CodeSHA256}, Designer: savedFile{Path: "Designer.frm", SHA256: original.DesignerSHA256}, Provenance: savedFile{Path: "provenance.json", SHA256: digest(provenanceBytes)}, Notice: savedFile{Path: "NOTICE.txt", SHA256: prov.NoticeSHA256}, CodeVersion: 1, DesignerVersion: 2}
+	planPath := filepath.Join(dir, "plan.json")
+	if err := writeJSON(planPath, plan); err != nil {
+		t.Fatal(err)
+	}
+	root, err := filepath.Abs("../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hashes := map[string]string{"owned-query-p01/Main.bas": original.CodeSHA256}
+	if _, project, _, err := loadOwnedQueryPlan(root, planPath, hashes, "owned-query-p01"); err != nil || project != "owned-query-p01" {
+		t.Fatalf("registered P01 plan rejected: %q %v", project, err)
+	}
+	plan.Designer.SHA256 = strings.Repeat("0", 64)
+	if err := writeJSON(planPath, plan); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := loadOwnedQueryPlan(root, planPath, hashes, "owned-query-p01"); err == nil {
+		t.Fatal("unregistered designer hash accepted for P01")
 	}
 }

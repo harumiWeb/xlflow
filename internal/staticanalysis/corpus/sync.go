@@ -1,6 +1,7 @@
 package corpus
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -70,7 +71,11 @@ func Sync(ctx context.Context, opts SyncOptions) error {
 		return fmt.Errorf("create corpus staging tree: %w", err)
 	}
 	for _, project := range manifest.Projects {
-		source, err := confinedJoin(checkout, project.Source.Path)
+		sourceRoot := checkout
+		if project.Source.Origin == OriginOwnedFixture {
+			sourceRoot = corpusRoot
+		}
+		source, err := confinedJoin(sourceRoot, project.Source.Path)
 		if err != nil {
 			return fmt.Errorf("project %q source: %w", project.ID, err)
 		}
@@ -78,8 +83,22 @@ func Sync(ctx context.Context, opts SyncOptions) error {
 		if err != nil {
 			return fmt.Errorf("project %q destination: %w", project.ID, err)
 		}
-		if err := copyProject(source, destination, checkout); err != nil {
+		if project.Source.Origin == OriginOwnedFixture {
+			if err := verifyOwnedFixtureSource(corpusRoot, project, source); err != nil {
+				return fmt.Errorf("project %q owned source: %w", project.ID, err)
+			}
+		}
+		copyRoot := checkout
+		if project.Source.Origin == OriginOwnedFixture {
+			copyRoot = corpusRoot
+		}
+		if err := copyProject(source, destination, copyRoot); err != nil {
 			return fmt.Errorf("copy project %q: %w", project.ID, err)
+		}
+		if project.Source.Origin == OriginOwnedFixture {
+			if err := verifyOwnedFixtureSource(corpusRoot, project, destination); err != nil {
+				return fmt.Errorf("project %q staged owned source: %w", project.ID, err)
+			}
 		}
 		if err := verifyProjectMetadata(destination, project); err != nil {
 			return fmt.Errorf("project %q metadata: %w", project.ID, err)
@@ -92,6 +111,76 @@ func Sync(ctx context.Context, opts SyncOptions) error {
 		return err
 	}
 	return nil
+}
+
+// verifyOwnedFixtureSource enforces the one reviewed repository-owned fixture
+// registration. It deliberately does not accept caller-selected roots,
+// arbitrary paths, or manifest-supplied content digests as authority.
+func verifyOwnedFixtureSource(corpusRoot string, project Project, source string) error {
+	if project.ID != OwnedQueryP01ProjectID || project.Source.Origin != OriginOwnedFixture ||
+		project.Source.Path != ownedQueryP01SourcePath || project.Path != ownedQueryP01ProjectPath {
+		return errors.New("owned fixture identity is not registered")
+	}
+	info, err := os.Lstat(source)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		return errors.New("owned fixture root must be a regular directory")
+	}
+	if err := ensureResolvedWithin(source, corpusRoot); err != nil {
+		return err
+	}
+	entries, err := os.ReadDir(source)
+	if err != nil {
+		return err
+	}
+	wantEntries := []string{"Designer.frm", "LICENSE", "Main.bas", "SOURCE.md"}
+	if len(entries) != len(wantEntries) {
+		return fmt.Errorf("owned fixture entry set changed: got %d entries, want %d", len(entries), len(wantEntries))
+	}
+	for i, entry := range entries {
+		if entry.Name() != wantEntries[i] || entry.Type()&os.ModeSymlink != 0 || entry.IsDir() {
+			return fmt.Errorf("owned fixture entry set changed at %q", entry.Name())
+		}
+	}
+	for name, want := range map[string]string{
+		"Main.bas":     OwnedQueryP01CodeSHA256,
+		"Designer.frm": OwnedQueryP01DesignerSHA256,
+	} {
+		body, err := os.ReadFile(filepath.Join(source, name))
+		if err != nil {
+			return err
+		}
+		if digestBytes(body) != want {
+			return fmt.Errorf("owned fixture %s digest changed", name)
+		}
+	}
+	license, err := os.ReadFile(filepath.Join(source, "LICENSE"))
+	if err != nil {
+		return err
+	}
+	repositoryRoot := filepath.Dir(filepath.Dir(corpusRoot))
+	repositoryLicense, err := os.ReadFile(filepath.Join(repositoryRoot, "LICENSE"))
+	if err != nil {
+		return fmt.Errorf("read repository MIT license: %w", err)
+	}
+	if !bytes.Equal(license, repositoryLicense) {
+		return errors.New("owned fixture LICENSE differs from repository LICENSE")
+	}
+	notice, err := os.ReadFile(filepath.Join(source, "SOURCE.md"))
+	if err != nil {
+		return err
+	}
+	if string(notice) != ownedQueryP01SourceNotice {
+		return errors.New("owned fixture SOURCE.md changed")
+	}
+	return nil
+}
+
+func digestBytes(body []byte) string {
+	sum := sha256.Sum256(body)
+	return hex.EncodeToString(sum[:])
 }
 
 func resolveCheckout(ctx context.Context, manifest Manifest, requested string) (string, bool, error) {

@@ -1363,6 +1363,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `source_tree_busy_cancelled`
 - `source_tree_busy_timeout`
 - `source_workbook`
+- `sources_by_origin`
 - `spec_parse_failed`
 - `spec_path`
 - `spec_schema_invalid`

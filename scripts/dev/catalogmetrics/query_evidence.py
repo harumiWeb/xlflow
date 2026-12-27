@@ -24,11 +24,24 @@ def validate_member_info(info):
                 raise ValueError("invalid query parameter fields")
 
 
-def prepare(root):
+def prepare(root, fixture_project=None):
     root = Path(root)
     seal = aggregate.verify_run(root)
     if seal.get("evidence_contract") != 3:
         raise ValueError("owned query requires saved-incomplete contract3")
+    sealed_fixture = seal.get("fixture_project_opt_in")
+    if sealed_fixture:
+        descriptor = aggregate.read_json(root / "saved-profile.json")
+        selected = seal.get("selected_source_sha256", {})
+        if (fixture_project != sealed_fixture or sealed_fixture != "owned-query-p01"
+                or seal.get("fixture_project_origin") != "xlflow-owned-fixture"
+                or seal.get("measurement_scope") != "registered-synthetic-fixture-only"
+                or seal.get("real_project_accuracy_included") is not False
+                or descriptor.get("project_id") != sealed_fixture
+                or any(not name.startswith(sealed_fixture + "/") for name in selected)):
+            raise ValueError("registered fixture opt-in does not match semantic run")
+    elif fixture_project:
+        raise ValueError("fixture opt-in requested for a non-fixture semantic run")
     return {
         "seal": seal,
         "seal_sha256": aggregate.file_digest(root / "seal.json"),
@@ -37,13 +50,18 @@ def prepare(root):
     }
 
 
-def verify(root, semantic):
+def verify(root, semantic, fixture_project=None):
     root = Path(root)
-    basis = prepare(semantic)
+    basis = prepare(semantic, fixture_project)
     seal = aggregate.strict_saved_json(root / "query-seal.json")
     expected = {"schema_version", "purpose", "producer_seal_sha256", "semantic_raw_sha256", "semantic_runtime_sha", "query_runtime_sha", "query_plan_sha256", "query_raw_sha256", "semantic_rows", "semantic_rows_modified", "FPFN", "oracle"}
+    fixture = basis["seal"].get("fixture_project_opt_in")
+    if fixture:
+        expected |= {"fixture_project_opt_in", "fixture_project_origin"}
     if type(seal) is not dict or set(seal) != expected or type(seal["schema_version"]) is not int or seal["schema_version"] != 1 or seal["purpose"] != "explicit-owned-Me-catalog-query-only":
         raise ValueError("unsupported query seal")
+    if fixture and (seal["fixture_project_opt_in"] != fixture or seal["fixture_project_origin"] != "xlflow-owned-fixture"):
+        raise ValueError("query fixture scope mismatch")
     if any(type(seal[k]) is not str for k in expected - {"schema_version", "semantic_rows", "semantic_rows_modified", "oracle"}):
         raise ValueError("invalid query identity fields")
     if not re.fullmatch(r"[0-9a-f]{40}", seal["query_runtime_sha"]) or (seal["query_plan_sha256"] and not re.fullmatch(r"[0-9a-f]{64}", seal["query_plan_sha256"])):
@@ -87,10 +105,11 @@ def main():
     p.add_argument("mode", choices=("prepare", "verify"))
     p.add_argument("root", type=Path)
     p.add_argument("--semantic", type=Path)
+    p.add_argument("--fixture-project")
     a = p.parse_args()
     if a.mode == "verify" and a.semantic is None:
         p.error("verify requires --semantic")
-    print(json.dumps(prepare(a.root) if a.mode == "prepare" else verify(a.root, a.semantic), sort_keys=True))
+    print(json.dumps(prepare(a.root, a.fixture_project) if a.mode == "prepare" else verify(a.root, a.semantic, a.fixture_project), sort_keys=True))
 
 
 if __name__ == "__main__":

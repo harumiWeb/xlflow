@@ -140,6 +140,15 @@ def verify_saved_profile(root, seal):
         if (len(parts) < 2 or parts[0] != p["project_id"] or any(x in ("", ".", "..") for x in parts)
                 or "\\" in name or ":" in name or not sha(value)):
             raise ValueError("saved-profile source identity invalid")
+    if "fixture_project_opt_in" in seal:
+        fixture = seal.get("fixture_project_opt_in")
+        if (fixture != "owned-query-p01" or seal.get("fixture_project_origin") != "xlflow-owned-fixture"
+                or seal.get("measurement_scope") != "registered-synthetic-fixture-only"
+                or seal.get("real_project_accuracy_included") is not False or p["project_id"] != fixture
+                or any(not name.startswith(fixture + "/") for name in selected)):
+            raise ValueError("registered fixture scope mismatch")
+    elif any(field in seal for field in ("fixture_project_origin", "measurement_scope", "real_project_accuracy_included")):
+        raise ValueError("partial registered fixture scope")
     if type(seal.get("selected_documents")) is not int or seal["selected_documents"] != len(selected):
         raise ValueError("saved-profile document count mismatch")
     if seal["profiles"] != [{"name": p["name"], "evidence": p["role"], "inventory": {"complete": False}}]:
@@ -168,7 +177,8 @@ def exported_input(root, seal):
     """Export recorded scope and byte identities without guessing missing history."""
     scope_fields = ("evidence_contract", "collection_mode", "project_binding_complete", "projects",
                     "selected_documents", "selection_sha256", "reference_profiles_sha256", "profiles",
-                    "cache_mode", "cache_scope", "generated_cache")
+                    "cache_mode", "cache_scope", "generated_cache", "fixture_project_opt_in",
+                    "fixture_project_origin", "measurement_scope", "real_project_accuracy_included")
     identity_fields = ("source_sha", "collector_head_sha", "compiled_revision", "collector_tree_sha256",
                        "raw_sha256", "manifest_sha256", "corpus_tree_sha256", "metadata_tree_sha256",
                        "binding_implementation_sha256", "selected_source_sha256", "gold_ledger_sha256",
@@ -342,6 +352,10 @@ def compare(before, after):
     for field in ("collection_mode", "selection_sha256", "cache_mode", "reference_profiles_sha256"):
         if b.get(field) != a.get(field):
             raise ValueError(f"unpaired comparison: {field}")
+    if "fixture_project_opt_in" in b or "fixture_project_opt_in" in a:
+        for field in ("fixture_project_opt_in", "fixture_project_origin", "measurement_scope", "real_project_accuracy_included"):
+            if b.get(field) != a.get(field):
+                raise ValueError(f"unpaired comparison: {field}")
     if b.get("evidence_contract") == 3:
         for field in ("saved_profile_sha256", "saved_profile_manifest_sha256", "saved_inventory_sha256",
                       "saved_provenance_sha256", "cohort_revision", "source_role", "lexical_profile"):

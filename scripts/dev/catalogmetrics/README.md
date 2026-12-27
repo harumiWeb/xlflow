@@ -7,6 +7,17 @@ contract-3 run without changing its rows, seal, semantic counts or diagnostics.
 It writes a separate version-1 `queries.json` / `query-seal.json` pair. A catalog
 member positive is not expression-wide binding, VBE evidence or absence proof.
 
+The repository-owned synthetic `owned-query-p01` fixture is registered with
+origin `xlflow-owned-fixture`, the repository MIT license, an exact source note,
+and pinned code/designer bytes. It is disabled for ordinary corpus runs and is
+excluded from real-project accuracy denominators. To collect its single P01
+anchor, both the bounded producer and query reader require the exact
+`--fixture-project owned-query-p01` opt-in; the selection cannot mix fixture and
+real-project rows. Contract-3 fixture seals retain a separate fixture scope and
+the inventory reports source counts by origin. The fixture validates owned-Me
+query wiring only; it does not add real-project coverage, FP/FN evidence, VBE
+oracle evidence or performance results.
+
 ```sh
 rtk go run -buildvcs=true ./scripts/dev/catalogmetrics query-owned-form --root . --run /private/semantic-run --sites /private/selection.jsonl --saved-profile-manifest /private/profile.json --out /private/query-run --python-executable /usr/bin/python3
 rtk python3 scripts/dev/catalogmetrics/query_evidence.py verify /private/query-run --semantic /private/semantic-run
@@ -17,6 +28,12 @@ labeled separately). The existing three incomplete IguanaTex facts remain
 outside this capability: bare, conditional and relative With/default receivers
 are not converted to Me. The prior failed selection and the derived selection
 remain separate. No new gold or diagnostic evaluation is performed.
+
+For the registered fixture, pass `--fixture-project owned-query-p01` to both
+commands. The matching contract-3 semantic seal and detached query seal bind the
+fixture origin and explicit scope; omitting or changing the opt-in is rejected.
+The bounded fixture invocation also requires `--saved-profile-manifest`, so it
+cannot emit fixture rows through a legacy profile mode.
 
 An optional `--plan` is a strict version-1 JSON object with these exact fields:
 
@@ -238,6 +255,15 @@ inventory including identity/version/LCID/order, project completeness, and raw
 digest. Output contains no timestamps, absolute temporary paths or timings.
 `inventory.json` validates licensed source counts and provenance. Never refresh
 sources or snapshots to accommodate a measurement delta.
+
+The corpus manifest also records one disabled repository-owned fixture project.
+Inventory output separates `tree-sitter-vba` and `xlflow-owned-fixture` counts;
+the fixture's two source files do not revise the historical real-project
+16-project/378-source baseline or the 1199-procedure performance target. The
+origin validator and sync operation accept only the fixed P01 ID, source path,
+destination, provenance, source note and pinned code/designer hashes. Sync
+verifies the repository-local source and staged destination byte-for-byte; it
+does not resolve arbitrary fixture paths or use an upstream tree-sitter label.
 
 ## Explicit saved-incomplete profile (bounded only)
 

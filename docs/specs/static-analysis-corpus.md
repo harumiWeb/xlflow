@@ -82,8 +82,21 @@ exact project-relative source paths and module kinds (`standard`, `class`,
 `form`, or `document`). The default mapping is `.bas` to `standard`, `.cls` to
 `class`, and `.frm` to `form`; the adapter never infers document-module
 semantics from names or `Attribute VB_*` values. The allowed profiles are
-`excel`, `generic-vba`, and `access`. `source.origin` is
-currently only `tree-sitter-vba`. `provenance.license` is an SPDX identifier.
+`excel`, `generic-vba`, and `access`. `source.origin` is normally
+`tree-sitter-vba`. The sole registered `xlflow-owned-fixture` exception is
+the disabled `owned-query-p01` project: its source and destination paths,
+source counts, `Main.bas` form classification, four-file set, and code and
+designer byte digests are fixed by the corpus validator. Its source is the
+existing P01 fixture in `scripts/dev/catalogmetrics/owned_form_query_test.go`
+at the pinned source revision recorded in `SOURCE.md`; it is distributed
+under the repository MIT license. Synchronization accepts this origin only
+from that fixed in-repository source and verifies the pinned bytes before and
+after copying. It is excluded from default corpus evaluation and real-project
+accuracy denominators. Developer-only bounded and owned-form query runs may
+include it only with `--fixture-project owned-query-p01` and an explicit
+contract-3 saved-incomplete profile. Inventory reports keep its source counts
+separate under `xlflow-owned-fixture`; they do not extend the 16-project
+real-project cohort. `provenance.license` is an SPDX identifier.
 The `license_file` and `source_file` values are required relative paths inside
 the destination project and must be present in the checked-in tree. `SOURCE.md`
 records the original project, repository, license, fixture purpose, and any
