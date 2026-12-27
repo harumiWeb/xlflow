@@ -330,6 +330,43 @@ func TestExportedFRXRejectsUnvalidatedAnonymousControl(t *testing.T) {
 	}
 }
 
+func TestReadExportedFRXPostRootBoundary(t *testing.T) {
+	const name = "Attribute VB_Name = \"UserForm1\"\n"
+	for _, tc := range []struct {
+		name  string
+		tails []string
+		valid bool
+	}{
+		{"second-root-plain", []string{name + "Begin VB.UserForm Other\nEnd\n"}, false},
+		{"second-root-comment", []string{name + "Begin VB.UserForm Other ' extra root\nEnd\n"}, false},
+		{"second-root-guid-comment", []string{name + "Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} Other ' extra root\nEnd\n"}, false},
+		{"second-root-before-name", []string{"Begin VB.UserForm Other ' extra root\nEnd\n" + name}, false},
+		{"comment-only-root", []string{"' Begin VB.UserForm Other\nRem Begin VB.UserForm Other\n" + name}, true},
+		{"ordinary-body", []string{name + "Private Sub Handler()\n Debug.Print \"Begin VB.UserForm Other\"\nEnd Sub\n"}, true},
+		{"valid-name-comments", []string{"Attribute VB_Name = \"UserForm1\" ' name\n", "Attribute\tVB_Name = \"UserForm1\" ' name\n"}, true},
+		{"duplicate-name", []string{name + name, name + "Attribute\tVB_Name = \"Other\"\n"}, false},
+		{"malformed-second-name", []string{name + "Attribute VB_Name = \"Other\" trailing\n"}, false},
+		{"empty-second-name", []string{name + "Attribute VB_Name = \"\"\n"}, false},
+		{"incomplete-name", []string{name + "Attribute VB_Name \"Other\"\n", "Attribute VB_Name \"Other\"\n" + name, name + "Attribute VB_Name =\n", "Attribute VB_Name =\n" + name}, false},
+		{"unrelated-attributes", []string{"Attribute VB_Description = \"description\"\nAttributeX VB_Name = \"Other\"\nAttribute VB_NameX = \"Other\"\n" + name}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for i, tail := range tc.tails {
+				in := exportedInput(t, nil)
+				in.Designer = []byte("VERSION 5.00\nBegin VB.UserForm UserForm1\n OleObjectBlob = \"UserForm1.frx\":0000\nEnd\n" + tail)
+				pinExported(&in)
+				got, err := ReadExportedFRX(in)
+				if tc.valid && (err != nil || got == nil) {
+					t.Errorf("variant %d: valid tail rejected: %v", i, err)
+				}
+				if !tc.valid && (err == nil || got != nil) {
+					t.Errorf("variant %d: accepted malformed root or identity", i)
+				}
+			}
+		})
+	}
+}
+
 func TestReadExportedFRXAttributeWhitespace(t *testing.T) {
 	for _, tc := range []struct {
 		name, attributes string

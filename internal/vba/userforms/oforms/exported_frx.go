@@ -71,6 +71,7 @@ type ExportedFRX struct {
 
 var exportedRootRE = regexp.MustCompile(`(?im)^\s*Begin\s+(?:VB\.UserForm|\{C62A69F0-16DC-11CE-9E98-00AA00574A4F\})\s+([A-Za-z_][A-Za-z0-9_]*)\s*$`)
 var exportedNameRE = regexp.MustCompile(`(?im)^\s*Attribute\s+VB_Name\s*=\s*"([^"]+)"\s*$`)
+var exportedNameCandidateRE = regexp.MustCompile(`(?i)^\s*Attribute\s+VB_Name(?:\s|=|$)`)
 var exportedBlobRE = regexp.MustCompile(`(?im)^\s*OleObjectBlob\s*=\s*"([^"]+)":([0-9a-f]{4,8})\s*$`)
 var exportedIdentifierRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
@@ -154,10 +155,11 @@ func exportedRootReference(source []byte, component string) (string, uint64, err
 		if closed {
 			// Source-language statements after the header are outside this reader.
 			trimmed := strings.TrimSpace(raw)
-			if exportedRootRE.MatchString(trimmed) {
+			fields := strings.Fields(trimmed)
+			if len(fields) >= 2 && strings.EqualFold(fields[0], "Begin") &&
+				(strings.EqualFold(fields[1], "VB.UserForm") || strings.EqualFold(fields[1], "{C62A69F0-16DC-11CE-9E98-00AA00574A4F}")) {
 				return invalid()
 			}
-			fields := strings.Fields(trimmed)
 			if len(fields) == 0 || !strings.EqualFold(fields[0], "Attribute") {
 				if names == 0 && strings.EqualFold(trimmed, "End") {
 					return invalid()
@@ -168,11 +170,16 @@ func exportedRootReference(source []byte, component string) (string, uint64, err
 			if err != nil {
 				return invalid()
 			}
-			if m := exportedNameRE.FindStringSubmatch(line); len(m) == 2 {
-				names++
-				if m[1] != component || names != 1 {
-					return invalid()
-				}
+			if !exportedNameCandidateRE.MatchString(line) {
+				continue
+			}
+			m := exportedNameRE.FindStringSubmatch(line)
+			if len(m) != 2 {
+				return invalid()
+			}
+			names++
+			if m[1] != component || names != 1 {
+				return invalid()
 			}
 			continue
 		}
