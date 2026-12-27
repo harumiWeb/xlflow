@@ -220,7 +220,8 @@ acceptance of additional newlines, or provide native VBE/oracle evidence.
 
 ## One-shot explicit pair CLI (A2a)
 
-`inspect form-positive` is the only CLI producer opting into A1. It requires the
+`inspect form-positive` is the only CLI producer opting into A1. The ordinary
+configured-source adapter below is separate from this explicit-pair API. A1 requires the
 current project's config and a single flat version-1 JSON manifest. The exact
 seven fields are `schemaVersion`, `component`, `assertion`, `code`, `designer`,
 `codeSHA256` and `designerSHA256`. The assertion must be `explicit-owned-pair`.
@@ -302,3 +303,55 @@ It checks actual provider requests, incremental editor typing, the rendered
 automatic suggestion widget, real inspect data and editor navigation. Provider
 results, rendered widget observations and VBE compile evidence are distinct
 verification surfaces.
+
+## Ordinary configured UserForm positives
+
+Ordinary `lint --json`, `analyze --json` and stdio LSP now consume positive
+instance/control facts from the existing configured form source relationship.
+In default sidecar mode, `forms/code/<name>.bas` uses the canonical
+`forms/specs/<name>.yaml`, `.yml` or `.json` producer. Its existing validation,
+normalization and control contract determine supported control identities and
+types. A single valid spec is authoritative over legacy compatibility artifacts;
+an invalid or conflicting current spec cannot borrow an older `.frm`. Without a
+spec, the matching exported `.frm` can supply the existing text control facts.
+Binary-only controls, unknown types, absent Designer sources, conditional code
+and parser recovery do not gain new typed positives. No FRX read or host probe is
+performed. A generic form does not certify an exact reference profile.
+
+The shared value resolver preserves source declarations before adding those
+positive form instance/control names. It never turns a missing control or
+external name into an absent result. Ordinary CLI capability warnings report
+resolved instance/control references and explicitly retain incomplete
+expression-reference VB029 coverage. Known control/member hover and completion
+use applicable TypeDB metadata, with UTF-16 token replacement ranges; diagnostic
+type inference does not consume this additional positive knowledge.
+
+The stdio adapter captures current open Designer/FormSpec revisions for each
+request. Unsaved changes and invalid source withdraw outdated positives;
+closing a Designer restores saved source, and reopening selects the new editor
+revision. Designer open/change/close and watched-file changes also refresh the
+associated open code document through the existing diagnostic lifecycle guards.
+No pair manifest, digest authoring or developer-only query command is required.
+Source-only callers and documents outside the configured relationship retain
+their prior contracts. A1's explicit-pair API remains separate.
+
+The #1022 pair is retained as a regression:
+
+```vb
+Me.ComboBox1.ShowDropButtonWhen = fmShowDropButtonAlways
+Me.ComboBox1.ShowDropButtonWhen = fmShowDropButtonWhenAlways
+```
+
+The second line has a supported ComboBox property and external constant. The
+first line still lacks independently complete implicit-form and external
+absence evidence. It remains incomplete without a blocking VB029; the original
+negative acceptance is **unmet**. Standard/form diagnostic guards, external
+absence requirements, rule severity and normal startup defaults are unchanged.
+Existing independently justified assignment-target VB029 retains CLI UTF-8 and
+LSP UTF-16 token ranges. Positive recognition and absence proof remain distinct.
+
+The artificial MIT project in `testdata/userform-normal-workflow` exercises this
+ordinary path. Windows/Linux regressions and Linux actual stdio checks are
+source/portable evidence only, not COM/VBE, production Windows LSP, corpus FP/FN
+or performance acceptance. Portable-only and ordinary Linux startup are checked
+separately; no new oracle result or parent-Issue completion is implied.

@@ -20,6 +20,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/config"
 	"github.com/harumiWeb/xlflow/internal/gui"
 	"github.com/harumiWeb/xlflow/internal/lint"
+	"github.com/harumiWeb/xlflow/internal/semanticforms"
 	"github.com/harumiWeb/xlflow/internal/semanticrefs"
 	staticpreflight "github.com/harumiWeb/xlflow/internal/staticanalysis/preflight"
 	staticrules "github.com/harumiWeb/xlflow/internal/staticanalysis/rules"
@@ -35,6 +36,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/vba/sourceproject"
 	"github.com/harumiWeb/xlflow/internal/vba/sourceprojectfs"
 	"github.com/harumiWeb/xlflow/internal/vba/symbols"
+	"github.com/harumiWeb/xlflow/internal/vba/userforms"
 	"github.com/harumiWeb/xlflow/internal/vbadb"
 	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 )
@@ -1185,7 +1187,7 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 		}
 	}
 	for _, file := range parsedFiles {
-		if file.IR.OptionExplicit && !strings.EqualFold(file.IR.ModuleKind, "standard") {
+		if file.IR.OptionExplicit && !strings.EqualFold(file.IR.ModuleKind, "standard") && !strings.EqualFold(file.IR.ModuleKind, "form") {
 			warnings = append(warnings, map[string]any{"code": "analysis_capability_unavailable", "capability": "implicit_value_references", "rules": []string{"VB029"}, "message": "expression-reference VB029 coverage is incomplete for implicit class, document and UserForm members"})
 			break
 		}
@@ -1212,7 +1214,22 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 		}
 	}
 	if canonical, ok := resolutionResolver.(procedureir.SymbolResolver); ok {
-		analysis.valueResolver = semanticrefs.Resolver(canonical.WithCompleteness(projectComplete), analysis.valueSymbols)
+		forms := map[string]userforms.Form{}
+		if !a.sourceProject {
+			for _, file := range parsedFiles {
+				form := semanticforms.Controls(a.RootDir, a.Config, file.Path, string(file.AuthoredSource), file.ModuleKind, nil)
+				if form.Name != "" {
+					forms[strings.ToLower(file.IR.ModuleName)] = form
+				}
+			}
+		}
+		resolver := semanticrefs.FormValueResolver{ValueResolver: semanticrefs.Resolver(canonical.WithCompleteness(projectComplete), analysis.valueSymbols), Forms: forms}
+		analysis.valueResolver = resolver
+		for _, file := range parsedFiles {
+			if strings.EqualFold(file.ModuleKind, "form") && file.IR.OptionExplicit {
+				warnings = append(warnings, semanticrefs.FormResolutionWarning(file.IR, resolver))
+			}
+		}
 	}
 	finishCapability(nil)
 	finishStage(1, nil)

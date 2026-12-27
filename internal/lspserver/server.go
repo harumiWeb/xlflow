@@ -399,11 +399,9 @@ func New(opts Options) (*Server, func(), error) {
 		if capabilityRequirements.ProjectConstants {
 			projectConstants = s.projectConstantsContext(ctx, project, resolutionComplete, typeDB.DB)
 		}
-		analyzer := s.analyzer
-		if typeDB.Symbols != nil {
-			if canonical, ok := resolutionResolver.(procedureir.SymbolResolver); ok {
-				analyzer.ValueResolver = semanticrefs.Resolver(canonical.WithCompleteness(project.Complete), typeDB.Symbols)
-			}
+		analyzer := s.formSourceAnalyzer()
+		if canonical, ok := resolutionResolver.(procedureir.SymbolResolver); ok {
+			analyzer.ValueResolver = s.formValueResolver(analyzer, canonical.WithCompleteness(project.Complete), typeDB.Symbols, resolvedProjectDocuments)
 		}
 		workspaceDocuments := projectWorkspaceDocuments(resolvedProjectDocuments, request.Document, s.opts.Config.VBA.ConditionalConstants)
 		workspaceSymbolsSnapshot := analyzer.WorkspaceSymbolsSnapshotFunc
@@ -1102,6 +1100,7 @@ func (s *Server) didOpen(ctx *glsp.Context, params *protocol.DidOpenTextDocument
 		s.analysis.promoteOpenDocument(doc)
 	}
 	unlock()
+	s.refreshFormDependents(ctx, doc.Path)
 	measurement.finish(0, nil)
 	s.performance.startupEvent("didOpenHandled")
 	return nil
@@ -1119,14 +1118,15 @@ func (s *Server) didChange(ctx *glsp.Context, params *protocol.DidChangeTextDocu
 	uri := string(params.TextDocument.URI)
 	s.cancelDocumentCodeActions(uri)
 	unlock := s.lockDocumentLifecycle(uri)
-	defer unlock()
 	changeStarted := time.Now()
 	change, err := s.docs.applyChangesWithResult(uri, changes, int32(params.TextDocument.Version))
 	s.logDocumentChangePerformance(uri, int32(params.TextDocument.Version), change, changeStarted)
 	if err != nil {
+		unlock()
 		return err
 	}
 	if !change.applied {
+		unlock()
 		s.logger.Printf("ignored textDocument/didChange for %q version=%d", uri, params.TextDocument.Version)
 		return nil
 	}
@@ -1135,6 +1135,8 @@ func (s *Server) didChange(ctx *glsp.Context, params *protocol.DidChangeTextDocu
 		s.analysis.promoteDocumentDependencies(change.document.AnalysisSource())
 	}
 	s.scheduleDiagnostics(ctx, change.document, diagnosticChangeSet(changes))
+	unlock()
+	s.refreshFormDependents(ctx, change.document.Path)
 	return nil
 }
 
@@ -1341,6 +1343,9 @@ func (s *Server) didClose(ctx *glsp.Context, params *protocol.DidCloseTextDocume
 	if refreshDisk {
 		s.scheduleCloseOverlayRefresh(ctx, uri, path, closingSignatures)
 	}
+	if pathErr == nil {
+		s.refreshFormDependents(ctx, path)
+	}
 	return nil
 }
 
@@ -1386,6 +1391,7 @@ func (s *Server) didChangeWatchedFiles(ctx *glsp.Context, params *protocol.DidCh
 		}
 		if isUserFormSpecPath(s.opts.RootDir, s.opts.Config.Src.Forms, path) {
 			s.docs.invalidateDisk(path)
+			s.refreshFormDependents(ctx, path)
 			continue
 		}
 		paths, err := symbols.RelatedSourcePaths(s.opts.RootDir, s.opts.Config, path)
@@ -1399,6 +1405,7 @@ func (s *Server) didChangeWatchedFiles(ctx *glsp.Context, params *protocol.DidCh
 				continue
 			}
 		}
+		s.refreshFormDependents(ctx, path)
 	}
 	project, impacted := s.analysis.projectChange()
 	s.handoffProjectDiagnostics(ctx, "", project, impacted)
@@ -1613,7 +1620,7 @@ func (s *Server) hover(ctx *glsp.Context, params *protocol.HoverParams) (*protoc
 	}
 	defer release()
 	measurement.setPermitWait(analysisWorkInteractive, wait)
-	hover, err := s.analyzer.Hover(doc, fromProtocolPosition(params.Position), s.docs.openDocuments())
+	hover, err := s.formSourceAnalyzer().Hover(doc, fromProtocolPosition(params.Position), s.docs.openDocuments())
 	if err != nil || hover == nil || strings.TrimSpace(hover.Contents) == "" {
 		measurement.finish(0, err)
 		return nil, err
@@ -1655,7 +1662,7 @@ func (s *Server) completion(ctx *glsp.Context, params *protocol.CompletionParams
 	}
 	defer release()
 	measurement.setPermitWait(analysisWorkInteractive, wait)
-	completions, err := s.analyzer.Completions(doc, fromProtocolPosition(params.Position), s.docs.openDocuments())
+	completions, err := s.formSourceAnalyzer().Completions(doc, fromProtocolPosition(params.Position), s.docs.openDocuments())
 	if err != nil {
 		measurement.finish(0, err)
 		return nil, err

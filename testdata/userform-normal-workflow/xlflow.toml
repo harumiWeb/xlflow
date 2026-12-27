@@ -1,0 +1,5 @@
+[excel]
+path = "build/Book.xlsm"
+
+[lint]
+disabled_rules = ["VB007"]

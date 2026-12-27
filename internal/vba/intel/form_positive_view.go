@@ -5,8 +5,10 @@ import (
 	"encoding/hex"
 	"fmt"
 	"path"
+	"path/filepath"
 	"strings"
 
+	"github.com/harumiWeb/xlflow/internal/semanticforms"
 	"github.com/harumiWeb/xlflow/internal/vba/ast"
 	"github.com/harumiWeb/xlflow/internal/vba/userforms"
 )
@@ -198,6 +200,18 @@ type formPositiveBinding struct {
 // A separate state lookup leaves the old control map and every diagnostic,
 // symbol and shared semantic consumer unchanged.
 func (a Analyzer) controlForPositiveFormState(doc Document, name string, state *typeInferenceState, providedMe bool) (userforms.Control, bool) {
+	if state.formPositiveBinding == nil && state.explicitFormPositive && providedMe && a.positiveFormLookup != nil {
+		control, ok := a.positiveFormLookup[strings.ToLower(name)]
+		if !ok || a.DB == nil {
+			return userforms.Control{}, false
+		}
+		typ, known := a.DB.ResolveType(control.Type)
+		if !known {
+			return userforms.Control{}, false
+		}
+		control.Type = typ.Name
+		return control, true
+	}
 	if !providedMe || state.formPositiveBinding == nil {
 		return a.resolveFormControl(doc, name)
 	}
@@ -215,4 +229,24 @@ func (a Analyzer) controlForPositiveFormState(doc Document, name string, state *
 	}
 	control.Type = typ.Name
 	return control, true
+}
+
+func (a Analyzer) withNormalFormPositives(doc Document) Analyzer {
+	if a.SourceOnly || a.RootDir == "" || !strings.EqualFold(doc.ModuleKind, "form") {
+		return a
+	}
+	formsRoot := filepath.Join(a.RootDir, a.Config.Src.Forms)
+	if !pathInsideRoot(doc.Path, formsRoot) {
+		return a
+	}
+	if !strings.EqualFold(filepath.Ext(doc.Path), ".frm") &&
+		(!strings.EqualFold(filepath.Ext(doc.Path), ".bas") || pathKey(filepath.Dir(doc.Path)) != pathKey(filepath.Join(formsRoot, "code"))) {
+		return a
+	}
+	form := semanticforms.Controls(a.RootDir, a.Config, doc.Path, doc.Source, doc.ModuleKind, a.ReadFormSource)
+	a.positiveFormLookup = make(map[string]userforms.Control, len(form.Controls))
+	for _, control := range form.Controls {
+		a.positiveFormLookup[strings.ToLower(control.Name)] = control
+	}
+	return a
 }

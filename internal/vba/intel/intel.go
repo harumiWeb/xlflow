@@ -91,6 +91,10 @@ type Analyzer struct {
 	// provided source documents only; no configured source directories or form
 	// sidecar files are read from the host filesystem.
 	SourceOnly bool
+	// ReadFormSource supplies a coherent request-owned Designer/FormSpec overlay.
+	// It is used only by positive form queries, never diagnostic type inference.
+	ReadFormSource     func(string) ([]byte, error)
+	positiveFormLookup map[string]userforms.Control
 	// VisibleConstants carries project-level Const/Enum names for callers that
 	// already own a coherent workspace snapshot. File-local callers may leave
 	// it nil; the shared checker then remains conservative.
@@ -1334,6 +1338,7 @@ func comparePosition(a, b Position) int {
 }
 
 func (a Analyzer) Hover(doc Document, pos Position, open []Document) (*Hover, error) {
+	a = a.withNormalFormPositives(doc)
 	doc = a.configureConditionalDocument(doc)
 	word, r := WordAt(doc.AnalysisSource(), pos)
 	if word == "" {
@@ -1433,6 +1438,7 @@ func typedHoverSymbol(syms []Symbol) (inferredType, bool) {
 }
 
 func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Completion, error) {
+	a = a.withNormalFormPositives(doc)
 	doc = a.configureConditionalDocument(doc)
 	line := lineAt(doc.AnalysisSource(), pos.Line)
 	prefix := utf16Prefix(line, pos.Character)
@@ -1472,7 +1478,16 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 				if strings.EqualFold(typ, "Object") && sheetsDefaultExpression(receiverExpr) {
 					typ = "Excel.Worksheet"
 				}
-				return a.memberCompletions(typ, memberPrefix), nil
+				items := a.memberCompletions(typ, memberPrefix)
+				parts := splitMemberExpression(receiverExpr)
+				if a.positiveFormLookup != nil && len(parts) > 0 && strings.EqualFold(parts[0], "Me") {
+					_, replace := WordAt(doc.Source, pos)
+					for i := range items {
+						rangeAt := replace
+						items[i].ReplaceRange = &rangeAt
+					}
+				}
+				return items, nil
 			}
 		}
 		return a.namespaceCompletions(receiverExpr, memberPrefix), nil
@@ -5089,8 +5104,13 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 		return &Hover{Contents: memberHover(receiverType, member, a.memberKind(receiverType, word)), Range: wordRange}, true
 	}
 	if strings.EqualFold(receiverExpr, "Me") {
-		if control, ok := a.resolveFormControl(doc, word); ok {
+		if control, ok := a.controlForPositiveFormState(doc, word, &typeInferenceState{explicitFormPositive: true}, true); ok {
 			return &Hover{Contents: variableHover(word, control.Type, "UserForm control"), Range: wordRange}, true
+		}
+		if a.positiveFormLookup != nil {
+			if _, known := a.DB.ResolveMember("MSForms.UserForm", word); !known {
+				return nil, true
+			}
 		}
 	}
 	recoveredReceiver := false
@@ -5210,6 +5230,7 @@ func (a Analyzer) ResolveExpressionType(expr string) (string, bool) {
 // protocol-neutral positive query, including bounded same-form knowledge.
 // Diagnostic consumers use ResolveDocumentExpressionTypeForDiagnosticsAt.
 func (a Analyzer) ResolveDocumentExpressionTypeAt(doc Document, expr string, line int) (string, bool) {
+	a = a.withNormalFormPositives(doc)
 	if a.DB == nil {
 		return "", false
 	}
@@ -5246,6 +5267,7 @@ func (a Analyzer) NewDocumentExpressionTypeResolver(doc Document) (*DocumentExpr
 	if a.DB == nil {
 		return nil, false
 	}
+	a = a.withNormalFormPositives(doc)
 	index, ok := a.documentIndexFor(doc)
 	if !ok || index == nil {
 		return nil, false
@@ -5331,7 +5353,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	}
 	var current string
 	formMode := false
-	providedMe := state.formPositiveBinding != nil && strings.EqualFold(strings.TrimSpace(parts[0]), "Me")
+	providedMe := (state.formPositiveBinding != nil || state.explicitFormPositive && a.positiveFormLookup != nil) && strings.EqualFold(strings.TrimSpace(parts[0]), "Me")
 	explicitFormControls := false
 	baseUsesDefaultIndex := false
 	if useDocument && strings.EqualFold(base, "Me") {

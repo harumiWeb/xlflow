@@ -24,6 +24,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 	"github.com/harumiWeb/xlflow/internal/vba/reachability"
 	"github.com/harumiWeb/xlflow/internal/vba/symbols"
+	"github.com/harumiWeb/xlflow/internal/vba/userforms"
 	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 )
 
@@ -67,6 +68,9 @@ type Linter struct {
 	// identified it as a document module). Batch lint leaves this empty and
 	// uses the canonical source-root classification from symbols instead.
 	ModuleKind string
+	// FormControls is supplied by the configured canonical source producer.
+	// Nil preserves source-only lint without any implicit filesystem discovery.
+	FormControls func(path, source, kind string) userforms.Form
 	// ProcedureBoundaryClassifier optionally overrides the evidence-backed
 	// procedure terminator compatibility table.  A nil value selects
 	// DefaultProcedureBoundaryClassifier. Keeping this hook at the boundary
@@ -233,7 +237,7 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 		return Result{}, err
 	}
 	issues = append(issues, projectIssues...)
-	referenceIssues, referenceErr := l.projectValueReferenceIssues(ctx, files)
+	referenceIssues, formWarnings, referenceErr := l.projectValueReferenceIssues(ctx, files)
 	if referenceErr != nil {
 		return Result{}, referenceErr
 	}
@@ -250,12 +254,13 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 		return Result{}, err
 	}
 	issues, suppressionWarnings := applyInlineSuppressions(issues, directives)
+	warnings = append(warnings, formWarnings...)
 	warnings = append(warnings, suppressionWarnings...)
 	for _, warning := range references.Warnings {
 		warnings = append(warnings, map[string]any{"code": "type_db_load_warning", "message": warning})
 	}
 	for _, entry := range l.batchIRCache {
-		if entry.ir.OptionExplicit && !strings.EqualFold(entry.ir.ModuleKind, "standard") {
+		if entry.ir.OptionExplicit && !strings.EqualFold(entry.ir.ModuleKind, "standard") && !strings.EqualFold(entry.ir.ModuleKind, "form") {
 			warnings = append(warnings, map[string]any{"code": "analysis_capability_unavailable", "capability": "implicit_value_references", "rules": []string{"VB029"}, "message": "expression-reference VB029 coverage is incomplete for implicit class, document and UserForm members"})
 			break
 		}

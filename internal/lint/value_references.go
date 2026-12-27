@@ -2,7 +2,9 @@ package lint
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
+	"os"
 	"sort"
 	"strings"
 
@@ -10,6 +12,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 	"github.com/harumiWeb/xlflow/internal/vba/symbols"
+	"github.com/harumiWeb/xlflow/internal/vba/userforms"
 )
 
 func (l Linter) loadReferenceMetadata() (typedb.LoadResult, error) {
@@ -68,9 +71,10 @@ func (l Linter) UndeclaredVariablesFromIRContext(ctx context.Context, path, sour
 	return append(issues, values...), nil
 }
 
-func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string) ([]Issue, error) {
-	if l.referenceMetadata == nil || l.referenceMetadata.Symbols == nil {
-		return nil, nil
+func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string) ([]Issue, []map[string]any, error) {
+	var valueSymbols *typedb.SymbolResolver
+	if l.referenceMetadata != nil {
+		valueSymbols = l.referenceMetadata.Symbols
 	}
 	documents := make([]procedureir.DocumentIR, 0, len(l.batchIRCache))
 	for _, entry := range l.batchIRCache {
@@ -78,16 +82,31 @@ func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string)
 	}
 	sort.Slice(documents, func(i, j int) bool { return documents[i].Path < documents[j].Path })
 	project := procedureir.BuildProjectResolver(documents, nil, len(documents) == len(files) && l.PathFilter == nil)
-	resolver := semanticrefs.Resolver(project, l.referenceMetadata.Symbols)
+	forms := map[string]userforms.Form{}
+	for path, entry := range l.batchIRCache {
+		doc := entry.ir
+		body, err := os.ReadFile(path)
+		if err == nil && l.FormControls != nil && sha256.Sum256(body) == entry.sourceSHA256 {
+			form := l.FormControls(path, string(body), doc.ModuleKind)
+			if form.Name != "" {
+				forms[strings.ToLower(doc.ModuleName)] = form
+			}
+		}
+	}
+	resolver := semanticrefs.FormValueResolver{ValueResolver: semanticrefs.Resolver(project, valueSymbols), Forms: forms}
 	var out []Issue
+	var warnings []map[string]any
 	for _, doc := range documents {
+		if strings.EqualFold(doc.ModuleKind, "form") && doc.OptionExplicit {
+			warnings = append(warnings, semanticrefs.FormResolutionWarning(doc, resolver))
+		}
 		issues, err := l.valueReferenceIssues(ctx, doc.Path, doc, resolver)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		out = append(out, issues...)
 	}
-	return out, ctx.Err()
+	return out, warnings, ctx.Err()
 }
 
 func (l Linter) valueReferenceIssues(ctx context.Context, path string, doc procedureir.DocumentIR, resolver procedureir.Resolver) ([]Issue, error) {
