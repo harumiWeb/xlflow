@@ -32,6 +32,60 @@ Module classification remains the responsibility of the VBA project layer.
 full-path streams and storage metadata. It performs no Excel, COM, or VBIDE
 fallback.
 
+## Explicit exported FRX reader
+
+`oforms.ReadExportedFRX` is a separate read-only API for an explicitly supplied
+LB-v8 exported object whose `f`, `o`, and `\x01CompObj` streams are at the CFB
+root. It does not add fallback to `ReadForm`: that API still requires a nonempty,
+named storage and its original `\x03VBFrame` stream. Exported-root mode rejects
+a root `\x03VBFrame` rather than guessing between the two formats.
+
+The caller supplies the original exported `.frm` bytes, full `.frx` bytes,
+their exact SHA-256 pins, component, canonical relative FRX reference path,
+expected hexadecimal `OleObjectBlob` offset, and decoding codepage. The root
+and `Attribute VB_Name` must identify that component, and the blob reference
+must be a direct property of the root Designer. The header scanner balances
+object and property blocks, distinguishes comments and quoted strings, and
+rejects missing, duplicate or malformed root references. A child's declaration
+cannot supply the root reference. This does not validate source-language VBA
+semantics after the Designer header. The API opens no filesystem path and
+does not associate documents by basename. The selected LB header bounds the
+embedded CFB; a nonzero object offset and the embedded CFB offset are recorded
+separately. Designer input is capped at 1 MiB and FRX input at 64 MiB, in addition
+to the shared parser's stream, record, site-count and nesting limits.
+
+The shared parser validates complete site/object-stream boundaries and nested
+storage ownership. The result retains detached raw records, levels, controls,
+and a containment list. A containment row is typed only when the corresponding
+known record or container level was actually decoded; a named class index with
+opaque bytes is `unknown`, not a typed positive. Duplicate control names are
+rejected. The only anonymous exception is the internal TabStrip already bound
+and validated by its parent MultiPage's persistence records and `x` stream.
+That record remains in raw controls and containment with its site ID and named
+parent, but is not inserted into the named-control namespace. Other empty names
+and unvalidated anonymous controls remain errors. No input or result format is
+added for this exception. `OwnerComponent` and `ParentControl` describe serialized containment,
+not authenticated producer ownership or source-language binding.
+
+`Binding` records both input digests, reference path, component, object/CFB
+offsets and size, codepage and optional caller-supplied `SourceRevision`.
+An empty revision remains unknown; a supplied revision is not checked against
+Git or a project. Codepage authority is `caller-supplied-unverified`, and
+ownership authority is `serialized-containment-only`. Neither hashes nor a
+successful decode authenticate a project, license, codepage or code/Designer
+pair. Returned values own their persistence copies and hold no file, parser
+lease or host resource; their lifetime is ordinary caller-owned Go memory.
+This result is not a `Form` for `SerializeForm`, and no exported-FRX writer is
+provided.
+
+This API reads persistence only. It does not validate VBA conditional-source
+semantics, relax the existing positive-view conditional-source rejection, or
+create the separate owned `.bas`/Designer `.frm` pair required by B1. It does
+not invoke B1 queries, modify semantic rows, grant diagnostic/absence authority,
+or recover a complete project reference inventory. Native tests use synthetic
+root-format data derived from existing OFORMS fixtures; the registered licensed
+real-project bytes remain separate from those tests.
+
 ## Lossless binary model
 
 Template pack and file push can explicitly request `--preserve-designer` for

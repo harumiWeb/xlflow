@@ -31,10 +31,11 @@ type depthType struct {
 }
 
 type readState struct {
-	container  *cfb.Container
-	codePage   uint16
-	form       *Form
-	totalSites int
+	container    *cfb.Container
+	codePage     uint16
+	form         *Form
+	totalSites   int
+	exportedRoot bool // enabled only by the explicit exported-FRX reader
 }
 
 // DiscoverForms returns root-level storages that contain an f stream. The
@@ -144,7 +145,7 @@ func (s *readState) readLevel(path string, depth int, root bool) ([]*Control, *L
 		level.VBFrameRaw = bytes.Clone(vbFrame)
 		level.VBFrameName = vbFrameName
 		level.HasVBFrame = true
-	} else if root {
+	} else if root && !s.exportedRoot {
 		return nil, nil, parseError(path, "\x03VBFrame", 0, "VBFrame", "required stream is missing")
 	}
 	level.ExtraStreams, err = s.extraStreams(path)
@@ -243,7 +244,7 @@ func (s *readState) readLevel(path string, depth int, root bool) ([]*Control, *L
 }
 
 func (s *readState) extraStreams(path string) (map[string][]byte, error) {
-	prefix := path + "/"
+	prefix := storagePrefix(path)
 	known := map[string]struct{}{
 		cfb.DirectoryNameKey("f"): {}, cfb.DirectoryNameKey("o"): {},
 		cfb.DirectoryNameKey("x"): {}, cfb.DirectoryNameKey("\x01CompObj"): {},
@@ -271,7 +272,7 @@ func (s *readState) extraStreams(path string) (map[string][]byte, error) {
 }
 
 func directStream(container *cfb.Container, storagePath, streamName string) (string, []byte, bool) {
-	prefix := storagePath + "/"
+	prefix := storagePrefix(storagePath)
 	want := cfb.DirectoryNameKey(streamName)
 	for _, candidate := range container.Paths() {
 		rel, ok := strings.CutPrefix(candidate, prefix)
@@ -285,7 +286,7 @@ func directStream(container *cfb.Container, storagePath, streamName string) (str
 }
 
 func (s *readState) childStorages(path string) (map[int32]string, error) {
-	prefix := path + "/"
+	prefix := storagePrefix(path)
 	children := map[int32]string{}
 	for _, candidate := range s.container.StoragePaths() {
 		rel, ok := strings.CutPrefix(candidate, prefix)
