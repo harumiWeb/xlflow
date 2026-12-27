@@ -330,6 +330,39 @@ func TestExportedFRXRejectsUnvalidatedAnonymousControl(t *testing.T) {
 	}
 }
 
+func TestReadExportedFRXLeadingWhitespace(t *testing.T) {
+	const name = "Attribute VB_Name = \"UserForm1\"\n"
+	for _, prefix := range []string{"\v", "\u00a0"} {
+		t.Run(fmt.Sprintf("prefix-%x", []byte(prefix)), func(t *testing.T) {
+			for _, tc := range []struct {
+				name, tail string
+				valid      bool
+			}{
+				{"sole-valid", prefix + name, true},
+				{"conflicting", name + prefix + "Attribute VB_Name = \"Other\"\n", false},
+				{"malformed", name + prefix + "Attribute VB_Name = \"Other\" trailing\n", false},
+				{"punctuation", name + prefix + "Attribute VB_Name:\"Other\"\n", false},
+				{"unrelated", name + prefix + "Attribute VB_Description = \"unterminated\n", true},
+				{"empty-name", name + prefix + "Attribute VB_Name = \"\"\n", false},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					in := exportedInput(t, nil)
+					in.Designer = []byte("VERSION 5.00\nBegin VB.UserForm UserForm1\n OleObjectBlob = \"UserForm1.frx\":0000\nEnd\n" + tc.tail)
+					pinExported(&in)
+					t.Logf("variant 0 designer_sha256=%s frx_sha256=%s", in.DesignerSHA256, in.FRXSHA256)
+					got, err := ReadExportedFRX(in)
+					if tc.valid && (err != nil || got == nil) {
+						t.Fatalf("valid tail rejected: %v", err)
+					}
+					if !tc.valid && (err == nil || got != nil) {
+						t.Fatal("accepted conflicting or malformed identity")
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestReadExportedFRXIdentityCandidates(t *testing.T) {
 	const name = "Attribute VB_Name = \"UserForm1\"\n"
 	for _, tc := range []struct {

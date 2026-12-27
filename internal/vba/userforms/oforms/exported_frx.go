@@ -166,7 +166,7 @@ func exportedRootReference(source []byte, component string) (string, uint64, err
 				}
 				continue
 			}
-			if !exportedNameCandidateRE.MatchString(raw) {
+			if !exportedNameCandidateRE.MatchString(trimmed) {
 				continue
 			}
 			line, err := exportedDesignerLine(raw)
