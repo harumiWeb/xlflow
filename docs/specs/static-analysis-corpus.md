@@ -304,6 +304,12 @@ fixture adds one disabled project and two files under the separate
 real-project accuracy denominator. Disabled entries remain in the inventory
 so an explicit disable cannot hide a coverage change.
 
+Disabled status controls evaluation-row selection, not membership in the shared
+inventory/provenance gate. Selected corpus commands validate the complete
+registered manifest first; `ValidateInventory` still checks the registered owned
+fixture's source and destination pins even when it is disabled. Missing or
+altered pinned files stop that gate before the selected projects are analyzed.
+
 `BuildInventory`/`ValidateInventory` are read-only and deterministic; a source
 file count mismatch, missing project, stale project directory, symlink, or
 irregular file is an error. `SummarizeDiagnostics` groups a runner report by

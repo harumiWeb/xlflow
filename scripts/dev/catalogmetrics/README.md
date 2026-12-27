@@ -363,8 +363,11 @@ total: unsupported raw groups can withhold that list. Warning presence and the
 incomplete reasons remain visible even when its decoded count is zero.
 
 Current aggregation validates contract 3's descriptor, scope, input identities,
-row cohort/multiplicity and explicit incompleteness. Earlier readers reject
-contract 3. Comparisons reject 1/2-to-3 pairs, altered inventory/provenance/cohort,
+row cohort/multiplicity and explicit incompleteness. The pinned historical reader
+that predates contract 3 rejects it. Current readers retain support for historical
+contract-1/2 artifacts; registered-fixture artifacts require a fixture-aware reader,
+and older readers are not guaranteed to preserve newly added fixture scope.
+Comparisons reject 1/2-to-3 pairs, altered inventory/provenance/cohort,
 selection, profiles or cache identities. The same cohort can be paired across
 different runtime/catalog commits only with the existing source/build guards.
 Raw and auxiliary result digests remain mandatory; historical 1/2 meanings and
@@ -377,6 +380,11 @@ even when all four fixture scope markers are absent. An unsealed extra descripto
 is not identity authority, and historical manifest digests are not required to
 match the current manifest; this negative check needs neither Git history nor a
 network lookup and does not change ordinary legacy identities.
+
+For legacy evidence containing selected-source or saved-profile identity, keep
+these scripts in the source-checkout/archive layout with
+`testdata/static-analysis-corpus/manifest.json`; copying the scripts alone does
+not supply the required registry.
 
 Occurrence/unique denominators retain unknown and unsupported facts in their
 fixed demand/measurement cohort. Failed invocations, unselected scope and the
