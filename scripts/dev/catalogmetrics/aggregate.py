@@ -140,6 +140,10 @@ def verify_saved_profile(root, seal):
         if (len(parts) < 2 or parts[0] != p["project_id"] or any(x in ("", ".", "..") for x in parts)
                 or "\\" in name or ":" in name or not sha(value)):
             raise ValueError("saved-profile source identity invalid")
+    fixture_fields = ("fixture_project_opt_in", "fixture_project_origin", "measurement_scope",
+                      "real_project_accuracy_included")
+    if p["project_id"] == "owned-query-p01" and not all(field in seal for field in fixture_fields):
+        raise ValueError("registered fixture scope is required for owned-query-p01")
     if "fixture_project_opt_in" in seal:
         fixture = seal.get("fixture_project_opt_in")
         if (fixture != "owned-query-p01" or seal.get("fixture_project_origin") != "xlflow-owned-fixture"

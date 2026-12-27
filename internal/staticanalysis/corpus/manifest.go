@@ -40,6 +40,7 @@ const (
 	ownedQueryP01ProjectPath    = "projects/third_party/owned-query-p01"
 	OwnedQueryP01CodeSHA256     = "ba5547c380754cd6375e5ae6e29da03daa8fec3abd2bd89ee6286bcaa5a982d1"
 	OwnedQueryP01DesignerSHA256 = "bffb5bfce9d0b9dd070b232511ce87cb5ef8432c1c8cc530438c4ea5dc2b4e87"
+	OwnedQueryP01LicenseSHA256  = "f58a3dc0eafdfbb9615856ba74f340c96db45d0f7423cbb28bbdc12bef5c08a1"
 	ownedQueryP01SourceNotice   = "# Registered owned-query fixture\n\n`owned-query-p01` is a repository-authored synthetic form pair for the developer-only positive catalog query path. It is not an extracted Office project and is not evidence of real-project accuracy or VBE behavior.\n\nThe code and designer files are literal expansions of the existing `ownedQueryFixture` in `scripts/dev/catalogmetrics/owned_form_query_test.go` at source revision `c22c4d2f8fac924e74739fbc7e99b57471e92cee`. The selected expression is the existing P01 `Me.txtName.Text` case; no additional binding facts are asserted.\n\nThe files are distributed under the repository MIT license in `LICENSE`. The registered fixture is disabled in ordinary corpus evaluation and is selected only through the exact `--fixture-project owned-query-p01` developer opt-in.\n"
 )
 
@@ -362,6 +363,9 @@ func validateProvenance(p Provenance) error {
 func validateProjectOrigin(project Project) error {
 	switch project.Source.Origin {
 	case OriginTreeSitterVBA:
+		if project.ID == OwnedQueryP01ProjectID {
+			return fmt.Errorf("project %q is reserved for the registered owned-fixture origin", project.ID)
+		}
 		if err := validateSourcePath(project.Source.Path); err != nil {
 			return fmt.Errorf("project %q source.path: %w", project.ID, err)
 		}

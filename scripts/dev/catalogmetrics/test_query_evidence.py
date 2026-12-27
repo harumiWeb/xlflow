@@ -220,6 +220,20 @@ class QueryEvidenceTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     query_evidence.prepare(semantic, fixture)
 
+    def test_registered_fixture_requires_all_scope_markers_even_when_all_are_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            semantic, _, _, _ = self.fixture(Path(tmp))
+            self.register_fixture_scope(semantic)
+            seal = aggregate.read_json(semantic / "seal.json")
+            for field in ("fixture_project_opt_in", "fixture_project_origin", "measurement_scope",
+                          "real_project_accuracy_included"):
+                del seal[field]
+            (semantic / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "registered fixture scope is required"):
+                aggregate.verify_run(semantic)
+            with self.assertRaisesRegex(ValueError, "registered fixture scope is required"):
+                query_evidence.prepare(semantic)
+
 
 if __name__ == "__main__":
     unittest.main()

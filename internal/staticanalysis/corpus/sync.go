@@ -1,7 +1,6 @@
 package corpus
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -73,7 +72,7 @@ func Sync(ctx context.Context, opts SyncOptions) error {
 	for _, project := range manifest.Projects {
 		sourceRoot := checkout
 		if project.Source.Origin == OriginOwnedFixture {
-			sourceRoot = corpusRoot
+			sourceRoot = manifestRoot
 		}
 		source, err := confinedJoin(sourceRoot, project.Source.Path)
 		if err != nil {
@@ -84,13 +83,13 @@ func Sync(ctx context.Context, opts SyncOptions) error {
 			return fmt.Errorf("project %q destination: %w", project.ID, err)
 		}
 		if project.Source.Origin == OriginOwnedFixture {
-			if err := verifyOwnedFixtureSource(corpusRoot, project, source); err != nil {
+			if err := verifyOwnedFixtureSource(sourceRoot, project, source); err != nil {
 				return fmt.Errorf("project %q owned source: %w", project.ID, err)
 			}
 		}
 		copyRoot := checkout
 		if project.Source.Origin == OriginOwnedFixture {
-			copyRoot = corpusRoot
+			copyRoot = manifestRoot
 		}
 		if err := copyProject(source, destination, copyRoot); err != nil {
 			return fmt.Errorf("copy project %q: %w", project.ID, err)
@@ -116,7 +115,7 @@ func Sync(ctx context.Context, opts SyncOptions) error {
 // verifyOwnedFixtureSource enforces the one reviewed repository-owned fixture
 // registration. It deliberately does not accept caller-selected roots,
 // arbitrary paths, or manifest-supplied content digests as authority.
-func verifyOwnedFixtureSource(corpusRoot string, project Project, source string) error {
+func verifyOwnedFixtureSource(sourceRoot string, project Project, source string) error {
 	if project.ID != OwnedQueryP01ProjectID || project.Source.Origin != OriginOwnedFixture ||
 		project.Source.Path != ownedQueryP01SourcePath || project.Path != ownedQueryP01ProjectPath {
 		return errors.New("owned fixture identity is not registered")
@@ -128,7 +127,7 @@ func verifyOwnedFixtureSource(corpusRoot string, project Project, source string)
 	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
 		return errors.New("owned fixture root must be a regular directory")
 	}
-	if err := ensureResolvedWithin(source, corpusRoot); err != nil {
+	if err := ensureResolvedWithin(source, sourceRoot); err != nil {
 		return err
 	}
 	entries, err := os.ReadDir(source)
@@ -140,8 +139,15 @@ func verifyOwnedFixtureSource(corpusRoot string, project Project, source string)
 		return fmt.Errorf("owned fixture entry set changed: got %d entries, want %d", len(entries), len(wantEntries))
 	}
 	for i, entry := range entries {
-		if entry.Name() != wantEntries[i] || entry.Type()&os.ModeSymlink != 0 || entry.IsDir() {
+		if entry.Name() != wantEntries[i] {
 			return fmt.Errorf("owned fixture entry set changed at %q", entry.Name())
+		}
+		info, err := os.Lstat(filepath.Join(source, entry.Name()))
+		if err != nil {
+			return fmt.Errorf("inspect owned fixture entry %q: %w", entry.Name(), err)
+		}
+		if !isRegularFixtureFile(info.Mode()) {
+			return fmt.Errorf("owned fixture entry %q must be a regular file", entry.Name())
 		}
 	}
 	for name, want := range map[string]string{
@@ -160,13 +166,8 @@ func verifyOwnedFixtureSource(corpusRoot string, project Project, source string)
 	if err != nil {
 		return err
 	}
-	repositoryRoot := filepath.Dir(filepath.Dir(corpusRoot))
-	repositoryLicense, err := os.ReadFile(filepath.Join(repositoryRoot, "LICENSE"))
-	if err != nil {
-		return fmt.Errorf("read repository MIT license: %w", err)
-	}
-	if !bytes.Equal(license, repositoryLicense) {
-		return errors.New("owned fixture LICENSE differs from repository LICENSE")
+	if digestBytes(license) != OwnedQueryP01LicenseSHA256 {
+		return errors.New("owned fixture LICENSE digest changed")
 	}
 	notice, err := os.ReadFile(filepath.Join(source, "SOURCE.md"))
 	if err != nil {
@@ -176,6 +177,10 @@ func verifyOwnedFixtureSource(corpusRoot string, project Project, source string)
 		return errors.New("owned fixture SOURCE.md changed")
 	}
 	return nil
+}
+
+func isRegularFixtureFile(mode os.FileMode) bool {
+	return mode.IsRegular()
 }
 
 func digestBytes(body []byte) string {

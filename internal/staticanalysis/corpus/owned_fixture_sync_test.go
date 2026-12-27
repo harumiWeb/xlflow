@@ -13,19 +13,16 @@ func TestSyncCopiesOnlyPinnedOwnedFixtureAndPreservesExistingTreeOnFailure(t *te
 		t.Fatal(err)
 	}
 	upstream, commit := createGitFixture(t)
-	tempRepo := t.TempDir()
-	corpusRoot := filepath.Join(tempRepo, "testdata", "static-analysis-corpus")
+	inputRepo := t.TempDir()
+	manifestRoot := filepath.Join(inputRepo, "testdata", "static-analysis-corpus")
+	if err := os.MkdirAll(manifestRoot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	corpusRoot := filepath.Join(t.TempDir(), "custom-output")
 	if err := os.MkdirAll(corpusRoot, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	license, err := os.ReadFile(filepath.Join(repositoryRoot, "LICENSE"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(tempRepo, "LICENSE"), license, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	fixtureSource := filepath.Join(corpusRoot, filepath.FromSlash(ownedQueryP01SourcePath))
+	fixtureSource := filepath.Join(manifestRoot, filepath.FromSlash(ownedQueryP01SourcePath))
 	if err := os.MkdirAll(fixtureSource, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -53,10 +50,10 @@ func TestSyncCopiesOnlyPinnedOwnedFixtureAndPreservesExistingTreeOnFailure(t *te
 				Classifications: []Classification{{Path: "Main.bas", Kind: ModuleKindForm}}},
 		},
 	}
-	manifestPath := filepath.Join(corpusRoot, "manifest.json")
+	manifestPath := filepath.Join(manifestRoot, "manifest.json")
 	writeManifest(t, manifestPath, manifest)
 	if err := Sync(context.Background(), SyncOptions{ManifestPath: manifestPath, CorpusRoot: corpusRoot, UpstreamCheckout: upstream}); err != nil {
-		t.Fatal(err)
+		t.Fatalf("Sync with a custom output root failed: %v", err)
 	}
 	target := filepath.Join(corpusRoot, filepath.FromSlash(ownedQueryP01ProjectPath))
 	for _, name := range []string{"Main.bas", "Designer.frm", "LICENSE", "SOURCE.md"} {
@@ -90,5 +87,26 @@ func TestSyncCopiesOnlyPinnedOwnedFixtureAndPreservesExistingTreeOnFailure(t *te
 	}
 	if before != after {
 		t.Fatalf("failed fixture sync changed managed tree: %s != %s", before, after)
+	}
+}
+
+func TestOwnedFixturePreReadModeRequiresRegularFiles(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		mode os.FileMode
+		want bool
+	}{
+		{name: "regular", mode: 0, want: true},
+		{name: "directory", mode: os.ModeDir},
+		{name: "named pipe", mode: os.ModeNamedPipe},
+		{name: "symlink", mode: os.ModeSymlink},
+		{name: "socket", mode: os.ModeSocket},
+		{name: "device", mode: os.ModeDevice},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if got := isRegularFixtureFile(test.mode); got != test.want {
+				t.Fatalf("isRegularFixtureFile(%v) = %v, want %v", test.mode, got, test.want)
+			}
+		})
 	}
 }

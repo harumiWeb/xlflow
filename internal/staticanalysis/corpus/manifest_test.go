@@ -83,6 +83,20 @@ func TestOwnedFixtureRegistrationIsNarrowAndPinned(t *testing.T) {
 	}
 }
 
+func TestReservedOwnedFixtureIDCannotUseUpstreamOrigin(t *testing.T) {
+	manifest, _, err := LoadManifest(filepath.Join("..", "..", "..", "testdata", "static-analysis-corpus", "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture := manifest.Projects[4]
+	fixture.Source.Origin = OriginTreeSitterVBA
+	fixture.Source.Path = "examples/third_party/owned-query-p01"
+	manifest.Projects[4] = fixture
+	if err := ValidateManifest(manifest); err == nil || !strings.Contains(err.Error(), "reserved for the registered owned-fixture origin") {
+		t.Fatalf("ValidateManifest accepted reserved fixture identity under an upstream origin: %v", err)
+	}
+}
+
 func TestOwnedFixtureInventoryIsSeparateAndContentPinned(t *testing.T) {
 	manifest, root, err := LoadManifest(filepath.Join("..", "..", "..", "testdata", "static-analysis-corpus", "manifest.json"))
 	if err != nil {
