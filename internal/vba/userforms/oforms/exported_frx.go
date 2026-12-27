@@ -72,7 +72,7 @@ type ExportedFRX struct {
 var exportedRootRE = regexp.MustCompile(`(?im)^\s*Begin\s+(?:VB\.UserForm|\{C62A69F0-16DC-11CE-9E98-00AA00574A4F\})\s+([A-Za-z_][A-Za-z0-9_]*)\s*$`)
 var exportedNameRE = regexp.MustCompile(`(?im)^\s*Attribute\s+VB_Name\s*=\s*"([^"]+)"\s*$`)
 var exportedBlobRE = regexp.MustCompile(`(?im)^\s*OleObjectBlob\s*=\s*"([^"]+)":([0-9a-f]{4,8})\s*$`)
-var exportedEndRE = regexp.MustCompile(`(?im)^[\t ]*End[\t ]*\r?$`)
+var exportedIdentifierRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 func storagePrefix(p string) string {
 	if p == "" {
@@ -96,19 +96,7 @@ func ReadExportedFRX(in ExportedFRXInput) (*ExportedFRX, error) {
 	if in.Component == "" || strings.TrimSpace(in.Component) != in.Component || in.ReferencePath == "" || path.Clean(in.ReferencePath) != in.ReferencePath || path.IsAbs(in.ReferencePath) || strings.ContainsAny(in.ReferencePath, "\\:\x00") || strings.HasPrefix(in.ReferencePath, "../") || !strings.EqualFold(path.Ext(in.ReferencePath), ".frx") {
 		return fail("noncanonical component/reference identity")
 	}
-	roots := exportedRootRE.FindAllSubmatchIndex(in.Designer, -1)
-	names := exportedNameRE.FindAllSubmatch(in.Designer, -1)
-	blobs := exportedBlobRE.FindAllSubmatchIndex(in.Designer, -1)
-	if len(roots) != 1 || len(names) != 1 || len(blobs) != 1 || string(in.Designer[roots[0][2]:roots[0][3]]) != in.Component || string(names[0][1]) != in.Component {
-		return fail("missing or conflicting original frm identity")
-	}
-	// The blob declaration belongs to the Designer header, never the code section.
-	headerEnd := exportedEndRE.FindIndex(in.Designer[roots[0][1]:])
-	if headerEnd == nil || blobs[0][0] < roots[0][1] || blobs[0][1] > roots[0][1]+headerEnd[0] {
-		return fail("blob reference is outside the root Designer header")
-	}
-	ref := string(in.Designer[blobs[0][2]:blobs[0][3]])
-	offset, err := strconv.ParseUint(string(in.Designer[blobs[0][4]:blobs[0][5]]), 16, 32)
+	ref, offset, err := exportedRootReference(in.Designer, in.Component)
 	if err != nil || ref != in.ReferencePath || offset != uint64(in.Offset) || offset >= uint64(len(in.FRX)) {
 		return fail("frm reference path/offset mismatch")
 	}
@@ -147,6 +135,149 @@ func ReadExportedFRX(in ExportedFRXInput) (*ExportedFRX, error) {
 		return fail(err.Error())
 	}
 	return &ExportedFRX{Controls: controls, Levels: form.Levels, CompObj: *level.CompObj, Containment: containment, Binding: ExportedFRXBinding{DesignerSHA256: in.DesignerSHA256, FRXSHA256: in.FRXSHA256, ReferencePath: ref, Component: in.Component, FRXOffset: in.Offset, CFBOffset: offset + uint64(start), CFBBytes: size, CodePage: in.CodePage, CodePageAuthority: "caller-supplied-unverified", SourceRevision: in.SourceRevision, OwnershipAuthority: "serialized-containment-only"}}, nil
+}
+
+// exportedRootReference scans only the Designer block structure, not VBA code.
+// A child object's or BeginProperty block's declaration cannot supply the root
+// reference. Quoted strings and comments cannot change block depth.
+func exportedRootReference(source []byte, component string) (string, uint64, error) {
+	var stack []string
+	started, closed := false, false
+	names, blobs := 0, 0
+	ref := ""
+	var offset uint64
+	invalid := func() (string, uint64, error) {
+		return "", 0, fmt.Errorf("missing, malformed or conflicting root Designer reference")
+	}
+	text := strings.ReplaceAll(strings.ReplaceAll(string(source), "\r\n", "\n"), "\r", "\n")
+	for _, raw := range strings.Split(text, "\n") {
+		if closed {
+			// Source-language statements after the header are outside this reader.
+			trimmed := strings.TrimSpace(raw)
+			if exportedRootRE.MatchString(trimmed) {
+				return invalid()
+			}
+			if !strings.HasPrefix(strings.ToLower(trimmed), "attribute ") {
+				if names == 0 && strings.EqualFold(trimmed, "End") {
+					return invalid()
+				}
+				continue
+			}
+			line, err := exportedDesignerLine(raw)
+			if err != nil {
+				return invalid()
+			}
+			if m := exportedNameRE.FindStringSubmatch(line); len(m) == 2 {
+				names++
+				if m[1] != component || names != 1 {
+					return invalid()
+				}
+			}
+			continue
+		}
+		line, err := exportedDesignerLine(raw)
+		if err != nil {
+			return invalid()
+		}
+		if line == "" {
+			continue
+		}
+		if !started {
+			if strings.EqualFold(line, "VERSION 5.00") {
+				continue
+			}
+			m := exportedRootRE.FindStringSubmatch(line)
+			if len(m) != 2 || m[1] != component {
+				return invalid()
+			}
+			started = true
+			stack = append(stack, "object")
+			continue
+		}
+		fields := strings.Fields(line)
+		switch strings.ToLower(fields[0]) {
+		case "begin":
+			if len(fields) != 3 || strings.ContainsAny(fields[1], "\"'") || !exportedIdentifierRE.MatchString(fields[2]) || exportedRootRE.MatchString(line) {
+				return invalid()
+			}
+			stack = append(stack, "object")
+		case "beginproperty":
+			if len(fields) < 2 || len(fields) > 3 || !exportedIdentifierRE.MatchString(fields[1]) {
+				return invalid()
+			}
+			stack = append(stack, "property")
+		case "end", "endproperty":
+			kind := "object"
+			if strings.EqualFold(fields[0], "EndProperty") {
+				kind = "property"
+			}
+			if len(fields) != 1 || len(stack) == 0 || stack[len(stack)-1] != kind {
+				return invalid()
+			}
+			stack = stack[:len(stack)-1]
+			closed = len(stack) == 0
+		default:
+			key, _, assignment := strings.Cut(line, "=")
+			if !assignment {
+				return invalid()
+			}
+			if !strings.EqualFold(strings.TrimSpace(key), "OleObjectBlob") {
+				continue
+			}
+			m := exportedBlobRE.FindStringSubmatch(line)
+			if len(m) != 3 {
+				return invalid()
+			}
+			if len(stack) != 1 {
+				continue
+			}
+			blobs++
+			if blobs != 1 {
+				return invalid()
+			}
+			ref = m[1]
+			offset, err = strconv.ParseUint(m[2], 16, 32)
+			if err != nil {
+				return invalid()
+			}
+		}
+	}
+	if !started || !closed || len(stack) != 0 || names != 1 || blobs != 1 {
+		return invalid()
+	}
+	return ref, offset, nil
+}
+
+func exportedDesignerLine(raw string) (string, error) {
+	initialFields := strings.Fields(raw)
+	if len(initialFields) > 0 && strings.EqualFold(initialFields[0], "Rem") {
+		return "", nil
+	}
+	quoted := false
+	for i := 0; i < len(raw); i++ {
+		switch raw[i] {
+		case '"':
+			if quoted && i+1 < len(raw) && raw[i+1] == '"' {
+				i++
+				continue
+			}
+			quoted = !quoted
+		case '\'':
+			if !quoted {
+				raw = raw[:i]
+				i = len(raw)
+			}
+		}
+	}
+	if quoted {
+		return "", fmt.Errorf("unterminated Designer string")
+	}
+	line := strings.TrimSpace(raw)
+	fields := strings.Fields(line)
+	if len(fields) > 0 && strings.EqualFold(fields[0], "Rem") {
+		return "", nil
+	}
+	return line, nil
 }
 
 func exportedContainment(component string, controls []*Control) ([]ExportedControlContainment, error) {

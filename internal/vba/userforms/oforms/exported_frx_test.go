@@ -247,3 +247,38 @@ func TestReadExportedFRX(t *testing.T) {
 		}
 	})
 }
+
+func TestReadExportedFRXRootReference(t *testing.T) {
+	const blob = " OleObjectBlob = \"UserForm1.frx\":0000\n"
+	for _, tc := range []struct {
+		name, header string
+		valid        bool
+	}{
+		{"child-only", " Begin VB.Frame Child\n" + blob + " End\n", false},
+		{"root-after-child", " Begin VB.Frame Child\n Caption = \"End\"\n End\n" + blob, true},
+		{"property-only", " BeginProperty Font\n" + blob + " EndProperty\n", false},
+		{"root-with-property", " BeginProperty Font\n Name = \"Begin VB.Frame Fake\"\n EndProperty\n" + blob, true},
+		{"comments-and-quoted-keywords", " ' Begin VB.Frame Fake\n Rem End\n Caption = \"End ' Begin\"\n" + blob, true},
+		{"child-blob-and-root", " Begin VB.Frame Child\n OleObjectBlob = \"Child.frx\":0000\n End\n" + blob, true},
+		{"unclosed-child", blob + " Begin VB.Frame Child\n", false},
+		{"mismatched-property-end", blob + " EndProperty\n", false},
+		{"duplicate-root-blob", blob + blob, false},
+		{"unclosed-quote", blob + " Caption = \"unterminated\n", false},
+		{"root-inline-comment", " OleObjectBlob = \"UserForm1.frx\":0000 ' End\n", true},
+		{"rem-unmatched-quote", " Rem \"Begin and End are comment text\n" + blob, true},
+		{"invalid-child-name", blob + " Begin VB.Frame \"Child\"\n End\n", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := exportedInput(t, nil)
+			in.Designer = []byte("VERSION 5.00\nBegin VB.UserForm UserForm1\n" + tc.header + "End\nAttribute VB_Name = \"UserForm1\"\n")
+			pinExported(&in)
+			got, err := ReadExportedFRX(in)
+			if tc.valid && (err != nil || got == nil) {
+				t.Fatalf("valid root reference rejected: %v", err)
+			}
+			if !tc.valid && (err == nil || got != nil) {
+				t.Fatal("accepted missing or malformed direct root reference")
+			}
+		})
+	}
+}

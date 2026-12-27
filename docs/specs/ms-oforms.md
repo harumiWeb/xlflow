@@ -44,7 +44,11 @@ The caller supplies the original exported `.frm` bytes, full `.frx` bytes,
 their exact SHA-256 pins, component, canonical relative FRX reference path,
 expected hexadecimal `OleObjectBlob` offset, and decoding codepage. The root
 and `Attribute VB_Name` must identify that component, and the blob reference
-must occur in the root Designer header. The API opens no filesystem path and
+must be a direct property of the root Designer. The header scanner balances
+object and property blocks, distinguishes comments and quoted strings, and
+rejects missing, duplicate or malformed root references. A child's declaration
+cannot supply the root reference. This does not validate source-language VBA
+semantics after the Designer header. The API opens no filesystem path and
 does not associate documents by basename. The selected LB header bounds the
 embedded CFB; a nonzero object offset and the embedded CFB offset are recorded
 separately. Designer input is capped at 1 MiB and FRX input at 64 MiB, in addition
