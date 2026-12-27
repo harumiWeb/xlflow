@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/harumiWeb/xlflow/internal/staticanalysis/corpus"
 	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/intel"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
@@ -224,18 +225,9 @@ func runOwnedFormQuery(args []string) error {
 	}
 	// Reuse the reviewed saved loader, with only selected source blobs.
 	hashes := basis.Descriptor.SelectedSourceSHA256
-	inputs := []selectedDocument{}
-	for key, hash := range hashes {
-		project, file, ok := strings.Cut(key, "/")
-		if !ok {
-			return fmt.Errorf("invalid selected source")
-		}
-		body, err := readPinnedSavedInput(filepath.Join(*root, "testdata/static-analysis-corpus/projects/third_party", project), savedFile{Path: file, SHA256: hash}, 256<<10)
-		if err != nil {
-			return err
-		}
-		inputs = append(inputs, selectedDocument{path: file, body: body})
-		inputs[len(inputs)-1].project.ID = project
+	inputs, err := ownedQuerySelectedInputs(*root, ledger)
+	if err != nil {
+		return err
 	}
 	mode, descriptor, err := loadSavedProfile(*root, *saved, ledger, inputs)
 	if err != nil {
@@ -301,15 +293,15 @@ func runOwnedFormQuery(args []string) error {
 		pair.Code.URI = p.CodeURI
 		pair.Designer.URI = p.DesignerURI
 	}
-	results, err := queryOwnedRows(basis.Rows, project, pair, loaded.DB)
-	if err != nil {
-		return err
-	}
 	revision, err := git(*root, "rev-parse", "HEAD")
 	if err != nil {
 		return err
 	}
 	compiled, err := compiledRevision(*root, revision)
+	if err != nil {
+		return err
+	}
+	results, err := queryOwnedRows(basis.Rows, project, pair, loaded.DB)
 	if err != nil {
 		return err
 	}
@@ -329,4 +321,16 @@ func runOwnedFormQuery(args []string) error {
 		return err
 	}
 	return writeJSON(filepath.Join(*out, "query-seal.json"), map[string]any{"schema_version": 1, "purpose": "explicit-owned-Me-catalog-query-only", "producer_seal_sha256": basis.SealHash, "semantic_raw_sha256": basis.Seal["raw_sha256"], "semantic_runtime_sha": basis.Seal["source_sha"], "query_runtime_sha": compiled, "query_plan_sha256": planHash, "query_raw_sha256": digest(raw), "semantic_rows": len(basis.Rows), "semantic_rows_modified": false, "FPFN": "unavailable", "oracle": 0})
+}
+
+func ownedQuerySelectedInputs(root string, selection []byte) ([]selectedDocument, error) {
+	sites, err := loadGold(root, selection)
+	if err != nil {
+		return nil, err
+	}
+	manifest, corpusRoot, err := corpus.LoadManifest(filepath.Join(root, "testdata/static-analysis-corpus/manifest.json"))
+	if err != nil {
+		return nil, err
+	}
+	return preselect(corpusRoot, manifest, sites)
 }

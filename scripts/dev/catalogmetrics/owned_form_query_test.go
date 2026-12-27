@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -218,4 +220,30 @@ func TestOwnedQueryStrictPlan(t *testing.T) {
 			t.Fatalf("P18 invalid plan accepted: %s", body)
 		}
 	}
+}
+
+func TestOwnedQueryPreservesCorpusProjectIdentity(t *testing.T) {
+	root, err := filepath.Abs("../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ledger, err := os.ReadFile("gold.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(string(ledger), "\n") {
+		var site goldSite
+		if json.Unmarshal([]byte(line), &site) != nil || site.ID != "candidate-msforms-type" {
+			continue
+		}
+		inputs, err := ownedQuerySelectedInputs(root, []byte(line+"\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(inputs) != 1 || inputs[0].project.Path != "projects/third_party/iguana-tex" || digest(inputs[0].body) != site.SourceSHA256 {
+			t.Fatalf("P18 source cohort identity lost: %+v", inputs)
+		}
+		return
+	}
+	t.Fatal("existing pinned fixture missing")
 }
