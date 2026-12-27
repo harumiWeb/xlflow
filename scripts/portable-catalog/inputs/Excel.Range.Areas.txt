@@ -1,0 +1,23 @@
+---
+title: Range.Areas property (Excel)
+keywords: vbaxl10.chm144081
+f1_keywords:
+- vbaxl10.chm144081
+api_name:
+- Excel.Range.Areas
+ms.assetid: 31fc03b4-25b6-27ae-2350-b34c6c6ba255
+ms.date: 05/10/2019
+ms.localizationpriority: medium
+---
+
+
+# Range.Areas property (Excel)
+
+Returns an **[Areas](Excel.Areas.md)** collection that represents all the ranges in a multiple-area selection. Read-only.
+
+
+## Syntax
+
+_expression_.**Areas**
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.

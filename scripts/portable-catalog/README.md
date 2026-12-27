@@ -155,6 +155,17 @@ counts are not a substitute for its scoped semantic and FP/FN measurements.
 
 ## Verification
 
+The Excel object batch adds reviewed properties and methods across Application,
+Workbook, Worksheet, Range, Workbooks and Worksheets through the same offline
+generator and pinned documentation revision. Formula/NumberFormat remain Variant;
+HasFormula retains its documented nullable Variant and read-only flag. Workbooks
+Add retains the optional Template and Workbook return. Legacy collection Item
+defaults and Worksheets Add remain unchanged where the selected documentation
+does not establish the existing precise contract. StatusBar (String versus False)
+and SaveAs (return contract not established) are omitted. Getter descriptions
+without explicit access wording do not acquire read-only assertions. This is a
+partial-positive batch, not complete object/namespace or VBE coverage.
+
 Run offline generation twice on Windows and Linux and compare both output hashes.
 Tests cover missing/tampered inputs and licenses, unsupported numeric/parameter
 syntax, conflicting/equal duplicates, ownership, alias/completeness rejection,

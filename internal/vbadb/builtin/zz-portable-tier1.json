@@ -1,12 +1,53 @@
 {
   "types": [
     {
+      "name": "Excel.Application",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Calculation",
+          "return_type": "Excel.XlCalculation"
+        },
+        {
+          "name": "DisplayAlerts",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "EnableEvents",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Name",
+          "return_type": "String"
+        },
+        {
+          "name": "ScreenUpdating",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Version",
+          "return_type": "String"
+        }
+      ]
+    },
+    {
       "name": "Excel.Range",
       "library": "Excel",
       "kind": "class",
       "confidence": "curated",
       "source": "xlflow",
       "methods": [
+        {
+          "name": "Calculate",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Clear",
+          "return_type": "Variant"
+        },
         {
           "name": "Find",
           "return_type": "Excel.Range",
@@ -60,9 +101,31 @@
       ],
       "properties": [
         {
+          "name": "Areas",
+          "return_type": "Excel.Areas",
+          "read_only": true
+        },
+        {
           "name": "Column",
           "return_type": "Long",
           "read_only": true
+        },
+        {
+          "name": "Formula",
+          "return_type": "Variant"
+        },
+        {
+          "name": "HasFormula",
+          "return_type": "Variant",
+          "read_only": true
+        },
+        {
+          "name": "MergeCells",
+          "return_type": "Variant"
+        },
+        {
+          "name": "NumberFormat",
+          "return_type": "Variant"
         },
         {
           "name": "Row",
@@ -79,6 +142,96 @@
               "optional": true
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Excel.Workbook",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "FullName",
+          "return_type": "String",
+          "read_only": true
+        },
+        {
+          "name": "Name",
+          "return_type": "String"
+        },
+        {
+          "name": "Path",
+          "return_type": "String"
+        },
+        {
+          "name": "ReadOnly",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "Saved",
+          "return_type": "Boolean"
+        }
+      ]
+    },
+    {
+      "name": "Excel.Workbooks",
+      "library": "Excel",
+      "kind": "collection",
+      "confidence": "curated",
+      "source": "xlflow",
+      "methods": [
+        {
+          "name": "Add",
+          "return_type": "Excel.Workbook",
+          "parameters": [
+            {
+              "name": "Template",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Excel.Worksheet",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Index",
+          "return_type": "Long"
+        },
+        {
+          "name": "Name",
+          "return_type": "String"
+        },
+        {
+          "name": "ProtectContents",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "Visible",
+          "return_type": "Excel.XlSheetVisibility"
+        }
+      ]
+    },
+    {
+      "name": "Excel.Worksheets",
+      "library": "Excel",
+      "kind": "collection",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Count",
+          "return_type": "Long"
         }
       ]
     },

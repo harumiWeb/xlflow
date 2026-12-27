@@ -2528,6 +2528,481 @@
         "return_type": "",
         "evidence": ["**Hide**", "**[UserForm]"]
       }
+    },
+    {
+      "path": "inputs/Excel.Application.Calculation.txt",
+      "source_path": "api/Excel.Application.Calculation.md",
+      "source_sha256": "a1e552f8866b10128a43ba6c19fd042c0ff09452717898f9655c0ffb6d335095",
+      "sha256": "3507338f1a90b5e1d489a988a97e2d76215b7611cc8099d24509c2255327b086",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Calculation",
+        "return_type": "Excel.XlCalculation",
+        "evidence": ["# Application.Calculation", "_expression_.**Calculation**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.DisplayAlerts.txt",
+      "source_path": "api/Excel.Application.DisplayAlerts.md",
+      "source_sha256": "9abf306c43fe1ead5078445fe311298fcecf6b21a9788428c7f32d0c3ae49d6b",
+      "sha256": "6324c29035418ccbfd51d7fb09b1f6c3f321a0cc7dc6c753bca2fb7acde09450",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "DisplayAlerts",
+        "return_type": "Boolean",
+        "evidence": ["# Application.DisplayAlerts", "_expression_.**DisplayAlerts**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.EnableEvents.txt",
+      "source_path": "api/Excel.Application.EnableEvents.md",
+      "source_sha256": "1dc966f49a8f0870d8d179190f84b8fa588e4d604989f6583537557b30b9ccd0",
+      "sha256": "c0b34637c4cbfec2be0b238abdfa28c6778df3d1667a01ba63ddbf78bea3ede5",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "EnableEvents",
+        "return_type": "Boolean",
+        "evidence": ["# Application.EnableEvents", "_expression_.**EnableEvents**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.Name.txt",
+      "source_path": "api/Excel.Application.Name.md",
+      "source_sha256": "5985509fadad37811f07748a7c72a5e2c89831cd03566d88bebee64110eda736",
+      "sha256": "db8016623eaeb8f16e6dd975181951db84f132f18a4d3eb8471d713394ec0be0",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Name",
+        "return_type": "String",
+        "evidence": ["# Application.Name", "_expression_.**Name**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.ScreenUpdating.txt",
+      "source_path": "api/Excel.Application.ScreenUpdating.md",
+      "source_sha256": "41f1e541246627e655501372c2a76badd3f96ea6ff8b087d34a3d6c50ef12c24",
+      "sha256": "2a2d807f055ef7d54500180e59f39f93298c820f4cfd3c9829647e38901f1415",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ScreenUpdating",
+        "return_type": "Boolean",
+        "evidence": ["# Application.ScreenUpdating", "_expression_.**ScreenUpdating**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.Version.txt",
+      "source_path": "api/Excel.Application.Version.md",
+      "source_sha256": "238f91c87df8bf1f2db4e914177054c360722c0fb2b5d036689f47a6fe884056",
+      "sha256": "5308002eb1c944c49d60334a27d02ac7577b7735a8eb17182cd7d6fc7fdf98db",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Version",
+        "return_type": "String",
+        "evidence": ["# Application.Version", "_expression_.**Version**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.Areas.txt",
+      "source_path": "api/Excel.Range.Areas.md",
+      "source_sha256": "49103c30eadf4974a8b59e56de752b0a08e0909e66a4a4c05ba8156eecfbd8d0",
+      "sha256": "c0277f8f528e6de49046ec3555984a96610511f2a5f5a72c633132b0a8959dab",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Areas",
+        "return_type": "Excel.Areas",
+        "evidence": ["# Range.Areas", "_expression_.**Areas**"],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.Calculate.txt",
+      "source_path": "api/Excel.Range.Calculate.md",
+      "source_sha256": "4be18c606d9b7ebd982246e4ef3ee76a33232bd77d9594d5223890ca71501293",
+      "sha256": "e6a8fd0e81c7a8ded2a7724817446a54857a492194c3c66c5c332d0b60ffe004",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Calculate",
+        "return_type": "Variant",
+        "evidence": ["# Range.Calculate", "_expression_.**Calculate**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.Clear.txt",
+      "source_path": "api/Excel.Range.Clear.md",
+      "source_sha256": "17c4b350311a41b1b4f63e9aef9859b9fb2a8bc775fa3784d7cab73205374e65",
+      "sha256": "8a9753c97f82ba945cb252c2717500be63d11c363512b03ce4c17b0074cce180",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Clear",
+        "return_type": "Variant",
+        "evidence": ["# Range.Clear", "_expression_.**Clear**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.Formula.txt",
+      "source_path": "api/Excel.Range.Formula.md",
+      "source_sha256": "a5a55f855239daca00b8fec6f0492cad88848eea7fd0f7f21c96bf456d5df2b0",
+      "sha256": "faa0bcef3bde91ee6b29faba89529a763e112f2343d8390509662bf13d5cea46",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Formula",
+        "return_type": "Variant",
+        "evidence": ["# Range.Formula", "_expression_.**Formula**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.HasFormula.txt",
+      "source_path": "api/Excel.Range.HasFormula.md",
+      "source_sha256": "b13ec3aa83d41e345034b62d18b45f36f886daf57d72bd91fb469271876d4f56",
+      "sha256": "764a72b05b2dbed5f871e78d1c35693a44c2e150d125d6525cd54996682248bb",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "HasFormula",
+        "return_type": "Variant",
+        "evidence": ["# Range.HasFormula", "_expression_.**HasFormula**"],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.MergeCells.txt",
+      "source_path": "api/Excel.Range.MergeCells.md",
+      "source_sha256": "78c4d162d4310a3cb1b78a8aa502bde96a0e5c94882854de5d71c7551b4b7362",
+      "sha256": "c1867ac08ec34d0275bd13025fdfa94d8acb77296e281c11e7657b278a2c453f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "MergeCells",
+        "return_type": "Variant",
+        "evidence": ["# Range.MergeCells", "_expression_.**MergeCells**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.NumberFormat.txt",
+      "source_path": "api/Excel.Range.NumberFormat.md",
+      "source_sha256": "a418534c0d6cae28634510d50ae0756bb1ab7f52cb3169da836d9cfc3a74b632",
+      "sha256": "d88b3c58e2069c6481b670f7ed9886bafc31082273408a1e7a839cde507c25eb",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "NumberFormat",
+        "return_type": "Variant",
+        "evidence": ["# Range.NumberFormat", "_expression_.**NumberFormat**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.FullName.txt",
+      "source_path": "api/Excel.Workbook.FullName.md",
+      "source_sha256": "89b1fc1d22aa875baf349b6786c726f5d052a7cbc232053cdfda83988c0752b9",
+      "sha256": "c04f71b59cb1fa4c00f1a59c0cd282934f28cbcad088ebe613e14b7bb8a3f495",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "FullName",
+        "return_type": "String",
+        "evidence": ["# Workbook.FullName", "_expression_.**FullName**"],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.Name.txt",
+      "source_path": "api/Excel.Workbook.Name.md",
+      "source_sha256": "393b0dab5cc963651a93be019aeed33970d06fbec34859022acb94ba1f57b599",
+      "sha256": "393b0dab5cc963651a93be019aeed33970d06fbec34859022acb94ba1f57b599",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Name",
+        "return_type": "String",
+        "evidence": ["# Workbook.Name", "_expression_.**Name**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.Path.txt",
+      "source_path": "api/Excel.Workbook.Path.md",
+      "source_sha256": "a9fea9477706af16caa5e49e8f39d8065919de7d43be9df8cb33a6ee04c1f315",
+      "sha256": "a9fea9477706af16caa5e49e8f39d8065919de7d43be9df8cb33a6ee04c1f315",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Path",
+        "return_type": "String",
+        "evidence": ["# Workbook.Path", "_expression_.**Path**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.ReadOnly.txt",
+      "source_path": "api/Excel.Workbook.ReadOnly.md",
+      "source_sha256": "2cb325ad45897dcd10bd4799749e33de7901ba6d206ad9c28f98967ba47897b4",
+      "sha256": "a9b826a003d1c908621e4287b6aa73c33f3eaed7f91f1ec69163a6adfc015eed",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ReadOnly",
+        "return_type": "Boolean",
+        "evidence": ["# Workbook.ReadOnly", "_expression_.**ReadOnly**"],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.Saved.txt",
+      "source_path": "api/Excel.Workbook.Saved.md",
+      "source_sha256": "c06dae936bedb4b6e2a8cf9fad83f167cf7dc98c74369de7d1c46f5bdb157013",
+      "sha256": "9c1960e18c90541b3645b755bef572d4caf4021d571fea7a6b94dc64ecd4a7e0",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Saved",
+        "return_type": "Boolean",
+        "evidence": ["# Workbook.Saved", "_expression_.**Saved**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbooks.Add.txt",
+      "source_path": "api/Excel.Workbooks.Add.md",
+      "source_sha256": "59ff2d8b3676cc0957c057ad2d1fec4f6ce143c1bace015457b5ab0d7600b9c5",
+      "sha256": "fdac4135e56a69c576b731b960db90c91ccd9b16c0d60bc59a650b041d44e225",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbooks",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Add",
+        "return_type": "Excel.Workbook",
+        "evidence": ["# Workbooks.Add", "_expression_.**Add**"],
+        "parameters_from_table": true,
+        "parameter_names": ["Template"]
+      },
+      "type_kind": "collection"
+    },
+    {
+      "path": "inputs/Excel.Workbooks.Count.txt",
+      "source_path": "api/Excel.Workbooks.Count.md",
+      "source_sha256": "b65a815abb667f2f3552f64bbead3bbc125a9d8796bfe2415a2342eea5583511",
+      "sha256": "b65a815abb667f2f3552f64bbead3bbc125a9d8796bfe2415a2342eea5583511",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbooks",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Count",
+        "return_type": "Long",
+        "evidence": ["# Workbooks.Count", "_expression_.**Count**"]
+      },
+      "type_kind": "collection",
+      "disposition": "retain-legacy",
+      "reason": "Preserve legacy read-only metadata; selected page establishes Long but not access mode."
+    },
+    {
+      "path": "inputs/Excel.Workbooks.Item.txt",
+      "source_path": "api/Excel.Workbooks.Item.md",
+      "source_sha256": "66449862add481bb46a7dd6eb40fd2fe05eb505599752cdab8bc422e25cebd7c",
+      "sha256": "5ff172fbbe0590d9ccca0e361c956fbf94d2b7b560f286b6243b1b64fb417010",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbooks",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Item",
+        "return_type": "Variant",
+        "evidence": ["# Workbooks.Item", "_expression_.**Item**"],
+        "parameters_from_table": true,
+        "parameter_names": ["Index"]
+      },
+      "type_kind": "collection",
+      "disposition": "retain-legacy",
+      "reason": "Preserve legacy default method and typed return; page only says single object."
+    },
+    {
+      "path": "inputs/Excel.Worksheet.Index.txt",
+      "source_path": "api/Excel.Worksheet.Index.md",
+      "source_sha256": "45fd30b016116b5803d87410566c49525528a3cd0a7f10e5b6a729e21725de7c",
+      "sha256": "64fdf0c761fda153b5d2d44b36ef415d8f9e55f8b22dd9ed869ba799cc8b322c",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Index",
+        "return_type": "Long",
+        "evidence": ["# Worksheet.Index", "_expression_.**Index**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Worksheet.Name.txt",
+      "source_path": "api/Excel.Worksheet.Name.md",
+      "source_sha256": "8b0cc869ad0ebcc611852df9ee0b7e2ec7edaf2fea3a782fc4abcfd58cebf6c0",
+      "sha256": "1c8b544817da4a865d0498330beb7a6c8605d568e2b22fe2dfdf04d6ebf52228",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Name",
+        "return_type": "String",
+        "evidence": ["# Worksheet.Name", "_expression_.**Name**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Worksheet.ProtectContents.txt",
+      "source_path": "api/Excel.Worksheet.ProtectContents.md",
+      "source_sha256": "2ad6b1c13a96fd07e7edc96883a2de2ddefdf8b1af04aaea723e5d8d1dd9aace",
+      "sha256": "70079958678d723b366d7c238ad4f33eeab676c46c19899457617d7dfe12e017",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ProtectContents",
+        "return_type": "Boolean",
+        "evidence": ["# Worksheet.ProtectContents", "_expression_.**ProtectContents**"],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Worksheet.Visible.txt",
+      "source_path": "api/Excel.Worksheet.Visible.md",
+      "source_sha256": "5a2efb9901a5508dd3e78f83470986665fc9ffd1bb67dff4f211630d6d33b32c",
+      "sha256": "5602d77fd584b46af41328d1c82d8b7cd6cb1a5b1ef8cc72b87028dddebeec95",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Visible",
+        "return_type": "Excel.XlSheetVisibility",
+        "evidence": ["# Worksheet.Visible", "_expression_.**Visible**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Worksheets.Add.txt",
+      "source_path": "api/Excel.Worksheets.Add.md",
+      "source_sha256": "b26de5bbbd38ac944137e990705c13aaeb2253f7de2f7f860fcbf700abb42d88",
+      "sha256": "8959834e5f0666a0d855cfdcb82eadaf9869d2fb2a4e3d8f280e4c047bacc229",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Worksheets",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Add",
+        "return_type": "Variant",
+        "evidence": ["# Worksheets.Add", "_expression_.**Add**"],
+        "parameters_from_table": true,
+        "parameter_names": ["Before", "After", "Count", "Type"]
+      },
+      "type_kind": "collection",
+      "disposition": "retain-legacy",
+      "reason": "Documented Object return permits charts/macros and conflicts with legacy Worksheet; defer diagnostic contract changes."
+    },
+    {
+      "path": "inputs/Excel.Worksheets.Count.txt",
+      "source_path": "api/Excel.Worksheets.Count.md",
+      "source_sha256": "10e9edbe21822e2d4b152bf357e6f8488b717666b690cb755b3879ba5c35b766",
+      "sha256": "10e9edbe21822e2d4b152bf357e6f8488b717666b690cb755b3879ba5c35b766",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Worksheets",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Count",
+        "return_type": "Long",
+        "evidence": ["# Worksheets.Count", "_expression_.**Count**"]
+      },
+      "type_kind": "collection"
+    },
+    {
+      "path": "inputs/Excel.Worksheets.Item.txt",
+      "source_path": "api/Excel.Worksheets.Item.md",
+      "source_sha256": "df091787f4b3650d8d0fbc3768d0a9bf9b3481fc82444371befdcb296b951bf2",
+      "sha256": "0958645c47f47d61d4d26f952fc55d2d0dba84625cab492a686f4b94e3895bf1",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Worksheets",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Item",
+        "return_type": "Variant",
+        "evidence": ["# Worksheets.Item", "_expression_.**Item**"],
+        "parameters_from_table": true,
+        "parameter_names": ["Index"]
+      },
+      "type_kind": "collection",
+      "disposition": "retain-legacy",
+      "reason": "Preserve legacy default method and typed return; page only says single object."
     }
   ],
   "selection_profiles": [
@@ -2559,6 +3034,7 @@
     "Documentation/wrapper generation never establishes typelib/generated confidence, private capture rights, VBE compilation, or runtime behavior.",
     "Legacy curated data and portable Office data keep catalog-provenance.json; Tier 2/3 are outside this slice.",
     "vbNewLine/vbNullString and the Workbooks.Open disagreement retain their legacy declarations; no unknown parameter defaults/passing modes are invented.",
-    "Forms initialization slice: generic properties are explicit reviewed projections, not inherited COM interfaces. Unannotated Count/ListCount and Add optional parameter scalar types stay Variant; ambiguous List arity, Font ownership, event wrappers and dynamic Control-specific members are not imported. No argument default values or version applicability are inferred."
+    "Forms initialization slice: generic properties are explicit reviewed projections, not inherited COM interfaces. Unannotated Count/ListCount and Add optional parameter scalar types stay Variant; ambiguous List arity, Font ownership, event wrappers and dynamic Control-specific members are not imported. No argument default values or version applicability are inferred.",
+    "Excel object batch retains legacy Workbooks Count/Item and Worksheets Item/Add; omits StatusBar and SaveAs because selected evidence cannot express their precise contracts. Name/version/index getters without explicit access wording gain no read-only assertion. No namespace completeness or new profile is asserted."
   ]
 }
