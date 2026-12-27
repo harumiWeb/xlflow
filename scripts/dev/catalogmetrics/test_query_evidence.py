@@ -10,6 +10,28 @@ import test_saved_profile as saved
 
 
 class QueryEvidenceTest(unittest.TestCase):
+    def rewrite_query(self, output, rows, seal):
+        (output / "queries.json").write_text(json.dumps(rows), encoding="utf-8")
+        seal["query_raw_sha256"] = aggregate.file_digest(output / "queries.json")
+        (output / "query-seal.json").write_text(json.dumps(seal), encoding="utf-8")
+
+    def positive_fixture(self, base, source_kind="form"):
+        semantic, output, rows, seal = self.fixture(base)
+        original = list(aggregate.rows(semantic / "sites.jsonl"))[0]
+        original.update(fact="member-expression", source_kind=source_kind,
+                        measurement="unsupported-member-binding", canonical_binding="not_attempted")
+        (semantic / "sites.jsonl").write_text(json.dumps(original) + "\n", encoding="utf-8")
+        semantic_seal = aggregate.read_json(semantic / "seal.json")
+        semantic_seal["raw_sha256"] = aggregate.file_digest(semantic / "sites.jsonl")
+        (semantic / "seal.json").write_text(json.dumps(semantic_seal), encoding="utf-8")
+        seal.update(producer_seal_sha256=aggregate.file_digest(semantic / "seal.json"),
+                    semantic_raw_sha256=semantic_seal["raw_sha256"], query_plan_sha256="a" * 64)
+        rows[0].update(status="catalog_member_positive", reason="owned-Me-catalog-query-only",
+                       receiver_type="MSForms.TextBox", member="Text",
+                       member_info={"name": "Text", "return_type": "String"}, attempted=True)
+        self.rewrite_query(output, rows, seal)
+        return semantic, output, rows, seal
+
     def fixture(self, base):
         semantic = base / "semantic"
         s, p, r = saved.SavedProfileEvidenceTest().fixture(semantic)
@@ -68,6 +90,76 @@ class QueryEvidenceTest(unittest.TestCase):
                 (output / "queries.json").write_text(json.dumps(rows), encoding="utf-8")
                 seal["query_raw_sha256"] = aggregate.file_digest(output / "queries.json")
                 (output / "query-seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    query_evidence.verify(output, semantic)
+
+    def test_fix1_valid_positive_unknown_and_false_optional_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            semantic, output, rows, seal = self.positive_fixture(Path(tmp))
+            rows[0]["member_info"].update(read_only=False, write_only=False, default=False,
+                                         parameters=[{"name": "value", "type": "String", "optional": False, "param_array": False}])
+            self.rewrite_query(output, rows, seal)
+            result = query_evidence.verify(output, semantic)
+            self.assertEqual((result["attempted_queries"], result["catalog_member_positive"], result["query_records"]), (1, 1, 1))
+            rows[0].update(status="unknown_member", member_info=None, reason="partial-catalog-no-positive")
+            self.rewrite_query(output, rows, seal)
+            result = query_evidence.verify(output, semantic)
+            self.assertEqual((result["attempted_queries"], result["catalog_member_positive"]), (1, 0))
+
+    def test_fix1_reject_nonstring_identities_and_rows(self):
+        for value in [None, False, True, 0, 1, [], {}, {"known": False}]:
+            for field in ["query_plan_sha256", "query_runtime_sha"]:
+                with self.subTest(field=field, value=value), tempfile.TemporaryDirectory() as tmp:
+                    semantic, output, rows, seal = self.fixture(Path(tmp))
+                    seal[field] = value
+                    self.rewrite_query(output, rows, seal)
+                    with self.assertRaises(ValueError):
+                        query_evidence.verify(output, semantic)
+            for field in ["reason", "receiver_type", "member"]:
+                with self.subTest(field=field, value=value), tempfile.TemporaryDirectory() as tmp:
+                    semantic, output, rows, seal = self.positive_fixture(Path(tmp))
+                    rows[0][field] = value
+                    self.rewrite_query(output, rows, seal)
+                    with self.assertRaises(ValueError):
+                        query_evidence.verify(output, semantic)
+
+    def test_fix1_reject_unknown_member_schema_and_wrong_types(self):
+        invalid = [{}, None, False, {"name": 1}, {"name": False}, {"name": {"known": False}},
+                   {"name": "Text", "known": False}, {"name": "Text", "return_type": None},
+                   {"name": "Text", "read_only": 0}, {"name": "Text", "default": "false"},
+                   {"name": "Text", "parameters": None}, {"name": "Text", "parameters": [False]},
+                   {"name": "Text", "parameters": [{"name": "x", "optional": 1}]},
+                   {"name": "Text", "parameters": [{"name": "x", "known": False}]}]
+        for info in invalid:
+            with self.subTest(info=info), tempfile.TemporaryDirectory() as tmp:
+                semantic, output, rows, seal = self.positive_fixture(Path(tmp))
+                rows[0]["member_info"] = info
+                self.rewrite_query(output, rows, seal)
+                with self.assertRaises(ValueError):
+                    query_evidence.verify(output, semantic)
+
+    def test_fix1_attempted_query_requires_form_source(self):
+        for source_kind in ["standard", "class", None, False]:
+            with self.subTest(source_kind=source_kind), tempfile.TemporaryDirectory() as tmp:
+                semantic, output, _, _ = self.positive_fixture(Path(tmp), source_kind)
+                with self.assertRaises(ValueError):
+                    query_evidence.verify(output, semantic)
+
+    def test_fix1_positive_proof_and_payload_conditions(self):
+        for mutation in ["empty_plan", "wrong_member", "null_payload", "false_attempted", "missing_receiver"]:
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as tmp:
+                semantic, output, rows, seal = self.positive_fixture(Path(tmp))
+                if mutation == "empty_plan":
+                    seal["query_plan_sha256"] = ""
+                elif mutation == "wrong_member":
+                    rows[0]["member_info"]["name"] = "Value"
+                elif mutation == "null_payload":
+                    rows[0]["member_info"] = None
+                elif mutation == "false_attempted":
+                    rows[0]["attempted"] = False
+                else:
+                    del rows[0]["receiver_type"]
+                self.rewrite_query(output, rows, seal)
                 with self.assertRaises(ValueError):
                     query_evidence.verify(output, semantic)
 
