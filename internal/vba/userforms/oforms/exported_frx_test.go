@@ -1,0 +1,249 @@
+package oforms
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/harumiWeb/xlflow/internal/pack/cfb"
+)
+
+// Synthetic exported root, derived from the existing synthetic OFORMS fixture.
+// This does not assert an Office project, recovered codepage or owned B1 pair.
+func exportedInput(t *testing.T, overrides map[string][]byte) ExportedFRXInput {
+	return exportedFixtureInput(t, "p4_form.bin", overrides)
+}
+
+func exportedFixtureInput(t *testing.T, fixture string, overrides map[string][]byte) ExportedFRXInput {
+	t.Helper()
+	old := openFixture(t, fixture)
+	w := cfb.NewWriter()
+	for _, p := range old.Paths() {
+		rel, ok := strings.CutPrefix(p, "UserForm1/")
+		if !ok || rel == "\x03VBFrame" {
+			continue
+		}
+		body, _ := old.Stream(p)
+		if replacement, found := overrides[rel]; found {
+			body = replacement
+			if body == nil {
+				continue
+			}
+		}
+		w.AddStream(strings.Split(rel, "/"), body)
+	}
+	for _, p := range old.StoragePaths() {
+		if rel, ok := strings.CutPrefix(p, "UserForm1/"); ok && rel != "" {
+			meta, _ := old.Storage(p)
+			w.AddStorage(strings.Split(rel, "/"), meta)
+		}
+	}
+	if _, found := overrides["unclaimed-storage"]; found {
+		w.AddStorage([]string{"i99"}, cfb.StorageMeta{})
+	}
+	data, err := w.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	header := make([]byte, 24)
+	copy(header, "LB")
+	binary.LittleEndian.PutUint16(header[2:], 8)
+	binary.LittleEndian.PutUint32(header[4:], uint32(len(data)))
+	in := ExportedFRXInput{Designer: []byte("VERSION 5.00\nBegin VB.UserForm UserForm1\n OleObjectBlob = \"UserForm1.frx\":0000\nEnd\nAttribute VB_Name = \"UserForm1\"\n"), FRX: append(header, data...), ReferencePath: "UserForm1.frx", Component: "UserForm1", CodePage: 932, SourceRevision: "test-synthetic-revision"}
+	pinExported(&in)
+	return in
+}
+func pinExported(in *ExportedFRXInput) {
+	in.DesignerSHA256 = fmt.Sprintf("%x", sha256.Sum256(in.Designer))
+	in.FRXSHA256 = fmt.Sprintf("%x", sha256.Sum256(in.FRX))
+}
+
+func opaqueExportedSites(ids []uint32, names []string) []byte {
+	data := make([]byte, 0)
+	for index, id := range ids {
+		site := make([]byte, 24)
+		binary.LittleEndian.PutUint32(site[4:], (1<<0)|(1<<2)|(1<<5)|(1<<7))
+		binary.LittleEndian.PutUint32(site[8:], 0x80000000|uint32(len(names[index])))
+		binary.LittleEndian.PutUint32(site[12:], id)
+		binary.LittleEndian.PutUint32(site[16:], 4)
+		binary.LittleEndian.PutUint16(site[20:], 99)
+		site = append(site, []byte(names[index])...)
+		for len(site)%4 != 0 {
+			site = append(site, 0)
+		}
+		binary.LittleEndian.PutUint16(site[2:], uint16(len(site)-4))
+		data = append(data, site...)
+	}
+	depths := make([]byte, 0)
+	for range ids {
+		depths = append(depths, 0, 1)
+	}
+	for len(depths)%4 != 0 {
+		depths = append(depths, 0)
+	}
+	f := []byte{0, 4, 4, 0, 0, 0, 0, 0, 0, 0}
+	counts := make([]byte, 8)
+	binary.LittleEndian.PutUint32(counts, uint32(len(ids)))
+	binary.LittleEndian.PutUint32(counts[4:], uint32(len(data)+len(depths)))
+	f = append(f, counts...)
+	f = append(f, depths...)
+	return append(f, data...)
+}
+func TestReadExportedFRX(t *testing.T) {
+	t.Run("01-positive-detached-typed-owner", func(t *testing.T) {
+		in := exportedInput(t, nil)
+		before := bytes.Clone(in.FRX)
+		got, err := ReadExportedFRX(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got.Controls) == 0 || got.Controls[0].Record == nil || !got.Containment[0].Typed || got.Containment[0].OwnerComponent != "UserForm1" {
+			t.Fatalf("typed containment missing: %+v", got.Containment)
+		}
+		if !bytes.Equal(before, in.FRX) {
+			t.Fatal("input changed")
+		}
+		raw := bytes.Clone(got.Levels[0].FRaw)
+		for i := range in.FRX {
+			in.FRX[i] = 0
+		}
+		if !bytes.Equal(raw, got.Levels[0].FRaw) {
+			t.Fatal("returned raw aliases input")
+		}
+		if got.Binding.CodePageAuthority != "caller-supplied-unverified" || got.Binding.SourceRevision != "test-synthetic-revision" {
+			t.Fatal(got.Binding)
+		}
+		rows, err := exportedContainment("UserForm1", []*Control{{Name: "Frame", Kind: "MSForms.Frame", Level: &Level{}, Children: []*Control{{Name: "Child", Kind: "MSForms.Label", Record: &Record{Type: "Label"}}}}})
+		if err != nil || len(rows) != 2 || rows[1].ParentControl != "Frame" {
+			t.Fatalf("nested containment missing: %+v %v", rows, err)
+		}
+	})
+	t.Run("02-old-named-reader", func(t *testing.T) {
+		f, err := ReadForm(openFixture(t, "p4_form.bin"), "UserForm1", 932)
+		if err != nil || f.Name != "UserForm1" || f.DesignerSource.Text == "" {
+			t.Fatalf("%v %+v", err, f)
+		}
+	})
+	t.Run("03-old-empty-path-rejected", func(t *testing.T) {
+		if f, err := ReadForm(openFixture(t, "p4_form.bin"), "", 932); err == nil || f != nil {
+			t.Fatal("old root guard changed")
+		}
+	})
+	t.Run("04-reference-component-offset", func(t *testing.T) {
+		for _, mutate := range []func(*ExportedFRXInput){func(i *ExportedFRXInput) { i.ReferencePath = "other.frx" }, func(i *ExportedFRXInput) { i.Component = "Other" }, func(i *ExportedFRXInput) { i.Offset = 16 }, func(i *ExportedFRXInput) { i.ReferencePath = "../UserForm1.frx" }} {
+			in := exportedInput(t, nil)
+			mutate(&in)
+			if _, err := ReadExportedFRX(in); err == nil {
+				t.Fatal("accepted mismatch")
+			}
+		}
+		in := exportedInput(t, nil)
+		in.Designer = bytes.ReplaceAll(in.Designer, []byte("End\n"), []byte("end\n"))
+		pinExported(&in)
+		if _, err := ReadExportedFRX(in); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("05-wrapper-cfb-boundaries", func(t *testing.T) {
+		for _, mutate := range []func(*ExportedFRXInput){func(i *ExportedFRXInput) { i.FRX[0] = 'X' }, func(i *ExportedFRXInput) { binary.LittleEndian.PutUint32(i.FRX[4:], 0xffffffff) }, func(i *ExportedFRXInput) { i.FRX = i.FRX[:30] }, func(i *ExportedFRXInput) { i.FRX[24] = 0 }} {
+			in := exportedInput(t, nil)
+			mutate(&in)
+			pinExported(&in)
+			if _, err := ReadExportedFRX(in); err == nil {
+				t.Fatal("accepted malformed wrapper")
+			}
+		}
+	})
+	t.Run("06-required-streams-and-VBFrame", func(t *testing.T) {
+		for _, name := range []string{"f", "o", "\x01CompObj"} {
+			if _, err := ReadExportedFRX(exportedInput(t, map[string][]byte{name: nil})); err == nil {
+				t.Fatalf("accepted missing %q", name)
+			}
+		}
+		old := rewriteContainer(t, openFixture(t, "p4_form.bin"), map[string][]byte{"UserForm1/\x03VBFrame": nil}, nil)
+		if _, err := ReadForm(old, "UserForm1", 932); err == nil {
+			t.Fatal("old VBFrame guard changed")
+		}
+	})
+	t.Run("07-duplicate-control-identity", func(t *testing.T) {
+		// The existing nested fixture contains repeated control names. The new
+		// explicit API rejects that ambiguity; ReadForm retains its old behavior.
+		if _, err := ReadExportedFRX(exportedFixtureInput(t, "p6_nested_form.bin", nil)); err == nil {
+			t.Fatal("accepted ambiguous nested names")
+		}
+		in := exportedInput(t, nil)
+		got, err := ReadExportedFRX(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		controls := append(got.Controls, got.Controls[0])
+		if _, err := exportedContainment("UserForm1", controls); err == nil {
+			t.Fatal("accepted duplicate name")
+		}
+		for _, tc := range []struct {
+			ids   []uint32
+			names []string
+		}{{[]uint32{1, 1}, []string{"One", "Two"}}, {[]uint32{1, 2}, []string{"Same", "Same"}}} {
+			if _, err := ReadExportedFRX(exportedInput(t, map[string][]byte{"f": opaqueExportedSites(tc.ids, tc.names), "o": make([]byte, 8)})); err == nil {
+				t.Fatal("accepted duplicate serialized identity")
+			}
+		}
+		if _, err := ReadExportedFRX(exportedInput(t, map[string][]byte{"unclaimed-storage": {}})); err == nil {
+			t.Fatal("accepted unclaimed child storage")
+		}
+	})
+	t.Run("08-object-consumption", func(t *testing.T) {
+		old := openFixture(t, "p4_form.bin")
+		b, _ := old.Stream("UserForm1/o")
+		if _, err := ReadExportedFRX(exportedInput(t, map[string][]byte{"o": append(bytes.Clone(b), 0)})); err == nil {
+			t.Fatal("accepted extra object byte")
+		}
+	})
+	t.Run("09-opaque-not-positive", func(t *testing.T) {
+		rows, err := exportedContainment("UserForm1", []*Control{{Name: "Opaque", Kind: "MSForms.Label", ID: 1, OpaqueRaw: []byte{1}}})
+		if err != nil || rows[0].Typed || rows[0].Kind != "unknown" {
+			t.Fatalf("%+v %v", rows, err)
+		}
+		got, err := ReadExportedFRX(exportedInput(t, map[string][]byte{"f": opaqueExportedSites([]uint32{1}, []string{"Opaque"}), "o": make([]byte, 4)}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got.Containment) != 1 || got.Containment[0].Typed || got.Containment[0].Kind != "unknown" {
+			t.Fatal(got.Containment)
+		}
+	})
+	t.Run("10-codepage", func(t *testing.T) {
+		in := exportedInput(t, nil)
+		in.CodePage = 42
+		if _, err := ReadExportedFRX(in); err == nil {
+			t.Fatal("accepted unsupported codepage")
+		}
+	})
+	t.Run("11-pins-provenance-unknown", func(t *testing.T) {
+		in := exportedInput(t, nil)
+		in.FRXSHA256 = strings.Repeat("0", 64)
+		if _, err := ReadExportedFRX(in); err == nil {
+			t.Fatal("accepted digest mismatch")
+		}
+		in = exportedInput(t, nil)
+		in.SourceRevision = ""
+		got, err := ReadExportedFRX(in)
+		if err != nil || got.Binding.SourceRevision != "" || got.Binding.OwnershipAuthority != "serialized-containment-only" {
+			t.Fatalf("%v %+v", err, got)
+		}
+	})
+	t.Run("12-nonzero-explicit-offset", func(t *testing.T) {
+		in := exportedInput(t, nil)
+		in.Designer = bytes.ReplaceAll(in.Designer, []byte(":0000"), []byte(":0010"))
+		in.FRX = append(make([]byte, 16), in.FRX...)
+		in.Offset = 16
+		pinExported(&in)
+		got, err := ReadExportedFRX(in)
+		if err != nil || got.Binding.CFBOffset != 40 || got.Binding.FRXOffset != 16 {
+			t.Fatalf("%v %+v", err, got)
+		}
+	})
+}
