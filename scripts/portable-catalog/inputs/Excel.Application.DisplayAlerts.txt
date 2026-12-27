@@ -1,0 +1,23 @@
+---
+title: Application.DisplayAlerts property (Excel)
+keywords: vbaxl10.chm133119
+f1_keywords:
+- vbaxl10.chm133119
+api_name:
+- Excel.Application.DisplayAlerts
+ms.assetid: d9f36a99-e9c9-9a67-abaf-9c8e49b4febc
+ms.date: 04/04/2019
+ms.localizationpriority: high
+---
+
+
+# Application.DisplayAlerts property (Excel)
+
+**True** if Microsoft Excel displays certain alerts and messages while a macro is running. Read/write **Boolean**.
+
+
+## Syntax
+
+_expression_.**DisplayAlerts**
+
+_expression_ A variable that represents an **[Application](Excel.Application(object).md)** object.

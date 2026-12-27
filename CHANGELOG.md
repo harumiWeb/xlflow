@@ -4,6 +4,14 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve declared method/property/event kinds in member completion, including
+  value-returning Excel methods and LSP event items, without changing catalog
+  return types.
+
+- Expand portable Excel object metadata for Application, Workbook, Worksheet,
+  Range and workbook/worksheet collections using attributed public documentation;
+  retain partial coverage and existing reference/version boundaries.
+
 - Restore authored UserForm Property Get/Let/Set group hover using existing declaration and accessor-signature validation, while withholding duplicate and incompatible declarations.
 
 - Preserve authored UserForm field and method hover through explicit `Me` access while keeping unknown or stale Designer controls withheld.

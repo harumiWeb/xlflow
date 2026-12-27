@@ -4349,6 +4349,8 @@ func completionItemKind(kind string) protocol.CompletionItemKind {
 		return protocol.CompletionItemKindFunction
 	case "property":
 		return protocol.CompletionItemKindProperty
+	case "event":
+		return protocol.CompletionItemKindEvent
 	case "variable":
 		return protocol.CompletionItemKindVariable
 	case "type":

@@ -6088,14 +6088,38 @@ func codeLimit(line string) int {
 }
 
 func (a Analyzer) memberCompletions(receiverType, prefix string) []Completion {
+	typ, ok := a.DB.ResolveType(receiverType)
+	if !ok {
+		return nil
+	}
+	// Match TypeInfo.Members' property/method/event duplicate precedence on
+	// this resolved record, including aliases, without inferring kind from a
+	// return type (functions can return values too).
+	kinds := map[string]string{}
+	for _, category := range []struct {
+		kind    string
+		members []vbadb.MemberInfo
+	}{{"property", typ.Properties}, {"method", typ.Methods}, {"event", typ.Events}} {
+		for _, member := range category.members {
+			key := strings.ToLower(strings.TrimSpace(member.Name))
+			if _, exists := kinds[key]; !exists {
+				kinds[key] = category.kind
+			}
+		}
+	}
 	var out []Completion
-	for _, member := range a.DB.Members(receiverType) {
+	for _, member := range typ.Members() {
 		if !completionMatches(member.Name, prefix) {
 			continue
 		}
-		kind := "method"
-		if member.ReadOnly || member.WriteOnly || member.ReturnType != "" {
-			kind = "property"
+		kind := kinds[strings.ToLower(strings.TrimSpace(member.Name))]
+		if kind == "" {
+			// A synthesized default has no declared category. Preserve its
+			// historical classification rather than inventing one.
+			kind = "method"
+			if member.ReadOnly || member.WriteOnly || member.ReturnType != "" {
+				kind = "property"
+			}
 		}
 		out = append(out, Completion{
 			Label:         member.Name,
