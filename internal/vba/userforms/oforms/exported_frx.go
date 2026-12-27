@@ -71,7 +71,7 @@ type ExportedFRX struct {
 
 var exportedRootRE = regexp.MustCompile(`(?im)^\s*Begin\s+(?:VB\.UserForm|\{C62A69F0-16DC-11CE-9E98-00AA00574A4F\})\s+([A-Za-z_][A-Za-z0-9_]*)\s*$`)
 var exportedNameRE = regexp.MustCompile(`(?im)^\s*Attribute\s+VB_Name\s*=\s*"([^"]+)"\s*$`)
-var exportedNameCandidateRE = regexp.MustCompile(`(?i)^\s*Attribute\s+VB_Name(?:\s|=|$)`)
+var exportedNameCandidateRE = regexp.MustCompile(`(?i)^\s*Attribute\s+VB_Name\b`)
 var exportedBlobRE = regexp.MustCompile(`(?im)^\s*OleObjectBlob\s*=\s*"([^"]+)":([0-9a-f]{4,8})\s*$`)
 var exportedIdentifierRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
@@ -164,6 +164,9 @@ func exportedRootReference(source []byte, component string) (string, uint64, err
 				if names == 0 && strings.EqualFold(trimmed, "End") {
 					return invalid()
 				}
+				continue
+			}
+			if !exportedNameCandidateRE.MatchString(raw) {
 				continue
 			}
 			line, err := exportedDesignerLine(raw)

@@ -330,6 +330,38 @@ func TestExportedFRXRejectsUnvalidatedAnonymousControl(t *testing.T) {
 	}
 }
 
+func TestReadExportedFRXIdentityCandidates(t *testing.T) {
+	const name = "Attribute VB_Name = \"UserForm1\"\n"
+	for _, tc := range []struct {
+		name  string
+		tails []string
+		valid bool
+	}{
+		{"unrelated-unterminated", []string{name + "Attribute VB_Description = \"unterminated\n", "Attribute VB_Description = \"unterminated\n" + name}, true},
+		{"identity-unterminated", []string{name + "Attribute VB_Name = \"unterminated\n"}, false},
+		{"punctuation-identity", []string{name + "Attribute VB_Name:\"Other\"\n"}, false},
+		{"distinct-suffix", []string{name + "Attribute VB_Namex = \"unterminated\n", name + "Attribute VB_Name_x = \"unterminated\n"}, true},
+		{"valid-tabs-comments", []string{"Attribute\tVB_Name = \"UserForm1\" ' component\n", "Attribute VB_Name = \"UserForm1\" ' component\n"}, true},
+		{"root-and-malformed-guards", []string{name + "Begin VB.UserForm Other ' extra root\nEnd\n", name + "Attribute VB_Name = \"Other\" trailing\n", name + "Attribute VB_Name = \"\"\n", name + "Attribute VB_Name =\n"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for i, tail := range tc.tails {
+				in := exportedInput(t, nil)
+				in.Designer = []byte("VERSION 5.00\nBegin VB.UserForm UserForm1\n OleObjectBlob = \"UserForm1.frx\":0000\nEnd\n" + tail)
+				pinExported(&in)
+				t.Logf("variant %d designer_sha256=%s frx_sha256=%s", i, in.DesignerSHA256, in.FRXSHA256)
+				got, err := ReadExportedFRX(in)
+				if tc.valid && (err != nil || got == nil) {
+					t.Errorf("variant %d: valid unrelated or identity line rejected: %v", i, err)
+				}
+				if !tc.valid && (err == nil || got != nil) {
+					t.Errorf("variant %d: accepted malformed root or identity", i)
+				}
+			}
+		})
+	}
+}
+
 func TestReadExportedFRXPostRootBoundary(t *testing.T) {
 	const name = "Attribute VB_Name = \"UserForm1\"\n"
 	for _, tc := range []struct {
