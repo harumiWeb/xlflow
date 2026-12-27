@@ -29,6 +29,10 @@ def file_digest(path):
 
 def verify_run(root):
     seal = read_json(root / "seal.json")
+    fixture_fields = ("fixture_project_opt_in", "fixture_project_origin", "measurement_scope",
+                      "real_project_accuracy_included")
+    if seal.get("evidence_contract") != 3 and any(field in seal for field in fixture_fields):
+        raise ValueError("registered fixture scope requires evidence contract 3")
     if "evidence_contract" in seal:
         if seal["evidence_contract"] not in (1, 2, 3):
             raise ValueError("unsupported evidence contract")

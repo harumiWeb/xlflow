@@ -55,6 +55,9 @@ func TestSyncCopiesOnlyPinnedOwnedFixtureAndPreservesExistingTreeOnFailure(t *te
 	if err := Sync(context.Background(), SyncOptions{ManifestPath: manifestPath, CorpusRoot: corpusRoot, UpstreamCheckout: upstream}); err != nil {
 		t.Fatalf("Sync with a custom output root failed: %v", err)
 	}
+	if _, err := ValidateInventoryWithSourceRoot(corpusRoot, manifestRoot, manifest); err != nil {
+		t.Fatalf("inventory validation did not bind the registered source root to synced output: %v", err)
+	}
 	target := filepath.Join(corpusRoot, filepath.FromSlash(ownedQueryP01ProjectPath))
 	for _, name := range []string{"Main.bas", "Designer.frm", "LICENSE", "SOURCE.md"} {
 		want, err := os.ReadFile(filepath.Join(fixtureSource, name))

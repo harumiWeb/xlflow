@@ -9,6 +9,38 @@ import aggregate
 
 
 class EvidenceComparisonTest(unittest.TestCase):
+    def test_registered_fixture_markers_require_contract_three(self):
+        markers = {
+            "fixture_project_opt_in": "owned-query-p01",
+            "fixture_project_origin": "xlflow-owned-fixture",
+            "measurement_scope": "registered-synthetic-fixture-only",
+            "real_project_accuracy_included": False,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for version in (1, 2):
+                baseline = root / f"legacy-{version}-marker-free"
+                self.bounded_fixture(baseline, version=version)
+                aggregate.verify_run(baseline)
+                for field, value in markers.items():
+                    with self.subTest(contract=version, marker=field):
+                        fixture = root / f"legacy-{version}-{field}"
+                        self.bounded_fixture(fixture, version=version)
+                        seal = aggregate.read_json(fixture / "seal.json")
+                        seal[field] = value
+                        (fixture / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                        with self.assertRaisesRegex(ValueError, "fixture scope requires evidence contract 3"):
+                            aggregate.verify_run(fixture)
+                with self.subTest(contract=version, marker="complete-downgraded-fixture-scope"):
+                    fixture = root / f"legacy-{version}-complete-fixture-scope"
+                    self.bounded_fixture(fixture, version=version)
+                    seal = aggregate.read_json(fixture / "seal.json")
+                    seal.update(markers)
+                    seal["real_project_accuracy_included"] = True
+                    (fixture / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "fixture scope requires evidence contract 3"):
+                        aggregate.verify_run(fixture)
+
     def test_standalone_exports_scope_and_both_input_identities(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

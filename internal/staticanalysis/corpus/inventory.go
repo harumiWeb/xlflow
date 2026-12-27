@@ -167,11 +167,19 @@ func BuildCorpusInventory(corpusRoot string, manifest Manifest) (InventoryReport
 // rejects missing or extra project directories and returns the complete report
 // even when count mismatches are found, making failures easy to inspect.
 func ValidateInventory(corpusRoot string, manifest Manifest) (InventoryReport, error) {
+	return ValidateInventoryWithSourceRoot(corpusRoot, corpusRoot, manifest)
+}
+
+// ValidateInventoryWithSourceRoot verifies every manifest destination below
+// corpusRoot and any registered repository-owned source below sourceRoot.
+// The original ValidateInventory entry point keeps its same-root behavior for
+// callers that manage source and destination together.
+func ValidateInventoryWithSourceRoot(corpusRoot, sourceRoot string, manifest Manifest) (InventoryReport, error) {
 	report, err := BuildInventory(corpusRoot, manifest)
 	if err != nil {
 		return InventoryReport{}, err
 	}
-	err = validateInventoryReport(corpusRoot, manifest, &report)
+	err = validateInventoryReport(corpusRoot, sourceRoot, manifest, &report)
 	return report, err
 }
 
@@ -180,7 +188,7 @@ func ValidateCorpusInventory(corpusRoot string, manifest Manifest) (InventoryRep
 	return ValidateInventory(corpusRoot, manifest)
 }
 
-func validateInventoryReport(corpusRoot string, manifest Manifest, report *InventoryReport) error {
+func validateInventoryReport(corpusRoot, sourceRoot string, manifest Manifest, report *InventoryReport) error {
 	if report == nil {
 		return errors.New("nil inventory report")
 	}
@@ -212,7 +220,7 @@ func validateInventoryReport(corpusRoot string, manifest Manifest, report *Inven
 	}
 	for _, project := range manifest.Projects {
 		if project.Source.Origin == OriginOwnedFixture {
-			source, err := containedPath(corpusRoot, project.Source.Path)
+			source, err := containedPath(sourceRoot, project.Source.Path)
 			if err != nil {
 				return fmt.Errorf("project %q owned source path: %w", project.ID, err)
 			}
@@ -220,7 +228,7 @@ func validateInventoryReport(corpusRoot string, manifest Manifest, report *Inven
 			if err != nil {
 				return fmt.Errorf("project %q owned destination path: %w", project.ID, err)
 			}
-			if err := verifyOwnedFixtureSource(corpusRoot, project, source); err != nil {
+			if err := verifyOwnedFixtureSource(sourceRoot, project, source); err != nil {
 				return fmt.Errorf("project %q registered source: %w", project.ID, err)
 			}
 			if err := verifyOwnedFixtureSource(corpusRoot, project, destination); err != nil {
