@@ -96,6 +96,13 @@ func profiles() []profile {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "query-owned-form" {
+		if err := runOwnedFormQuery(os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "bounded" {
 		if err := runBounded(os.Args[2:]); err != nil {
 			fmt.Fprintln(os.Stderr, err)
