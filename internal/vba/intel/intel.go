@@ -5111,7 +5111,7 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 				complete := false
 				_ = parsed.Read(func(view ast.ParsedView) error { complete = !view.HasError && !view.HasMissing; return nil })
 				syms, sourceErr := a.inspectDocumentSourceSymbols(doc, parsed)
-				closeParsed()
+				defer closeParsed()
 				if sourceErr == nil && complete {
 					var matches []Symbol
 					for _, sym := range syms {
@@ -5119,8 +5119,7 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 							matches = append(matches, sym)
 						}
 					}
-					if len(matches) == 1 {
-						sym := matches[0]
+					if sym, known := a.authoredMeHoverSymbol(doc, parsed, matches); known {
 						return &Hover{Contents: symbolHoverWithDocumentation(firstNonEmpty(sym.Detail, sym.Kind+" "+sym.Name), symbolSource(sym), sym.Documentation), Range: wordRange}, true
 					}
 				}
@@ -5162,6 +5161,42 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 		return nil, recoveredReceiver
 	}
 	return &Hover{Contents: memberHover(receiverType, member, a.memberKind(receiverType, word)), Range: wordRange}, true
+}
+
+// Authored accessor groups reuse the existing declaration/signature contracts;
+// a shared spelling alone never turns duplicate or mixed declarations positive.
+func (a Analyzer) authoredMeHoverSymbol(doc Document, parsed *ast.ParsedDocument, matches []Symbol) (Symbol, bool) {
+	if len(matches) == 1 {
+		return matches[0], true
+	}
+	seen := map[string]bool{}
+	var getter Symbol
+	for _, sym := range matches {
+		if seen[sym.Kind] {
+			return Symbol{}, false
+		}
+		seen[sym.Kind] = true
+		switch sym.Kind {
+		case "property_get":
+			getter = sym
+		case "property_let", "property_set":
+		default:
+			return Symbol{}, false
+		}
+	}
+	if getter.Name == "" {
+		return Symbol{}, false
+	}
+	issues, err := (lint.Linter{Config: config.Default(), ModuleKind: doc.ModuleKind}).LintParsed(parsed)
+	if err != nil {
+		return Symbol{}, false
+	}
+	for _, issue := range issues {
+		if issue.Code == "VB046" || issue.Code == "VB048" || issue.Code == "VB049" {
+			return Symbol{}, false
+		}
+	}
+	return getter, true
 }
 
 // interactiveReceiverTypeAt resolves the simple receiver form used by hover

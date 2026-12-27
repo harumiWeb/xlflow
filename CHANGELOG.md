@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Restore authored UserForm Property Get/Let/Set group hover using existing declaration and accessor-signature validation, while withholding duplicate and incompatible declarations.
+
 - Preserve authored UserForm field and method hover through explicit `Me` access while keeping unknown or stale Designer controls withheld.
 
 - Connect ordinary UserForm lint/analyze and stdio LSP to saved canonical control metadata and current Designer edits for positive instance/member recognition. Keep unproven form/external absence incomplete, including the original `fmShowDropButtonAlways` typo, and preserve diagnostic authority and normal startup defaults.

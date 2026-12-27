@@ -310,6 +310,11 @@ Explicit `Me` hover first preserves a unique, unconditional module declaration
 from complete current code, including authored fields and procedures. This
 source-only path does not consult Designer controls or global-name fallback;
 ambiguous/recovered declarations do not bypass the unknown-control guard.
+Distinct Property Get/Let/Set accessors may share this source-positive hover;
+existing declaration/signature checks (VB046/VB048/VB049) must accept the group.
+Duplicate accessor kinds, mixed declarations and incompatible signatures remain
+withheld. The getter supplies the established property declaration hover for
+both read and assignment positions; no new receiver or diagnostic authority is added.
 
 Ordinary `lint --json`, `analyze --json` and stdio LSP now consume positive
 instance/control facts from the existing configured form source relationship.

@@ -116,3 +116,41 @@ func TestOrdinaryFormCustomMeHover(t *testing.T) {
 		t.Fatalf("ambiguous field became positive: %+v", h)
 	}
 }
+
+func TestOrdinaryFormPropertyAccessorHover(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "..", "testdata", "userform-normal-workflow"))); err != nil {
+		t.Fatal(err)
+	}
+	db, err := vbadb.LoadBuiltin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := Analyzer{RootDir: root, Config: config.Default(), DB: db}
+	getter := "Private Property Get Title() As String\n Title = \"x\"\nEnd Property\n"
+	setter := "Private Property Let Title(ByVal value As String)\nEnd Property\n"
+	for _, tc := range []struct {
+		name, decl, uses string
+		want             bool
+	}{
+		{"get let", getter + setter, " Me.Title = \"x\"\n Debug.Print Me.Title\n", true},
+		{"get set", "Private Property Get Title() As Object\n Set Title = Nothing\nEnd Property\nPrivate Property Set Title(ByVal value As Object)\nEnd Property\n", " Set Me.Title = Nothing\n Debug.Print Me.Title\n", true},
+		{"duplicate", getter + getter + setter, " Me.Title = \"x\"\n", false},
+		{"mismatch", getter + strings.ReplaceAll(setter, "As String", "As Long"), " Me.Title = \"x\"\n", false},
+		{"mixed", "Private Title As String\n" + getter + setter, " Me.Title = \"x\"\n", false},
+		{"index mismatch", getter + strings.ReplaceAll(setter, "ByVal value", "ByVal index As Long, ByVal value"), " Me.Title = \"x\"\n", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := "Option Explicit\n" + tc.decl + "Private Sub Probe()\n" + tc.uses + "End Sub\n"
+			doc := Document{Path: filepath.Join(root, "src", "forms", "code", "Dialog.bas"), ModuleKind: "form", Source: source}
+			for line, text := range strings.Split(source, "\n") {
+				if i := strings.Index(text, "Me.Title"); i >= 0 {
+					h, e := a.Hover(doc, Position{Line: line, Character: i + 4}, nil)
+					if e != nil || (h != nil) != tc.want {
+						t.Fatalf("hover %+v err %v want %v", h, e, tc.want)
+					}
+				}
+			}
+		})
+	}
+}
