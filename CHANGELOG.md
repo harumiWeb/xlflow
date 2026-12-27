@@ -4,6 +4,9 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve declared method/property/event kinds in member completion, including
+  value-returning Excel methods, without changing catalog return types.
+
 - Expand portable Excel object metadata for Application, Workbook, Worksheet,
   Range and workbook/worksheet collections using attributed public documentation;
   retain partial coverage and existing reference/version boundaries.

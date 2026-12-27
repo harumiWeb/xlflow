@@ -2350,6 +2350,8 @@ CI or publication is claimed.
 
 ## PR #1088 review correction
 
+- [x] Attempt 2: derive member completion kinds from resolved categories, preserving member precedence and synthetic defaults; verify public completion and ordinary offline Linux LSP before pushing the same PR.
+
 - [x] Validate CodeRabbit method-kind observation against current/base provider; retain it unresolved because shared LSP production changes are outside this lane.
-- [ ] Move the Excel catalog announcement into Unreleased without changing its text.
+- [x] Move the Excel catalog announcement into Unreleased without changing its text.
 - [ ] Run normal hooks, push the same PR, and verify English review/PR/Issue read-back; retain new-head CI and independent correction review as separate gates.
