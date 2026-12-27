@@ -2347,3 +2347,9 @@ CI or publication is claimed.
 - [x] Show functional red/green for corpus project grammar and exact commit identity; strengthen the duplicate-field test and bound historical blob reads before buffering if supported by the existing input contract.
 - [x] Preserve valid old payloads, legacy 1/2 and strict incomplete 3, denominators and unavailable FP/FN; run necessary Windows/Linux owning and Python controls without corpus/benchmark or dynamic-race experiments.
 - [ ] Deliver only valid in-scope fixes with normal hooks/push and English reply/Issue/PR full GET validators; keep new-head external gates and out-of-scope observations separate, without merge or paid review.
+
+## PR #1088 review correction
+
+- [x] Validate CodeRabbit method-kind observation against current/base provider; retain it unresolved because shared LSP production changes are outside this lane.
+- [ ] Move the Excel catalog announcement into Unreleased without changing its text.
+- [ ] Run normal hooks, push the same PR, and verify English review/PR/Issue read-back; retain new-head CI and independent correction review as separate gates.
