@@ -1,0 +1,23 @@
+---
+title: Worksheet.Index property (Excel)
+keywords: vbaxl10.chm174078
+f1_keywords:
+- vbaxl10.chm174078
+api_name:
+- Excel.Worksheet.Index
+ms.assetid: 970065b3-f9bd-d518-261a-f5f704c350df
+ms.date: 05/30/2019
+ms.localizationpriority: medium
+---
+
+
+# Worksheet.Index property (Excel)
+
+Returns a **Long** value that represents the index number of the object within the collection of similar objects.
+
+
+## Syntax
+
+_expression_.**Index**
+
+_expression_ A variable that represents a **[Worksheet](Excel.Worksheet.md)** object.

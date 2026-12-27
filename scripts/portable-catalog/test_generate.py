@@ -17,6 +17,20 @@ SPEC.loader.exec_module(generator)
 
 
 class CatalogContract(unittest.TestCase):
+    def test_excel_object_batch_roundtrip_and_omissions(self):
+        outputs = generator.generate(ROOT)
+        self.assertEqual(outputs, generator.generate(ROOT))
+        data = json.loads(outputs[generator.DATA_NAME])
+        types = {t["name"]: t for t in data["types"]}
+        workbook = types["Excel.Workbook"]
+        self.assertEqual(next(m for m in workbook["properties"] if m["name"] == "FullName"),
+                         {"name": "FullName", "return_type": "String", "read_only": True})
+        self.assertNotIn("SaveAs", [m["name"] for m in workbook.get("methods", [])])
+        app = types["Excel.Application"]
+        self.assertNotIn("StatusBar", [m["name"] for m in app["properties"]])
+        add = next(m for m in types["Excel.Workbooks"]["methods"] if m["name"] == "Add")
+        self.assertEqual(add["parameters"], [{"name": "Template", "type": "Variant", "optional": True}])
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

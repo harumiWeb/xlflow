@@ -1,0 +1,21 @@
+---
+title: Range.NumberFormat property (Excel)
+keywords: vbaxl10.chm144167
+f1_keywords:
+- vbaxl10.chm144167
+api_name:
+- Excel.Range.NumberFormat
+ms.assetid: 351247d2-e4b9-64a0-6dbe-0df535fa701c
+ms.date: 05/11/2019
+ms.localizationpriority: high
+---
+
+# Range.NumberFormat property (Excel)
+
+Returns or sets a **Variant** value that represents the format code for the object.
+
+## Syntax
+
+_expression_.**NumberFormat**
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.
