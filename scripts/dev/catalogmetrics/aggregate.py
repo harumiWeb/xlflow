@@ -27,8 +27,70 @@ def file_digest(path):
     return h.hexdigest()
 
 
+def _registered_fixture_scopes(manifest_path=None):
+    if manifest_path is None:
+        manifest_path = Path(__file__).resolve().parents[3] / "testdata" / "static-analysis-corpus" / "manifest.json"
+    manifest = read_json(manifest_path)
+    projects = manifest.get("projects") if isinstance(manifest, dict) else None
+    if not isinstance(projects, list):
+        raise ValueError("source corpus manifest has no project registry")
+    registered = {}
+    for project in projects:
+        if not isinstance(project, dict):
+            continue
+        source = project.get("source")
+        if not isinstance(source, dict) or source.get("origin") != "xlflow-owned-fixture":
+            continue
+        project_id = project.get("id")
+        source_path = source.get("path")
+        destination_path = project.get("path")
+        if (project.get("enabled") is not False
+                or not isinstance(project_id, str)
+                or re.fullmatch(r"[a-z0-9][a-z0-9._-]*", project_id) is None
+                or source_path != f"fixtures/{project_id}"
+                or destination_path != f"projects/third_party/{project_id}"):
+            raise ValueError("source corpus manifest has invalid owned-fixture scope")
+        if project_id in registered:
+            raise ValueError("source corpus manifest has duplicate owned-fixture identity")
+        registered[project_id] = {"source_path": source_path, "destination_path": destination_path}
+    return registered
+
+
+def _recorded_registered_fixture_identity(root, seal, registered):
+    selected = seal.get("selected_source_sha256")
+    if isinstance(selected, dict):
+        for key in selected:
+            if not isinstance(key, str):
+                continue
+            project_id, separator, _ = key.partition("/")
+            if separator and project_id in registered:
+                return project_id
+
+    declared_digest = seal.get("saved_profile_sha256")
+    descriptor_path = root / "saved-profile.json"
+    if (isinstance(declared_digest, str) and descriptor_path.is_file()
+            and file_digest(descriptor_path) == declared_digest):
+        try:
+            descriptor = strict_saved_json(descriptor_path)
+        except (OSError, ValueError):
+            descriptor = None
+        project_id = descriptor.get("project_id") if isinstance(descriptor, dict) else None
+        if isinstance(project_id, str) and project_id in registered:
+            return project_id
+    return None
+
+
 def verify_run(root):
     seal = read_json(root / "seal.json")
+    fixture_fields = ("fixture_project_opt_in", "fixture_project_origin", "measurement_scope",
+                      "real_project_accuracy_included")
+    if seal.get("evidence_contract") != 3 and any(field in seal for field in fixture_fields):
+        raise ValueError("registered fixture scope requires evidence contract 3")
+    if seal.get("evidence_contract") != 3 and ("selected_source_sha256" in seal or "saved_profile_sha256" in seal):
+        registered = _registered_fixture_scopes()
+        fixture_project = _recorded_registered_fixture_identity(root, seal, registered)
+        if fixture_project is not None:
+            raise ValueError("registered fixture identity requires evidence contract 3")
     if "evidence_contract" in seal:
         if seal["evidence_contract"] not in (1, 2, 3):
             raise ValueError("unsupported evidence contract")
@@ -140,6 +202,19 @@ def verify_saved_profile(root, seal):
         if (len(parts) < 2 or parts[0] != p["project_id"] or any(x in ("", ".", "..") for x in parts)
                 or "\\" in name or ":" in name or not sha(value)):
             raise ValueError("saved-profile source identity invalid")
+    fixture_fields = ("fixture_project_opt_in", "fixture_project_origin", "measurement_scope",
+                      "real_project_accuracy_included")
+    if p["project_id"] == "owned-query-p01" and not all(field in seal for field in fixture_fields):
+        raise ValueError("registered fixture scope is required for owned-query-p01")
+    if "fixture_project_opt_in" in seal:
+        fixture = seal.get("fixture_project_opt_in")
+        if (fixture != "owned-query-p01" or seal.get("fixture_project_origin") != "xlflow-owned-fixture"
+                or seal.get("measurement_scope") != "registered-synthetic-fixture-only"
+                or seal.get("real_project_accuracy_included") is not False or p["project_id"] != fixture
+                or any(not name.startswith(fixture + "/") for name in selected)):
+            raise ValueError("registered fixture scope mismatch")
+    elif any(field in seal for field in ("fixture_project_origin", "measurement_scope", "real_project_accuracy_included")):
+        raise ValueError("partial registered fixture scope")
     if type(seal.get("selected_documents")) is not int or seal["selected_documents"] != len(selected):
         raise ValueError("saved-profile document count mismatch")
     if seal["profiles"] != [{"name": p["name"], "evidence": p["role"], "inventory": {"complete": False}}]:
@@ -168,7 +243,8 @@ def exported_input(root, seal):
     """Export recorded scope and byte identities without guessing missing history."""
     scope_fields = ("evidence_contract", "collection_mode", "project_binding_complete", "projects",
                     "selected_documents", "selection_sha256", "reference_profiles_sha256", "profiles",
-                    "cache_mode", "cache_scope", "generated_cache")
+                    "cache_mode", "cache_scope", "generated_cache", "fixture_project_opt_in",
+                    "fixture_project_origin", "measurement_scope", "real_project_accuracy_included")
     identity_fields = ("source_sha", "collector_head_sha", "compiled_revision", "collector_tree_sha256",
                        "raw_sha256", "manifest_sha256", "corpus_tree_sha256", "metadata_tree_sha256",
                        "binding_implementation_sha256", "selected_source_sha256", "gold_ledger_sha256",
@@ -342,6 +418,10 @@ def compare(before, after):
     for field in ("collection_mode", "selection_sha256", "cache_mode", "reference_profiles_sha256"):
         if b.get(field) != a.get(field):
             raise ValueError(f"unpaired comparison: {field}")
+    if "fixture_project_opt_in" in b or "fixture_project_opt_in" in a:
+        for field in ("fixture_project_opt_in", "fixture_project_origin", "measurement_scope", "real_project_accuracy_included"):
+            if b.get(field) != a.get(field):
+                raise ValueError(f"unpaired comparison: {field}")
     if b.get("evidence_contract") == 3:
         for field in ("saved_profile_sha256", "saved_profile_manifest_sha256", "saved_inventory_sha256",
                       "saved_provenance_sha256", "cohort_revision", "source_role", "lexical_profile"):

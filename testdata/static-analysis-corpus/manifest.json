@@ -97,6 +97,30 @@
       }
     },
     {
+      "id": "owned-query-p01",
+      "path": "projects/third_party/owned-query-p01",
+      "profile": "generic-vba",
+      "enabled": false,
+      "notes": "developer-only P01 fixture; excluded from default corpus evaluation and real-project accuracy denominator",
+      "source": {
+        "origin": "xlflow-owned-fixture",
+        "path": "fixtures/owned-query-p01"
+      },
+      "source_counts": { "bas": 1, "cls": 0, "frm": 1 },
+      "provenance": {
+        "repository": "https://github.com/harumiWeb/xlflow",
+        "license": "MIT",
+        "license_file": "LICENSE",
+        "source_file": "SOURCE.md"
+      },
+      "classifications": [
+        {
+          "path": "Main.bas",
+          "kind": "form"
+        }
+      ]
+    },
+    {
       "id": "ronecone",
       "path": "projects/third_party/ronecone",
       "profile": "excel",

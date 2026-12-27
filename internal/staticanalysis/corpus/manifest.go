@@ -28,6 +28,20 @@ const (
 	ProfileGenericVBA   = "generic-vba"
 	ProfileAccess       = "access"
 	OriginTreeSitterVBA = "tree-sitter-vba"
+	// OriginOwnedFixture identifies the one repository-authored fixture that is
+	// registered for explicitly opted-in developer measurements. It is never an
+	// upstream corpus origin and must not be enabled for ordinary evaluation.
+	OriginOwnedFixture     = "xlflow-owned-fixture"
+	OwnedQueryP01ProjectID = "owned-query-p01"
+)
+
+const (
+	ownedQueryP01SourcePath     = "fixtures/owned-query-p01"
+	ownedQueryP01ProjectPath    = "projects/third_party/owned-query-p01"
+	OwnedQueryP01CodeSHA256     = "ba5547c380754cd6375e5ae6e29da03daa8fec3abd2bd89ee6286bcaa5a982d1"
+	OwnedQueryP01DesignerSHA256 = "bffb5bfce9d0b9dd070b232511ce87cb5ef8432c1c8cc530438c4ea5dc2b4e87"
+	OwnedQueryP01LicenseSHA256  = "f58a3dc0eafdfbb9615856ba74f340c96db45d0f7423cbb28bbdc12bef5c08a1"
+	ownedQueryP01SourceNotice   = "# Registered owned-query fixture\n\n`owned-query-p01` is a repository-authored synthetic form pair for the developer-only positive catalog query path. It is not an extracted Office project and is not evidence of real-project accuracy or VBE behavior.\n\nThe code and designer files are literal expansions of the existing `ownedQueryFixture` in `scripts/dev/catalogmetrics/owned_form_query_test.go` at source revision `c22c4d2f8fac924e74739fbc7e99b57471e92cee`. The selected expression is the existing P01 `Me.txtName.Text` case; no additional binding facts are asserted.\n\nThe files are distributed under the repository MIT license in `LICENSE`. The registered fixture is disabled in ordinary corpus evaluation and is selected only through the exact `--fixture-project owned-query-p01` developer opt-in.\n"
 )
 
 // Manifest is the schema-versioned source of truth for the corpus.
@@ -254,11 +268,8 @@ func ValidateManifest(manifest Manifest) error {
 		if !p.Enabled && strings.TrimSpace(p.Notes) == "" {
 			return fmt.Errorf("disabled project %q requires a non-empty notes reason", p.ID)
 		}
-		if err := validateSourcePath(p.Source.Path); err != nil {
-			return fmt.Errorf("project %q source.path: %w", p.ID, err)
-		}
-		if p.Source.Origin != OriginTreeSitterVBA {
-			return fmt.Errorf("project %q has unsupported source.origin %q", p.ID, p.Source.Origin)
+		if err := validateProjectOrigin(p); err != nil {
+			return err
 		}
 		sourceKey := strings.ToLower(p.Source.Path)
 		if prior, ok := seenSource[sourceKey]; ok {
@@ -301,7 +312,8 @@ func validateClassifications(projectID string, classifications []Classification)
 		}
 		switch ext {
 		case ".bas":
-			if classification.Kind != ModuleKindStandard {
+			ownedFormException := projectID == OwnedQueryP01ProjectID && classification.Path == "Main.bas" && classification.Kind == ModuleKindForm
+			if classification.Kind != ModuleKindStandard && !ownedFormException {
 				return fmt.Errorf("project %q classification %q must use kind %q", projectID, classification.Path, ModuleKindStandard)
 			}
 		case ".frm":
@@ -344,6 +356,37 @@ func validateProvenance(p Provenance) error {
 	}
 	if strings.EqualFold(p.LicenseFile, p.SourceFile) {
 		return errors.New("license_file and source_file must differ")
+	}
+	return nil
+}
+
+func validateProjectOrigin(project Project) error {
+	switch project.Source.Origin {
+	case OriginTreeSitterVBA:
+		if project.ID == OwnedQueryP01ProjectID {
+			return fmt.Errorf("project %q is reserved for the registered owned-fixture origin", project.ID)
+		}
+		if err := validateSourcePath(project.Source.Path); err != nil {
+			return fmt.Errorf("project %q source.path: %w", project.ID, err)
+		}
+	case OriginOwnedFixture:
+		if project.ID != OwnedQueryP01ProjectID || project.Path != ownedQueryP01ProjectPath || project.Source.Path != ownedQueryP01SourcePath {
+			return fmt.Errorf("project %q has an unregistered owned-fixture identity", project.ID)
+		}
+		if project.Enabled || project.Notes != "developer-only P01 fixture; excluded from default corpus evaluation and real-project accuracy denominator" {
+			return fmt.Errorf("project %q owned fixture must remain explicitly disabled with its scope note", project.ID)
+		}
+		if project.SourceCounts != (SourceCounts{Bas: 1, Frm: 1}) {
+			return fmt.Errorf("project %q owned fixture source_counts must be bas=1 cls=0 frm=1", project.ID)
+		}
+		if len(project.Classifications) != 1 || project.Classifications[0] != (Classification{Path: "Main.bas", Kind: ModuleKindForm}) {
+			return fmt.Errorf("project %q owned fixture requires the exact Main.bas=form classification", project.ID)
+		}
+		if project.Provenance.Repository != "https://github.com/harumiWeb/xlflow" || project.Provenance.License != "MIT" || project.Provenance.LicenseFile != "LICENSE" || project.Provenance.SourceFile != "SOURCE.md" {
+			return fmt.Errorf("project %q owned fixture provenance does not match the registered origin", project.ID)
+		}
+	default:
+		return fmt.Errorf("project %q has unsupported source.origin %q", project.ID, project.Source.Origin)
 	}
 	return nil
 }

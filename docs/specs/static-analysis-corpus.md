@@ -9,8 +9,10 @@ test data, not a runtime dependency of `xlflow`.
 The corpus root is `testdata/static-analysis-corpus`. Its manifest is
 `manifest.json`; vendored projects live below
 `projects/third_party/<project-id>`. Manifest schema version 2 pins the
-following 16 independent projects and records expected `.bas`, `.cls`, and
-`.frm` source counts for each one:
+following 16 independently sourced projects and records expected `.bas`,
+`.cls`, and `.frm` source counts for each one. The disabled synthetic
+`owned-query-p01` fixture is registered separately and is not part of this
+real-project list:
 
 | ID                     | Profile       | Upstream project path                            | Destination                                 | `.bas` | `.cls` | `.frm` |
 | ---------------------- | ------------- | ------------------------------------------------ | ------------------------------------------- | -----: | -----: | -----: |
@@ -82,8 +84,23 @@ exact project-relative source paths and module kinds (`standard`, `class`,
 `form`, or `document`). The default mapping is `.bas` to `standard`, `.cls` to
 `class`, and `.frm` to `form`; the adapter never infers document-module
 semantics from names or `Attribute VB_*` values. The allowed profiles are
-`excel`, `generic-vba`, and `access`. `source.origin` is
-currently only `tree-sitter-vba`. `provenance.license` is an SPDX identifier.
+`excel`, `generic-vba`, and `access`. `source.origin` is normally
+`tree-sitter-vba`. The sole registered `xlflow-owned-fixture` exception is
+the disabled `owned-query-p01` project: its source and destination paths,
+source counts, `Main.bas` form classification, four-file set, and code,
+designer, and fixture-license byte digests are fixed by the corpus validator. Its source is the
+existing P01 fixture in `scripts/dev/catalogmetrics/owned_form_query_test.go`
+at the pinned source revision recorded in `SOURCE.md`; it is distributed
+under the repository MIT license. Synchronization accepts this origin only
+from that fixed source directory relative to the manifest, and verifies the
+pinned code, designer, and license bytes before and after copying. The fixture
+source and license are resolved from the manifest root even when the caller
+chooses a separate output `CorpusRoot`. It is excluded from default corpus evaluation and real-project
+accuracy denominators. Developer-only bounded and owned-form query runs may
+include it only with `--fixture-project owned-query-p01` and an explicit
+contract-3 saved-incomplete profile. Inventory reports keep its source counts
+separate under `xlflow-owned-fixture`; they do not extend the 16-project
+real-project cohort. `provenance.license` is an SPDX identifier.
 The `license_file` and `source_file` values are required relative paths inside
 the destination project and must be present in the checked-in tree. `SOURCE.md`
 records the original project, repository, license, fixture purpose, and any
@@ -131,14 +148,20 @@ The synchronizer:
 1. Resolves the repository and exact commit from the manifest (or a caller-
    supplied local checkout) and verifies that checkout `HEAD` equals the full
    pinned SHA. A local checkout with another `HEAD` fails before copying.
+   Upstream project inputs come from that checkout; the one registered owned
+   fixture input comes from its fixed path below the manifest root. Both are
+   independent of the requested output `CorpusRoot`.
 2. Builds every project in a unique, invocation-owned staging directory. It
    copies the selected source subtree byte-for-byte, preserving relative names
    and binary contents, then validates `LICENSE`, `SOURCE.md`, and all manifest
    paths.
 3. Rejects `.git` entries, symlinks/reparse points, device/FIFO/socket or other
    irregular files, path escapes, missing source projects, and provenance or
-   metadata mismatches. Copy order follows sorted relative paths so identical
-   pins produce identical trees.
+   metadata mismatches. For the owned fixture, the synchronizer checks each
+   expected entry with `Lstat` and requires a regular file before reading its
+   pinned bytes. This is a static pre-read type check; it does not claim that
+   files cannot be replaced concurrently. Copy order follows sorted relative
+   paths so identical pins produce identical trees.
 4. Refuses to overwrite a managed destination with uncommitted changes. After
    validation, it publishes the complete managed `projects/third_party` tree
    as one replace operation. Staging and backup directories are unique and
@@ -271,12 +294,21 @@ multiplicity rather than deduplicating them.
 Manifest `source_counts` provide a deterministic coverage contract independent
 of snapshot contents. The inventory helpers scan the materialized
 `projects/third_party` tree, compare each project's observed extension counts
-with the manifest, and report missing or unexpected project directories. A
-clean inventory for the current pin contains 16 projects and 378 VBA source
-files: 151 `.bas`, 218 `.cls`, and 9 `.frm`. Profile distribution is 2
-`access`, 11 `generic-vba`, and 3 `excel` projects; 16 are enabled and 0 are
-disabled. If a future entry is disabled, it remains in the inventory so an
-explicit disable cannot hide a coverage change.
+with the manifest, and report missing or unexpected project directories. The
+16 independently sourced real projects remain 378 VBA source files: 151
+`.bas`, 218 `.cls`, and 9 `.frm`, with profile distribution 2 `access`, 11
+`generic-vba`, and 3 `excel`; all 16 are enabled. The registered synthetic
+fixture adds one disabled project and two files under the separate
+`xlflow-owned-fixture` origin, so the combined manifest has 17 projects and
+380 files (152 `.bas`, 218 `.cls`, and 10 `.frm`). It does not extend the
+real-project accuracy denominator. Disabled entries remain in the inventory
+so an explicit disable cannot hide a coverage change.
+
+Disabled status controls evaluation-row selection, not membership in the shared
+inventory/provenance gate. Selected corpus commands validate the complete
+registered manifest first; `ValidateInventory` still checks the registered owned
+fixture's source and destination pins even when it is disabled. Missing or
+altered pinned files stop that gate before the selected projects are analyzed.
 
 `BuildInventory`/`ValidateInventory` are read-only and deterministic; a source
 file count mismatch, missing project, stale project directory, symlink, or

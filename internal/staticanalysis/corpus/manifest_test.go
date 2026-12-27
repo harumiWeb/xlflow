@@ -17,7 +17,7 @@ func TestRepositoryManifestAndMetadata(t *testing.T) {
 	if manifest.Upstream.Commit != "2b944e30c7f76dd3e771d02584b80dd6a4733e4d" {
 		t.Fatalf("unexpected pinned commit %q", manifest.Upstream.Commit)
 	}
-	if got := CanonicalProjectIDs(manifest); strings.Join(got, ",") != "access-examples,better-access-charts,iguana-tex,json,ronecone,selenium-vba,std-vba,vba-cryptography,vba-dictionary,vba-fast-dictionary,vba-fast-json,vba-json,vba-memory-tools,vba-web,wasabi,webxcel" {
+	if got := CanonicalProjectIDs(manifest); strings.Join(got, ",") != "access-examples,better-access-charts,iguana-tex,json,owned-query-p01,ronecone,selenium-vba,std-vba,vba-cryptography,vba-dictionary,vba-fast-dictionary,vba-fast-json,vba-json,vba-memory-tools,vba-web,wasabi,webxcel" {
 		t.Fatalf("unexpected project order %v", got)
 	}
 	for _, project := range manifest.Projects {
@@ -46,8 +46,119 @@ func TestRepositoryManifestAndMetadata(t *testing.T) {
 			}
 		}
 	}
-	if enabled != 16 || disabled != 0 || total != (SourceCounts{Bas: 151, Cls: 218, Frm: 9}) {
+	if enabled != 16 || disabled != 1 || total != (SourceCounts{Bas: 152, Cls: 218, Frm: 10}) {
 		t.Fatalf("manifest inventory = enabled:%d disabled:%d counts:%+v", enabled, disabled, total)
+	}
+	fixture := manifest.Projects[4]
+	if fixture.ID != OwnedQueryP01ProjectID || fixture.Enabled || fixture.Source.Origin != OriginOwnedFixture || fixture.SourceCounts != (SourceCounts{Bas: 1, Frm: 1}) {
+		t.Fatalf("owned fixture registration = %+v", fixture)
+	}
+}
+
+func TestOwnedFixtureRegistrationIsNarrowAndPinned(t *testing.T) {
+	manifest, _, err := LoadManifest(filepath.Join("..", "..", "..", "testdata", "static-analysis-corpus", "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mutations := []struct {
+		name string
+		edit func(*Project)
+	}{
+		{"enabled", func(p *Project) { p.Enabled = true }},
+		{"destination", func(p *Project) { p.Path = "projects/third_party/another" }},
+		{"source path", func(p *Project) { p.Source.Path = "fixtures/another" }},
+		{"counts", func(p *Project) { p.SourceCounts = SourceCounts{Bas: 1} }},
+		{"classification", func(p *Project) { p.Classifications = nil }},
+		{"provenance", func(p *Project) { p.Provenance.Repository = "https://example.test/owned" }},
+	}
+	for _, mutation := range mutations {
+		t.Run(mutation.name, func(t *testing.T) {
+			copy := manifest
+			copy.Projects = append([]Project(nil), manifest.Projects...)
+			mutation.edit(&copy.Projects[4])
+			if err := ValidateManifest(copy); err == nil {
+				t.Fatal("invalid owned fixture registration was accepted")
+			}
+		})
+	}
+}
+
+func TestReservedOwnedFixtureIDCannotUseUpstreamOrigin(t *testing.T) {
+	manifest, _, err := LoadManifest(filepath.Join("..", "..", "..", "testdata", "static-analysis-corpus", "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture := manifest.Projects[4]
+	fixture.Source.Origin = OriginTreeSitterVBA
+	fixture.Source.Path = "examples/third_party/owned-query-p01"
+	manifest.Projects[4] = fixture
+	if err := ValidateManifest(manifest); err == nil || !strings.Contains(err.Error(), "reserved for the registered owned-fixture origin") {
+		t.Fatalf("ValidateManifest accepted reserved fixture identity under an upstream origin: %v", err)
+	}
+}
+
+func TestOwnedFixtureInventoryIsSeparateAndContentPinned(t *testing.T) {
+	manifest, root, err := LoadManifest(filepath.Join("..", "..", "..", "testdata", "static-analysis-corpus", "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := ValidateInventory(root, manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.SourcesByOrigin[OriginTreeSitterVBA] != (SourceInventory{Bas: 151, Cls: 218, Frm: 9}) || report.SourcesByOrigin[OriginOwnedFixture] != (SourceInventory{Bas: 1, Frm: 1}) {
+		t.Fatalf("origin-separated inventory = %#v", report.SourcesByOrigin)
+	}
+	fixtureRoot := filepath.Join(root, filepath.FromSlash(ownedQueryP01ProjectPath))
+	body, err := os.ReadFile(filepath.Join(fixtureRoot, "Main.bas"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tempRepo := t.TempDir()
+	tempCorpus := filepath.Join(tempRepo, "testdata", "static-analysis-corpus")
+	source := filepath.Join(tempCorpus, filepath.FromSlash(ownedQueryP01SourcePath))
+	destination := filepath.Join(tempCorpus, filepath.FromSlash(ownedQueryP01ProjectPath))
+	for _, path := range []string{source, destination} {
+		if err := os.MkdirAll(path, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	repositoryLicense, err := os.ReadFile(filepath.Join(filepath.Dir(filepath.Dir(root)), "LICENSE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tempRepo, "LICENSE"), repositoryLicense, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Main.bas", "Designer.frm", "LICENSE", "SOURCE.md"} {
+		original, err := os.ReadFile(filepath.Join(fixtureRoot, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(source, name), original, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(destination, name), original, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	fixtureManifest := Manifest{Projects: []Project{{
+		ID: OwnedQueryP01ProjectID, Path: ownedQueryP01ProjectPath, Enabled: false,
+		Notes:   "developer-only P01 fixture; excluded from default corpus evaluation and real-project accuracy denominator",
+		Profile: ProfileGenericVBA, Source: Source{Origin: OriginOwnedFixture, Path: ownedQueryP01SourcePath},
+		SourceCounts:    SourceCounts{Bas: 1, Frm: 1},
+		Provenance:      Provenance{Repository: "https://github.com/harumiWeb/xlflow", License: "MIT", LicenseFile: "LICENSE", SourceFile: "SOURCE.md"},
+		Classifications: []Classification{{Path: "Main.bas", Kind: ModuleKindForm}},
+	}}}
+	if _, err := ValidateInventory(tempCorpus, fixtureManifest); err != nil {
+		t.Fatalf("isolated registered fixture failed validation: %v", err)
+	}
+	path := filepath.Join(destination, "Main.bas")
+	if err := os.WriteFile(path, append(body, ' '), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ValidateInventory(tempCorpus, fixtureManifest); err == nil || !strings.Contains(err.Error(), "digest changed") {
+		t.Fatalf("inventory accepted changed owned source bytes: %v", err)
 	}
 }
 

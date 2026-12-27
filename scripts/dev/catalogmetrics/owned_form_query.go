@@ -190,6 +190,7 @@ func runOwnedFormQuery(args []string) error {
 	sites := flags.String("sites", "", "original selection bytes")
 	saved := flags.String("saved-profile-manifest", "", "original explicit saved profile")
 	planPath := flags.String("plan", "", "explicit owned pair plan; omit to retain not-run observations")
+	fixtureProject := flags.String("fixture-project", "", "explicit registered developer-only fixture project; must match semantic run opt-in")
 	out := flags.String("out", "", "new detached query directory")
 	python := pythonFlag(flags)
 	if err := flags.Parse(args); err != nil {
@@ -202,7 +203,11 @@ func runOwnedFormQuery(args []string) error {
 		return err
 	}
 	// The established reader remains the authority for all contract3 seals.
-	command := python.command(filepath.Join(*root, "scripts/dev/catalogmetrics/query_evidence.py"), "prepare", *input)
+	prepareArgs := []string{filepath.Join(*root, "scripts/dev/catalogmetrics/query_evidence.py"), "prepare", *input}
+	if *fixtureProject != "" {
+		prepareArgs = append(prepareArgs, "--fixture-project", *fixtureProject)
+	}
+	command := python.command(prepareArgs...)
 	prepared, err := command.Output()
 	if err != nil {
 		return fmt.Errorf("query input reader rejected run: %w", err)
@@ -225,7 +230,7 @@ func runOwnedFormQuery(args []string) error {
 	}
 	// Reuse the reviewed saved loader, with only selected source blobs.
 	hashes := basis.Descriptor.SelectedSourceSHA256
-	inputs, err := ownedQuerySelectedInputs(*root, ledger)
+	inputs, err := ownedQuerySelectedInputs(*root, ledger, *fixtureProject)
 	if err != nil {
 		return err
 	}
@@ -235,6 +240,10 @@ func runOwnedFormQuery(args []string) error {
 	}
 	if !reflect.DeepEqual(descriptor, basis.Descriptor) {
 		return fmt.Errorf("saved profile identity changed")
+	}
+	sealedFixture, _ := basis.Seal["fixture_project_opt_in"].(string)
+	if sealedFixture != *fixtureProject {
+		return fmt.Errorf("fixture project opt-in does not match semantic seal")
 	}
 	loaded, err := typedb.LoadEmbeddedForProject(mode.Inventory)
 	if err != nil {
@@ -251,7 +260,7 @@ func runOwnedFormQuery(args []string) error {
 	project := ""
 	planHash := ""
 	if *planPath != "" {
-		pair, project, planHash, err = loadOwnedQueryPlan(*planPath, hashes)
+		pair, project, planHash, err = loadOwnedQueryPlan(*root, *planPath, hashes, *fixtureProject)
 		if err != nil {
 			return err
 		}
@@ -270,7 +279,11 @@ func runOwnedFormQuery(args []string) error {
 		return err
 	}
 	// Revalidate after the queries under the documented stable-input precondition.
-	again, err := python.command(filepath.Join(*root, "scripts/dev/catalogmetrics/query_evidence.py"), "prepare", *input).Output()
+	againArgs := []string{filepath.Join(*root, "scripts/dev/catalogmetrics/query_evidence.py"), "prepare", *input}
+	if *fixtureProject != "" {
+		againArgs = append(againArgs, "--fixture-project", *fixtureProject)
+	}
+	again, err := python.command(againArgs...).Output()
 	if err != nil || !bytes.Equal(prepared, again) {
 		return fmt.Errorf("semantic input changed")
 	}
@@ -284,10 +297,15 @@ func runOwnedFormQuery(args []string) error {
 	if err != nil {
 		return err
 	}
-	return writeJSON(filepath.Join(*out, "query-seal.json"), map[string]any{"schema_version": 1, "purpose": "explicit-owned-Me-catalog-query-only", "producer_seal_sha256": basis.SealHash, "semantic_raw_sha256": basis.Seal["raw_sha256"], "semantic_runtime_sha": basis.Seal["source_sha"], "query_runtime_sha": compiled, "query_plan_sha256": planHash, "query_raw_sha256": digest(raw), "semantic_rows": len(basis.Rows), "semantic_rows_modified": false, "FPFN": "unavailable", "oracle": 0})
+	querySeal := map[string]any{"schema_version": 1, "purpose": "explicit-owned-Me-catalog-query-only", "producer_seal_sha256": basis.SealHash, "semantic_raw_sha256": basis.Seal["raw_sha256"], "semantic_runtime_sha": basis.Seal["source_sha"], "query_runtime_sha": compiled, "query_plan_sha256": planHash, "query_raw_sha256": digest(raw), "semantic_rows": len(basis.Rows), "semantic_rows_modified": false, "FPFN": "unavailable", "oracle": 0}
+	if *fixtureProject != "" {
+		querySeal["fixture_project_opt_in"] = *fixtureProject
+		querySeal["fixture_project_origin"] = corpus.OriginOwnedFixture
+	}
+	return writeJSON(filepath.Join(*out, "query-seal.json"), querySeal)
 }
 
-func ownedQuerySelectedInputs(root string, selection []byte) ([]selectedDocument, error) {
+func ownedQuerySelectedInputs(root string, selection []byte, fixtureProject string) ([]selectedDocument, error) {
 	sites, err := loadGold(root, selection)
 	if err != nil {
 		return nil, err
@@ -296,10 +314,10 @@ func ownedQuerySelectedInputs(root string, selection []byte) ([]selectedDocument
 	if err != nil {
 		return nil, err
 	}
-	return preselect(corpusRoot, manifest, sites)
+	return preselectWithFixture(corpusRoot, manifest, sites, fixtureProject)
 }
 
-func loadOwnedQueryPlan(planPath string, hashes map[string]string) (*intel.OwnedFormPairInput, string, string, error) {
+func loadOwnedQueryPlan(root, planPath string, hashes map[string]string, fixtureProject string) (*intel.OwnedFormPairInput, string, string, error) {
 	data, err := readSavedInput(planPath, 1<<20)
 	if err != nil {
 		return nil, "", "", err
@@ -348,6 +366,32 @@ func loadOwnedQueryPlan(planPath string, hashes map[string]string) (*intel.Owned
 	}
 	if hashes[p.Project+"/"+p.CodeFile] != digest(code) {
 		return nil, "", "", fmt.Errorf("pair is not selected semantic source")
+	}
+	if fixtureProject != "" {
+		if fixtureProject != corpus.OwnedQueryP01ProjectID || p.Project != fixtureProject || p.CodeFile != "Main.bas" || p.Code.SHA256 != corpus.OwnedQueryP01CodeSHA256 || p.Designer.Path != "Designer.frm" || p.Designer.SHA256 != corpus.OwnedQueryP01DesignerSHA256 {
+			return nil, "", "", fmt.Errorf("owned pair does not match registered fixture origin")
+		}
+		manifest, corpusRoot, err := corpus.LoadManifest(filepath.Join(root, "testdata/static-analysis-corpus/manifest.json"))
+		if err != nil {
+			return nil, "", "", err
+		}
+		registered := false
+		for _, project := range manifest.Projects {
+			if project.ID == fixtureProject && project.Source.Origin == corpus.OriginOwnedFixture && !project.Enabled {
+				registered = true
+				registeredCode, readErr := os.ReadFile(filepath.Join(corpusRoot, filepath.FromSlash(project.Path), "Main.bas"))
+				if readErr != nil || digest(registeredCode) != p.Code.SHA256 {
+					return nil, "", "", fmt.Errorf("owned pair code differs from registered fixture")
+				}
+				registeredDesigner, readErr := os.ReadFile(filepath.Join(corpusRoot, filepath.FromSlash(project.Path), "Designer.frm"))
+				if readErr != nil || digest(registeredDesigner) != p.Designer.SHA256 {
+					return nil, "", "", fmt.Errorf("owned pair designer differs from registered fixture")
+				}
+			}
+		}
+		if !registered {
+			return nil, "", "", fmt.Errorf("owned fixture is not registered")
+		}
 	}
 	project := p.Project
 	pair := &intel.OwnedFormPairInput{Code: intel.Document{Path: p.CodeFile, Source: string(code), ModuleKind: "form", Version: p.CodeVersion}, Designer: intel.Document{Path: p.Designer.Path, Source: string(designer), ModuleKind: "form", Version: p.DesignerVersion}, Component: p.Component, Assertion: intel.FormPairAssertion(p.Assertion), Revision: intel.FormPairRevision{Owner: p.Owner, Lifecycle: p.Lifecycle, Generation: p.Generation}, CodeSHA256: p.Code.SHA256, DesignerSHA256: p.Designer.SHA256}

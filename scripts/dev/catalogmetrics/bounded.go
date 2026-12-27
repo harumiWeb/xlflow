@@ -54,19 +54,34 @@ func requireCanonicalSelectedFile(root, file string) error {
 // Preflight all selected inputs and hard budgets before the first parser call.
 // Unselected files are never parsed, discovered as a project, or materialized.
 func preselect(corpusRoot string, manifest corpus.Manifest, sites []goldSite) ([]selectedDocument, error) {
+	return preselectWithFixture(corpusRoot, manifest, sites, "")
+}
+
+func preselectWithFixture(corpusRoot string, manifest corpus.Manifest, sites []goldSite, fixtureProject string) ([]selectedDocument, error) {
 	if len(sites) == 0 || len(sites) > 32 {
 		return nil, fmt.Errorf("bounded selection requires 1..32 pinned sites")
 	}
+	if fixtureProject != "" && fixtureProject != corpus.OwnedQueryP01ProjectID {
+		return nil, fmt.Errorf("unknown explicit fixture project %q", fixtureProject)
+	}
 	projects := map[string]corpus.Project{}
 	for _, p := range manifest.Projects {
-		if p.Enabled {
+		if p.Enabled || (fixtureProject == p.ID && p.Source.Origin == corpus.OriginOwnedFixture) {
 			projects[p.ID] = p
+		}
+	}
+	if fixtureProject != "" {
+		if _, ok := projects[fixtureProject]; !ok {
+			return nil, fmt.Errorf("explicit fixture project is not registered: %s", fixtureProject)
 		}
 	}
 	files := map[string]selectedDocument{}
 	anchors := map[string]bool{}
 	bytes := 0
 	for _, site := range sites {
+		if fixtureProject != "" && site.Project != fixtureProject {
+			return nil, fmt.Errorf("fixture opt-in cannot be mixed with another project: %s", site.ID)
+		}
 		p, ok := projects[site.Project]
 		if !ok {
 			return nil, fmt.Errorf("selected site targets disabled/unknown project: %s", site.ID)
@@ -115,6 +130,13 @@ func preselect(corpusRoot string, manifest corpus.Manifest, sites []goldSite) ([
 		result = append(result, files[key])
 	}
 	return result, nil
+}
+
+func validateFixtureProfile(fixtureProject, savedManifest string) error {
+	if fixtureProject != "" && savedManifest == "" {
+		return fmt.Errorf("--fixture-project requires --saved-profile-manifest; fixture rows are only collected under contract 3")
+	}
+	return nil
 }
 
 func boundedRows(inputs []selectedDocument, sites []goldSite, metadata, cacheMode string, build func(procedureir.BuildOptions, []byte) (procedureir.DocumentIR, error)) ([]row, error) {
@@ -197,6 +219,7 @@ func runBounded(args []string) (resultErr error) {
 	source := flags.String("source-sha", "", "exact runtime SHA")
 	selection := flags.String("sites", "", "subset of existing gold-site JSONL schema")
 	cache := flags.String("cache-mode", "cold", "cold or warm resolver reuse; not a performance result")
+	fixtureProject := flags.String("fixture-project", "", "explicit registered developer-only fixture project")
 	savedManifest := flags.String("saved-profile-manifest", "", "explicit single-cohort synthetic saved-inventory measurement manifest")
 	python := pythonFlag(flags)
 	if err := flags.Parse(args); err != nil {
@@ -207,6 +230,9 @@ func runBounded(args []string) (resultErr error) {
 	}
 	if *out == "" || *source == "" || *selection == "" || (*cache != "cold" && *cache != "warm") {
 		return fmt.Errorf("require --out --source-sha --sites and cold/warm cache mode")
+	}
+	if err := validateFixtureProfile(*fixtureProject, *savedManifest); err != nil {
+		return err
 	}
 	if err := python.prepare(); err != nil {
 		return err
@@ -248,7 +274,7 @@ func runBounded(args []string) (resultErr error) {
 	if err != nil {
 		return err
 	}
-	inputs, err := preselect(corpusRoot, manifest, sites)
+	inputs, err := preselectWithFixture(corpusRoot, manifest, sites, *fixtureProject)
 	if err != nil {
 		return err
 	}
@@ -326,6 +352,12 @@ func runBounded(args []string) (resultErr error) {
 		"selected_documents": len(inputs), "project_binding_complete": false,
 		"oracle": "not executed; unbound", "generated_cache": "invocation-owned empty directory; never ambient",
 		"interpretation": "Selected-file canonical research; gold diagnostics not evaluated; not corpus accuracy or performance evidence",
+	}
+	if *fixtureProject != "" {
+		seal["fixture_project_opt_in"] = *fixtureProject
+		seal["fixture_project_origin"] = corpus.OriginOwnedFixture
+		seal["measurement_scope"] = "registered-synthetic-fixture-only"
+		seal["real_project_accuracy_included"] = false
 	}
 	refs, _ := json.Marshal(profiles())
 	selectedHashes := map[string]string{}

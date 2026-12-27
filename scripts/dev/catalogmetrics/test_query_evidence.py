@@ -50,6 +50,26 @@ class QueryEvidenceTest(unittest.TestCase):
         (output / "query-seal.json").write_text(json.dumps(seal), encoding="utf-8")
         return semantic, output, rows, seal
 
+    def register_fixture_scope(self, semantic):
+        seal = aggregate.read_json(semantic / "seal.json")
+        descriptor = aggregate.read_json(semantic / "saved-profile.json")
+        records = list(aggregate.rows(semantic / "sites.jsonl"))
+        fixture = "owned-query-p01"
+        source_hash = next(iter(descriptor["selected_source_sha256"].values()))
+        descriptor["project_id"] = fixture
+        descriptor["selected_source_sha256"] = {fixture + "/Main.bas": source_hash}
+        for record in records:
+            record["project"] = fixture
+        (semantic / "saved-profile.json").write_text(json.dumps(descriptor), encoding="utf-8")
+        (semantic / "sites.jsonl").write_text("".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
+        descriptor_hash = aggregate.file_digest(semantic / "saved-profile.json")
+        seal.update(saved_profile_sha256=descriptor_hash, reference_profiles_sha256=descriptor_hash,
+                    selected_source_sha256=descriptor["selected_source_sha256"], raw_sha256=aggregate.file_digest(semantic / "sites.jsonl"),
+                    fixture_project_opt_in=fixture, fixture_project_origin="xlflow-owned-fixture",
+                    measurement_scope="registered-synthetic-fixture-only", real_project_accuracy_included=False)
+        (semantic / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+        return fixture
+
     def test_P17_P19_unknown_retained_and_semantic_immutable(self):
         with tempfile.TemporaryDirectory() as tmp:
             semantic, output, _, _ = self.fixture(Path(tmp))
@@ -162,6 +182,57 @@ class QueryEvidenceTest(unittest.TestCase):
                 self.rewrite_query(output, rows, seal)
                 with self.assertRaises(ValueError):
                     query_evidence.verify(output, semantic)
+
+    def test_registered_fixture_requires_exact_optin_and_matching_query_seal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            semantic, output, _, query_seal = self.fixture(Path(tmp))
+            with self.assertRaises(ValueError):
+                query_evidence.prepare(semantic, "owned-query-p01")
+            fixture = self.register_fixture_scope(semantic)
+            with self.assertRaises(ValueError):
+                query_evidence.prepare(semantic)
+            with self.assertRaises(ValueError):
+                query_evidence.prepare(semantic, "other-fixture")
+            prepared = query_evidence.prepare(semantic, fixture)
+            self.assertEqual(prepared["descriptor"]["project_id"], fixture)
+            query_seal.update(producer_seal_sha256=aggregate.file_digest(semantic / "seal.json"),
+                              semantic_raw_sha256=prepared["seal"]["raw_sha256"],
+                              semantic_runtime_sha=prepared["seal"]["source_sha"],
+                              fixture_project_opt_in=fixture, fixture_project_origin="xlflow-owned-fixture")
+            (output / "query-seal.json").write_text(json.dumps(query_seal), encoding="utf-8")
+            result = query_evidence.verify(output, semantic, fixture)
+            self.assertEqual((result["query_records"], result["attempted_queries"], result["not_run"]), (1, 0, 1))
+            query_seal["fixture_project_opt_in"] = "other-fixture"
+            (output / "query-seal.json").write_text(json.dumps(query_seal), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                query_evidence.verify(output, semantic, fixture)
+
+    def test_registered_fixture_rejects_partial_or_changed_semantic_marker(self):
+        for field, value in [("fixture_project_origin", "tree-sitter-vba"),
+                             ("fixture_project_opt_in", "other-fixture"),
+                             ("real_project_accuracy_included", True)]:
+            with self.subTest(field=field, value=value), tempfile.TemporaryDirectory() as tmp:
+                semantic, _, _, _ = self.fixture(Path(tmp))
+                fixture = self.register_fixture_scope(semantic)
+                seal = aggregate.read_json(semantic / "seal.json")
+                seal[field] = value
+                (semantic / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    query_evidence.prepare(semantic, fixture)
+
+    def test_registered_fixture_requires_all_scope_markers_even_when_all_are_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            semantic, _, _, _ = self.fixture(Path(tmp))
+            self.register_fixture_scope(semantic)
+            seal = aggregate.read_json(semantic / "seal.json")
+            for field in ("fixture_project_opt_in", "fixture_project_origin", "measurement_scope",
+                          "real_project_accuracy_included"):
+                del seal[field]
+            (semantic / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "registered fixture scope is required"):
+                aggregate.verify_run(semantic)
+            with self.assertRaisesRegex(ValueError, "registered fixture scope is required"):
+                query_evidence.prepare(semantic)
 
 
 if __name__ == "__main__":

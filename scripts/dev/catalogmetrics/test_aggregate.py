@@ -9,6 +9,141 @@ import aggregate
 
 
 class EvidenceComparisonTest(unittest.TestCase):
+    def test_legacy_reader_derives_registered_fixture_identity_from_source_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps({"projects": [
+                {"id": "ordinary", "enabled": True, "path": "projects/third_party/ordinary",
+                 "source": {"origin": "tree-sitter-vba", "path": "examples/ordinary"}},
+                {"id": "derived-fixture-a", "enabled": False, "path": "projects/third_party/derived-fixture-a",
+                 "source": {"origin": "xlflow-owned-fixture", "path": "fixtures/derived-fixture-a"}},
+                {"id": "upstream-disabled", "enabled": False, "path": "projects/third_party/upstream-disabled",
+                 "source": {"origin": "tree-sitter-vba", "path": "examples/upstream-disabled"}},
+            ]}), encoding="utf-8")
+            registered = aggregate._registered_fixture_scopes(manifest_path)
+            self.assertEqual(registered, {"derived-fixture-a": {
+                "source_path": "fixtures/derived-fixture-a",
+                "destination_path": "projects/third_party/derived-fixture-a",
+            }})
+            self.assertEqual(
+                aggregate._recorded_registered_fixture_identity(
+                    root,
+                    {"selected_source_sha256": {"derived-fixture-a/Main.bas": "not-used-as-authority"}},
+                    registered,
+                ),
+                "derived-fixture-a",
+            )
+            for relative in ("", "../Main.bas", "\\Main.bas"):
+                with self.subTest(relative=relative):
+                    self.assertEqual(
+                        aggregate._recorded_registered_fixture_identity(
+                            root,
+                            {"selected_source_sha256": {f"derived-fixture-a/{relative}": "not-used-as-authority"}},
+                            registered,
+                        ),
+                        "derived-fixture-a",
+                    )
+
+            for invalid in (
+                {"id": "enabled-fixture", "enabled": True, "path": "projects/third_party/enabled-fixture",
+                 "source": {"origin": "xlflow-owned-fixture", "path": "fixtures/enabled-fixture"}},
+                {"id": "wrong-path-fixture", "enabled": False, "path": "external/wrong-path-fixture",
+                 "source": {"origin": "xlflow-owned-fixture", "path": "elsewhere/wrong-path-fixture"}},
+            ):
+                invalid_manifest_path = root / "invalid-manifest.json"
+                invalid_manifest_path.write_text(json.dumps({"projects": [invalid]}), encoding="utf-8")
+                with self.subTest(invalid=invalid["id"]), self.assertRaisesRegex(ValueError, "invalid owned-fixture scope"):
+                    aggregate._registered_fixture_scopes(invalid_manifest_path)
+
+            for project_id in (None, 9, ["derived-fixture-a"], {"id": "derived-fixture-a"}, "not-registered"):
+                descriptor = root / "saved-profile.json"
+                descriptor.write_text(json.dumps({"project_id": project_id, "origin": "source-owned-synthetic"}),
+                                      encoding="utf-8")
+                seal = {"saved_profile_sha256": aggregate.file_digest(descriptor)}
+                with self.subTest(descriptor_project_id=project_id):
+                    self.assertIsNone(aggregate._recorded_registered_fixture_identity(root, seal, registered))
+
+    def test_legacy_reader_rejects_registered_fixture_identity_without_markers(self):
+        registered = aggregate._registered_fixture_scopes()
+        self.assertTrue(registered)
+        project_id = next(iter(registered))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for version in (1, 2):
+                baseline = root / f"legacy-{version}-no-identity"
+                self.bounded_fixture(baseline, version=version)
+                aggregate.verify_run(baseline)
+
+                for index, suffix in enumerate(("Main.bas", "", "../Main.bas", "\\Main.bas")):
+                    with self.subTest(contract=version, selected_suffix=suffix):
+                        selected_only = root / f"legacy-{version}-selected-source-{index}"
+                        self.bounded_fixture(selected_only, version=version)
+                        seal = aggregate.read_json(selected_only / "seal.json")
+                        seal["selected_source_sha256"] = {f"{project_id}/{suffix}": "not-used-as-authority"}
+                        (selected_only / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                        with self.assertRaisesRegex(ValueError, "registered fixture identity requires evidence contract 3"):
+                            aggregate.verify_run(selected_only)
+
+                descriptor_only = root / f"legacy-{version}-sealed-descriptor-identity"
+                self.bounded_fixture(descriptor_only, version=version)
+                descriptor = descriptor_only / "saved-profile.json"
+                descriptor.write_text(json.dumps({"project_id": project_id, "origin": "source-owned-synthetic"}), encoding="utf-8")
+                seal = aggregate.read_json(descriptor_only / "seal.json")
+                seal["saved_profile_sha256"] = aggregate.file_digest(descriptor)
+                (descriptor_only / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "registered fixture identity requires evidence contract 3"):
+                    aggregate.verify_run(descriptor_only)
+
+                unsealed_extra = root / f"legacy-{version}-unsealed-extra-descriptor"
+                self.bounded_fixture(unsealed_extra, version=version)
+                (unsealed_extra / "saved-profile.json").write_text(
+                    json.dumps({"project_id": project_id, "origin": "source-owned-synthetic"}), encoding="utf-8")
+                aggregate.verify_run(unsealed_extra)
+
+                ordinary_identity = root / f"legacy-{version}-ordinary-identity"
+                self.bounded_fixture(ordinary_identity, version=version)
+                descriptor = ordinary_identity / "saved-profile.json"
+                descriptor.write_text(json.dumps({"project_id": "ordinary-project", "origin": "source-owned-synthetic"}),
+                                      encoding="utf-8")
+                seal = aggregate.read_json(ordinary_identity / "seal.json")
+                seal["selected_source_sha256"] = {"ordinary-project/Main.bas": "not-used-as-authority"}
+                seal["saved_profile_sha256"] = aggregate.file_digest(descriptor)
+                (ordinary_identity / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                aggregate.verify_run(ordinary_identity)
+
+    def test_registered_fixture_markers_require_contract_three(self):
+        markers = {
+            "fixture_project_opt_in": "owned-query-p01",
+            "fixture_project_origin": "xlflow-owned-fixture",
+            "measurement_scope": "registered-synthetic-fixture-only",
+            "real_project_accuracy_included": False,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for version in (1, 2):
+                baseline = root / f"legacy-{version}-marker-free"
+                self.bounded_fixture(baseline, version=version)
+                aggregate.verify_run(baseline)
+                for field, value in markers.items():
+                    with self.subTest(contract=version, marker=field):
+                        fixture = root / f"legacy-{version}-{field}"
+                        self.bounded_fixture(fixture, version=version)
+                        seal = aggregate.read_json(fixture / "seal.json")
+                        seal[field] = value
+                        (fixture / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                        with self.assertRaisesRegex(ValueError, "fixture scope requires evidence contract 3"):
+                            aggregate.verify_run(fixture)
+                with self.subTest(contract=version, marker="complete-downgraded-fixture-scope"):
+                    fixture = root / f"legacy-{version}-complete-fixture-scope"
+                    self.bounded_fixture(fixture, version=version)
+                    seal = aggregate.read_json(fixture / "seal.json")
+                    seal.update(markers)
+                    seal["real_project_accuracy_included"] = True
+                    (fixture / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "fixture scope requires evidence contract 3"):
+                        aggregate.verify_run(fixture)
+
     def test_standalone_exports_scope_and_both_input_identities(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
