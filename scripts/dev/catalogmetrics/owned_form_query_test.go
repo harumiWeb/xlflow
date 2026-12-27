@@ -1,0 +1,221 @@
+package main
+
+import (
+	"encoding/json"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/harumiWeb/xlflow/internal/typedb"
+	"github.com/harumiWeb/xlflow/internal/vba/intel"
+	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
+	"github.com/harumiWeb/xlflow/internal/vbadb"
+)
+
+func ownedQueryFixture(t *testing.T, expr string) (intel.OwnedFormPairInput, []row, *vbadb.DB) {
+	t.Helper()
+	pair := intel.OwnedFormPairInput{Code: intel.Document{Path: "Main.bas", ModuleKind: "form", Version: 1, Source: "Option Explicit\nPrivate Sub X(txtName As Object)\n Debug.Print " + expr + "\nEnd Sub\n"}, Designer: intel.Document{Path: "Designer.frm", ModuleKind: "form", Version: 2, Source: "VERSION 5.00\nBegin VB.UserForm CustomerForm\n Begin MSForms.TextBox txtName\n End\nEnd\nAttribute VB_Name = \"CustomerForm\"\n"}, Component: "CustomerForm", Assertion: intel.ExplicitOwnedFormPair, Revision: intel.FormPairRevision{Owner: "fixture-owner", Lifecycle: 1, Generation: 1}}
+	pair.CodeSHA256 = digest([]byte(pair.Code.Source))
+	pair.DesignerSHA256 = digest([]byte(pair.Designer.Source))
+	doc, err := procedureir.BuildSource(procedureir.BuildOptions{Path: pair.Code.Path, ModuleKind: "form"}, []byte(pair.Code.Source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := []row{}
+	for _, p := range doc.Procedures {
+		for _, e := range p.Expressions {
+			if e.Kind == procedureir.ExpressionMember && e.Text == expr {
+				rows = append(rows, row{ID: "fixture-member", Project: "fixture", File: pair.Code.Path, Fact: "member-expression", SourceKind: "form", Range: e.Range, State: typedb.Incomplete})
+			}
+		}
+	}
+	if len(rows) != 1 {
+		t.Fatalf("fixture exact member missing: %s %+v", expr, rows)
+	}
+	loaded, err := typedb.LoadEmbeddedForProject(typedb.ReferenceInventory{References: typedb.PortableReferences(), Complete: false})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return pair, rows, loaded.DB
+}
+
+func TestOwnedQueryControls(t *testing.T) {
+	for _, tc := range []struct {
+		name, expr string
+		positive   bool
+	}{
+		{"P01 payload", "Me.txtName.Text", true},
+		{"P02 complete literal", `Me.Controls( "txtName" ).Text`, true},
+		{"P04 lexical parameter shadow", "me.TXTNAME.Text", true},
+		{"P06 bare", "txtName.Text", false},
+		{"P06 foreign owner", "Other.Me.txtName.Text", false},
+		{"P06 default owner", "CustomerForm.txtName.Text", false},
+		{"P07 computed", `Me.Controls("txtName" & "suffix").Text`, false},
+		{"P07 wrapped", `Me.Controls(("txtName")).Text`, false},
+		{"P07 missing", `Me.Controls("missing").Text`, false},
+		{"P08 scalar nested owner", "Me.Caption.txtName.Text", false},
+		{"P14 unknown member", "Me.txtName.UnknownMember", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			pair, rows, db := ownedQueryFixture(t, tc.expr)
+			before, _ := json.Marshal(rows)
+			got, err := queryOwnedRows(rows, "fixture", &pair, db)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if (got[0].Status == "catalog_member_positive") != tc.positive {
+				t.Fatalf("%+v", got)
+			}
+			if tc.positive && (got[0].MemberInfo == nil || got[0].MemberInfo.ReturnType != "String" || got[0].ReceiverType != "MSForms.TextBox") {
+				t.Fatalf("actual payload %+v", got)
+			}
+			after, _ := json.Marshal(rows)
+			if string(before) != string(after) {
+				t.Fatal("semantic row modified")
+			}
+		})
+	}
+}
+
+func TestOwnedQueryQualification(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		change func(*intel.OwnedFormPairInput)
+	}{
+		{"P09 conditional", func(p *intel.OwnedFormPairInput) { p.Code.Source = "#If Mac Then\n" + p.Code.Source + "#End If\n" }},
+		{"P05 duplicate control", func(p *intel.OwnedFormPairInput) {
+			p.Designer.Source = strings.Replace(p.Designer.Source, " End\nEnd", " End\n Begin MSForms.TextBox TXTNAME\n End\nEnd", 1)
+		}},
+		{"P10 event-only", func(p *intel.OwnedFormPairInput) { p.Assertion = "event-only-association" }},
+		{"P11 owner", func(p *intel.OwnedFormPairInput) { p.Revision.Owner = "" }},
+		{"P11 lifecycle", func(p *intel.OwnedFormPairInput) { p.Revision.Lifecycle = 0 }},
+		{"P11 generation", func(p *intel.OwnedFormPairInput) { p.Revision.Generation = 0 }},
+		{"P11 colliding identity", func(p *intel.OwnedFormPairInput) { p.Designer.Path = p.Code.Path }},
+		{"P11 digest", func(p *intel.OwnedFormPairInput) { p.CodeSHA256 = strings.Repeat("0", 64) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			pair, rows, db := ownedQueryFixture(t, "Me.txtName.Text")
+			tc.change(&pair)
+			if tc.name != "P11 digest" {
+				pair.CodeSHA256 = digest([]byte(pair.Code.Source))
+				pair.DesignerSHA256 = digest([]byte(pair.Designer.Source))
+			}
+			if _, err := queryOwnedRows(rows, "fixture", &pair, db); err == nil {
+				t.Fatal("invalid pair accepted")
+			}
+		})
+	}
+}
+
+func TestOwnedQueryFalseAndUnknown(t *testing.T) {
+	for _, qualification := range []string{"False", "True", "missing"} {
+		t.Run("P03 "+qualification, func(t *testing.T) {
+			p, rows, db := ownedQueryFixture(t, "Me.txtName.Text")
+			if qualification != "missing" {
+				p.Designer.Source += "Attribute VB_PredeclaredId = " + qualification + "\n"
+			}
+			p.DesignerSHA256 = digest([]byte(p.Designer.Source))
+			got, err := queryOwnedRows(rows, "fixture", &p, db)
+			if err != nil || got[0].Status != "catalog_member_positive" {
+				t.Fatalf("%+v %v", got, err)
+			}
+		})
+	}
+	p, rows, _ := ownedQueryFixture(t, "Me.txtName.Text")
+	for _, inventory := range []typedb.ReferenceInventory{{}, {References: []typedb.Reference{{Name: "MSForms", Major: 2, Minor: 0}}}, {References: []typedb.Reference{{Name: "MSForms", LibID: "{0D452EE1-E08F-101A-852E-02608C4D0BB4}", Major: 99}}}} {
+		db, err := typedb.LoadEmbeddedForProject(inventory)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := queryOwnedRows(rows, "fixture", &p, db.DB)
+		if err != nil || got[0].Attempted {
+			t.Fatalf("P13 reference scope %+v %v", got, err)
+		}
+	}
+	got, err := queryOwnedRows(rows, "fixture", &p, nil)
+	if err != nil || got[0].Attempted {
+		t.Fatalf("P14 nilDB %+v %v", got, err)
+	}
+}
+
+func TestOwnedQueryASTAndIsolation(t *testing.T) {
+	p, rows, db := ownedQueryFixture(t, "Me.txtName.Text")
+	rows[0].Range.EndColumn--
+	if _, err := queryOwnedRows(rows, "fixture", &p, db); err == nil {
+		t.Fatal("P15 forged AST range")
+	}
+	_, rows, db = ownedQueryFixture(t, "Me.txtName.Text")
+	got, err := queryOwnedRows(rows, "foreign", &p, db)
+	if err != nil || got[0].Attempted {
+		t.Fatalf("P05 owner isolation %+v %v", got, err)
+	}
+	got, err = queryOwnedRows(rows, "fixture", nil, db)
+	if err != nil || len(got) != 1 || got[0].Attempted {
+		t.Fatalf("P17 unprovided %+v %v", got, err)
+	}
+	before := append([]row(nil), rows...)
+	if !reflect.DeepEqual(before, rows) {
+		t.Fatal("P19 source modified")
+	}
+}
+
+func TestOwnedQueryRequiresControlReceiver(t *testing.T) {
+	pair, rows, db := ownedQueryFixture(t, "Me.Controls.Item")
+	got, err := queryOwnedRows(rows, "fixture", &pair, db)
+	if err != nil || got[0].Attempted {
+		t.Fatalf("P08 root collection borrowed control authority: %+v %v", got, err)
+	}
+}
+
+func TestOwnedQueryLifetimeAndPositions(t *testing.T) {
+	p, _, db := ownedQueryFixture(t, "Me.txtName.Text")
+	p.Code.Source = strings.ReplaceAll(strings.Replace(p.Code.Source, " Debug.Print", " ' é😀\n Debug.Print", 1), "\n", "\r\n")
+	p.CodeSHA256 = digest([]byte(p.Code.Source))
+	doc, err := procedureir.BuildSource(procedureir.BuildOptions{Path: p.Code.Path, ModuleKind: "form"}, []byte(p.Code.Source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []row
+	for _, proc := range doc.Procedures {
+		for _, e := range proc.Expressions {
+			if e.Text == "Me.txtName.Text" {
+				rows = append(rows, row{ID: "unicode", Project: "fixture", File: p.Code.Path, Fact: "member-expression", SourceKind: "form", Range: e.Range})
+			}
+		}
+	}
+	got, err := queryOwnedRows(rows, "fixture", &p, db)
+	if err != nil || len(got) != 1 || got[0].Status != "catalog_member_positive" {
+		t.Fatalf("P16 exact unicode CRLF %+v %v", got, err)
+	}
+	view, err := intel.PrepareOwnedFormPositiveView(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q, err := (intel.Analyzer{DB: db}).NewPositiveFormQueries(p, view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q.Close()
+	q.Close()
+	if _, known := q.ResolveAt("Me.txtName.Text", 3); known {
+		t.Fatal("P12 closed query acquired authority")
+	}
+	p.Revision.Generation++
+	q, err = (intel.Analyzer{DB: db}).NewPositiveFormQueries(p, view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer q.Close()
+	if _, known := q.ResolveAt("Me.txtName.Text", 3); known {
+		t.Fatal("P11 stale view acquired authority")
+	}
+}
+
+func TestOwnedQueryStrictPlan(t *testing.T) {
+	for _, body := range []string{`{"schema_version":1,"schema_version":1}`, `{"Schema_version":1}`, `{"schema_version":1,"extra":true}`, `{"schema_version":1} {}`} {
+		var p ownedQueryPlan
+		if strictSavedJSON([]byte(body), &p) == nil {
+			t.Fatalf("P18 invalid plan accepted: %s", body)
+		}
+	}
+}

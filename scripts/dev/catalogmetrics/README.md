@@ -1,5 +1,83 @@
 # Portable catalog developer measurements (#1044)
 
+## Explicit owned-Me query observations
+
+`query-owned-form` is an opt-in developer command. It reads an existing saved
+contract-3 run without changing its rows, seal, semantic counts or diagnostics.
+It writes a separate version-1 `queries.json` / `query-seal.json` pair. A catalog
+member positive is not expression-wide binding, VBE evidence or absence proof.
+
+```sh
+rtk go run -buildvcs=true ./scripts/dev/catalogmetrics query-owned-form --root . --run /private/semantic-run --sites /private/selection.jsonl --saved-profile-manifest /private/profile.json --out /private/query-run --python-executable /usr/bin/python3
+rtk python3 scripts/dev/catalogmetrics/query_evidence.py verify /private/query-run --semantic /private/semantic-run
+```
+
+Without `--plan`, every source fact is retained as not-run (nonmember facts are
+labeled separately). The existing three incomplete IguanaTex facts remain
+outside this capability: bare, conditional and relative With/default receivers
+are not converted to Me. The prior failed selection and the derived selection
+remain separate. No new gold or diagnostic evaluation is performed.
+
+An optional `--plan` is a strict version-1 JSON object with these exact fields:
+
+```json
+{
+  "schema_version": 1,
+  "owner": "caller-owned-cohort",
+  "lifecycle": 1,
+  "generation": 1,
+  "component": "CustomerForm",
+  "assertion": "explicit-owned-pair",
+  "project": "owned-project",
+  "code_file": "Main.bas",
+  "code": { "path": "code.bas", "sha256": "EXACT_CODE_SHA256" },
+  "designer": { "path": "designer.frm", "sha256": "EXACT_DESIGNER_SHA256" },
+  "provenance": { "path": "provenance.json", "sha256": "EXACT_PROVENANCE_SHA256" },
+  "notice": { "path": "NOTICE.txt", "sha256": "EXACT_NOTICE_SHA256" },
+  "code_version": 1,
+  "designer_version": 1,
+  "code_uri": "",
+  "designer_uri": ""
+}
+```
+
+The SHA strings above are placeholders, not valid executable input. Paths are
+canonical relative paths from the plan directory. `code_file` is the exact
+logical selected source path. Its bytes must match the original semantic
+source digest and the same saved profile/cohort; a different source requires a
+new query selection. Pair source and notices remain private inputs.
+
+The pinned provenance is another strict JSON object: `schema_version: 1`,
+`source_role: "source-owned-explicit-form-pair"`,
+`ownership_assertion: "caller-provided; not authenticated"`, and the exact
+`code_sha256`, `designer_sha256`, `notice_sha256`. Notice and provenance pins
+record supplied evidence; they are not legal or ownership authentication.
+
+The producer must already own the separate form code `.bas` / raw Designer
+`.frm` relationship. Names, matching digests, event-only associations and catalog
+records cannot create it. A1 validates current revisions and detached syntax;
+conditional sources are rejected. A request owns a fresh view/facade and closes
+it after queries. No shared loader, watcher or diagnostic API opts in.
+
+Only actual AST member occurrences with initial `Me.control` or complete literal
+`Me.Controls("control")` receivers can call the existing A1 and scoped member
+API. Computed keys, aliases, default owners, scalar hops and unknown controls
+stay not-run. Missing/False PredeclaredId retains the existing Me capability but
+never supplies default-instance authority. Explicit Me does not borrow a local
+shadow or another form's controls.
+
+The saved decoder/selector and reference-scoped embedded DB are reused; no
+generated TypeDB or compatibility namespace is substituted. Partial metadata
+misses are unknown. Query records have a separate denominator, and positives
+are never added to semantic resolved counts. The detached seal binds the exact
+semantic seal/raw, query implementation revision, plan and query bytes; an old
+semantic seal does not certify a later query execution. Existing contracts 1/2/3
+and their readers retain their meanings. FP/FN stays unavailable and oracle0.
+
+Inputs must be caller-controlled and stable while read. Pins and regular-file
+checks do not provide OS ownership, exclusion or concurrent-mutation guarantees;
+the deferred filesystem hardening in #1084 is unchanged.
+
 This directory owns evaluation infrastructure only. It does not change catalog
 outputs, the runtime binder, production configuration, or corpus snapshots.
 
