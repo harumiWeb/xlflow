@@ -169,11 +169,6 @@ func TestReadExportedFRX(t *testing.T) {
 		}
 	})
 	t.Run("07-duplicate-control-identity", func(t *testing.T) {
-		// The existing nested fixture contains repeated control names. The new
-		// explicit API rejects that ambiguity; ReadForm retains its old behavior.
-		if _, err := ReadExportedFRX(exportedFixtureInput(t, "p6_nested_form.bin", nil)); err == nil {
-			t.Fatal("accepted ambiguous nested names")
-		}
 		in := exportedInput(t, nil)
 		got, err := ReadExportedFRX(in)
 		if err != nil {
@@ -246,6 +241,93 @@ func TestReadExportedFRX(t *testing.T) {
 			t.Fatalf("%v %+v", err, got)
 		}
 	})
+}
+
+func TestReadExportedFRXMultiPage(t *testing.T) {
+	got, err := ReadExportedFRX(exportedFixtureInput(t, "p6_nested_form.bin", nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// ReadForm already binds the internal TabStrip to its MultiPage through the
+	// x stream. It must remain in raw controls and containment, not named lookup.
+	internal := 0
+	rawControls := 0
+	parents := map[string]*Control{}
+	var walk func([]*Control)
+	walk = func(cs []*Control) {
+		for _, c := range cs {
+			rawControls++
+			if c.MultiPage != nil {
+				parents[c.Name] = c
+			}
+			walk(c.Children)
+		}
+	}
+	walk(got.Controls)
+	for _, row := range got.Containment {
+		if row.Name == "" {
+			internal++
+			if !row.Typed || row.Kind != "MSForms.TabStrip" || row.ParentControl == "" {
+				t.Fatalf("unbound anonymous row: %+v", row)
+			}
+			parent := parents[row.ParentControl]
+			if parent == nil || parent.MultiPage.Hidden.ID != row.SiteID {
+				t.Fatalf("anonymous row lost validated parent: %+v", row)
+			}
+		}
+	}
+	if internal == 0 {
+		t.Fatal("validated internal TabStrip was lost")
+	}
+	if rawControls != len(got.Containment) {
+		t.Fatal("raw controls were silently dropped")
+	}
+	for _, parent := range parents {
+		hidden := parent.MultiPage.Hidden
+		parent.MultiPage.Hidden = &Control{CLSIDCacheIndex: 18}
+		if _, err := exportedContainment("UserForm1", got.Controls); err == nil {
+			t.Fatal("accepted unbound anonymous child")
+		}
+		parent.MultiPage.Hidden = hidden
+		parent.Children = append(parent.Children, hidden)
+		if _, err := exportedContainment("UserForm1", got.Controls); err == nil {
+			t.Fatal("accepted repeated hidden ownership")
+		}
+		parent.Children = parent.Children[:len(parent.Children)-1]
+	}
+}
+
+func TestReadExportedFRXRejectsMalformedMultiPage(t *testing.T) {
+	old := openFixture(t, "p6_nested_form.bin")
+	x := ""
+	for _, p := range old.Paths() {
+		if strings.HasSuffix(p, "/x") {
+			x = strings.TrimPrefix(p, "UserForm1/")
+			break
+		}
+	}
+	if x == "" {
+		t.Fatal("fixture lacks MultiPage x ownership")
+	}
+	if _, err := ReadExportedFRX(exportedFixtureInput(t, "p6_nested_form.bin", map[string][]byte{x: nil})); err == nil {
+		t.Fatal("accepted missing MultiPage ownership stream")
+	}
+}
+
+func TestExportedFRXRejectsUnvalidatedAnonymousControl(t *testing.T) {
+	for _, controls := range [][]*Control{
+		{{Name: "", Kind: "MSForms.Label", Record: &Record{Type: "Label"}}},
+		{{Name: "", Kind: "MSForms.TabStrip", CLSIDCacheIndex: 18, Record: &Record{Type: "TabStrip"}, TabStrip: &TabStrip{}}},
+		{{Name: "Frame", Kind: "MSForms.Frame", Children: []*Control{{Name: "", Kind: "MSForms.Label", Record: &Record{Type: "Label"}}}}},
+		{{Name: "Multi", Kind: "MSForms.MultiPage", CLSIDCacheIndex: 57, Children: []*Control{{Name: "", Kind: "MSForms.TabStrip", CLSIDCacheIndex: 18}}}},
+	} {
+		if _, err := exportedContainment("UserForm1", controls); err == nil {
+			t.Fatal("accepted unvalidated anonymous control")
+		}
+	}
+	if _, err := ReadExportedFRX(exportedInput(t, map[string][]byte{"f": opaqueExportedSites([]uint32{1}, []string{""}), "o": make([]byte, 4)})); err == nil {
+		t.Fatal("accepted unnamed user-visible opaque site")
+	}
 }
 
 func TestReadExportedFRXRootReference(t *testing.T) {

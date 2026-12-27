@@ -59,7 +59,12 @@ storage ownership. The result retains detached raw records, levels, controls,
 and a containment list. A containment row is typed only when the corresponding
 known record or container level was actually decoded; a named class index with
 opaque bytes is `unknown`, not a typed positive. Duplicate control names are
-rejected. `OwnerComponent` and `ParentControl` describe serialized containment,
+rejected. The only anonymous exception is the internal TabStrip already bound
+and validated by its parent MultiPage's persistence records and `x` stream.
+That record remains in raw controls and containment with its site ID and named
+parent, but is not inserted into the named-control namespace. Other empty names
+and unvalidated anonymous controls remain errors. No input or result format is
+added for this exception. `OwnerComponent` and `ParentControl` describe serialized containment,
 not authenticated producer ownership or source-language binding.
 
 `Binding` records both input digests, reference path, component, object/CFB

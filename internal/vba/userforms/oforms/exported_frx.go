@@ -283,27 +283,42 @@ func exportedDesignerLine(raw string) (string, error) {
 func exportedContainment(component string, controls []*Control) ([]ExportedControlContainment, error) {
 	rows := []ExportedControlContainment{}
 	names := map[string]bool{}
-	var walk func([]*Control, string) error
-	walk = func(cs []*Control, parent string) error {
+	seen := map[*Control]bool{}
+	var walk func([]*Control, *Control) error
+	walk = func(cs []*Control, parent *Control) error {
 		for _, c := range cs {
+			if c == nil || seen[c] {
+				return fmt.Errorf("ambiguous exported control ownership")
+			}
+			seen[c] = true
+			// readLevel/bindMultiPage already validated the internal TabStrip,
+			// its anonymous name, record and x-stream ownership. Retain its row
+			// and raw data, but do not place it in the named-control namespace.
+			internal := c.Name == "" && parent != nil && parent.CLSIDCacheIndex == 57 && parent.Level != nil && parent.MultiPage != nil && parent.MultiPage.Hidden == c && c.CLSIDCacheIndex == 18 && c.Site != nil && c.Record != nil && c.Record.Type == "TabStrip" && c.TabStrip != nil
 			key := strings.ToLower(c.Name)
-			if key == "" || names[key] || strings.EqualFold(c.Name, component) {
+			if !internal && (key == "" || names[key] || strings.EqualFold(c.Name, component)) {
 				return fmt.Errorf("ambiguous exported control identity")
 			}
-			names[key] = true
+			if !internal {
+				names[key] = true
+			}
 			typed := (c.Record != nil || c.Level != nil) && strings.HasPrefix(c.Kind, "MSForms.") && c.Kind != "MSForms.Control"
 			kind := "unknown"
 			if typed {
 				kind = c.Kind
 			}
-			rows = append(rows, ExportedControlContainment{Name: c.Name, SiteID: c.ID, OwnerComponent: component, ParentControl: parent, Kind: kind, Typed: typed})
-			if err := walk(c.Children, c.Name); err != nil {
+			parentName := ""
+			if parent != nil {
+				parentName = parent.Name
+			}
+			rows = append(rows, ExportedControlContainment{Name: c.Name, SiteID: c.ID, OwnerComponent: component, ParentControl: parentName, Kind: kind, Typed: typed})
+			if err := walk(c.Children, c); err != nil {
 				return err
 			}
 		}
 		return nil
 	}
-	if err := walk(controls, ""); err != nil {
+	if err := walk(controls, nil); err != nil {
 		return nil, err
 	}
 	return rows, nil
