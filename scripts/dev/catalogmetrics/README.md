@@ -370,6 +370,14 @@ different runtime/catalog commits only with the existing source/build guards.
 Raw and auxiliary result digests remain mandatory; historical 1/2 meanings and
 original seals are not rewritten.
 
+For a non-contract-3 run, aggregation also rejects a selected-source project key
+or a digest-bound saved-profile `project_id` that matches a disabled
+`xlflow-owned-fixture` registration in the source checkout's corpus manifest,
+even when all four fixture scope markers are absent. An unsealed extra descriptor
+is not identity authority, and historical manifest digests are not required to
+match the current manifest; this negative check needs neither Git history nor a
+network lookup and does not change ordinary legacy identities.
+
 Occurrence/unique denominators retain unknown and unsupported facts in their
 fixed demand/measurement cohort. Failed invocations, unselected scope and the
 separate legacy lexical stream do not become resolved semantic observations.
