@@ -75,3 +75,44 @@ func TestOrdinaryCanonicalFormPositiveQueries(t *testing.T) {
 		t.Fatalf("source-only read disk Designer: %s", got)
 	}
 }
+
+func TestOrdinaryFormCustomMeHover(t *testing.T) {
+	root := t.TempDir()
+	fixture := filepath.Join("..", "..", "..", "testdata", "userform-normal-workflow")
+	if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
+		t.Fatal(err)
+	}
+	db, err := vbadb.LoadBuiltin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := Analyzer{RootDir: root, Config: config.Default(), DB: db}
+	source := "Option Explicit\nPrivate mTitle As String\nPrivate Sub RefreshView()\nEnd Sub\nPrivate Sub Probe()\n Me.mTitle = \"x\"\n Me.RefreshView\n Me.ComboBox1.Text = \"x\"\n Me.Missing\nEnd Sub\n"
+	doc := Document{Path: filepath.Join(root, "src", "forms", "code", "Dialog.bas"), ModuleKind: "form", Source: source}
+	for _, tc := range []struct {
+		line int
+		word string
+		want bool
+	}{{5, "mTitle", true}, {6, "RefreshView", true}, {7, "ComboBox1", true}, {8, "Missing", false}} {
+		h, err := a.Hover(doc, Position{Line: tc.line, Character: 6}, nil)
+		if err != nil || (h != nil) != tc.want {
+			t.Fatalf("%s: %+v %v", tc.word, h, err)
+		}
+	}
+	// Invalid current Designer cannot supply old controls, but authored fields
+	// remain independently available from the current code revision.
+	a.ReadFormSource = func(string) ([]byte, error) { return []byte("invalid: ["), nil }
+	h, _ := a.Hover(doc, Position{Line: 5, Character: 6}, nil)
+	if h == nil {
+		t.Fatal("custom field lost with unavailable Designer")
+	}
+	h, _ = a.Hover(doc, Position{Line: 7, Character: 6}, nil)
+	if h != nil {
+		t.Fatalf("unknown Designer control leaked: %+v", h)
+	}
+	doc.Source = strings.ReplaceAll(source, "Private mTitle As String", "Private mTitle As String\nPrivate mTitle As Long")
+	h, _ = a.Hover(doc, Position{Line: 6, Character: 6}, nil)
+	if h != nil {
+		t.Fatalf("ambiguous field became positive: %+v", h)
+	}
+}

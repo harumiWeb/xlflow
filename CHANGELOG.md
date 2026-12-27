@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Preserve authored UserForm field and method hover through explicit `Me` access while keeping unknown or stale Designer controls withheld.
+
 - Connect ordinary UserForm lint/analyze and stdio LSP to saved canonical control metadata and current Designer edits for positive instance/member recognition. Keep unproven form/external absence incomplete, including the original `fmShowDropButtonAlways` typo, and preserve diagnostic authority and normal startup defaults.
 
 - Developer catalog measurement: align saved-cohort project IDs and commit/blob preflight with the declared contract, strengthen duplicate-field regression coverage, and share the selected Python with gold probes.

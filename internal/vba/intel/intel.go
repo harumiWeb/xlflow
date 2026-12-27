@@ -5104,6 +5104,28 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 		return &Hover{Contents: memberHover(receiverType, member, a.memberKind(receiverType, word)), Range: wordRange}, true
 	}
 	if strings.EqualFold(receiverExpr, "Me") {
+		// Only authored module declarations may bypass the unknown-control
+		// guard. Do not re-enter the Designer/global fallback on a catalog miss.
+		if a.positiveFormLookup != nil && !hasConditionalDirectives(doc.Source) {
+			if parsed, closeParsed, err := parsedDocumentForDocument(doc); err == nil {
+				complete := false
+				_ = parsed.Read(func(view ast.ParsedView) error { complete = !view.HasError && !view.HasMissing; return nil })
+				syms, sourceErr := a.inspectDocumentSourceSymbols(doc, parsed)
+				closeParsed()
+				if sourceErr == nil && complete {
+					var matches []Symbol
+					for _, sym := range syms {
+						if strings.EqualFold(sym.Name, word) && sym.Parent == "" && len(sym.ConditionalBranches) == 0 && sym.Kind != "module" {
+							matches = append(matches, sym)
+						}
+					}
+					if len(matches) == 1 {
+						sym := matches[0]
+						return &Hover{Contents: symbolHoverWithDocumentation(firstNonEmpty(sym.Detail, sym.Kind+" "+sym.Name), symbolSource(sym), sym.Documentation), Range: wordRange}, true
+					}
+				}
+			}
+		}
 		if control, ok := a.controlForPositiveFormState(doc, word, &typeInferenceState{explicitFormPositive: true}, true); ok {
 			return &Hover{Contents: variableHover(word, control.Type, "UserForm control"), Range: wordRange}, true
 		}

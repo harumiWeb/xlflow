@@ -306,6 +306,11 @@ verification surfaces.
 
 ## Ordinary configured UserForm positives
 
+Explicit `Me` hover first preserves a unique, unconditional module declaration
+from complete current code, including authored fields and procedures. This
+source-only path does not consult Designer controls or global-name fallback;
+ambiguous/recovered declarations do not bypass the unknown-control guard.
+
 Ordinary `lint --json`, `analyze --json` and stdio LSP now consume positive
 instance/control facts from the existing configured form source relationship.
 In default sidecar mode, `forms/code/<name>.bas` uses the canonical
