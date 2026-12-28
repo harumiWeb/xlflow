@@ -116,6 +116,65 @@ class ObjectPreparation(unittest.TestCase):
         self.assertFalse(self.stage.exists())
         self.assertEqual(before, self.snapshot())
 
+    def contradict(self, body, mode):
+        if mode == "access":
+            return body.replace(b"## Syntax", b"Write-only.\n\n## Syntax")
+        return body.replace(b"_expression_.**Left**", b"_expression_.**Left**\n\n_expression_.**Left** (_Index_)")
+
+    def test_contradictions_prepare_preserves_existing_stage_and_bundle(self):
+        self.prepare()
+        original = self.sources["api/Excel.Shape.Left.md"]
+        stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+        before = self.snapshot()
+        for mode in ("access", "syntax"):
+            with self.subTest(mode=mode):
+                self.sources["api/Excel.Shape.Left.md"] = self.contradict(original, mode)
+                with self.assertRaisesRegex(catalog.InvalidInput, "access|syntax"):
+                    self.prepare()
+                self.assertEqual(self.snapshot(), before)
+                self.assertEqual({str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}, stage_before)
+
+    def test_contradictions_prepare_never_creates_stage(self):
+        original = self.sources["api/Excel.Shape.Left.md"]
+        before = self.snapshot()
+        for mode in ("access", "syntax"):
+            with self.subTest(mode=mode):
+                self.sources["api/Excel.Shape.Left.md"] = self.contradict(original, mode)
+                with self.assertRaisesRegex(catalog.InvalidInput, "access|syntax"):
+                    self.prepare()
+                self.assertFalse(self.stage.exists())
+                self.assertEqual(self.snapshot(), before)
+
+    def test_contradictions_apply_preserves_stage_and_bundle(self):
+        self.prepare()
+        original, _ = catalog.load_lock(self.stage)
+        path = "inputs/Excel.Shape.Left.txt"
+        original_body = (self.stage / path).read_bytes()
+        before = self.snapshot()
+        for mode in ("access", "syntax"):
+            with self.subTest(mode=mode):
+                shutil.rmtree(self.bundle)
+                self.bundle.mkdir()
+                for old_path, old_body in before.items():
+                    target = self.bundle / old_path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(old_body)
+                staged = copy.deepcopy(original)
+                item = next(i for i in staged["inputs"] if i["path"] == path)
+                body = self.contradict(original_body, mode)
+                (self.stage / path).write_bytes(body)
+                item["sha256"] = catalog.sha(body)
+                item["source_sha256"] = catalog.sha(body)
+                (self.stage / "sources.lock.json").write_bytes(catalog.encode(staged))
+                # The existing generator's byte/evidence checks pass; shared
+                # property facts, rather than a stale hash, must reject this.
+                catalog.generate(self.stage)
+                stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                with self.assertRaisesRegex(catalog.InvalidInput, "access|syntax"):
+                    author.apply(self.bundle, self.stage)
+                self.assertEqual(self.snapshot(), before)
+                self.assertEqual({str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}, stage_before)
+
     def test_tampered_records_and_paths_leave_bundle_unchanged(self):
         self.prepare()
         original, _ = catalog.load_lock(self.stage)

@@ -46,7 +46,13 @@ def property_record(receiver, name, typ, selected, source_hash):
     text = selected.decode("utf-8")
     syntax = "_expression_.**" + name + "**"
     heading = "# " + short + "." + name + " property (Excel)"
-    if heading not in text or not re.search(r"^" + re.escape(syntax) + r"\s*$", text, re.M) or "[" + short + "](" not in text:
+    syntax_sections = re.findall(r"^## Syntax\s*$", text, re.M)
+    if len(syntax_sections) != 1:
+        raise catalog.InvalidInput("ambiguous property syntax: " + name)
+    syntax_body = text.split("## Syntax", 1)[1].split("\n## ", 1)[0]
+    syntax_forms = [line.strip() for line in syntax_body.splitlines()
+                    if line.lstrip().startswith("_expression_.")]
+    if heading not in text or syntax_forms != [syntax] or "[" + short + "](" not in text:
         raise catalog.InvalidInput("property ownership/syntax missing: " + name)
     intro = text.split("## Syntax")[0].split(heading, 1)[1]
     returns = re.search(r"## Return value\s+\*\*(Single|String)\*\*", text)
@@ -56,7 +62,7 @@ def property_record(receiver, name, typ, selected, source_hash):
     other = set(re.findall(r"(?:Read/write|Returns or sets (?:a|an)) \*\*([A-Za-z][A-Za-z0-9.]*)\*\*", intro))
     for section in text.split("## Return value")[1:]:
         other.update(re.findall(r"\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", section.split("##", 1)[0]))
-    if other - {typ} or re.search(r"read[- /]?only", intro, re.I) or not ("Returns or sets" in intro or "Read/write" in intro):
+    if other - {typ} or re.search(r"\b(?:read|write)[\s/-]*only\b", intro, re.I) or not ("Returns or sets" in intro or "Read/write" in intro):
         raise catalog.InvalidInput("ambiguous property type/access: " + name)
     fragment = evidence[0] if evidence else returns[0]
     return {"path": "inputs/" + receiver + "." + name + ".txt", "source_path": source,
