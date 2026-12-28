@@ -239,6 +239,10 @@ func (a Analyzer) withNormalFormPositives(doc Document) Analyzer {
 	if !filepath.IsAbs(formsRoot) {
 		formsRoot = filepath.Join(a.RootDir, formsRoot)
 	}
+	formsRoot, err := filepath.Abs(formsRoot)
+	if err != nil {
+		return a
+	}
 	if !pathInsideRoot(doc.Path, formsRoot) {
 		return a
 	}

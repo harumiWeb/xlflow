@@ -44,6 +44,19 @@ func TestOrdinaryCanonicalFormPositiveQueries(t *testing.T) {
 	if got, ok := a.ResolveDocumentExpressionTypeForDiagnosticsAt(doc, "Me.ComboBox1.ShowDropButtonWhen", 3); ok {
 		t.Fatalf("positive-only projection reached diagnostic typing: %s", got)
 	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	relativeRoot, err := filepath.Rel(cwd, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	relative := a
+	relative.RootDir = relativeRoot
+	if got, ok := relative.ResolveDocumentExpressionTypeAt(doc, "Me.ComboBox1.Text", 3); !ok || got != "String" {
+		t.Fatalf("relative project root lost absolute sidecar: %s,%v", got, ok)
+	}
 	memberLine := " Debug.Print \"é😀\": Me.ComboBox1.ShowDropButtonWhen = fmShowDropButtonWhenAlways"
 	doc.Source = "Option Explicit\nPrivate Sub UserForm_Initialize()\n" + memberLine + "\nEnd Sub\n"
 	start := len(utf16.Encode([]rune(memberLine[:strings.Index(memberLine, "ShowDropButtonWhen")])))
@@ -171,6 +184,10 @@ func TestOrdinaryFormPropertyAccessorHover(t *testing.T) {
 	}{
 		{"get let", getter + setter, " Me.Title = \"x\"\n Debug.Print Me.Title\n", true},
 		{"get set", "Private Property Get Title() As Object\n Set Title = Nothing\nEnd Property\nPrivate Property Set Title(ByVal value As Object)\nEnd Property\n", " Set Me.Title = Nothing\n Debug.Print Me.Title\n", true},
+		{"unrelated duplicate fields", "Private other As Long\nPrivate other As Long\n" + getter + setter, " Me.Title = vbNullString\n Debug.Print Me.Title\n", true},
+		{"unrelated property mismatch", getter + setter + "Private Property Get Other() As Long\nEnd Property\nPrivate Property Let Other(ByVal value As String)\nEnd Property\n", " Me.Title = vbNullString\n", true},
+		{"unrelated same-name locals", getter + setter + "Private Sub Other()\n Dim Title As Long\n Dim Title As Long\nEnd Sub\n", " Me.Title = vbNullString\n", true},
+		{"selected invalid signature", strings.ReplaceAll(getter, "Title()", "Title(ParamArray values() As Long)") + strings.ReplaceAll(setter, "ByVal value As String", "ParamArray values() As Long, ByVal value As String"), " Me.Title = vbNullString\n", false},
 		{"duplicate", getter + getter + setter, " Me.Title = \"x\"\n", false},
 		{"mismatch", getter + strings.ReplaceAll(setter, "As String", "As Long"), " Me.Title = \"x\"\n", false},
 		{"mixed", "Private Title As String\n" + getter + setter, " Me.Title = \"x\"\n", false},

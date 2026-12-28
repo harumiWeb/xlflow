@@ -146,6 +146,9 @@ func TestOrdinaryFormWarningIdentityAcrossCommands(t *testing.T) {
 			}
 			var combined []map[string]any
 			for _, command := range []string{"lint", "analyze", "check"} {
+				if command == "check" {
+					useWindowsExcelHostForTest(t)
+				}
 				var out bytes.Buffer
 				a := &app{cwd: root, stdout: &out, stderr: &bytes.Buffer{}, checkDoctor: func(config.Config, excel.CommandOptions) (output.Envelope, int, error) {
 					return output.New("doctor"), output.ExitSuccess, nil

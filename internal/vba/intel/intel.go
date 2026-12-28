@@ -5192,8 +5192,17 @@ func (a Analyzer) authoredMeHoverSymbol(doc Document, parsed *ast.ParsedDocument
 		return Symbol{}, false
 	}
 	for _, issue := range issues {
-		if issue.Code == "VB046" || issue.Code == "VB048" || issue.Code == "VB049" {
+		if issue.Code != "VB046" && issue.Code != "VB048" && issue.Code != "VB049" {
+			continue
+		}
+		if issue.Line <= 0 || issue.Column <= 0 {
 			return Symbol{}, false
+		}
+		rng := issueRange(doc.Source, issue.Line, issue.Column)
+		for _, accessor := range matches {
+			if rangeContains(accessor.Range, rng) {
+				return Symbol{}, false
+			}
 		}
 	}
 	return getter, true
