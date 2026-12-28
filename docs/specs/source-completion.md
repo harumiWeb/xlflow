@@ -368,6 +368,16 @@ for those commands.
 Source-only callers and documents outside the configured relationship retain
 their prior contracts. A1's explicit-pair API remains separate.
 
+Positive legacy `.bas` lookups keep their existing candidate order and do not
+gain configured-form ownership or a new module kind. When `ReadFormSource` is
+supplied, those candidates are read through that callback; its closed-file
+implementation owns disk fallback. A successful empty or invalid overlay stops
+the candidate search, and a callback error never triggers a direct reread of
+that saved file. Generic hover/completion cannot reintroduce synthetic saved
+control fields withdrawn by this query view; actual source declarations remain
+available. Shared form readers, symbol inventories and diagnostic payloads are
+unchanged. Raw `.frm` queries continue to use their current document source.
+
 The normal positive connection still requires complete current code. A bare
 trailing `Me.ComboBox1.` produces parser recovery and withholds these control
 member completions; a syntactically complete prefix such as

@@ -95,6 +95,7 @@ type Analyzer struct {
 	// It is used only by positive form queries, never diagnostic type inference.
 	ReadFormSource     func(string) ([]byte, error)
 	positiveFormLookup map[string]userforms.Control
+	positiveLegacyForm *userforms.Form
 	// VisibleConstants carries project-level Const/Enum names for callers that
 	// already own a coherent workspace snapshot. File-local callers may leave
 	// it nil; the shared checker then remains conservative.
@@ -1350,7 +1351,7 @@ func (a Analyzer) Hover(doc Document, pos Position, open []Document) (*Hover, er
 	if a.unresolvedExternalMemberReference(doc, pos, word) {
 		return nil, nil
 	}
-	if control, ok := a.resolveFormControl(doc, word); ok {
+	if control, ok := a.resolvePositiveFormControl(doc, word); ok {
 		return &Hover{Contents: variableHover(word, control.Type, "UserForm control"), Range: r}, nil
 	}
 	if typ, ok := a.DB.ResolveType(word); ok {
@@ -1363,6 +1364,7 @@ func (a Analyzer) Hover(doc Document, pos Position, open []Document) (*Hover, er
 	if err != nil {
 		return nil, err
 	}
+	syms = a.positiveLegacySourceSymbols(doc, syms)
 	if hover, ok := documentedSymbolHover(syms, r); ok {
 		return hover, nil
 	}
@@ -1521,7 +1523,7 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 	word := currentIdentifierPrefix(prefix)
 	items := a.syntaxCompletions(doc, pos, prefix)
 	items = append(items, a.globalCompletions(word)...)
-	for _, control := range a.formControls(doc) {
+	for _, control := range a.positiveFormControls(doc) {
 		if completionMatches(control.Name, word) {
 			items = append(items, Completion{
 				Label:  control.Name,
@@ -1534,6 +1536,7 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 	if err != nil {
 		return nil, err
 	}
+	syms = a.positiveLegacySourceSymbols(doc, syms)
 	currentProcedure := currentProcedureNameForDocument(doc, pos)
 	for _, sym := range a.completionScopeSymbols(doc, currentProcedure, syms) {
 		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) {
@@ -4453,7 +4456,7 @@ func (a Analyzer) valueRHSCompletions(prefix string, replaceRange Range, doc Doc
 			ReplaceRange: &replace,
 		})
 	}
-	for _, control := range a.formControls(doc) {
+	for _, control := range a.positiveFormControls(doc) {
 		if !completionMatches(control.Name, prefix) {
 			continue
 		}
@@ -4470,6 +4473,7 @@ func (a Analyzer) valueRHSCompletions(prefix string, replaceRange Range, doc Doc
 	if err != nil {
 		return nil, err
 	}
+	syms = a.positiveLegacySourceSymbols(doc, syms)
 	currentProcedure := currentProcedureNameForDocument(doc, pos)
 	for _, sym := range a.completionScopeSymbols(doc, currentProcedure, syms) {
 		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) || !completionMatches(sym.Name, prefix) {
@@ -4913,7 +4917,13 @@ func (a Analyzer) inferWordTypeInfoAtContextWithState(doc Document, word string,
 			return inferredType{Type: instance.Type, Source: instance.Source}, true
 		}
 	}
-	if control, ok := a.resolveFormControl(doc, word); ok {
+	control, controlKnown := userforms.Control{}, false
+	if state.explicitFormPositive || state.positiveWith {
+		control, controlKnown = a.resolvePositiveFormControl(doc, word)
+	} else {
+		control, controlKnown = a.resolveFormControl(doc, word)
+	}
+	if controlKnown {
 		return inferredType{Type: control.Type, Source: "UserForm control"}, true
 	}
 	var declared inferredType

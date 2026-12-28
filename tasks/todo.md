@@ -2348,6 +2348,12 @@ CI or publication is claimed.
 - [x] Preserve valid old payloads, legacy 1/2 and strict incomplete 3, denominators and unavailable FP/FN; run necessary Windows/Linux owning and Python controls without corpus/benchmark or dynamic-race experiments.
 - [ ] Deliver only valid in-scope fixes with normal hooks/push and English reply/Issue/PR full GET validators; keep new-head external gates and out-of-scope observations separate, without merge or paid review.
 
+## PR #1089 owner e9609 positive legacy overlay correction
+
+- [x] Reuse legacy candidate order through the positive reader callback, keep empty/invalid/error from reviving saved controls, and prevent generic-query synthetic-field reentry without changing shared readers or diagnostic inventories.
+- [x] Verify same-input old/new public queries, ordinary outside bas/current frm/SourceOnly and diagnostic invariance, focused Windows/Linux and offline stdio.
+- [ ] Publish normally and retain latest CI/independent review gates without expanding outside-root refresh ownership.
+
 ## PR #1089 owner e9603 Rem boundary correction
 
 - [x] Reuse the existing lexical code-prefix guard only at the query-local hover rewrite entry; leave generic text hover and parser/diagnostic resolution unchanged.
