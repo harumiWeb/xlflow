@@ -71,3 +71,59 @@ func TestOrdinaryFormAuthoredBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestOrdinaryFormHoverPrefixLexicalBoundaries(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "..", "testdata", "userform-normal-workflow"))); err != nil {
+		t.Fatal(err)
+	}
+	db, err := vbadb.LoadBuiltin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := Analyzer{RootDir: root, Config: config.Default(), DB: db}
+	for _, tc := range []struct {
+		name, body string
+		authored   bool
+	}{
+		{"Rem colon", " Rem note: Debug.Print Me.Title", false},
+		{"REM tab", " REM\tnote: Debug.Print Me.Title", false},
+		{"mixed case", " rEm note: Debug.Print Me.Title", false},
+		{"code then Rem", " Debug.Print 1: Rem note: Debug.Print Me.Title", false},
+		{"conditional Rem", " If True Then Rem note: Debug.Print Me.Title\n End If", false},
+		{"apostrophe", " ' note: Debug.Print Me.Title", false},
+		{"quoted payload", " Debug.Print \"note: Debug.Print Me.Title\"", false},
+		{"comment underscore", " Rem note: Debug.Print Me.Title _", false},
+		{"live quoted Rem", " Debug.Print \"Rem: \"\"é😀\"\"\": Debug.Print Me.Title", true},
+		{"live colon", " Debug.Print 1: Debug.Print Me.Title", true},
+		{"live tab", " Debug.Print\tMe.Title", true},
+		{"Reminder identifier", " Dim Reminder As Long\n Reminder = 1: Debug.Print Me.Title", true},
+		{"next physical line", " Rem note: Debug.Print ignored\n Debug.Print Me.Title", true},
+		{"existing continuation", " Debug.Print _\n Me.Title", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			prefix := "Option Explicit\nPrivate Property Get Title() As String\n Title = vbNullString\nEnd Property\nPrivate Sub Probe()\n"
+			source := prefix + tc.body + "\nEnd Sub\n"
+			doc := Document{Path: filepath.Join(root, "src", "forms", "code", "Dialog.bas"), Source: source, ModuleKind: "form"}
+			start := strings.Index(source, "Me.Title") + len("Me.")
+			line := strings.Count(source[:start], "\n")
+			column := utf16Len(source[strings.LastIndex(source[:start], "\n")+1 : start])
+			h, err := a.Hover(doc, Position{Line: line, Character: column + 1}, nil)
+			if err != nil || h == nil {
+				t.Fatalf("hover=%+v err=%v", h, err)
+			}
+			// Non-code text retains the existing generic declaration hover;
+			// this correction only prevents its upgrade to an authored getter.
+			if got := strings.Contains(h.Contents, "Property Get Title() As String"); got != tc.authored {
+				t.Fatalf("authored=%v want=%v contents=%q", got, tc.authored, h.Contents)
+			}
+			if !tc.authored && !strings.Contains(h.Contents, "Title As String") {
+				t.Fatalf("existing generic hover changed: %q", h.Contents)
+			}
+			want := Range{Start: Position{Line: line, Character: column}, End: Position{Line: line, Character: column + len("Title")}}
+			if h.Range != want {
+				t.Fatalf("range=%+v want=%+v", h.Range, want)
+			}
+		})
+	}
+}

@@ -5081,7 +5081,7 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 	}
 	beforeDot := strings.TrimSuffix(beforeWord, ".")
 	receiverExpr := expressionBefore(beforeDot)
-	if startByte < codeLimit(line) {
+	if startByte < codeLimit(line) && positiveFormCodePrefix(beforeDot) {
 		statements := splitRecoveryStatements(beforeDot)
 		fields := strings.Fields(statements[len(statements)-1])
 		if len(fields) == 2 && strings.EqualFold(fields[1], "Me") &&

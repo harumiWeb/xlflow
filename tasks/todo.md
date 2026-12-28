@@ -2348,6 +2348,12 @@ CI or publication is claimed.
 - [x] Preserve valid old payloads, legacy 1/2 and strict incomplete 3, denominators and unavailable FP/FN; run necessary Windows/Linux owning and Python controls without corpus/benchmark or dynamic-race experiments.
 - [ ] Deliver only valid in-scope fixes with normal hooks/push and English reply/Issue/PR full GET validators; keep new-head external gates and out-of-scope observations separate, without merge or paid review.
 
+## PR #1089 owner e9603 Rem boundary correction
+
+- [x] Reuse the existing lexical code-prefix guard only at the query-local hover rewrite entry; leave generic text hover and parser/diagnostic resolution unchanged.
+- [x] Verify same-input old/new public hover, bounded Rem/apostrophe/string/live-colon/UTF-16 controls on Windows/Linux and offline Linux stdio; distinguish its existing signature-shaped generic fallback.
+- [ ] Publish with normal hooks and retain new CI/independent review and the separate outside-root overlay finding as gates.
+
 ## PR #1089 owner e9592 bounded correction
 
 - [x] Validate c6 Windows fixture failure and three inline findings plus authored-chain source precedence; keep the owner's conservative unknown chain contract.
