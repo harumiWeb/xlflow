@@ -3216,6 +3216,28 @@
         "return_type": "Boolean",
         "evidence": ["# Name.Visible", "_expression_.**Visible**", "**Boolean**", "Read/write"]
       }
+    },
+    {
+      "path": "inputs/Excel.Shapes.AddShape.txt",
+      "source_path": "api/Excel.Shapes.AddShape.md",
+      "source_sha256": "0e629ae98109281eb13b6a7f2b3e2b802466a0dcb67690d419a873d9133857e9",
+      "sha256": "7a119441b457426d1fcd008a5d03ac1bb98df5bdd254b3b8a55d7600a9228d73",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shapes",
+      "type_kind": "collection",
+      "member_kind": "methods",
+      "signature": {
+        "name": "AddShape",
+        "return_type": "Excel.Shape",
+        "evidence": ["# Shapes.AddShape", "_expression_.**AddShape**"],
+        "parameters_from_table": true,
+        "parameter_names": ["Type", "Left", "Top", "Width", "Height"],
+        "type_map": {
+          "MsoAutoShapeType": "Office.MsoAutoShapeType"
+        }
+      }
     }
   ],
   "selection_profiles": [
@@ -3251,6 +3273,7 @@
     "Excel object batch retains legacy Workbooks Count/Item and Worksheets Item/Add; omits StatusBar and SaveAs because selected evidence cannot express their precise contracts. Name/version/index getters without explicit access wording gain no read-only assertion. No namespace completeness or new profile is asserted.",
     "Table-ten batch: Count source wording is Integer, with the reviewed Long correction explained separately; getter-only descriptions do not establish read-only access. Existing ListRows.Add and collection Item/default/element contracts are unchanged. No default argument values, passing modes, namespace completeness or new profiles are asserted.",
     "Curated Count correction: immutable VBA-Docs ListRows.Count/ListColumns.Count/ListObjects.Count inputs say Integer; the reviewed return_type Long is an explicit correction, not a claim that upstream says Long. Microsoft Excel PIA Count pages corroborate Int32. Task-owned VBA Variant observations on Excel 16.0 build 17932, VBA64: ListRows 1 and 32769, ListColumns 1 and 2, ListObjects 1 and 2 each returned VarType=3/TypeName=Long; CInt(1) control=2/Integer and CLng(1)=3/Long. Full injected source and procedure identity were verified before execution; scratch workbook and owned Excel exited. The initial stopped attempt duplicated pre-existing Option Explicit and produced no Count observations. This is bounded runtime value evidence, not native TypeLib extraction, ByRef compile proof, all-version coverage or a redistribution grant for Office metadata.",
-    "Names creation batch: Add retains Excel.Name return and all eleven documented Optional Variant parameters. Conditional Name/NameLocal and RefersTo requirements, Nothing for missing references, Visible=True and MacroType=3 descriptive defaults are not new argument validation, literal defaults or non-null guarantees. Name.Visible is read/write Boolean. Existing Names.Item/default/element and Count corrections remain unchanged; no new library/profile or namespace authority is asserted."
+    "Names creation batch: Add retains Excel.Name return and all eleven documented Optional Variant parameters. Conditional Name/NameLocal and RefersTo requirements, Nothing for missing references, Visible=True and MacroType=3 descriptive defaults are not new argument validation, literal defaults or non-null guarantees. Name.Visible is read/write Boolean. Existing Names.Item/default/element and Count corrections remain unchanged; no new library/profile or namespace authority is asserted.",
+    "AddShape factory: five required parameters retain Office.MsoAutoShapeType and four Single coordinates in source order, returning Excel.Shape. The qualified enum spelling is signature information, not a new enum TypeInfo, enum value-range validation or complete namespace. Existing Office enum constants remain separately reference-scoped. No passing modes, defaults, coordinate constraints, non-null or runtime creation guarantees are asserted."
   ]
 }

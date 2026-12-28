@@ -3,7 +3,7 @@
   "generator": "scripts/portable-catalog/tier3/generate.py",
   "generator_sha256": "463f8010f85c206ef4e932454997d016c9333ed78968e72be176d59d94c74578",
   "signature_validator_sha256": "920a63737b71a971fb5262e1d8d6a5e2a93afbc05442e8fe30bf7dbdb6e00d67",
-  "shared_generator_sha256": "273029f15e3701375edf3c36291da283a14a3da96e5ccb42f066e8f6ece35338",
+  "shared_generator_sha256": "a906da294a902e3d58275e65ca6323b4333ef496be06b393336666dbdf708a5b",
   "source_lock_sha256": "7c886e380261f47138e3df378b34faa71435fb5a99e0735d7186714693489dde",
   "coverage": "partial-positive-only",
   "output": {

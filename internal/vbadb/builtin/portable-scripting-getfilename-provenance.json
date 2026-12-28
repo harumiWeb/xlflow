@@ -3,7 +3,7 @@
   "coverage": "partial-positive-only",
   "generator": "scripts/portable-catalog/scripting-getfilename/generate.py",
   "generator_sha256": "87cd830c5bfe5baa1c95cb69f72c74556bc5378bccdd6e519311cbfb7917146a",
-  "shared_generator_sha256": "273029f15e3701375edf3c36291da283a14a3da96e5ccb42f066e8f6ece35338",
+  "shared_generator_sha256": "a906da294a902e3d58275e65ca6323b4333ef496be06b393336666dbdf708a5b",
   "source_lock_sha256": "6cc8aa09d5da7e2635e0d2d40933f7dc5a9978ee6b49ad72f30202f6fe6b4af9",
   "source_lock": {
     "schema_version": 1,

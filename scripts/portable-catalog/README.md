@@ -222,3 +222,18 @@ not new validation, literal defaults, passing modes or non-null guarantees.
 Names.Item/default/element and existing Count Long corrections stay unchanged.
 RefersToR1C1 property expansion is omitted because VBA String and PIA Object
 descriptions differ. No runtime or all-Office-version proof is implied.
+
+## AddShape factory
+
+Shapes.AddShape adds five required arguments: Type As Office.MsoAutoShapeType,
+then Left, Top, Width and Height As Single, returning Excel.Shape. The exact
+qualified enum spelling is retained from pinned VBA documentation and public
+PIA corroboration; arbitrary Office parameter types remain rejected.
+
+This adds one method/factory edge, not new receiver types or enum constants.
+The existing 184 MsoAutoShapeType constants remain Office-reference scoped.
+No enum TypeInfo declaration, value-range diagnostic, passing mode, default,
+coordinate validation, non-null or actual Excel creation guarantee is added.
+Displaying the parameter type is distinct from resolving an enum declaration.
+The existing DB loader already synthesizes curated enum types from scoped
+enum-group constants; that pre-existing Office type resolution is unchanged.

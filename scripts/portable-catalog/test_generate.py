@@ -17,6 +17,29 @@ SPEC.loader.exec_module(generator)
 
 
 class CatalogContract(unittest.TestCase):
+    def test_addshape_exact_enum_and_required_parameters(self):
+        outputs = generator.generate(ROOT)
+        self.assertEqual(outputs, generator.generate(ROOT))
+        types = {t["name"]: t for t in json.loads(outputs[generator.DATA_NAME])["types"]}
+        method = types["Excel.Shapes"]["methods"][0]
+        self.assertEqual(method, {"name": "AddShape", "return_type": "Excel.Shape", "parameters": [
+            {"name": "Type", "type": "Office.MsoAutoShapeType"},
+            *[{"name": n, "type": "Single"} for n in ("Left", "Top", "Width", "Height")]
+        ]})
+        self.assertNotIn("Office.MsoAutoShapeType", types)
+        lock, _ = generator.load_lock(ROOT)
+        item = next(i for i in lock["inputs"] if i.get("signature", {}).get("name") == "AddShape")
+        text = (ROOT / item["path"]).read_text(encoding="utf-8")
+        for bad in ("Office.UnknownEnum", "Office.MsoAutoShapeTypeExtra", "Long"):
+            changed = copy.deepcopy(item)
+            changed["signature"]["type_map"] = {"MsoAutoShapeType": bad}
+            with self.assertRaises(generator.InvalidInput):
+                generator.signature_fact(changed, text)
+        changed = copy.deepcopy(item)
+        changed["signature"]["parameter_names"] = ["Left", "Type", "Top", "Width", "Height"]
+        with self.assertRaises(generator.InvalidInput):
+            generator.signature_fact(changed, text)
+
     def test_parameter_name_is_not_a_header_and_invalid_rows_fail(self):
         item = {"signature": {"name": "Add", "return_type": "Excel.Name", "evidence": [],
                               "parameters_from_table": True, "parameter_names": ["Name"]}}

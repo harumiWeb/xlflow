@@ -2,7 +2,7 @@
   "catalog_revision": "portable-tier1-1",
   "generator": "scripts/portable-catalog/generate.py",
   "generator_version": 1,
-  "generator_sha256": "273029f15e3701375edf3c36291da283a14a3da96e5ccb42f066e8f6ece35338",
+  "generator_sha256": "a906da294a902e3d58275e65ca6323b4333ef496be06b393336666dbdf708a5b",
   "coverage": "partial-positive-only",
   "repository": "https://github.com/MicrosoftDocs/VBA-Docs",
   "revision": "98410e36dbec545ad507cbca370a13c1b948b881",
@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "5e24e7524bf550573bb2471daa607b82660571398ff95fd2fd0a990952a98501",
+  "source_lock_sha256": "8d97316a27ba2535d594d4dc4fe6ace6aafdede5e27cefb3624fc15b1b5e8dd5",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -1730,6 +1730,15 @@
       "selection": "signature-v1",
       "library": "Excel",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Shapes.AddShape.txt",
+      "source_path": "api/Excel.Shapes.AddShape.md",
+      "source_sha256": "0e629ae98109281eb13b6a7f2b3e2b802466a0dcb67690d419a873d9133857e9",
+      "sha256": "7a119441b457426d1fcd008a5d03ac1bb98df5bdd254b3b8a55d7600a9228d73",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -1788,13 +1797,14 @@
     "Excel object batch retains legacy Workbooks Count/Item and Worksheets Item/Add; omits StatusBar and SaveAs because selected evidence cannot express their precise contracts. Name/version/index getters without explicit access wording gain no read-only assertion. No namespace completeness or new profile is asserted.",
     "Table-ten batch: Count source wording is Integer, with the reviewed Long correction explained separately; getter-only descriptions do not establish read-only access. Existing ListRows.Add and collection Item/default/element contracts are unchanged. No default argument values, passing modes, namespace completeness or new profiles are asserted.",
     "Curated Count correction: immutable VBA-Docs ListRows.Count/ListColumns.Count/ListObjects.Count inputs say Integer; the reviewed return_type Long is an explicit correction, not a claim that upstream says Long. Microsoft Excel PIA Count pages corroborate Int32. Task-owned VBA Variant observations on Excel 16.0 build 17932, VBA64: ListRows 1 and 32769, ListColumns 1 and 2, ListObjects 1 and 2 each returned VarType=3/TypeName=Long; CInt(1) control=2/Integer and CLng(1)=3/Long. Full injected source and procedure identity were verified before execution; scratch workbook and owned Excel exited. The initial stopped attempt duplicated pre-existing Option Explicit and produced no Count observations. This is bounded runtime value evidence, not native TypeLib extraction, ByRef compile proof, all-version coverage or a redistribution grant for Office metadata.",
-    "Names creation batch: Add retains Excel.Name return and all eleven documented Optional Variant parameters. Conditional Name/NameLocal and RefersTo requirements, Nothing for missing references, Visible=True and MacroType=3 descriptive defaults are not new argument validation, literal defaults or non-null guarantees. Name.Visible is read/write Boolean. Existing Names.Item/default/element and Count corrections remain unchanged; no new library/profile or namespace authority is asserted."
+    "Names creation batch: Add retains Excel.Name return and all eleven documented Optional Variant parameters. Conditional Name/NameLocal and RefersTo requirements, Nothing for missing references, Visible=True and MacroType=3 descriptive defaults are not new argument validation, literal defaults or non-null guarantees. Name.Visible is read/write Boolean. Existing Names.Item/default/element and Count corrections remain unchanged; no new library/profile or namespace authority is asserted.",
+    "AddShape factory: five required parameters retain Office.MsoAutoShapeType and four Single coordinates in source order, returning Excel.Shape. The qualified enum spelling is signature information, not a new enum TypeInfo, enum value-range validation or complete namespace. Existing Office enum constants remain separately reference-scoped. No passing modes, defaults, coordinate constraints, non-null or runtime creation guarantees are asserted."
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "efb6d4682fbc44c8edb58dba1c06441f0d78bfdd93601d46a466c14716db6e6e",
-    "types": 32,
-    "members": 138,
+    "sha256": "1562812057fb585c7da4a867ca522f99203b41722c8c155cf2e7f2de5fcb84da",
+    "types": 33,
+    "members": 139,
     "constants": 241
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -5988,6 +5998,37 @@
       "member": {
         "name": "Visible",
         "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Shapes.AddShape.txt",
+      "receiver": "Excel.Shapes",
+      "member_kind": "methods",
+      "member": {
+        "name": "AddShape",
+        "return_type": "Excel.Shape",
+        "parameters": [
+          {
+            "name": "Type",
+            "type": "Office.MsoAutoShapeType"
+          },
+          {
+            "name": "Left",
+            "type": "Single"
+          },
+          {
+            "name": "Top",
+            "type": "Single"
+          },
+          {
+            "name": "Width",
+            "type": "Single"
+          },
+          {
+            "name": "Height",
+            "type": "Single"
+          }
+        ]
       }
     }
   ],

@@ -332,6 +332,41 @@
       ]
     },
     {
+      "name": "Excel.Shapes",
+      "library": "Excel",
+      "kind": "collection",
+      "confidence": "curated",
+      "source": "xlflow",
+      "methods": [
+        {
+          "name": "AddShape",
+          "return_type": "Excel.Shape",
+          "parameters": [
+            {
+              "name": "Type",
+              "type": "Office.MsoAutoShapeType"
+            },
+            {
+              "name": "Left",
+              "type": "Single"
+            },
+            {
+              "name": "Top",
+              "type": "Single"
+            },
+            {
+              "name": "Width",
+              "type": "Single"
+            },
+            {
+              "name": "Height",
+              "type": "Single"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Excel.Workbook",
       "library": "Excel",
       "kind": "class",

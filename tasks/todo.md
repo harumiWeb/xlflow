@@ -2386,3 +2386,9 @@ CI or publication is claimed.
 - Complete Names.Add optional parameters and Name.Visible using pinned documentation.
 - Preserve defaults, scoped authority and Count correction evidence.
 - Verify generation, owning packages and ordinary offline Linux old/new stdio acceptance.
+
+## AddShape factory signature
+
+- Project the exact Office enum parameter and four required Single coordinates.
+- Preserve Names, Count, constants and partial scoped authority.
+- Verify deterministic Win/Linux generation, committed LF pins and offline stdio old/new controls.

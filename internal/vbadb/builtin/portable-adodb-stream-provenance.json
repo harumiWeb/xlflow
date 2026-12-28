@@ -3,7 +3,7 @@
   "coverage": "partial-positive-only",
   "generator": "scripts/portable-catalog/adodb-stream/generate.py",
   "generator_sha256": "5baacb03acf6ccb38845348646d5a10517129ef3af72036f2e4e4daaa0bdb79d",
-  "shared_generator_sha256": "273029f15e3701375edf3c36291da283a14a3da96e5ccb42f066e8f6ece35338",
+  "shared_generator_sha256": "a906da294a902e3d58275e65ca6323b4333ef496be06b393336666dbdf708a5b",
   "source_lock_sha256": "69c5a68d2deeeb1e8ed00768ffbbab69099491a55f5971eef8df27d94e372741",
   "source_lock": {
     "schema_version": 1,
