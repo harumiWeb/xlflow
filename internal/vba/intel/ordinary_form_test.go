@@ -139,20 +139,22 @@ func TestOrdinaryFormCustomMeHover(t *testing.T) {
 	source := "Option Explicit\nPrivate mTitle As String\nPrivate Sub RefreshView()\nEnd Sub\nPrivate Sub Probe()\n Me.mTitle = \"x\"\n Me.RefreshView\n Me.ComboBox1.Text = \"x\"\n Me.Missing\nEnd Sub\n"
 	doc := Document{Path: filepath.Join(root, "src", "forms", "code", "Dialog.bas"), ModuleKind: "form", Source: source}
 	for _, tc := range []struct {
-		line int
-		word string
-		want bool
-	}{{5, "mTitle", true}, {6, "RefreshView", true}, {7, "ComboBox1", true}, {8, "Missing", false}} {
+		line            int
+		word, wantHover string
+	}{{5, "mTitle", "mTitle As String"}, {6, "RefreshView", "Sub RefreshView()"}, {7, "ComboBox1", "ComboBox1 As MSForms.ComboBox"}, {8, "Missing", ""}} {
 		h, err := a.Hover(doc, Position{Line: tc.line, Character: 6}, nil)
-		if err != nil || (h != nil) != tc.want {
+		if err != nil || (h != nil) != (tc.wantHover != "") {
 			t.Fatalf("%s: %+v %v", tc.word, h, err)
+		}
+		if h != nil && !strings.Contains(h.Contents, tc.wantHover) {
+			t.Fatalf("%s hover = %q, want %q", tc.word, h.Contents, tc.wantHover)
 		}
 	}
 	// Invalid current Designer cannot supply old controls, but authored fields
 	// remain independently available from the current code revision.
 	a.ReadFormSource = func(string) ([]byte, error) { return []byte("invalid: ["), nil }
 	h, _ := a.Hover(doc, Position{Line: 5, Character: 6}, nil)
-	if h == nil {
+	if h == nil || !strings.Contains(h.Contents, "mTitle As String") {
 		t.Fatal("custom field lost with unavailable Designer")
 	}
 	h, _ = a.Hover(doc, Position{Line: 7, Character: 6}, nil)
@@ -179,19 +181,23 @@ func TestOrdinaryFormPropertyAccessorHover(t *testing.T) {
 	getter := "Private Property Get Title() As String\n Title = \"x\"\nEnd Property\n"
 	setter := "Private Property Let Title(ByVal value As String)\nEnd Property\n"
 	for _, tc := range []struct {
-		name, decl, uses string
-		want             bool
+		name, decl, uses, wantHover string
 	}{
-		{"get let", getter + setter, " Me.Title = \"x\"\n Debug.Print Me.Title\n", true},
-		{"get set", "Private Property Get Title() As Object\n Set Title = Nothing\nEnd Property\nPrivate Property Set Title(ByVal value As Object)\nEnd Property\n", " Set Me.Title = Nothing\n Debug.Print Me.Title\n", true},
-		{"unrelated duplicate fields", "Private other As Long\nPrivate other As Long\n" + getter + setter, " Me.Title = vbNullString\n Debug.Print Me.Title\n", true},
-		{"unrelated property mismatch", getter + setter + "Private Property Get Other() As Long\nEnd Property\nPrivate Property Let Other(ByVal value As String)\nEnd Property\n", " Me.Title = vbNullString\n", true},
-		{"unrelated same-name locals", getter + setter + "Private Sub Other()\n Dim Title As Long\n Dim Title As Long\nEnd Sub\n", " Me.Title = vbNullString\n", true},
-		{"selected invalid signature", strings.ReplaceAll(getter, "Title()", "Title(ParamArray values() As Long)") + strings.ReplaceAll(setter, "ByVal value As String", "ParamArray values() As Long, ByVal value As String"), " Me.Title = vbNullString\n", false},
-		{"duplicate", getter + getter + setter, " Me.Title = \"x\"\n", false},
-		{"mismatch", getter + strings.ReplaceAll(setter, "As String", "As Long"), " Me.Title = \"x\"\n", false},
-		{"mixed", "Private Title As String\n" + getter + setter, " Me.Title = \"x\"\n", false},
-		{"index mismatch", getter + strings.ReplaceAll(setter, "ByVal value", "ByVal index As Long, ByVal value"), " Me.Title = \"x\"\n", false},
+		{"get let", getter + setter, " Me.Title = \"x\"\n Debug.Print Me.Title\n", "Property Get Title() As String"},
+		{"get set", "Private Property Get Title() As Object\n Set Title = Nothing\nEnd Property\nPrivate Property Set Title(ByVal value As Object)\nEnd Property\n", " Set\tMe.Title = Nothing\n Debug.Print Me.Title\n", "Property Get Title() As Object"},
+		{"unrelated duplicate fields", "Private other As Long\nPrivate other As Long\n" + getter + setter, " Me.Title = vbNullString\n Debug.Print Me.Title\n", "Property Get Title() As String"},
+		{"unrelated property mismatch", getter + setter + "Private Property Get Other() As Long\nEnd Property\nPrivate Property Let Other(ByVal value As String)\nEnd Property\n", " Me.Title = vbNullString\n", "Property Get Title() As String"},
+		{"unrelated same-name locals", getter + setter + "Private Sub Other()\n Dim Title As Long\n Dim Title As Long\nEnd Sub\n", " Me.Title = vbNullString\n", "Property Get Title() As String"},
+		{"lone let", setter, " Me.Title = \"x\"\n", "Property Let Title(ByVal value As String)"},
+		{"lone set", "Private Property Set Title(ByVal value As Object)\nEnd Property\n", " Set\tMe.Title = Nothing\n", "Property Set Title(ByVal value As Object)"},
+		{"lone let missing value", "Private Property Let Title()\nEnd Property\n", " Me.Title = \"x\"\n", ""},
+		{"lone set missing value", "Private Property Set Title()\nEnd Property\n", " Set\tMe.Title = Nothing\n", ""},
+		{"lone set scalar value", "Private Property Set Title(ByVal value As String)\nEnd Property\n", " Set\tMe.Title = Nothing\n", ""},
+		{"selected invalid signature", strings.ReplaceAll(getter, "Title()", "Title(ParamArray values() As Long)") + strings.ReplaceAll(setter, "ByVal value As String", "ParamArray values() As Long, ByVal value As String"), " Me.Title = vbNullString\n", ""},
+		{"duplicate", getter + getter + setter, " Me.Title = \"x\"\n", ""},
+		{"mismatch", getter + strings.ReplaceAll(setter, "As String", "As Long"), " Me.Title = \"x\"\n", ""},
+		{"mixed", "Private Title As String\n" + getter + setter, " Me.Title = \"x\"\n", ""},
+		{"index mismatch", getter + strings.ReplaceAll(setter, "ByVal value", "ByVal index As Long, ByVal value"), " Me.Title = \"x\"\n", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			source := "Option Explicit\n" + tc.decl + "Private Sub Probe()\n" + tc.uses + "End Sub\n"
@@ -199,10 +205,56 @@ func TestOrdinaryFormPropertyAccessorHover(t *testing.T) {
 			for line, text := range strings.Split(source, "\n") {
 				if i := strings.Index(text, "Me.Title"); i >= 0 {
 					h, e := a.Hover(doc, Position{Line: line, Character: i + 4}, nil)
-					if e != nil || (h != nil) != tc.want {
-						t.Fatalf("hover %+v err %v want %v", h, e, tc.want)
+					wantHover := tc.wantHover
+					// Existing Debug.Print receiver extraction returns a typed
+					// declaration hover; direct Me positions select the accessor.
+					if wantHover != "" && strings.HasPrefix(strings.TrimSpace(text), "Debug.Print") {
+						wantHover = "Title As String"
+						if strings.Contains(tc.wantHover, "As Object") {
+							wantHover = "Title As Object"
+						}
+					}
+					if e != nil || (h != nil) != (tc.wantHover != "") {
+						t.Fatalf("hover %+v err %v want %q", h, e, tc.wantHover)
+					}
+					if h != nil && !strings.Contains(h.Contents, wantHover) {
+						t.Fatalf("hover = %q, want %q", h.Contents, wantHover)
 					}
 				}
+			}
+		})
+	}
+}
+
+func TestOrdinaryFormRejectedAuthoredControlHover(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "..", "testdata", "userform-normal-workflow"))); err != nil {
+		t.Fatal(err)
+	}
+	db, err := vbadb.LoadBuiltin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := Analyzer{RootDir: root, Config: config.Default(), DB: db}
+	getter := "Private Property Get ComboBox1() As String\n ComboBox1 = \"x\"\nEnd Property\n"
+	setter := "Private Property Let ComboBox1(ByVal value As String)\nEnd Property\n"
+	for _, tc := range []struct{ name, decl, wantHover string }{
+		{"control without authored match", "", "ComboBox1 As MSForms.ComboBox"},
+		{"valid authored group", getter + setter, "Property Get ComboBox1() As String"},
+		{"duplicate fields", "Private ComboBox1 As String\nPrivate ComboBox1 As Long\n", ""},
+		{"mixed field and getter", "Private ComboBox1 As String\n" + getter, ""},
+		{"mismatched accessors", getter + strings.ReplaceAll(setter, "As String", "As Long"), ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := "Option Explicit\n" + tc.decl + "Private Sub Probe()\n Me.ComboBox1 = vbNullString\nEnd Sub\n"
+			doc := Document{Path: filepath.Join(root, "src", "forms", "code", "Dialog.bas"), ModuleKind: "form", Source: source}
+			line := strings.Count("Option Explicit\n"+tc.decl+"Private Sub Probe()\n", "\n")
+			h, err := a.Hover(doc, Position{Line: line, Character: len(" Me.") + 2}, nil)
+			if err != nil || (h != nil) != (tc.wantHover != "") {
+				t.Fatalf("hover = %+v err=%v want=%q", h, err, tc.wantHover)
+			}
+			if h != nil && !strings.Contains(h.Contents, tc.wantHover) {
+				t.Fatalf("hover = %q, want %q", h.Contents, tc.wantHover)
 			}
 		})
 	}

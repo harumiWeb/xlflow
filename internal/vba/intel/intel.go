@@ -5122,6 +5122,9 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 					if sym, known := a.authoredMeHoverSymbol(doc, parsed, matches); known {
 						return &Hover{Contents: symbolHoverWithDocumentation(firstNonEmpty(sym.Detail, sym.Kind+" "+sym.Name), symbolSource(sym), sym.Documentation), Range: wordRange}, true
 					}
+					if len(matches) != 0 {
+						return nil, true
+					}
 				}
 			}
 		}
@@ -5166,11 +5169,11 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 // Authored accessor groups reuse the existing declaration/signature contracts;
 // a shared spelling alone never turns duplicate or mixed declarations positive.
 func (a Analyzer) authoredMeHoverSymbol(doc Document, parsed *ast.ParsedDocument, matches []Symbol) (Symbol, bool) {
-	if len(matches) == 1 {
+	if len(matches) == 1 && matches[0].Kind != "property_let" && matches[0].Kind != "property_set" {
 		return matches[0], true
 	}
 	seen := map[string]bool{}
-	var getter Symbol
+	var selected Symbol
 	for _, sym := range matches {
 		if seen[sym.Kind] {
 			return Symbol{}, false
@@ -5178,14 +5181,19 @@ func (a Analyzer) authoredMeHoverSymbol(doc Document, parsed *ast.ParsedDocument
 		seen[sym.Kind] = true
 		switch sym.Kind {
 		case "property_get":
-			getter = sym
+			selected = sym
 		case "property_let", "property_set":
 		default:
 			return Symbol{}, false
 		}
 	}
-	if getter.Name == "" {
-		return Symbol{}, false
+	if selected.Name == "" {
+		if len(matches) != 1 {
+			return Symbol{}, false
+		}
+		// Keep an independently valid lone setter hoverable; accessor groups
+		// continue to select their getter after the existing signature checks.
+		selected = matches[0]
 	}
 	issues, err := (lint.Linter{Config: config.Default(), ModuleKind: doc.ModuleKind}).LintParsed(parsed)
 	if err != nil {
@@ -5205,7 +5213,7 @@ func (a Analyzer) authoredMeHoverSymbol(doc Document, parsed *ast.ParsedDocument
 			}
 		}
 	}
-	return getter, true
+	return selected, true
 }
 
 // interactiveReceiverTypeAt resolves the simple receiver form used by hover
