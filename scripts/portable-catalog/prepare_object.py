@@ -53,7 +53,7 @@ def property_record(receiver, name, typ, selected, source_hash):
     evidence = re.search(r"(?:Returns or sets[^\n]*\*\*" + typ + r"\*\*|Read/write \*\*" + typ + r"\*\*)", intro)
     if evidence is None and (returns is None or returns[1] != typ):
         raise catalog.InvalidInput("explicit property type missing: " + name)
-    other = set(re.findall(r"\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", intro))
+    other = set(re.findall(r"(?:Read/write|Returns or sets (?:a|an)) \*\*([A-Za-z][A-Za-z0-9.]*)\*\*", intro))
     for section in text.split("## Return value")[1:]:
         other.update(re.findall(r"\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", section.split("##", 1)[0]))
     if other - {typ} or re.search(r"read[- /]?only", intro, re.I) or not ("Returns or sets" in intro or "Read/write" in intro):
