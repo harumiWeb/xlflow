@@ -17,6 +17,32 @@ SPEC.loader.exec_module(generator)
 
 
 class CatalogContract(unittest.TestCase):
+    def test_parameter_name_is_not_a_header_and_invalid_rows_fail(self):
+        item = {"signature": {"name": "Add", "return_type": "Excel.Name", "evidence": [],
+                              "parameters_from_table": True, "parameter_names": ["Name"]}}
+        for heading in ("Name", "Argument", "Part"):
+            text = f"|{heading}|Required/Optional|Data type|Description|\n|Name|Optional|Variant|Name text|"
+            self.assertEqual(generator.signature_fact(item, text)["parameters"],
+                             [{"name": "Name", "type": "Variant", "optional": True}])
+        for row in ("|Name|Sometimes|Variant|text|", "|Name|Optional|Variant|", "|Name|Optional|Unsupported|text|", "|Name|Required/Optional|", "|Name|Required/Optional|Variant|text|"):
+            with self.assertRaises(generator.InvalidInput):
+                generator.signature_fact(item, row)
+
+    def test_names_creation_signature_and_visibility(self):
+        outputs = generator.generate(ROOT)
+        self.assertEqual(outputs, generator.generate(ROOT))
+        types = {t["name"]: t for t in json.loads(outputs[generator.DATA_NAME])["types"]}
+        add = types["Excel.Names"]["methods"][0]
+        self.assertEqual(add, {"name": "Add", "return_type": "Excel.Name", "parameters": [
+            {"name": n, "type": "Variant", "optional": True}
+            for n in "Name RefersTo Visible MacroType ShortcutKey Category NameLocal RefersToLocal CategoryLocal RefersToR1C1 RefersToR1C1Local".split()
+        ]})
+        self.assertEqual(types["Excel.Name"]["properties"], [{"name": "Visible", "return_type": "Boolean"}])
+        self.assertNotIn("default_member", types["Excel.Names"])
+        limits = "\n".join(json.loads(outputs[generator.PROVENANCE_NAME])["limits"])
+        self.assertIn("Conditional Name/NameLocal", limits)
+        self.assertIn("non-null guarantees", limits)
+
     def test_count_correction_retains_conflicting_source_and_bounded_provenance(self):
         lock, _ = generator.load_lock(ROOT)
         names = {"Excel.ListRows", "Excel.ListColumns", "Excel.ListObjects"}
