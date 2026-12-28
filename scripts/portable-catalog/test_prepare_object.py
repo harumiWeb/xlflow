@@ -156,6 +156,26 @@ class ObjectPreparation(unittest.TestCase):
             author.apply(self.bundle, self.stage)
         self.assertEqual(before, self.snapshot())
 
+    def assert_local_missing_blob(self, error, revision):
+        self.assertNotEqual(error.returncode, 0)
+        trace = error.stderr.decode(errors="replace")
+        self.assertNotRegex(trace, r"(?:git[ -]remote-|remote helper|git-upload-pack)")
+        self.assertTrue("transport 'https' not allowed" in trace
+                        or "lazy fetching disabled" in trace
+                        or ("fatal: bad object " + revision + ":missing.txt") in trace.splitlines(), trace)
+
+    def test_missing_blob_rejection_forms_and_negative_controls(self):
+        revision = "a" * 40
+        for message in ("fatal: transport 'https' not allowed", "fatal: lazy fetching disabled",
+                        "fatal: bad object " + revision + ":missing.txt"):
+            self.assert_local_missing_blob(subprocess.CalledProcessError(128, "git", stderr=message.encode()), revision)
+        for code, message in ((0, "fatal: bad object " + revision + ":missing.txt"),
+                              (128, "fatal: permission denied"),
+                              (128, "fatal: bad object " + "b" * 40 + ":missing.txt"),
+                              (128, "run_command: git remote-https origin https://example.invalid\nfatal: transport 'https' not allowed")):
+            with self.assertRaises(AssertionError):
+                self.assert_local_missing_blob(subprocess.CalledProcessError(code, "git", stderr=message.encode()), revision)
+
     def test_missing_promisor_blob_cannot_start_transport(self):
         repo = self.root / "git"
         repo.mkdir()
@@ -173,13 +193,16 @@ class ObjectPreparation(unittest.TestCase):
         git("config", "remote.origin.url", "https://example.invalid/no-network")
         git("config", "remote.origin.promisor", "true")
         git("config", "remote.origin.partialclonefilter", "blob:none")
+        before = self.snapshot()
+        config = (repo / ".git/config").read_bytes()
         with patch.dict("os.environ", {"GIT_TRACE": "1", "GIT_ALLOW_PROTOCOL": "https"}):
             with self.assertRaises(subprocess.CalledProcessError) as error:
                 author.source_bytes(repo, revision, "missing.txt")
-        trace = error.exception.stderr.decode(errors="replace")
-        self.assertNotIn("git remote-https", trace)
-        self.assertNotIn("git-remote-https", trace)
-        self.assertTrue("not allowed" in trace or "lazy fetching disabled" in trace, trace)
+        self.assert_local_missing_blob(error.exception, revision)
+        self.assertEqual(self.snapshot(), before)
+        self.assertFalse(object_path.exists())
+        self.assertEqual((repo / ".git/config").read_bytes(), config)
+        self.assertEqual(git("rev-parse", "HEAD"), revision)
 
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):

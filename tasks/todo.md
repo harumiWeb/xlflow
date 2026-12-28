@@ -2406,3 +2406,4 @@ CI or publication is claimed.
 - Verify Shape8 batch, Win/Linux generation and offline CLI/LSP/local-file compatibility.
 
 - PR1094 correction: prohibit Git transport, canonical source record validation and all-path preflight; Windows/Linux regression/archive verification before push.
+- PR1094 final correction2: accept exact missing-object Git rejection while independently retaining nonzero-exit/no-transport assertions and negative controls; preserve production/source/data bytes and verify Windows/Linux before delivery.
