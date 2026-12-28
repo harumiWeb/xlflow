@@ -177,3 +177,36 @@ func userFormCapabilityWarnings(warnings []map[string]any) []map[string]any {
 	}
 	return out
 }
+
+func TestConfiguredFormRootSavedDesignerControlNames(t *testing.T) {
+	for _, location := range []string{"relative", "absolute inside", "absolute outside"} {
+		t.Run(location, func(t *testing.T) {
+			root := t.TempDir()
+			cfg := config.Default()
+			forms := filepath.Join(root, "src", "forms")
+			if location == "absolute outside" {
+				forms = filepath.Join(t.TempDir(), "forms")
+			}
+			if location != "relative" {
+				cfg.Src.Forms = forms
+			}
+			if err := os.MkdirAll(forms, 0755); err != nil {
+				t.Fatal(err)
+			}
+			frm := "VERSION 5.00\nBegin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} Dialog\n Begin MSForms.TextBox TextBox1\n End\nEnd\n"
+			if err := os.WriteFile(filepath.Join(forms, "Dialog.frm"), []byte(frm), 0644); err != nil {
+				t.Fatal(err)
+			}
+			a := Analyzer{RootDir: root, Config: cfg}
+			file := parsedFile{Path: filepath.Join(forms, "code", "Dialog.bas"), ModuleKind: "form"}
+			names, complete := a.userFormControlNames(file)
+			if _, found := names["textbox1"]; !found || !complete {
+				t.Fatalf("saved controls=%v complete=%v", names, complete)
+			}
+			file.sourceProject = true
+			if names, complete := a.userFormControlNames(file); len(names) != 0 || complete {
+				t.Fatalf("source-only borrowed saved Designer: %v %v", names, complete)
+			}
+		})
+	}
+}

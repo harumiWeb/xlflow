@@ -1227,7 +1227,7 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 		analysis.valueResolver = resolver
 		for _, file := range parsedFiles {
 			if strings.EqualFold(file.ModuleKind, "form") && file.IR.OptionExplicit {
-				warnings = append(warnings, semanticrefs.FormResolutionWarning(file.IR, resolver))
+				warnings = append(warnings, semanticrefs.FormResolutionWarning(a.RootDir, file.IR, resolver))
 			}
 		}
 	}

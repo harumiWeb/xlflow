@@ -76,6 +76,42 @@ func TestOrdinaryCanonicalFormPositiveQueries(t *testing.T) {
 	}
 }
 
+func TestConfiguredFormRootSavedCandidatesAndWorkspace(t *testing.T) {
+	for _, location := range []string{"relative", "absolute inside", "absolute outside"} {
+		t.Run(location, func(t *testing.T) {
+			root := t.TempDir()
+			cfg := config.Default()
+			forms := filepath.Join(root, "src", "forms")
+			if location == "absolute outside" {
+				forms = filepath.Join(t.TempDir(), "forms")
+			}
+			if location != "relative" {
+				cfg.Src.Forms = forms
+			}
+			if err := os.MkdirAll(forms, 0755); err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(forms, "Dialog.frm")
+			if err := os.WriteFile(path, []byte("Option Explicit\n"), 0644); err != nil {
+				t.Fatal(err)
+			}
+			a := Analyzer{RootDir: root, Config: cfg}
+			paths := a.candidateFormPaths(Document{Path: filepath.Join(forms, "code", "Dialog.bas")})
+			if len(paths) == 0 || paths[0] != path {
+				t.Fatalf("candidate paths=%v", paths)
+			}
+			docs, err := a.workspaceDocuments(nil)
+			if err != nil || len(docs) != 1 || docs[0].Path != path || docs[0].ModuleKind != "form" {
+				t.Fatalf("workspace docs=%+v err=%v", docs, err)
+			}
+			a.SourceOnly = true
+			if got := a.candidateFormPaths(Document{Path: path}); len(got) != 0 {
+				t.Fatalf("source-only candidates=%v", got)
+			}
+		})
+	}
+}
+
 func TestOrdinaryFormCustomMeHover(t *testing.T) {
 	root := t.TempDir()
 	fixture := filepath.Join("..", "..", "..", "testdata", "userform-normal-workflow")

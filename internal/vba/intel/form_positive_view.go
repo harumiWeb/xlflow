@@ -235,7 +235,10 @@ func (a Analyzer) withNormalFormPositives(doc Document) Analyzer {
 	if a.SourceOnly || a.RootDir == "" || !strings.EqualFold(doc.ModuleKind, "form") {
 		return a
 	}
-	formsRoot := filepath.Join(a.RootDir, a.Config.Src.Forms)
+	formsRoot := a.Config.Src.Forms
+	if !filepath.IsAbs(formsRoot) {
+		formsRoot = filepath.Join(a.RootDir, formsRoot)
+	}
 	if !pathInsideRoot(doc.Path, formsRoot) {
 		return a
 	}

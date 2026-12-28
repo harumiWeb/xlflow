@@ -11,6 +11,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/config"
 	vbaast "github.com/harumiWeb/xlflow/internal/vba/ast"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
+	"github.com/harumiWeb/xlflow/internal/vba/userforms"
 )
 
 func TestBatchIRReuseMatchesFreshCanonicalBuild(t *testing.T) {
@@ -144,6 +145,91 @@ func TestBatchIRReusePreservesProjectDiagnostics(t *testing.T) {
 			}
 			if tc.wantCode != "" && len(issuesByCode(got, tc.wantCode)) == 0 {
 				t.Fatalf("negative control lost %s: %+v", tc.wantCode, got)
+			}
+		})
+	}
+}
+
+func TestBatchFormProjectionEligibilityAndCurrentHash(t *testing.T) {
+	for _, tc := range []struct {
+		name, kind        string
+		producer, changed bool
+		wantCalls         int
+	}{
+		{"current form without reference metadata", "form", true, false, 1},
+		{"changed form withheld", "form", true, true, 0},
+		{"standard excluded", "standard", true, false, 0},
+		{"class excluded", "class", true, false, 0},
+		{"nil producer", "form", false, false, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "Dialog.bas")
+			source := []byte("Option Explicit\nSub Probe()\nEnd Sub\n")
+			if err := os.WriteFile(path, source, 0644); err != nil {
+				t.Fatal(err)
+			}
+			doc, err := procedureir.BuildSource(procedureir.BuildOptions{Path: path, ModuleKind: tc.kind}, source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			linter := Linter{RootDir: root, batchIRCache: map[string]batchIRCacheEntry{}}
+			linter.rememberBatchIR(path, source, doc)
+			calls := 0
+			if tc.producer {
+				linter.FormControls = func(path, source, kind string) userforms.Form { calls++; return userforms.Form{Name: "Dialog"} }
+			}
+			if tc.changed {
+				if err := os.WriteFile(path, append(source, []byte("' changed\n")...), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			_, warnings, err := linter.projectValueReferenceIssues(t.Context(), []string{path})
+			if err != nil || calls != tc.wantCalls {
+				t.Fatalf("projection calls=%d want=%d err=%v", calls, tc.wantCalls, err)
+			}
+			if tc.kind == "form" && len(warnings) != 1 {
+				t.Fatalf("metadata absence suppressed incomplete form warning: %v", warnings)
+			}
+		})
+	}
+}
+
+func TestConfiguredFormRootPreservesSidecarAttributeContract(t *testing.T) {
+	for _, location := range []string{"relative", "absolute inside", "absolute outside"} {
+		t.Run(location, func(t *testing.T) {
+			root := t.TempDir()
+			cfg := config.Default()
+			forms := filepath.Join(root, "src", "forms")
+			if location == "absolute outside" {
+				forms = filepath.Join(t.TempDir(), "forms")
+			}
+			if location != "relative" {
+				cfg.Src.Forms = forms
+			}
+			code := filepath.Join(forms, "code", "Dialog.bas")
+			frm := filepath.Join(forms, "Dialog.frm")
+			standard := filepath.Join(root, "src", "modules", "Main.bas")
+			for _, path := range []string{code, frm, standard} {
+				if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte("Option Explicit\nSub Probe()\nEnd Sub\n"), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			linter := Linter{RootDir: root, Config: cfg}
+			if got := linter.standardModuleAttributeIssues(code, "Option Explicit\n"); len(got) != 0 {
+				t.Fatalf("legitimate sidecar false blocking: %+v", got)
+			}
+			if got := linter.standardModuleAttributeIssues(standard, "Option Explicit\n"); len(got) != 1 || got[0].Code != "VB031" {
+				t.Fatalf("standard header requirement lost: %+v", got)
+			}
+			if linter.shouldIncludeFile(frm) || !linter.shouldIncludeFile(code) {
+				t.Fatal("sidecar/Designer source authority changed")
+			}
+			if got := linter.moduleKindForPath(code); got != "form" {
+				t.Fatalf("sidecar kind=%s", got)
 			}
 		})
 	}

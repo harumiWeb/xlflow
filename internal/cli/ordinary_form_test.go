@@ -7,6 +7,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/harumiWeb/xlflow/internal/config"
+	"github.com/harumiWeb/xlflow/internal/excel"
+	"github.com/harumiWeb/xlflow/internal/output"
 )
 
 func TestOrdinaryFormCLIOriginalPairRemainsHonest(t *testing.T) {
@@ -113,6 +117,74 @@ func TestOrdinaryFormCLIConservativeControls(t *testing.T) {
 				if strings.Contains(out.String(), `"code": "VB029"`) {
 					t.Fatalf("unsupported control became undeclared: %s", out.String())
 				}
+			}
+		})
+	}
+}
+
+func TestOrdinaryFormWarningIdentityAcrossCommands(t *testing.T) {
+	t.Setenv("XLFLOW_TYPE_DB_DIR", t.TempDir())
+	for _, twoForms := range []bool{false, true} {
+		t.Run(map[bool]string{false: "one form", true: "two forms"}[twoForms], func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "testdata", "userform-normal-workflow"))); err != nil {
+				t.Fatal(err)
+			}
+			want := 1
+			if twoForms {
+				want = 2
+				for _, part := range []string{"code/Dialog.bas", "specs/Dialog.yaml"} {
+					path := filepath.Join(root, "src", "forms", filepath.FromSlash(part))
+					body, err := os.ReadFile(path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := os.WriteFile(strings.ReplaceAll(path, "Dialog", "Second"), []byte(strings.ReplaceAll(string(body), "Dialog", "Second")), 0644); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			var combined []map[string]any
+			for _, command := range []string{"lint", "analyze", "check"} {
+				var out bytes.Buffer
+				a := &app{cwd: root, stdout: &out, stderr: &bytes.Buffer{}, checkDoctor: func(config.Config, excel.CommandOptions) (output.Envelope, int, error) {
+					return output.New("doctor"), output.ExitSuccess, nil
+				}}
+				cmd := a.rootCommand()
+				cmd.SetArgs([]string{command, "--json"})
+				if err := cmd.Execute(); err != nil {
+					t.Fatalf("%s: %v %s", command, err, out.String())
+				}
+				var env struct {
+					Warnings []map[string]any `json:"warnings"`
+				}
+				if err := json.Unmarshal(out.Bytes(), &env); err != nil {
+					t.Fatal(err)
+				}
+				files := map[string]bool{}
+				count := 0
+				for _, warning := range env.Warnings {
+					if warning["capability"] != "implicit_value_references" {
+						continue
+					}
+					count++
+					file, _ := warning["file"].(string)
+					if file != "src/forms/code/Dialog.bas" && (!twoForms || file != "src/forms/code/Second.bas") {
+						t.Fatalf("%s warning file=%q", command, file)
+					}
+					files[file] = true
+					if command != "check" {
+						combined = append(combined, warning)
+					}
+				}
+				if count != want || len(files) != want {
+					t.Fatalf("%s: got %d warnings/%d files, want %d", command, count, len(files), want)
+				}
+			}
+			// check and preflight use this same merger. The lint/analyze forms
+			// retain distinct files while identical files coalesce exactly once.
+			if got := len(mergeWarningsUnique(combined, combined)); got != want {
+				t.Fatalf("preflight warning merge=%d, want %d", got, want)
 			}
 		})
 	}

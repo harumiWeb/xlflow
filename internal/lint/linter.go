@@ -332,7 +332,7 @@ func (l Linter) shouldIncludeFile(path string) bool {
 	if !strings.EqualFold(l.Config.UserForm.CodeSource, "sidecar") {
 		return true
 	}
-	formsRoot := filepath.Clean(filepath.Join(l.RootDir, l.Config.Src.Forms))
+	formsRoot := l.formsRoot()
 	cleanPath := filepath.Clean(path)
 	if !strings.HasPrefix(strings.ToLower(cleanPath), strings.ToLower(formsRoot)+strings.ToLower(string(os.PathSeparator))) &&
 		!strings.EqualFold(cleanPath, formsRoot) {
@@ -814,7 +814,7 @@ func (l Linter) moduleKindForPath(path string) string {
 	if pathInside(cleanPath, filepath.Join(l.RootDir, l.Config.Src.Workbook)) {
 		return "document"
 	}
-	if pathInside(cleanPath, filepath.Join(l.RootDir, l.Config.Src.Forms, "code")) {
+	if pathInside(cleanPath, filepath.Join(l.formsRoot(), "code")) {
 		return "form"
 	}
 	if pathInside(cleanPath, filepath.Join(l.RootDir, l.Config.Src.Classes)) || strings.EqualFold(filepath.Ext(cleanPath), ".cls") {
@@ -865,6 +865,14 @@ func (l Linter) standardModuleAttributeIssues(path string, source string) []Issu
 	return []Issue{issue}
 }
 
+func (l Linter) formsRoot() string {
+	root := l.Config.Src.Forms
+	if !filepath.IsAbs(root) {
+		root = filepath.Join(l.RootDir, root)
+	}
+	return filepath.Clean(root)
+}
+
 func (l Linter) isStandardModulePath(path string) bool {
 	if !strings.EqualFold(filepath.Ext(path), ".bas") {
 		return false
@@ -872,7 +880,7 @@ func (l Linter) isStandardModulePath(path string) bool {
 	if strings.TrimSpace(path) == "" || strings.TrimSpace(l.RootDir) == "" {
 		return true
 	}
-	codeRoot := strings.ToLower(filepath.Clean(filepath.Join(l.RootDir, l.Config.Src.Forms, "code")))
+	codeRoot := strings.ToLower(filepath.Join(l.formsRoot(), "code"))
 	cleanPath := strings.ToLower(filepath.Clean(path))
 	if cleanPath == codeRoot || strings.HasPrefix(cleanPath, codeRoot+strings.ToLower(string(os.PathSeparator))) {
 		return false

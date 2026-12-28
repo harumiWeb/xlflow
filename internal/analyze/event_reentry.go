@@ -287,7 +287,10 @@ func (a Analyzer) userFormControlNames(file parsedFile) (map[string]struct{}, bo
 		candidates := make([]string, 0, 2)
 		formsRoot := ""
 		if a.Config.Src.Forms != "" {
-			formsRoot = filepath.Join(a.RootDir, filepath.FromSlash(a.Config.Src.Forms))
+			formsRoot = filepath.FromSlash(a.Config.Src.Forms)
+			if !filepath.IsAbs(formsRoot) {
+				formsRoot = filepath.Join(a.RootDir, formsRoot)
+			}
 			candidates = append(candidates, filepath.Join(formsRoot, name+".frm"))
 		}
 		source, designerPath, designerFound = readUserFormDesigner(candidates)

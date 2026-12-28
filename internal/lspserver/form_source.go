@@ -38,7 +38,10 @@ func (s *Server) formSourceAnalyzer() intel.Analyzer {
 }
 
 func (s *Server) refreshFormDependents(ctx *glsp.Context, path string) {
-	formsRoot := filepath.Join(s.opts.RootDir, s.opts.Config.Src.Forms)
+	formsRoot := s.opts.Config.Src.Forms
+	if !filepath.IsAbs(formsRoot) {
+		formsRoot = filepath.Join(s.opts.RootDir, formsRoot)
+	}
 	designerSource := strings.EqualFold(filepath.Ext(path), ".frm") && normalizePathKey(filepath.Dir(path)) == normalizePathKey(formsRoot)
 	if !isUserFormSpecPath(s.opts.RootDir, s.opts.Config.Src.Forms, path) && !designerSource {
 		return

@@ -5963,7 +5963,10 @@ func (a Analyzer) candidateFormPaths(doc Document) []string {
 	name := strings.TrimSuffix(filepath.Base(doc.Path), filepath.Ext(doc.Path))
 	var paths []string
 	if a.RootDir != "" && a.Config.Src.Forms != "" {
-		formsRoot := filepath.Join(a.RootDir, filepath.FromSlash(a.Config.Src.Forms))
+		formsRoot := filepath.FromSlash(a.Config.Src.Forms)
+		if !filepath.IsAbs(formsRoot) {
+			formsRoot = filepath.Join(a.RootDir, formsRoot)
+		}
 		paths = append(paths, filepath.Join(formsRoot, name+".frm"))
 		if parent := filepath.Base(filepath.Dir(doc.Path)); strings.EqualFold(parent, "code") {
 			paths = append(paths, filepath.Join(filepath.Dir(filepath.Dir(doc.Path)), name+".frm"))
@@ -6001,6 +6004,9 @@ func (a Analyzer) workspaceDocuments(open []Document) ([]Document, error) {
 			continue
 		}
 		root := filepath.Join(a.RootDir, filepath.FromSlash(dir.path))
+		if dir.kind == "form" && filepath.IsAbs(filepath.FromSlash(dir.path)) {
+			root = filepath.FromSlash(dir.path)
+		}
 		err := filepath.WalkDir(root, func(path string, d os.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				if os.IsNotExist(walkErr) {

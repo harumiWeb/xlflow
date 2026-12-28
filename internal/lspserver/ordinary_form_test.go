@@ -8,15 +8,34 @@ import (
 	"unicode/utf16"
 
 	"github.com/harumiWeb/xlflow/internal/config"
+	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 )
 
 func TestOrdinaryFormDesignerOverlayLifecycle(t *testing.T) {
+	for _, rootKind := range []string{"relative", "absolute inside", "absolute outside"} {
+		t.Run(rootKind, func(t *testing.T) { testOrdinaryFormDesignerOverlayLifecycle(t, rootKind) })
+	}
+}
+
+func testOrdinaryFormDesignerOverlayLifecycle(t *testing.T, rootKind string) {
 	root := t.TempDir()
 	if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "testdata", "userform-normal-workflow"))); err != nil {
 		t.Fatal(err)
 	}
-	s, cleanup, err := New(Options{RootDir: root, Config: config.Default(), PortableOnly: true, TypeDBDir: t.TempDir()})
+	cfg := config.Default()
+	formsRoot := filepath.Join(root, "src", "forms")
+	if rootKind == "absolute outside" {
+		outside := filepath.Join(t.TempDir(), "forms")
+		if err := os.Rename(formsRoot, outside); err != nil {
+			t.Fatal(err)
+		}
+		formsRoot = outside
+	}
+	if rootKind != "relative" {
+		cfg.Src.Forms = formsRoot
+	}
+	s, cleanup, err := New(Options{RootDir: root, Config: cfg, PortableOnly: true, TypeDBDir: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,8 +49,8 @@ func TestOrdinaryFormDesignerOverlayLifecycle(t *testing.T) {
 	if err := s.analysis.waitReady(); err != nil {
 		t.Fatal(err)
 	}
-	codePath := filepath.Join(root, "src", "forms", "code", "Dialog.bas")
-	specPath := filepath.Join(root, "src", "forms", "specs", "Dialog.yaml")
+	codePath := filepath.Join(formsRoot, "code", "Dialog.bas")
+	specPath := filepath.Join(formsRoot, "specs", "Dialog.yaml")
 	codeURI, specURI := pathToFileURI(codePath), pathToFileURI(specPath)
 	code, err := os.ReadFile(codePath)
 	if err != nil {
@@ -59,6 +78,14 @@ func TestOrdinaryFormDesignerOverlayLifecycle(t *testing.T) {
 		}
 	}
 	hover(true)
+	ctx := &glsp.Context{Notify: func(string, any) {}}
+	s.refreshFormDependents(ctx, specPath)
+	s.diagMu.Lock()
+	dependentScheduled := s.diagStates[codeURI] != nil
+	s.diagMu.Unlock()
+	if !dependentScheduled {
+		t.Fatal("Designer refresh did not schedule the open sidecar")
+	}
 	result, err := s.completion(nil, &protocol.CompletionParams{TextDocumentPositionParams: params})
 	if err != nil || !hasCompletionLabel(result.(protocol.CompletionList).Items, "ShowDropButtonWhen") {
 		t.Fatalf("ordinary completion=%+v err=%v", result, err)
@@ -79,6 +106,17 @@ func TestOrdinaryFormDesignerOverlayLifecycle(t *testing.T) {
 	hover(false)
 	s.docs.close(specURI)
 	hover(true)
+	// A saved Designer watcher update uses the same configured absolute root,
+	// and closing an overlay does not retain stale control types.
+	for _, saved := range []string{changed, string(spec)} {
+		if err := os.WriteFile(specPath, []byte(saved), 0644); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.didChangeWatchedFiles(ctx, &protocol.DidChangeWatchedFilesParams{Changes: []protocol.FileEvent{{URI: protocol.DocumentUri(specURI), Type: protocol.FileChangeTypeChanged}}}); err != nil {
+			t.Fatal(err)
+		}
+		hover(saved == string(spec))
+	}
 	if _, err := s.docs.open(specURI, changed, 1); err != nil {
 		t.Fatal(err)
 	}

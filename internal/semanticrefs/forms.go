@@ -2,6 +2,7 @@ package semanticrefs
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
@@ -46,7 +47,14 @@ func (r FormValueResolver) ResolveSymbol(ref procedureir.SymbolReference) proced
 
 // FormResolutionWarning makes the positive/incomplete distinction visible in
 // ordinary JSON command warnings without granting any new diagnostic authority.
-func FormResolutionWarning(doc procedureir.DocumentIR, resolver FormValueResolver) map[string]any {
+func FormResolutionWarning(root string, doc procedureir.DocumentIR, resolver FormValueResolver) map[string]any {
+	file := doc.Path
+	if filepath.IsAbs(file) && root != "" {
+		if rel, err := filepath.Rel(root, file); err == nil {
+			file = rel
+		}
+	}
+	file = filepath.ToSlash(file)
 	count := 0
 	view := procedureir.ResolveView(doc, resolver)
 	for pi, proc := range doc.Procedures {
@@ -60,5 +68,5 @@ func FormResolutionWarning(doc procedureir.DocumentIR, resolver FormValueResolve
 			}
 		}
 	}
-	return map[string]any{"code": "analysis_capability_unavailable", "capability": "implicit_value_references", "rules": []string{"VB029"}, "message": fmt.Sprintf("UserForm %s: %d instance/control reference(s) resolved from current source metadata; expression-reference VB029 coverage remains incomplete because implicit member and external absence are unproven.", doc.ModuleName, count)}
+	return map[string]any{"file": file, "code": "analysis_capability_unavailable", "capability": "implicit_value_references", "rules": []string{"VB029"}, "message": fmt.Sprintf("UserForm %s: %d instance/control reference(s) resolved from current source metadata; expression-reference VB029 coverage remains incomplete because implicit member and external absence are unproven.", doc.ModuleName, count)}
 }

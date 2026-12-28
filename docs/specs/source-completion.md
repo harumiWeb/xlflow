@@ -332,7 +332,10 @@ The shared value resolver preserves source declarations before adding those
 positive form instance/control names. It never turns a missing control or
 external name into an absent result. Ordinary CLI capability warnings report
 resolved instance/control references and explicitly retain incomplete
-expression-reference VB029 coverage. Known control/member hover and completion
+expression-reference VB029 coverage. Their `file` identity is project-relative
+with slash separators, consistently across lint and analyze, so check/preflight
+keep distinct form warnings while deduplicating the same form once.
+Known control/member hover and completion
 use applicable TypeDB metadata, with UTF-16 token replacement ranges; diagnostic
 type inference does not consume this additional positive knowledge.
 
@@ -342,8 +345,23 @@ closing a Designer restores saved source, and reopening selects the new editor
 revision. Designer open/change/close and watched-file changes also refresh the
 associated open code document through the existing diagnostic lifecycle guards.
 No pair manifest, digest authoring or developer-only query command is required.
+Configured absolute form roots, including roots outside the project, retain
+their existing absolute location for source classification, saved positive
+queries, sidecar relationships and dependent refresh; relative roots continue
+to resolve from the project root. This does not classify unrelated files as forms.
+Ordinary CLI encoding preflight retains its existing project-containment
+restriction; this source/LSP root correction does not authorize external roots
+for those commands.
 Source-only callers and documents outside the configured relationship retain
 their prior contracts. A1's explicit-pair API remains separate.
+
+The normal positive connection still requires complete current code. A bare
+trailing `Me.ComboBox1.` produces parser recovery and withholds these control
+member completions; a syntactically complete prefix such as
+`Me.ComboBox1.Sh` can supply `ShowDropButtonWhen`. Dot-trigger completion is
+therefore not fully supported by this connection. Completion-purpose-only
+recovery is deferred under #1047; this slice does not relax diagnostic/hover
+recovery guards or claim to fix the bare-dot case.
 
 The #1022 pair is retained as a regression:
 

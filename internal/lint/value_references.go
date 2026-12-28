@@ -85,8 +85,11 @@ func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string)
 	forms := map[string]userforms.Form{}
 	for path, entry := range l.batchIRCache {
 		doc := entry.ir
+		if l.FormControls == nil || !strings.EqualFold(doc.ModuleKind, "form") {
+			continue
+		}
 		body, err := os.ReadFile(path)
-		if err == nil && l.FormControls != nil && sha256.Sum256(body) == entry.sourceSHA256 {
+		if err == nil && sha256.Sum256(body) == entry.sourceSHA256 {
 			form := l.FormControls(path, string(body), doc.ModuleKind)
 			if form.Name != "" {
 				forms[strings.ToLower(doc.ModuleName)] = form
@@ -98,7 +101,7 @@ func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string)
 	var warnings []map[string]any
 	for _, doc := range documents {
 		if strings.EqualFold(doc.ModuleKind, "form") && doc.OptionExplicit {
-			warnings = append(warnings, semanticrefs.FormResolutionWarning(doc, resolver))
+			warnings = append(warnings, semanticrefs.FormResolutionWarning(l.RootDir, doc, resolver))
 		}
 		issues, err := l.valueReferenceIssues(ctx, doc.Path, doc, resolver)
 		if err != nil {
