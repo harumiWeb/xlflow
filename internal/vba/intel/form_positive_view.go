@@ -243,11 +243,15 @@ func (a Analyzer) withNormalFormPositives(doc Document) Analyzer {
 	if err != nil {
 		return a
 	}
-	if !pathInsideRoot(doc.Path, formsRoot) {
+	documentPath, err := filepath.Abs(doc.Path)
+	if err != nil {
+		return a
+	}
+	if !pathInsideRoot(documentPath, formsRoot) {
 		return a
 	}
 	if !strings.EqualFold(filepath.Ext(doc.Path), ".frm") &&
-		(!strings.EqualFold(filepath.Ext(doc.Path), ".bas") || pathKey(filepath.Dir(doc.Path)) != pathKey(filepath.Join(formsRoot, "code"))) {
+		(!strings.EqualFold(filepath.Ext(doc.Path), ".bas") || pathKey(filepath.Dir(documentPath)) != pathKey(filepath.Join(formsRoot, "code"))) {
 		return a
 	}
 	form := semanticforms.Controls(a.RootDir, a.Config, doc.Path, doc.Source, doc.ModuleKind, a.ReadFormSource)
