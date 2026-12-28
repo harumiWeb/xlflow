@@ -17,6 +17,26 @@ SPEC.loader.exec_module(generator)
 
 
 class CatalogContract(unittest.TestCase):
+    def test_reverse_enum_maps_fail_without_replacing_outputs(self):
+        output = Path(self.temporary.name) / "reverse-output"
+        output.mkdir()
+        originals = {generator.DATA_NAME: b"previous data", generator.PROVENANCE_NAME: b"previous provenance"}
+        canonical = copy.deepcopy(self.lock)
+        for source, method in (("Single", "AddShape"), ("Variant", "Add")):
+            with self.subTest(source=source):
+                self.lock = copy.deepcopy(canonical)
+                receiver = "Excel.Shapes" if source == "Single" else "Excel.Names"
+                item = next(i for i in self.lock["inputs"] if i.get("receiver") == receiver and i.get("signature", {}).get("name") == method)
+                item["signature"].setdefault("type_map", {})[source] = "Office.MsoAutoShapeType"
+                self.write_lock()
+                for name, body in originals.items():
+                    (output / name).write_bytes(body)
+                with patch.object(generator.sys, "argv", ["generate.py", "generate", "--inputs", str(self.root), "--output", str(output)]):
+                    with self.assertRaises(SystemExit) as result:
+                        generator.main()
+                    self.assertEqual(result.exception.code, 1)
+                self.assertEqual({name: (output / name).read_bytes() for name in originals}, originals)
+
     def test_addshape_exact_enum_and_required_parameters(self):
         outputs = generator.generate(ROOT)
         self.assertEqual(outputs, generator.generate(ROOT))

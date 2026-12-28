@@ -2392,3 +2392,9 @@ CI or publication is claimed.
 - Project the exact Office enum parameter and four required Single coordinates.
 - Preserve Names, Count, constants and partial scoped authority.
 - Verify deterministic Win/Linux generation, committed LF pins and offline stdio old/new controls.
+
+## AddShape mapping review correction (attempt 1)
+
+- Require the reviewed enum source and target together in both directions.
+- Reject reverse mappings and retain prior output after failure.
+- Verify unchanged data, provenance-only regeneration and Windows/Linux committed LF checks.
