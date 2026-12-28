@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Correct portable table collection Count metadata to Long using bounded actual
+  VBA observations and PIA corroboration, preserving the conflicting Integer
+  documentation and its provenance.
+
 - Expand portable Excel table metadata for collection counts, table display
   settings, column names/indices, row indices and optional column insertion.
 

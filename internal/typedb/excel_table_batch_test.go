@@ -19,11 +19,11 @@ func TestExcelTableTenScopeAndPreservedDefaults(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, tc := range []struct{ receiver, name, returns string }{
-				{"ListObjects", "Count", "Integer"}, {"ListObject", "DisplayName", "String"},
+				{"ListObjects", "Count", "Long"}, {"ListObject", "DisplayName", "String"},
 				{"ListObject", "ShowHeaders", "Boolean"}, {"ListObject", "ShowTotals", "Boolean"},
-				{"ListColumns", "Count", "Integer"}, {"ListColumns", "Add", "Excel.ListColumn"},
+				{"ListColumns", "Count", "Long"}, {"ListColumns", "Add", "Excel.ListColumn"},
 				{"ListColumn", "Name", "String"}, {"ListColumn", "Index", "Long"},
-				{"ListRows", "Count", "Integer"}, {"ListRow", "Index", "Long"},
+				{"ListRows", "Count", "Long"}, {"ListRow", "Index", "Long"},
 			} {
 				resolved := loaded.Symbols.Resolve("Excel."+tc.receiver, SymbolType)
 				if mismatch != "" {

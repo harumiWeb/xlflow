@@ -17,13 +17,26 @@ SPEC.loader.exec_module(generator)
 
 
 class CatalogContract(unittest.TestCase):
+    def test_count_correction_retains_conflicting_source_and_bounded_provenance(self):
+        lock, _ = generator.load_lock(ROOT)
+        names = {"Excel.ListRows", "Excel.ListColumns", "Excel.ListObjects"}
+        items = [i for i in lock["inputs"] if i.get("receiver") in names and i.get("signature", {}).get("name") == "Count"]
+        self.assertEqual(len(items), 3)
+        for item in items:
+            self.assertIn("**Integer**", (ROOT / item["path"]).read_text(encoding="utf-8"))
+            self.assertEqual(item["signature"]["return_type"], "Long")
+        provenance = json.loads(generator.generate(ROOT)[generator.PROVENANCE_NAME])
+        note = "\n".join(provenance["limits"])
+        for fact in ("explicit correction", "17932", "32769", "VarType=3/TypeName=Long", "initial stopped attempt"):
+            self.assertIn(fact, note)
+
     def test_table_ten_projection_and_existing_row_add_omission(self):
         outputs = generator.generate(ROOT)
         self.assertEqual(outputs, generator.generate(ROOT))
         types = {t["name"]: t for t in json.loads(outputs[generator.DATA_NAME])["types"]}
         for name in ("ListObjects", "ListColumns", "ListRows"):
             count = next(m for m in types["Excel." + name]["properties"] if m["name"] == "Count")
-            self.assertEqual(count, {"name": "Count", "return_type": "Integer"})
+            self.assertEqual(count, {"name": "Count", "return_type": "Long"})
         add = next(m for m in types["Excel.ListColumns"]["methods"] if m["name"] == "Add")
         self.assertEqual(add, {"name": "Add", "return_type": "Excel.ListColumn", "parameters": [{"name": "Position", "type": "Variant", "optional": True}]})
         self.assertNotIn("Add", [m["name"] for m in types["Excel.ListRows"].get("methods", [])])

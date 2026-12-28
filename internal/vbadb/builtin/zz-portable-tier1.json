@@ -72,7 +72,7 @@
       "properties": [
         {
           "name": "Count",
-          "return_type": "Integer"
+          "return_type": "Long"
         }
       ]
     },
@@ -106,7 +106,7 @@
       "properties": [
         {
           "name": "Count",
-          "return_type": "Integer"
+          "return_type": "Long"
         }
       ]
     },
@@ -132,7 +132,7 @@
       "properties": [
         {
           "name": "Count",
-          "return_type": "Integer"
+          "return_type": "Long"
         }
       ]
     },

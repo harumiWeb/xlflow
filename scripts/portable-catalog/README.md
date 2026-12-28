@@ -155,13 +155,31 @@ counts are not a substitute for its scoped semantic and FP/FN measurements.
 
 ## Verification
 
-The table-ten batch adds Count on ListObjects/ListColumns/ListRows (documented
-Integer), ListObject DisplayName/ShowHeaders/ShowTotals, ListColumn Name/Index,
+The table-ten batch adds Count on ListObjects/ListColumns/ListRows (curated Long
+correction described below), ListObject DisplayName/ShowHeaders/ShowTotals, ListColumn Name/Index,
 ListRow Index, and ListColumns.Add. Add returns ListColumn and takes Optional
 Position As Variant, without a fabricated default value or passing mode.
 Getter-only wording does not establish read-only access. Existing ListRows.Add
 and Item/default/element contracts are unchanged. These ten signatures remain
 partial positives, without runtime table-shape or namespace completeness claims.
+
+The three Count source documents say **Integer**; their immutable selected text
+and hashes are retained. The reviewed signature profiles explicitly correct the
+return type to **Long**, rather than asserting that upstream documents Long.
+The existing lock `limits` and generated provenance retain this discrepancy and
+the bounded observation: Excel 16.0 build 17932 / VBA64 assigned each Count to a
+VBA Variant and reported VarType 3 / TypeName Long (ListRows 1 and 32769,
+ListColumns 1 and 2, ListObjects 1 and 2). Integer/Long controls reported 2/3.
+The first probe stopped before execution because a new module already contained
+Option Explicit; after checking/removing only that owned boilerplate, full source
+and procedure identity matched before execution and owned cleanup was confirmed.
+The Microsoft PIA [ListRows](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.listrows.count?view=excel-pia),
+[ListColumns](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.listcolumns.count?view=excel-pia)
+and [ListObjects](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.listobjects.count?view=excel-pia)
+Count pages independently document Int32. PIA host types alone are not VBA
+subtype measurements. This correction does not prove native TypeLib declarations,
+ByRef compilation, every Office version or namespace completeness. No Office
+binary/TypeLib metadata is redistributed or loaded by generation/runtime.
 
 The Excel object batch adds reviewed properties and methods across Application,
 Workbook, Worksheet, Range, Workbooks and Worksheets through the same offline

@@ -3067,7 +3067,7 @@
       "member_kind": "properties",
       "signature": {
         "name": "Count",
-        "return_type": "Integer",
+        "return_type": "Long",
         "evidence": ["# ListColumns.Count", "_expression_.**Count**"]
       },
       "type_kind": "collection"
@@ -3132,7 +3132,7 @@
       "member_kind": "properties",
       "signature": {
         "name": "Count",
-        "return_type": "Integer",
+        "return_type": "Long",
         "evidence": ["# ListObjects.Count", "_expression_.**Count**"]
       },
       "type_kind": "collection"
@@ -3165,7 +3165,7 @@
       "member_kind": "properties",
       "signature": {
         "name": "Count",
-        "return_type": "Integer",
+        "return_type": "Long",
         "evidence": ["# ListRows.Count", "_expression_.**Count**"]
       },
       "type_kind": "collection"
@@ -3202,6 +3202,7 @@
     "vbNewLine/vbNullString and the Workbooks.Open disagreement retain their legacy declarations; no unknown parameter defaults/passing modes are invented.",
     "Forms initialization slice: generic properties are explicit reviewed projections, not inherited COM interfaces. Unannotated Count/ListCount and Add optional parameter scalar types stay Variant; ambiguous List arity, Font ownership, event wrappers and dynamic Control-specific members are not imported. No argument default values or version applicability are inferred.",
     "Excel object batch retains legacy Workbooks Count/Item and Worksheets Item/Add; omits StatusBar and SaveAs because selected evidence cannot express their precise contracts. Name/version/index getters without explicit access wording gain no read-only assertion. No namespace completeness or new profile is asserted.",
-    "Table-ten batch: Count follows documented Integer; getter-only descriptions do not establish read-only access. Existing ListRows.Add and collection Item/default/element contracts are unchanged. No default argument values, passing modes, namespace completeness or new profiles are asserted."
+    "Table-ten batch: Count source wording is Integer, with the reviewed Long correction explained separately; getter-only descriptions do not establish read-only access. Existing ListRows.Add and collection Item/default/element contracts are unchanged. No default argument values, passing modes, namespace completeness or new profiles are asserted.",
+    "Curated Count correction: immutable VBA-Docs ListRows.Count/ListColumns.Count/ListObjects.Count inputs say Integer; the reviewed return_type Long is an explicit correction, not a claim that upstream says Long. Microsoft Excel PIA Count pages corroborate Int32. Task-owned VBA Variant observations on Excel 16.0 build 17932, VBA64: ListRows 1 and 32769, ListColumns 1 and 2, ListObjects 1 and 2 each returned VarType=3/TypeName=Long; CInt(1) control=2/Integer and CLng(1)=3/Long. Full injected source and procedure identity were verified before execution; scratch workbook and owned Excel exited. The initial stopped attempt duplicated pre-existing Option Explicit and produced no Count observations. This is bounded runtime value evidence, not native TypeLib extraction, ByRef compile proof, all-version coverage or a redistribution grant for Office metadata."
   ]
 }
