@@ -1440,6 +1440,9 @@ func typedHoverSymbol(syms []Symbol) (inferredType, bool) {
 }
 
 func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Completion, error) {
+	if items, handled := a.formCursorCompletions(doc, pos); handled {
+		return items, nil
+	}
 	a = a.withNormalFormPositives(doc)
 	doc = a.configureConditionalDocument(doc)
 	line := lineAt(doc.AnalysisSource(), pos.Line)

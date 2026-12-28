@@ -378,13 +378,19 @@ control fields withdrawn by this query view; actual source declarations remain
 available. Shared form readers, symbol inventories and diagnostic payloads are
 unchanged. Raw `.frm` queries continue to use their current document source.
 
-The normal positive connection still requires complete current code. A bare
-trailing `Me.ComboBox1.` produces parser recovery and withholds these control
-member completions; a syntactically complete prefix such as
-`Me.ComboBox1.Sh` can supply `ShowDropButtonWhen`. Dot-trigger completion is
-therefore not fully supported by this connection. Completion-purpose-only
-recovery is deferred under #1047; this slice does not relax diagnostic/hover
-recovery guards or claim to fix the bare-dot case.
+The normal positive connection requires complete current code. Completion alone
+also admits two narrow current-source CST sequences inside a Sub block: a
+qualified `Me.ControlName` call immediately followed by an ERROR dot, or a
+single-literal `Me.Controls("Name")` call immediately followed by an implicit
+member call whose only missing identifier is at the cursor. Original byte
+adjacency and the absence of every other error/missing node are required.
+Canonical ownership, current Designer callbacks, lexical boundaries and authored
+module shadowing still apply. SourceOnly and outside-owner inputs gain no new
+recovery authority. Complete prefixes such as `Me.ComboBox1.Sh` keep their
+existing path. Other receiver/statement/recovery shapes remain conservative.
+This completion-only view never repairs source or changes diagnostic/hover
+recovery guards, the shared producer, or authored-chain typing. Bare-dot edits
+replace an empty UTF-16 range at the cursor; they do not replace the receiver.
 
 The #1022 pair is retained as a regression:
 
