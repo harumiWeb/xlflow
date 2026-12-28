@@ -4,6 +4,13 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Correct portable table collection Count metadata to Long using bounded actual
+  VBA observations and PIA corroboration, preserving the conflicting Integer
+  documentation and its provenance.
+
+- Expand portable Excel table metadata for collection counts, table display
+  settings, column names/indices, row indices and optional column insertion.
+
 - Complete known canonical UserForm controls immediately after a trailing member dot in two narrowly verified current-source CST shapes, while retaining strict hover/diagnostic recovery and ownership boundaries.
 
 - Honor current Designer overlays in positive legacy UserForm queries, including outside-root code, without changing candidate ownership or diagnostic readers.

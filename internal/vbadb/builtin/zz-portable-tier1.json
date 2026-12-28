@@ -34,6 +34,109 @@
       ]
     },
     {
+      "name": "Excel.ListColumn",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Index",
+          "return_type": "Long"
+        },
+        {
+          "name": "Name",
+          "return_type": "String"
+        }
+      ]
+    },
+    {
+      "name": "Excel.ListColumns",
+      "library": "Excel",
+      "kind": "collection",
+      "confidence": "curated",
+      "source": "xlflow",
+      "methods": [
+        {
+          "name": "Add",
+          "return_type": "Excel.ListColumn",
+          "parameters": [
+            {
+              "name": "Position",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "Count",
+          "return_type": "Long"
+        }
+      ]
+    },
+    {
+      "name": "Excel.ListObject",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "DisplayName",
+          "return_type": "String"
+        },
+        {
+          "name": "ShowHeaders",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "ShowTotals",
+          "return_type": "Boolean"
+        }
+      ]
+    },
+    {
+      "name": "Excel.ListObjects",
+      "library": "Excel",
+      "kind": "collection",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Count",
+          "return_type": "Long"
+        }
+      ]
+    },
+    {
+      "name": "Excel.ListRow",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Index",
+          "return_type": "Long"
+        }
+      ]
+    },
+    {
+      "name": "Excel.ListRows",
+      "library": "Excel",
+      "kind": "collection",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Count",
+          "return_type": "Long"
+        }
+      ]
+    },
+    {
       "name": "Excel.Range",
       "library": "Excel",
       "kind": "class",

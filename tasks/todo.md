@@ -2374,3 +2374,9 @@ CI or publication is claimed.
 - [x] Validate CodeRabbit method-kind observation against current/base provider; retain it unresolved because shared LSP production changes are outside this lane.
 - [x] Move the Excel catalog announcement into Unreleased without changing its text.
 - [ ] Run normal hooks, push the same PR, and verify English review/PR/Issue read-back; retain new-head CI and independent correction review as separate gates.
+
+## PR #1091 canonical source-pin correction
+
+- [x] Reproduce both source-pin failures from the d519 committed archive and independently compare Git LF bytes with working-tree CRLF bytes.
+- [ ] Correct only the two test_generate.py pin entries from Git object bytes; retain raw-byte guards and Count evidence unchanged.
+- [ ] Verify fresh committed archive/clean materialization on Windows and Linux, normal hooks and same-PR delivery with new review/CI gates.

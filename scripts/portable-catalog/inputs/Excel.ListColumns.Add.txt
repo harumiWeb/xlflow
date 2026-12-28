@@ -1,0 +1,34 @@
+---
+title: ListColumns.Add method (Excel)
+keywords: vbaxl10.chm736073
+f1_keywords:
+- vbaxl10.chm736073
+api_name:
+- Excel.ListColumns.Add
+ms.assetid: a1127989-f1e0-3c0a-e2c9-24b166c5e001
+ms.date: 04/30/2019
+ms.localizationpriority: medium
+---
+
+
+# ListColumns.Add method (Excel)
+
+Adds a new column to the list object.
+
+
+## Syntax
+
+_expression_.**Add** (_Position_)
+
+_expression_ A variable that represents a **[ListColumns](Excel.ListColumns.md)** object.
+
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _Position_|Optional| **Variant**| **Integer**. Specifies the relative position of the new column that starts at 1. The previous column at this position is shifted outward.|
+
+## Return value
+
+A **[ListColumn](Excel.ListColumn.md)** object that represents the new column.

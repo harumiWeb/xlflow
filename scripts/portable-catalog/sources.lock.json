@@ -3003,6 +3003,172 @@
       "type_kind": "collection",
       "disposition": "retain-legacy",
       "reason": "Preserve legacy default method and typed return; page only says single object."
+    },
+    {
+      "path": "inputs/Excel.ListColumn.Index.txt",
+      "source_path": "api/Excel.ListColumn.Index.md",
+      "source_sha256": "6ee0ea23740cc1e30c7b45893da7573f548be3d42baa8352e4d8d601359492cf",
+      "sha256": "06cbf9d8567cf25fa5cd321b37d1d8e07aba12e3331f1a57c7f8634323de1f0d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListColumn",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Index",
+        "return_type": "Long",
+        "evidence": ["# ListColumn.Index", "_expression_.**Index**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.ListColumn.Name.txt",
+      "source_path": "api/Excel.ListColumn.Name.md",
+      "source_sha256": "eb83e09f74a46426843eb8a36557f5a7e229814f6e687a4360c2ee09973c3025",
+      "sha256": "54a386bda2132d8933f7fcba8d4ee2668591d89ea260d46e404e696eebdc9669",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListColumn",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Name",
+        "return_type": "String",
+        "evidence": ["# ListColumn.Name", "_expression_.**Name**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.ListColumns.Add.txt",
+      "source_path": "api/Excel.ListColumns.Add.md",
+      "source_sha256": "965eb439f12761c38e352334be533625ba6a4a3ff709f2dfcb7a1eb7dfb2252c",
+      "sha256": "0c80aef1d2192aa5673c4f977f6e2a5b01908ac56a7436b647eec01be6477f23",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListColumns",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Add",
+        "return_type": "Excel.ListColumn",
+        "evidence": ["# ListColumns.Add", "_expression_.**Add**"],
+        "parameters_from_table": true,
+        "parameter_names": ["Position"]
+      },
+      "type_kind": "collection"
+    },
+    {
+      "path": "inputs/Excel.ListColumns.Count.txt",
+      "source_path": "api/Excel.ListColumns.Count.md",
+      "source_sha256": "73d1acb1675441213946b83f27a1946ab2a8c370a1c98c444934088c7d62d776",
+      "sha256": "334497faa9393a9d63f2a0c8a62391a9eff9a1a7a05e851e56d87b897646ab2b",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListColumns",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Count",
+        "return_type": "Long",
+        "evidence": ["# ListColumns.Count", "_expression_.**Count**"]
+      },
+      "type_kind": "collection"
+    },
+    {
+      "path": "inputs/Excel.ListObject.DisplayName.txt",
+      "source_path": "api/Excel.ListObject.DisplayName.md",
+      "source_sha256": "38f3bc7e53afcf3b84594456327d27afcd6618569deae02de92cfc9787c63130",
+      "sha256": "70d8b15415a65c33c915d97e1587c9c9347b3b3f904f15c8051e7501c18831bf",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "DisplayName",
+        "return_type": "String",
+        "evidence": ["# ListObject.DisplayName", "_expression_.**DisplayName**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.ListObject.ShowHeaders.txt",
+      "source_path": "api/Excel.ListObject.ShowHeaders.md",
+      "source_sha256": "c941ab41280d95091d18ca6d12e57ea578844e657f7d25d8a6cbbfbf7233a2e2",
+      "sha256": "58851fa2e79aa28fa4105c7041e63c97b7c6576f1aaa5042a0850c0530c4c5b6",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ShowHeaders",
+        "return_type": "Boolean",
+        "evidence": ["# ListObject.ShowHeaders", "_expression_.**ShowHeaders**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.ListObject.ShowTotals.txt",
+      "source_path": "api/Excel.ListObject.ShowTotals.md",
+      "source_sha256": "1df45880f78ab82389a9caa4eb9cd9fd779f263e48ac3dbef4215c1089242ff5",
+      "sha256": "59c5a90b4b24654b547745170d09b53c5035e91e12a3e22dd09470564dea5fa5",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ShowTotals",
+        "return_type": "Boolean",
+        "evidence": ["# ListObject.ShowTotals", "_expression_.**ShowTotals**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.ListObjects.Count.txt",
+      "source_path": "api/Excel.ListObjects.Count.md",
+      "source_sha256": "49f36fa737ee0583888a526384e359e13633f5afac994e2d799ad6b851cc5440",
+      "sha256": "49f36fa737ee0583888a526384e359e13633f5afac994e2d799ad6b851cc5440",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListObjects",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Count",
+        "return_type": "Long",
+        "evidence": ["# ListObjects.Count", "_expression_.**Count**"]
+      },
+      "type_kind": "collection"
+    },
+    {
+      "path": "inputs/Excel.ListRow.Index.txt",
+      "source_path": "api/Excel.ListRow.Index.md",
+      "source_sha256": "daff07ce3c0411b60ff07ef03b94ae60c3e65c06280299514a4afe83cef0ae5e",
+      "sha256": "cd0725aff2858c250e7b85bbb38c7bb78ff25fb0e1af7d1005020fd2d238362e",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListRow",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Index",
+        "return_type": "Long",
+        "evidence": ["# ListRow.Index", "_expression_.**Index**"]
+      }
+    },
+    {
+      "path": "inputs/Excel.ListRows.Count.txt",
+      "source_path": "api/Excel.ListRows.Count.md",
+      "source_sha256": "749c0c2ae761bff7ff69512fab91dafe32b78526e5d53f57d8a4de9705334965",
+      "sha256": "5c88ef21d05a53f51c84f0fc51b989616bee46e33b27452cb13d379697fc4263",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ListRows",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Count",
+        "return_type": "Long",
+        "evidence": ["# ListRows.Count", "_expression_.**Count**"]
+      },
+      "type_kind": "collection"
     }
   ],
   "selection_profiles": [
@@ -3035,6 +3201,8 @@
     "Legacy curated data and portable Office data keep catalog-provenance.json; Tier 2/3 are outside this slice.",
     "vbNewLine/vbNullString and the Workbooks.Open disagreement retain their legacy declarations; no unknown parameter defaults/passing modes are invented.",
     "Forms initialization slice: generic properties are explicit reviewed projections, not inherited COM interfaces. Unannotated Count/ListCount and Add optional parameter scalar types stay Variant; ambiguous List arity, Font ownership, event wrappers and dynamic Control-specific members are not imported. No argument default values or version applicability are inferred.",
-    "Excel object batch retains legacy Workbooks Count/Item and Worksheets Item/Add; omits StatusBar and SaveAs because selected evidence cannot express their precise contracts. Name/version/index getters without explicit access wording gain no read-only assertion. No namespace completeness or new profile is asserted."
+    "Excel object batch retains legacy Workbooks Count/Item and Worksheets Item/Add; omits StatusBar and SaveAs because selected evidence cannot express their precise contracts. Name/version/index getters without explicit access wording gain no read-only assertion. No namespace completeness or new profile is asserted.",
+    "Table-ten batch: Count source wording is Integer, with the reviewed Long correction explained separately; getter-only descriptions do not establish read-only access. Existing ListRows.Add and collection Item/default/element contracts are unchanged. No default argument values, passing modes, namespace completeness or new profiles are asserted.",
+    "Curated Count correction: immutable VBA-Docs ListRows.Count/ListColumns.Count/ListObjects.Count inputs say Integer; the reviewed return_type Long is an explicit correction, not a claim that upstream says Long. Microsoft Excel PIA Count pages corroborate Int32. Task-owned VBA Variant observations on Excel 16.0 build 17932, VBA64: ListRows 1 and 32769, ListColumns 1 and 2, ListObjects 1 and 2 each returned VarType=3/TypeName=Long; CInt(1) control=2/Integer and CLng(1)=3/Long. Full injected source and procedure identity were verified before execution; scratch workbook and owned Excel exited. The initial stopped attempt duplicated pre-existing Option Explicit and produced no Count observations. This is bounded runtime value evidence, not native TypeLib extraction, ByRef compile proof, all-version coverage or a redistribution grant for Office metadata."
   ]
 }
