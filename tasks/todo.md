@@ -2398,3 +2398,9 @@ CI or publication is claimed.
 - Require the reviewed enum source and target together in both directions.
 - Reject reverse mappings and retain prior output after failure.
 - Verify unchanged data, provenance-only regeneration and Windows/Linux committed LF checks.
+
+## Object authoring helper and Shape batch
+
+- Prepare explicit scalar properties in the existing bundle format from pinned local source.
+- Stage reviewable inputs and apply new records only; preserve existing data on conflict.
+- Verify Shape8 batch, Win/Linux generation and offline CLI/LSP/local-file compatibility.

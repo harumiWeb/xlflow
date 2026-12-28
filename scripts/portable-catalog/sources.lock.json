@@ -3238,6 +3238,166 @@
           "MsoAutoShapeType": "Office.MsoAutoShapeType"
         }
       }
+    },
+    {
+      "path": "inputs/Excel.Shape.AlternativeText.txt",
+      "source_path": "api/Excel.Shape.AlternativeText.md",
+      "source_sha256": "8b89aca27e6abd32e4ebc3419abc697e0cdf501528c3ee4d904fffa48a6e9f6b",
+      "sha256": "67daf1e72428d84fb0a07eb8f64425a25de7ec6610fa7ed2906299369cf175fc",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shape",
+      "member_kind": "properties",
+      "signature": {
+        "name": "AlternativeText",
+        "return_type": "String",
+        "evidence": [
+          "# Shape.AlternativeText property (Excel)",
+          "_expression_.**AlternativeText**",
+          "Returns or sets the descriptive (alternative) text string for a **Shape** object when the object is saved to a webpage. Read/write **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Shape.Height.txt",
+      "source_path": "api/Excel.Shape.Height.md",
+      "source_sha256": "b9709329f44582fcb6318a40f26e6419aa7438e1c99066bd827a76cbe99d452a",
+      "sha256": "a529d16b808dfd45f705ad6ad4d9fe018920dd7ea0d8c4f9cbe52a69ebb83b2c",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shape",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Height",
+        "return_type": "Single",
+        "evidence": [
+          "# Shape.Height property (Excel)",
+          "_expression_.**Height**",
+          "Returns or sets a **Single**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Shape.Left.txt",
+      "source_path": "api/Excel.Shape.Left.md",
+      "source_sha256": "e1f979b57c929cce8c933d5ca9180be6f8de04bcf59f6841eafa99133ed114d5",
+      "sha256": "94eb0bc13b779c6cf57acb968fc458ffcd263a8a00605af7486f62fa2b03d75a",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shape",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Left",
+        "return_type": "Single",
+        "evidence": [
+          "# Shape.Left property (Excel)",
+          "_expression_.**Left**",
+          "Returns or sets a **Single**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Shape.Name.txt",
+      "source_path": "api/Excel.Shape.Name.md",
+      "source_sha256": "b88fbbc6251c1a25d6a6a65c402d7de6873b0d5827d35f22bbcec3c5fbeeb385",
+      "sha256": "b88fbbc6251c1a25d6a6a65c402d7de6873b0d5827d35f22bbcec3c5fbeeb385",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shape",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Name",
+        "return_type": "String",
+        "evidence": [
+          "# Shape.Name property (Excel)",
+          "_expression_.**Name**",
+          "Returns or sets a **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Shape.Rotation.txt",
+      "source_path": "api/Excel.Shape.Rotation.md",
+      "source_sha256": "c76ba4eec16b7923e9cd9baa64c4e8d39677df68448b1ced9006bff82386f17a",
+      "sha256": "c1a9122129ac1a23f44b1ca0b49ec3ba917106db20c7b825d2d2512c767b566e",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shape",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Rotation",
+        "return_type": "Single",
+        "evidence": [
+          "# Shape.Rotation property (Excel)",
+          "_expression_.**Rotation**",
+          "Returns or sets the rotation of the shape, in degrees. Read/write **Single**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Shape.Title.txt",
+      "source_path": "api/Excel.Shape.Title.md",
+      "source_sha256": "f8ce9a0cc57ed72e1f4820c7adf8d2e117eaf7378d4e347a851a39807408fe09",
+      "sha256": "69514e39095c9add5065c1a39da98ab866f613de113660a212cf5263a0e9ad5d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shape",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Title",
+        "return_type": "String",
+        "evidence": [
+          "# Shape.Title property (Excel)",
+          "_expression_.**Title**",
+          "## Return value\n\n**String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Shape.Top.txt",
+      "source_path": "api/Excel.Shape.Top.md",
+      "source_sha256": "dc79ec1b9b91c629775bd84c3627724120414338f0ab730d6d8af2863cc403a3",
+      "sha256": "628a131a784db97e09dff4fc3b8a94d720579ac20e832851bfd2127ff3002ef2",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shape",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Top",
+        "return_type": "Single",
+        "evidence": [
+          "# Shape.Top property (Excel)",
+          "_expression_.**Top**",
+          "Returns or sets a **Single**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Shape.Width.txt",
+      "source_path": "api/Excel.Shape.Width.md",
+      "source_sha256": "e3f89b422d400c1f984efd9b14e13ac28b098f45df2fea4ce279bb8033fac240",
+      "sha256": "e3f89b422d400c1f984efd9b14e13ac28b098f45df2fea4ce279bb8033fac240",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Shape",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Width",
+        "return_type": "Single",
+        "evidence": [
+          "# Shape.Width property (Excel)",
+          "_expression_.**Width**",
+          "Returns or sets a **Single**"
+        ]
+      }
     }
   ],
   "selection_profiles": [

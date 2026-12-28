@@ -22,6 +22,7 @@ jobs:
         run: |
           python scripts/portable-catalog/generate.py check
           python scripts/portable-catalog/test_generate.py -v
+          python scripts/portable-catalog/test_prepare_object.py -v
           python scripts/portable-catalog/tier2/generate.py check
           python scripts/portable-catalog/tier2/test_generate.py -v
           python scripts/portable-catalog/tier3/generate.py check

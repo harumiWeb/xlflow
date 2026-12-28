@@ -1,0 +1,158 @@
+"""Prepare reviewed scalar-property batches in the existing catalog format.
+
+No network, type inference or product-runtime API. Review the stage before apply.
+"""
+import argparse
+import copy
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+import generate as catalog
+
+
+def source_bytes(upstream, revision, path):
+    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(upstream), *args], env=env, stderr=subprocess.PIPE)
+    if git("rev-parse", "HEAD").decode().strip() != revision:
+        raise catalog.InvalidInput("upstream revision differs from pinned revision")
+    return git("show", revision + ":" + path)
+
+
+def properties(groups):
+    result = {}
+    for group in groups:
+        typ, separator, members = group.partition(":")
+        if not separator or typ not in ("Single", "String"):
+            raise catalog.InvalidInput("explicit Single/String property group required")
+        for member in members.split(","):
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", member):
+                raise catalog.InvalidInput("invalid explicit member name")
+            key = member.casefold()
+            if key in result:
+                raise catalog.InvalidInput("duplicate explicit member")
+            result[key] = (member, typ)
+    if not result:
+        raise catalog.InvalidInput("empty object batch")
+    return [result[key] for key in sorted(result)]
+
+
+def prepare(bundle, upstream, receiver, groups, stage):
+    lock, _ = catalog.load_lock(bundle)
+    catalog.generate(bundle)
+    if not re.fullmatch(r"Excel\.[A-Za-z][A-Za-z0-9]*", receiver):
+        raise catalog.InvalidInput("explicit Excel receiver required")
+    if stage.resolve() == bundle.resolve() or stage.resolve().is_relative_to(bundle.resolve()):
+        raise catalog.InvalidInput("stage must be outside the source bundle")
+    for notice in lock["licenses"]:
+        raw = source_bytes(upstream, lock["revision"], notice["source_path"])
+        if catalog.sha(raw) != notice["source_sha256"]:
+            raise catalog.InvalidInput("pinned source license mismatch")
+    updated = copy.deepcopy(lock)
+    additions = {}
+    short = receiver.split(".")[1]
+    for name, typ in properties(groups):
+        source = "api/" + receiver + "." + name + ".md"
+        raw = source_bytes(upstream, lock["revision"], source)
+        selected = catalog.select_source(raw, "signature-v1")
+        text = selected.decode("utf-8")
+        syntax = "_expression_.**" + name + "**"
+        heading = "# " + short + "." + name + " property (Excel)"
+        if heading not in text or not re.search(r"^" + re.escape(syntax) + r"\s*$", text, re.M) or "[" + short + "](" not in text:
+            raise catalog.InvalidInput("property ownership/syntax missing: " + name)
+        intro = text.split("## Syntax")[0].split(heading, 1)[1]
+        returns = re.search(r"## Return value\s+\*\*(Single|String)\*\*", text)
+        evidence = re.search(r"(?:Returns or sets[^\n]*\*\*" + typ + r"\*\*|Read/write \*\*" + typ + r"\*\*)", intro)
+        if evidence is None and (returns is None or returns[1] != typ):
+            raise catalog.InvalidInput("explicit property type missing: " + name)
+        other = {t for t in ("Single", "String", "Boolean", "Variant", "Long", "Integer") if "**" + t + "**" in intro}
+        if other - {typ} or not ("Returns or sets" in intro or "Read/write" in intro):
+            raise catalog.InvalidInput("ambiguous property type/access: " + name)
+        fragment = evidence[0] if evidence else returns[0]
+        item = {"path": "inputs/" + receiver + "." + name + ".txt", "source_path": source,
+                "source_sha256": catalog.sha(raw), "sha256": catalog.sha(selected),
+                "selection": "signature-v1", "library": "Excel", "kind": "signature",
+                "receiver": receiver, "member_kind": "properties",
+                "signature": {"name": name, "return_type": typ, "evidence": [heading, syntax, fragment]}}
+        prior = next((x for x in lock["inputs"] if x["path"] == item["path"]), None)
+        if prior is not None:
+            if prior != item:
+                raise catalog.InvalidInput("existing record conflicts: " + name)
+            continue
+        existing = next((x for x in lock["inputs"] if x.get("receiver", "").casefold() == receiver.casefold()
+                         and x.get("signature", {}).get("name", "").casefold() == name.casefold()), None)
+        if existing:
+            raise catalog.InvalidInput("member already has a reviewed record: " + name)
+        updated["inputs"].append(item)
+        additions[item["path"]] = selected
+    if stage.exists():
+        staged, _ = catalog.load_lock(stage)
+        if staged != updated:
+            raise catalog.InvalidInput("stage differs; use a new isolated stage")
+        catalog.generate(stage)
+        return len(additions)
+    stage.mkdir(parents=True)
+    try:
+        shutil.copytree(bundle / "inputs", stage / "inputs")
+        for path, body in additions.items():
+            (stage / path).write_bytes(body)
+        (stage / "sources.lock.json").write_bytes(catalog.encode(updated))
+        catalog.generate(stage)
+    except Exception:
+        # This directory was created by this call, never a pre-existing stage.
+        shutil.rmtree(stage)
+        raise
+    return len(additions)
+
+
+def apply(bundle, stage):
+    current, _ = catalog.load_lock(bundle)
+    staged, _ = catalog.load_lock(stage)
+    catalog.generate(bundle)
+    catalog.generate(stage)
+    current_header = {k: v for k, v in current.items() if k != "inputs"}
+    if current_header != {k: v for k, v in staged.items() if k != "inputs"}:
+        raise catalog.InvalidInput("stage changes existing bundle policy")
+    if staged["inputs"][:len(current["inputs"])] != current["inputs"]:
+        raise catalog.InvalidInput("stage changes/removes/reorders an existing record")
+    existing = {i["path"] for i in current["inputs"]}
+    additions = [i for i in staged["inputs"] if i["path"] not in existing]
+    for item in additions:
+        if item.get("kind") != "signature" or item.get("member_kind") != "properties" or item.get("signature", {}).get("return_type") not in ("Single", "String"):
+            raise catalog.InvalidInput("stage is not a scalar property addition")
+        target = catalog.confined(bundle, item["path"])
+        if target.exists() and target.read_bytes() != (stage / item["path"]).read_bytes():
+            raise catalog.InvalidInput("new input path already contains different bytes")
+    for item in additions:
+        catalog.atomic_write(catalog.confined(bundle, item["path"]), (stage / item["path"]).read_bytes())
+    if additions:
+        catalog.atomic_write(bundle / "sources.lock.json", catalog.encode(staged))
+    return len(additions)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle", type=Path, default=catalog.ROOT)
+    parser.add_argument("--stage", type=Path, required=True)
+    parser.add_argument("--receiver")
+    parser.add_argument("--property", action="append", default=[], dest="groups")
+    parser.add_argument("--upstream-root", type=Path)
+    parser.add_argument("--apply", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.apply:
+            count = apply(args.bundle, args.stage)
+        else:
+            if not args.upstream_root or not args.receiver:
+                parser.error("preparation requires --upstream-root and --receiver")
+            count = prepare(args.bundle, args.upstream_root, args.receiver, args.groups, args.stage)
+        print(str(count) + " scalar property records; review source/PIA before applying")
+    except (catalog.InvalidInput, OSError, subprocess.CalledProcessError, KeyError, ValueError) as error:
+        parser.exit(1, "object preparation: " + str(error) + "\n")
+
+
+if __name__ == "__main__":
+    main()
