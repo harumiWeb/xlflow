@@ -91,6 +91,11 @@ type Analyzer struct {
 	// provided source documents only; no configured source directories or form
 	// sidecar files are read from the host filesystem.
 	SourceOnly bool
+	// ReadFormSource supplies a coherent request-owned Designer/FormSpec overlay.
+	// It is used only by positive form queries, never diagnostic type inference.
+	ReadFormSource     func(string) ([]byte, error)
+	positiveFormLookup map[string]userforms.Control
+	positiveLegacyForm *userforms.Form
 	// VisibleConstants carries project-level Const/Enum names for callers that
 	// already own a coherent workspace snapshot. File-local callers may leave
 	// it nil; the shared checker then remains conservative.
@@ -1334,6 +1339,7 @@ func comparePosition(a, b Position) int {
 }
 
 func (a Analyzer) Hover(doc Document, pos Position, open []Document) (*Hover, error) {
+	a = a.withNormalFormPositives(doc)
 	doc = a.configureConditionalDocument(doc)
 	word, r := WordAt(doc.AnalysisSource(), pos)
 	if word == "" {
@@ -1345,7 +1351,7 @@ func (a Analyzer) Hover(doc Document, pos Position, open []Document) (*Hover, er
 	if a.unresolvedExternalMemberReference(doc, pos, word) {
 		return nil, nil
 	}
-	if control, ok := a.resolveFormControl(doc, word); ok {
+	if control, ok := a.resolvePositiveFormControl(doc, word); ok {
 		return &Hover{Contents: variableHover(word, control.Type, "UserForm control"), Range: r}, nil
 	}
 	if typ, ok := a.DB.ResolveType(word); ok {
@@ -1358,6 +1364,7 @@ func (a Analyzer) Hover(doc Document, pos Position, open []Document) (*Hover, er
 	if err != nil {
 		return nil, err
 	}
+	syms = a.positiveLegacySourceSymbols(doc, syms)
 	if hover, ok := documentedSymbolHover(syms, r); ok {
 		return hover, nil
 	}
@@ -1433,6 +1440,7 @@ func typedHoverSymbol(syms []Symbol) (inferredType, bool) {
 }
 
 func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Completion, error) {
+	a = a.withNormalFormPositives(doc)
 	doc = a.configureConditionalDocument(doc)
 	line := lineAt(doc.AnalysisSource(), pos.Line)
 	prefix := utf16Prefix(line, pos.Character)
@@ -1472,7 +1480,16 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 				if strings.EqualFold(typ, "Object") && sheetsDefaultExpression(receiverExpr) {
 					typ = "Excel.Worksheet"
 				}
-				return a.memberCompletions(typ, memberPrefix), nil
+				items := a.memberCompletions(typ, memberPrefix)
+				parts := splitMemberExpression(receiverExpr)
+				if a.positiveFormLookup != nil && len(parts) > 0 && strings.EqualFold(parts[0], "Me") {
+					_, replace := WordAt(doc.Source, pos)
+					for i := range items {
+						rangeAt := replace
+						items[i].ReplaceRange = &rangeAt
+					}
+				}
+				return items, nil
 			}
 		}
 		return a.namespaceCompletions(receiverExpr, memberPrefix), nil
@@ -1506,7 +1523,7 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 	word := currentIdentifierPrefix(prefix)
 	items := a.syntaxCompletions(doc, pos, prefix)
 	items = append(items, a.globalCompletions(word)...)
-	for _, control := range a.formControls(doc) {
+	for _, control := range a.positiveFormControls(doc) {
 		if completionMatches(control.Name, word) {
 			items = append(items, Completion{
 				Label:  control.Name,
@@ -1519,6 +1536,7 @@ func (a Analyzer) Completions(doc Document, pos Position, open []Document) ([]Co
 	if err != nil {
 		return nil, err
 	}
+	syms = a.positiveLegacySourceSymbols(doc, syms)
 	currentProcedure := currentProcedureNameForDocument(doc, pos)
 	for _, sym := range a.completionScopeSymbols(doc, currentProcedure, syms) {
 		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) {
@@ -4438,7 +4456,7 @@ func (a Analyzer) valueRHSCompletions(prefix string, replaceRange Range, doc Doc
 			ReplaceRange: &replace,
 		})
 	}
-	for _, control := range a.formControls(doc) {
+	for _, control := range a.positiveFormControls(doc) {
 		if !completionMatches(control.Name, prefix) {
 			continue
 		}
@@ -4455,6 +4473,7 @@ func (a Analyzer) valueRHSCompletions(prefix string, replaceRange Range, doc Doc
 	if err != nil {
 		return nil, err
 	}
+	syms = a.positiveLegacySourceSymbols(doc, syms)
 	currentProcedure := currentProcedureNameForDocument(doc, pos)
 	for _, sym := range a.completionScopeSymbols(doc, currentProcedure, syms) {
 		if !a.visibleCompletionSymbol(doc, currentProcedure, sym) || !completionMatches(sym.Name, prefix) {
@@ -4898,7 +4917,13 @@ func (a Analyzer) inferWordTypeInfoAtContextWithState(doc Document, word string,
 			return inferredType{Type: instance.Type, Source: instance.Source}, true
 		}
 	}
-	if control, ok := a.resolveFormControl(doc, word); ok {
+	control, controlKnown := userforms.Control{}, false
+	if state.explicitFormPositive || state.positiveWith {
+		control, controlKnown = a.resolvePositiveFormControl(doc, word)
+	} else {
+		control, controlKnown = a.resolveFormControl(doc, word)
+	}
+	if controlKnown {
 		return inferredType{Type: control.Type, Source: "UserForm control"}, true
 	}
 	var declared inferredType
@@ -5066,6 +5091,14 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 	}
 	beforeDot := strings.TrimSuffix(beforeWord, ".")
 	receiverExpr := expressionBefore(beforeDot)
+	if startByte < codeLimit(line) && positiveFormCodePrefix(beforeDot) {
+		statements := splitRecoveryStatements(beforeDot)
+		fields := strings.Fields(statements[len(statements)-1])
+		if len(fields) == 2 && strings.EqualFold(fields[1], "Me") &&
+			(strings.EqualFold(fields[0], "Debug.Print") || strings.EqualFold(fields[0], "Set")) {
+			receiverExpr = "Me"
+		}
+	}
 	if withRelativeDotPrefix(beforeDot) {
 		receiverExpr = ""
 	}
@@ -5089,8 +5122,37 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 		return &Hover{Contents: memberHover(receiverType, member, a.memberKind(receiverType, word)), Range: wordRange}, true
 	}
 	if strings.EqualFold(receiverExpr, "Me") {
-		if control, ok := a.resolveFormControl(doc, word); ok {
+		// Only authored module declarations may bypass the unknown-control
+		// guard. Do not re-enter the Designer/global fallback on a catalog miss.
+		if a.positiveFormLookup != nil && !hasConditionalDirectives(doc.Source) {
+			if parsed, closeParsed, err := parsedDocumentForDocument(doc); err == nil {
+				complete := false
+				_ = parsed.Read(func(view ast.ParsedView) error { complete = !view.HasError && !view.HasMissing; return nil })
+				syms, sourceErr := a.inspectDocumentSourceSymbols(doc, parsed)
+				defer closeParsed()
+				if sourceErr == nil && complete {
+					var matches []Symbol
+					for _, sym := range syms {
+						if strings.EqualFold(sym.Name, word) && sym.Parent == "" && len(sym.ConditionalBranches) == 0 && sym.Kind != "module" {
+							matches = append(matches, sym)
+						}
+					}
+					if sym, known := a.authoredMeHoverSymbol(doc, parsed, matches); known {
+						return &Hover{Contents: symbolHoverWithDocumentation(firstNonEmpty(sym.Detail, sym.Kind+" "+sym.Name), symbolSource(sym), sym.Documentation), Range: wordRange}, true
+					}
+					if len(matches) != 0 {
+						return nil, true
+					}
+				}
+			}
+		}
+		if control, ok := a.controlForPositiveFormState(doc, word, &typeInferenceState{explicitFormPositive: true}, true); ok {
 			return &Hover{Contents: variableHover(word, control.Type, "UserForm control"), Range: wordRange}, true
+		}
+		if a.positiveFormLookup != nil {
+			if _, known := a.DB.ResolveMember("MSForms.UserForm", word); !known {
+				return nil, true
+			}
 		}
 	}
 	recoveredReceiver := false
@@ -5120,6 +5182,56 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 		return nil, recoveredReceiver
 	}
 	return &Hover{Contents: memberHover(receiverType, member, a.memberKind(receiverType, word)), Range: wordRange}, true
+}
+
+// Authored accessor groups reuse the existing declaration/signature contracts;
+// a shared spelling alone never turns duplicate or mixed declarations positive.
+func (a Analyzer) authoredMeHoverSymbol(doc Document, parsed *ast.ParsedDocument, matches []Symbol) (Symbol, bool) {
+	if len(matches) == 1 && matches[0].Kind != "property_get" && matches[0].Kind != "property_let" && matches[0].Kind != "property_set" {
+		return matches[0], true
+	}
+	seen := map[string]bool{}
+	var selected Symbol
+	for _, sym := range matches {
+		if seen[sym.Kind] {
+			return Symbol{}, false
+		}
+		seen[sym.Kind] = true
+		switch sym.Kind {
+		case "property_get":
+			selected = sym
+		case "property_let", "property_set":
+		default:
+			return Symbol{}, false
+		}
+	}
+	if selected.Name == "" {
+		if len(matches) != 1 {
+			return Symbol{}, false
+		}
+		// Keep an independently valid lone setter hoverable; accessor groups
+		// continue to select their getter after the existing signature checks.
+		selected = matches[0]
+	}
+	issues, err := (lint.Linter{Config: config.Default(), ModuleKind: doc.ModuleKind}).LintParsed(parsed)
+	if err != nil {
+		return Symbol{}, false
+	}
+	for _, issue := range issues {
+		if issue.Code != "VB046" && issue.Code != "VB048" && issue.Code != "VB049" {
+			continue
+		}
+		if issue.Line <= 0 || issue.Column <= 0 {
+			return Symbol{}, false
+		}
+		rng := issueRange(doc.Source, issue.Line, issue.Column)
+		for _, accessor := range matches {
+			if rangeContains(accessor.Range, rng) {
+				return Symbol{}, false
+			}
+		}
+	}
+	return selected, true
 }
 
 // interactiveReceiverTypeAt resolves the simple receiver form used by hover
@@ -5210,6 +5322,7 @@ func (a Analyzer) ResolveExpressionType(expr string) (string, bool) {
 // protocol-neutral positive query, including bounded same-form knowledge.
 // Diagnostic consumers use ResolveDocumentExpressionTypeForDiagnosticsAt.
 func (a Analyzer) ResolveDocumentExpressionTypeAt(doc Document, expr string, line int) (string, bool) {
+	a = a.withNormalFormPositives(doc)
 	if a.DB == nil {
 		return "", false
 	}
@@ -5246,6 +5359,7 @@ func (a Analyzer) NewDocumentExpressionTypeResolver(doc Document) (*DocumentExpr
 	if a.DB == nil {
 		return nil, false
 	}
+	a = a.withNormalFormPositives(doc)
 	index, ok := a.documentIndexFor(doc)
 	if !ok || index == nil {
 		return nil, false
@@ -5331,7 +5445,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 	}
 	var current string
 	formMode := false
-	providedMe := state.formPositiveBinding != nil && strings.EqualFold(strings.TrimSpace(parts[0]), "Me")
+	providedMe := (state.formPositiveBinding != nil || state.explicitFormPositive && a.positiveFormLookup != nil) && strings.EqualFold(strings.TrimSpace(parts[0]), "Me")
 	explicitFormControls := false
 	baseUsesDefaultIndex := false
 	if useDocument && strings.EqualFold(base, "Me") {
@@ -5382,7 +5496,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		}
 	}
 	pendingSheetsDefault := strings.EqualFold(current, "Object") && sheetsDefaultExpression(parts[0])
-	for _, raw := range parts[1:] {
+	for memberIndex, raw := range parts[1:] {
 		member := strings.TrimSpace(raw)
 		called := strings.Contains(member, "(")
 		args := ""
@@ -5394,6 +5508,9 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 			continue
 		}
 		if formMode {
+			if memberIndex == 0 && providedMe && state.explicitFormPositive && !called && a.moduleAuthoredFormMember(doc, member) {
+				return "", false
+			}
 			control, controlKnown := userforms.Control{}, false
 			if !providedMe || !called {
 				control, controlKnown = a.controlForPositiveFormState(doc, member, state, providedMe)
@@ -5733,6 +5850,31 @@ func (a Analyzer) formControlSymbols(doc Document) []Symbol {
 	return out
 }
 
+// Authored module matches block Designer borrowing in positive initial-Me
+// chains. This does not establish a new typed module-member resolver.
+func (a Analyzer) moduleAuthoredFormMember(doc Document, name string) bool {
+	if hasConditionalDirectives(doc.Source) {
+		return true
+	}
+	parsed, closeParsed, err := parsedDocumentForDocument(doc)
+	if err != nil {
+		return true
+	}
+	defer closeParsed()
+	complete := false
+	_ = parsed.Read(func(view ast.ParsedView) error { complete = !view.HasError && !view.HasMissing; return nil })
+	syms, err := a.inspectDocumentSourceSymbols(doc, parsed)
+	if err != nil || !complete {
+		return true
+	}
+	for _, sym := range syms {
+		if sym.Parent == "" && sym.Kind != "module" && strings.EqualFold(sym.Name, name) {
+			return true
+		}
+	}
+	return false
+}
+
 func (a Analyzer) formControls(doc Document) []userforms.Control {
 	form := userforms.Parse(a.formSource(doc))
 	return form.Controls
@@ -5884,7 +6026,10 @@ func (a Analyzer) candidateFormPaths(doc Document) []string {
 	name := strings.TrimSuffix(filepath.Base(doc.Path), filepath.Ext(doc.Path))
 	var paths []string
 	if a.RootDir != "" && a.Config.Src.Forms != "" {
-		formsRoot := filepath.Join(a.RootDir, filepath.FromSlash(a.Config.Src.Forms))
+		formsRoot := filepath.FromSlash(a.Config.Src.Forms)
+		if !filepath.IsAbs(formsRoot) {
+			formsRoot = filepath.Join(a.RootDir, formsRoot)
+		}
 		paths = append(paths, filepath.Join(formsRoot, name+".frm"))
 		if parent := filepath.Base(filepath.Dir(doc.Path)); strings.EqualFold(parent, "code") {
 			paths = append(paths, filepath.Join(filepath.Dir(filepath.Dir(doc.Path)), name+".frm"))
@@ -5922,6 +6067,9 @@ func (a Analyzer) workspaceDocuments(open []Document) ([]Document, error) {
 			continue
 		}
 		root := filepath.Join(a.RootDir, filepath.FromSlash(dir.path))
+		if dir.kind == "form" && filepath.IsAbs(filepath.FromSlash(dir.path)) {
+			root = filepath.FromSlash(dir.path)
+		}
 		err := filepath.WalkDir(root, func(path string, d os.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				if os.IsNotExist(walkErr) {

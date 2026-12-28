@@ -1,0 +1,9 @@
+schemaVersion: 1
+kind: xlflow.userform
+basis: designer
+form:
+  name: Dialog
+controls:
+  - id: combo
+    name: ComboBox1
+    type: ComboBox

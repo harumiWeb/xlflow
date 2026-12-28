@@ -2348,6 +2348,25 @@ CI or publication is claimed.
 - [x] Preserve valid old payloads, legacy 1/2 and strict incomplete 3, denominators and unavailable FP/FN; run necessary Windows/Linux owning and Python controls without corpus/benchmark or dynamic-race experiments.
 - [ ] Deliver only valid in-scope fixes with normal hooks/push and English reply/Issue/PR full GET validators; keep new-head external gates and out-of-scope observations separate, without merge or paid review.
 
+## PR #1089 owner e9609 positive legacy overlay correction
+
+- [x] Reuse legacy candidate order through the positive reader callback, keep empty/invalid/error from reviving saved controls, and prevent generic-query synthetic-field reentry without changing shared readers or diagnostic inventories.
+- [x] Verify same-input old/new public queries, ordinary outside bas/current frm/SourceOnly and diagnostic invariance, focused Windows/Linux and offline stdio.
+- [ ] Publish normally and retain latest CI/independent review gates without expanding outside-root refresh ownership.
+
+## PR #1089 owner e9603 Rem boundary correction
+
+- [x] Reuse the existing lexical code-prefix guard only at the query-local hover rewrite entry; leave generic text hover and parser/diagnostic resolution unchanged.
+- [x] Verify same-input old/new public hover, bounded Rem/apostrophe/string/live-colon/UTF-16 controls on Windows/Linux and offline Linux stdio; distinguish its existing signature-shaped generic fallback.
+- [ ] Publish with normal hooks and retain new CI/independent review and the separate outside-root overlay finding as gates.
+
+## PR #1089 owner e9592 bounded correction
+
+- [x] Validate c6 Windows fixture failure and three inline findings plus authored-chain source precedence; keep the owner's conservative unknown chain contract.
+- [x] Limit production edits to the two normalization-error lookup sentinels, lone-Get selected-range filter, query-local known prefixes and initial authored-Me chain borrowing guard.
+- [x] Verify public-query same-input old-source failures, Windows/Linux focused controls and network-isolated ordinary CLI/stdio; retain comments/string generic hover and the bare-dot deferred limit.
+- [ ] Publish with normal hooks and full GET readbacks; keep new-head CI and independent review pending without merge or further automatic fixes.
+
 ## PR #1088 review correction
 
 - [x] Attempt 2: derive member completion kinds from resolved categories, preserving member precedence and synthetic defaults; verify public completion and ordinary offline Linux LSP before pushing the same PR.

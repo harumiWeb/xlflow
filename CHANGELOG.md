@@ -4,6 +4,12 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Honor current Designer overlays in positive legacy UserForm queries, including outside-root code, without changing candidate ownership or diagnostic readers.
+
+- Keep ordinary UserForm positive queries from borrowing Designer types after path-normalization errors or authored member collisions; validate lone getters and reject invalid authored hover in supported read/Set statement contexts.
+
+- Keep distinct UserForm capability warnings across check/preflight, preserve absolute configured form roots through sidecar classification and Designer refresh, and skip ineligible batch form source rereads while retaining current-source hash validation.
+
 - Preserve declared method/property/event kinds in member completion, including
   value-returning Excel methods and LSP event items, without changing catalog
   return types.
@@ -11,6 +17,12 @@ All notable changes to xlflow will be documented in this file.
 - Expand portable Excel object metadata for Application, Workbook, Worksheet,
   Range and workbook/worksheet collections using attributed public documentation;
   retain partial coverage and existing reference/version boundaries.
+
+- Restore authored UserForm Property Get/Let/Set group hover using existing declaration and accessor-signature validation, while withholding duplicate and incompatible declarations.
+
+- Preserve authored UserForm field and method hover through explicit `Me` access while keeping unknown or stale Designer controls withheld.
+
+- Connect ordinary UserForm lint/analyze and stdio LSP to saved canonical control metadata and current Designer edits for positive instance/member recognition. Keep unproven form/external absence incomplete, including the original `fmShowDropButtonAlways` typo, and preserve diagnostic authority and normal startup defaults.
 
 - Developer catalog measurement: align saved-cohort project IDs and commit/blob preflight with the declared contract, strengthen duplicate-field regression coverage, and share the selected Python with gold probes.
 

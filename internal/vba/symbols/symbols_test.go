@@ -718,6 +718,82 @@ func TestDiscoverSidecarFormCodeWithoutDesignerArtifact(t *testing.T) {
 	}
 }
 
+func TestConfiguredFormRootClassificationAndRelatedPaths(t *testing.T) {
+	for _, location := range []string{"relative", "absolute inside", "absolute outside"} {
+		t.Run(location, func(t *testing.T) {
+			root := t.TempDir()
+			cfg := config.Default()
+			cfg.UserForm.CodeSource = "sidecar"
+			formsRoot := filepath.Join(root, "src", "forms")
+			if location == "absolute outside" {
+				formsRoot = filepath.Join(t.TempDir(), "forms")
+			}
+			if location != "relative" {
+				cfg.Src.Forms = formsRoot
+			}
+			code := filepath.Join(formsRoot, "code", "Dialog.bas")
+			frm := filepath.Join(formsRoot, "Dialog.frm")
+			standard := filepath.Join(root, "src", "modules", "Main.bas")
+			class := filepath.Join(root, "src", "classes", "Widget.cls")
+			for _, path := range []string{code, frm, standard, class} {
+				if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte("Option Explicit\nSub Probe()\nEnd Sub\n"), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, tc := range []struct{ path, kind string }{{code, "form"}, {standard, "standard"}, {class, "class"}} {
+				file, included, err := SourceFileForPath(root, cfg, tc.path)
+				if err != nil || !included || string(file.ModuleKind) != tc.kind {
+					t.Fatalf("direct %s: %+v %v %v", tc.path, file, included, err)
+				}
+				if got := kindForPath(root, cfg, tc.path); got != tc.kind {
+					t.Fatalf("kind %s=%s, want %s", tc.path, got, tc.kind)
+				}
+			}
+			if _, included, err := SourceFileForPath(root, cfg, filepath.Join(t.TempDir(), "Unknown.bas")); err != nil || included {
+				t.Fatalf("unowned source included: %v %v", included, err)
+			}
+			files, err := DiscoverSourceFiles(Options{RootDir: root, Config: cfg})
+			if err != nil || len(files) != 3 {
+				t.Fatalf("discovered: %+v %v", files, err)
+			}
+			found := false
+			for _, file := range files {
+				if file.Path == code {
+					found = file.ModuleKind == "form"
+				}
+				if file.Path == frm {
+					t.Fatal("stale .frm duplicated sidecar")
+				}
+			}
+			if !found {
+				t.Fatal("configured form sidecar not discovered")
+			}
+			for _, pair := range [][2]string{{code, frm}, {frm, code}} {
+				paths, err := RelatedSourcePaths(root, cfg, pair[0])
+				if err != nil || len(paths) != 2 || paths[1] != pair[1] {
+					t.Fatalf("related paths=%v %v", paths, err)
+				}
+			}
+			// A watcher deletion still classifies the configured code path, and
+			// removing its sidecar restores eligibility of the saved .frm.
+			if err := os.Remove(code); err != nil {
+				t.Fatal(err)
+			}
+			file, included, err := SourceFileForPath(root, cfg, code)
+			if err != nil || !included || file.ModuleKind != "form" {
+				t.Fatalf("deleted sidecar: %+v %v %v", file, included, err)
+			}
+			file, included, err = SourceFileForPath(root, cfg, frm)
+			if err != nil || !included || file.ModuleKind != "form" {
+				t.Fatalf("restored .frm: %+v %v %v", file, included, err)
+			}
+		})
+	}
+}
+
 func TestInspectModuleFilter(t *testing.T) {
 	dir := t.TempDir()
 	cfg := config.Default()

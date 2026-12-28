@@ -8042,7 +8042,7 @@ func (a *app) lintCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			lintResult, err := lint.Linter{RootDir: a.cwd, Config: cfg}.RunResultContext(cmd.Context())
+			lintResult, err := a.linter(cfg, nil).RunResultContext(cmd.Context())
 			if err != nil {
 				return a.writeFailure("lint", output.ExitEnvironment, "lint_failed", err)
 			}
@@ -8311,7 +8311,7 @@ func (a *app) checkCommand() *cobra.Command {
 			}
 			env := output.New("check")
 			check := map[string]any{}
-			lintResult, err := lint.Linter{RootDir: a.cwd, Config: cfg}.RunResultContext(cmd.Context())
+			lintResult, err := a.linter(cfg, nil).RunResultContext(cmd.Context())
 			if err != nil {
 				return a.writeFailure("check", output.ExitEnvironment, "lint_failed", err)
 			}
@@ -8553,7 +8553,7 @@ func (a *app) runSourcePreflightInternal(ctx context.Context, command string, cf
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	lintResult, err := lint.Linter{RootDir: a.cwd, Config: cfg, PathFilter: pathFilter}.RunResultContext(ctx)
+	lintResult, err := a.linter(cfg, pathFilter).RunResultContext(ctx)
 	if err != nil {
 		return a.writeFailure(command, output.ExitEnvironment, "lint_failed", err)
 	}

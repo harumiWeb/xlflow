@@ -325,7 +325,11 @@ func SourceFileForPath(rootDir string, cfg config.Config, path string) (SourceFi
 		if strings.TrimSpace(dir.path) == "" {
 			continue
 		}
-		if !isPathInsideRoot(path, filepath.Join(rootDir, dir.path)) {
+		sourceRoot := filepath.Join(rootDir, dir.path)
+		if dir.kind == "form" {
+			sourceRoot = resolvePath(rootDir, dir.path)
+		}
+		if !isPathInsideRoot(path, sourceRoot) {
 			continue
 		}
 		if shouldSkipFormArtifact(rootDir, cfg, path) {
@@ -362,7 +366,7 @@ func RelatedSourcePaths(rootDir string, cfg config.Config, path string) ([]strin
 	if !strings.EqualFold(cfg.UserForm.CodeSource, "sidecar") {
 		return out, nil
 	}
-	formsRoot := filepath.Clean(filepath.Join(rootDir, cfg.Src.Forms))
+	formsRoot := filepath.Clean(resolvePath(rootDir, cfg.Src.Forms))
 	if !isPathInsideRoot(path, formsRoot) {
 		return out, nil
 	}
@@ -513,7 +517,11 @@ func discoverFilesContext(ctx context.Context, opts Options) ([]fileCandidate, e
 		if strings.TrimSpace(dir.path) == "" {
 			continue
 		}
-		collected, err := collectFilesContext(ctx, filepath.Join(opts.RootDir, dir.path), opts)
+		sourceRoot := filepath.Join(opts.RootDir, dir.path)
+		if dir.kind == "form" {
+			sourceRoot = resolvePath(opts.RootDir, dir.path)
+		}
+		collected, err := collectFilesContext(ctx, sourceRoot, opts)
 		if err != nil {
 			return nil, err
 		}
@@ -607,7 +615,7 @@ func shouldSkipFormArtifact(root string, cfg config.Config, path string) bool {
 	if !strings.EqualFold(cfg.UserForm.CodeSource, "sidecar") || !strings.EqualFold(filepath.Ext(path), ".frm") {
 		return false
 	}
-	formsRoot := filepath.Clean(filepath.Join(root, cfg.Src.Forms))
+	formsRoot := filepath.Clean(resolvePath(root, cfg.Src.Forms))
 	cleanPath := filepath.Clean(path)
 	if !isPathInsideRoot(cleanPath, formsRoot) {
 		return false
@@ -620,7 +628,7 @@ func shouldSkipFormArtifact(root string, cfg config.Config, path string) bool {
 func kindForPath(root string, cfg config.Config, path string) string {
 	ext := strings.ToLower(filepath.Ext(path))
 	workbookRoot := filepath.Clean(filepath.Join(root, cfg.Src.Workbook))
-	formsRoot := filepath.Clean(filepath.Join(root, cfg.Src.Forms))
+	formsRoot := filepath.Clean(resolvePath(root, cfg.Src.Forms))
 	classesRoot := filepath.Clean(filepath.Join(root, cfg.Src.Classes))
 	if isPathInsideRoot(path, workbookRoot) {
 		return "document"
@@ -646,8 +654,9 @@ func kindForPath(root string, cfg config.Config, path string) string {
 }
 
 func formFileKind(root string, cfg config.Config, path string) string {
-	if strings.EqualFold(filepath.Ext(path), ".bas") && isPathInsideRoot(path, filepath.Join(root, cfg.Src.Forms, "code")) {
-		if strings.EqualFold(cfg.UserForm.CodeSource, "sidecar") || matchingFormArtifact(filepath.Join(root, cfg.Src.Forms), path) {
+	formsRoot := resolvePath(root, cfg.Src.Forms)
+	if strings.EqualFold(filepath.Ext(path), ".bas") && isPathInsideRoot(path, filepath.Join(formsRoot, "code")) {
+		if strings.EqualFold(cfg.UserForm.CodeSource, "sidecar") || matchingFormArtifact(formsRoot, path) {
 			return "form"
 		}
 	}

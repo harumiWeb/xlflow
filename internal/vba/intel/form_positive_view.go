@@ -5,8 +5,10 @@ import (
 	"encoding/hex"
 	"fmt"
 	"path"
+	"path/filepath"
 	"strings"
 
+	"github.com/harumiWeb/xlflow/internal/semanticforms"
 	"github.com/harumiWeb/xlflow/internal/vba/ast"
 	"github.com/harumiWeb/xlflow/internal/vba/userforms"
 )
@@ -198,7 +200,22 @@ type formPositiveBinding struct {
 // A separate state lookup leaves the old control map and every diagnostic,
 // symbol and shared semantic consumer unchanged.
 func (a Analyzer) controlForPositiveFormState(doc Document, name string, state *typeInferenceState, providedMe bool) (userforms.Control, bool) {
+	if state.formPositiveBinding == nil && state.explicitFormPositive && providedMe && a.positiveFormLookup != nil {
+		control, ok := a.positiveFormLookup[strings.ToLower(name)]
+		if !ok || a.DB == nil {
+			return userforms.Control{}, false
+		}
+		typ, known := a.DB.ResolveType(control.Type)
+		if !known {
+			return userforms.Control{}, false
+		}
+		control.Type = typ.Name
+		return control, true
+	}
 	if !providedMe || state.formPositiveBinding == nil {
+		if state.explicitFormPositive || state.positiveWith {
+			return a.resolvePositiveFormControl(doc, name)
+		}
 		return a.resolveFormControl(doc, name)
 	}
 	binding := state.formPositiveBinding
@@ -215,4 +232,112 @@ func (a Analyzer) controlForPositiveFormState(doc Document, name string, state *
 	}
 	control.Type = typ.Name
 	return control, true
+}
+
+func (a Analyzer) withNormalFormPositives(doc Document) Analyzer {
+	if a.SourceOnly || a.RootDir == "" {
+		return a
+	}
+	if !strings.EqualFold(doc.ModuleKind, "form") {
+		// A legacy lookup can also be reached by an ordinary outside-root bas.
+		// Honor its reader without reclassifying that document as a form.
+		return a.withLegacyPositiveForm(doc)
+	}
+	formsRoot := a.Config.Src.Forms
+	if !filepath.IsAbs(formsRoot) {
+		formsRoot = filepath.Join(a.RootDir, formsRoot)
+	}
+	formsRoot, err := filepath.Abs(formsRoot)
+	if err != nil {
+		a.positiveFormLookup = map[string]userforms.Control{}
+		return a
+	}
+	documentPath, err := filepath.Abs(doc.Path)
+	if err != nil {
+		a.positiveFormLookup = map[string]userforms.Control{}
+		return a
+	}
+	if !pathInsideRoot(documentPath, formsRoot) {
+		return a.withLegacyPositiveForm(doc)
+	}
+	if !strings.EqualFold(filepath.Ext(doc.Path), ".frm") &&
+		(!strings.EqualFold(filepath.Ext(doc.Path), ".bas") || pathKey(filepath.Dir(documentPath)) != pathKey(filepath.Join(formsRoot, "code"))) {
+		return a.withLegacyPositiveForm(doc)
+	}
+	form := semanticforms.Controls(a.RootDir, a.Config, doc.Path, doc.Source, doc.ModuleKind, a.ReadFormSource)
+	a.positiveFormLookup = make(map[string]userforms.Control, len(form.Controls))
+	for _, control := range form.Controls {
+		a.positiveFormLookup[strings.ToLower(control.Name)] = control
+	}
+	return a
+}
+
+// Keep the legacy candidate relationship and reader order, without granting
+// configured-form ownership or feeding the overlay into diagnostic consumers.
+func (a Analyzer) withLegacyPositiveForm(doc Document) Analyzer {
+	if a.ReadFormSource == nil || !strings.EqualFold(filepath.Ext(doc.Path), ".bas") {
+		return a
+	}
+	form := userforms.Form{}
+	for _, candidate := range a.candidateFormPaths(doc) {
+		body, err := a.ReadFormSource(candidate)
+		if err != nil {
+			continue
+		}
+		form = userforms.Parse(string(body))
+		if !form.Complete {
+			form = userforms.Form{}
+		}
+		break // A successful empty/invalid overlay must not borrow a later file.
+	}
+	a.positiveLegacyForm = &form
+	return a
+}
+
+func (a Analyzer) positiveFormControls(doc Document) []userforms.Control {
+	if a.positiveLegacyForm != nil {
+		return a.positiveLegacyForm.Controls
+	}
+	return a.formControls(doc)
+}
+
+func (a Analyzer) resolvePositiveFormControl(doc Document, name string) (userforms.Control, bool) {
+	if a.positiveLegacyForm == nil {
+		return a.resolveFormControl(doc, name)
+	}
+	for _, control := range a.positiveLegacyForm.Controls {
+		if strings.EqualFold(control.Name, name) {
+			return control, true
+		}
+	}
+	return userforms.Control{}, false
+}
+
+// Workspace symbol providers may still contain saved Designer fields. Retain
+// actual source declarations, rather than reintroducing those synthetic fields
+// after the positive callback has withdrawn them. This filters query results
+// only; the shared symbol/diagnostic inventory is unchanged.
+func (a Analyzer) positiveLegacySourceSymbols(doc Document, syms []Symbol) []Symbol {
+	if a.positiveLegacyForm == nil {
+		return syms
+	}
+	declared := map[string]bool{}
+	if parsed, closeParsed, err := parsedDocumentForDocument(doc); err == nil {
+		defer closeParsed()
+		if source, err := a.inspectDocumentSourceSymbols(doc, parsed); err == nil {
+			for _, sym := range source {
+				if strings.EqualFold(sym.Kind, "field") {
+					declared[strings.ToLower(sym.Name)] = true
+				}
+			}
+		}
+	}
+	out := make([]Symbol, 0, len(syms))
+	for _, sym := range syms {
+		if strings.EqualFold(sym.Kind, "field") && a.sameDocumentSymbol(doc, sym) && !declared[strings.ToLower(sym.Name)] {
+			continue
+		}
+		out = append(out, sym)
+	}
+	return out
 }
