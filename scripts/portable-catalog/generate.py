@@ -203,7 +203,12 @@ def signature_fact(item, text):
             raise InvalidInput("reviewed signature evidence missing: " + evidence)
     parameters = []
     for cells in tables(text):
-        if clean(cells[0]).lower() in ("name", "argument", "part"):
+        if (
+            clean(cells[0]).lower() in ("name", "argument", "part")
+            and len(cells) == 4
+            and clean(cells[1]) == "Required/Optional"
+            and clean(cells[2]).lower() in ("data type", "type")
+        ):
             continue
         if profile.get("parameters_from_table"):
             if len(cells) != 4:

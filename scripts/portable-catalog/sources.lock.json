@@ -3169,6 +3169,53 @@
         "evidence": ["# ListRows.Count", "_expression_.**Count**"]
       },
       "type_kind": "collection"
+    },
+    {
+      "path": "inputs/Excel.Names.Add.txt",
+      "source_path": "api/Excel.Names.Add.md",
+      "source_sha256": "e511f1ee711565ff13184b0159cc655cc4ce906f192abdfa58a0a90417bfd0b1",
+      "sha256": "7b9763fac68ee16216b2d2e1e97c2475428992ea1e0dce268a534df73d990e14",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Names",
+      "member_kind": "methods",
+      "signature": {
+        "name": "Add",
+        "return_type": "Excel.Name",
+        "evidence": ["# Names.Add", "_expression_.**Add**"],
+        "parameters_from_table": true,
+        "parameter_names": [
+          "Name",
+          "RefersTo",
+          "Visible",
+          "MacroType",
+          "ShortcutKey",
+          "Category",
+          "NameLocal",
+          "RefersToLocal",
+          "CategoryLocal",
+          "RefersToR1C1",
+          "RefersToR1C1Local"
+        ]
+      },
+      "type_kind": "collection"
+    },
+    {
+      "path": "inputs/Excel.Name.Visible.txt",
+      "source_path": "api/Excel.Name.Visible.md",
+      "source_sha256": "cc7979adbff4cdb9d4c99bcc30750581994f9f85bb437ed1aadac6072c9fd890",
+      "sha256": "6771c5ee508d6cb7b2f999fbda80f83add16b85c891b85068d7f08b9f4120fdf",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Name",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Visible",
+        "return_type": "Boolean",
+        "evidence": ["# Name.Visible", "_expression_.**Visible**", "**Boolean**", "Read/write"]
+      }
     }
   ],
   "selection_profiles": [
@@ -3203,6 +3250,7 @@
     "Forms initialization slice: generic properties are explicit reviewed projections, not inherited COM interfaces. Unannotated Count/ListCount and Add optional parameter scalar types stay Variant; ambiguous List arity, Font ownership, event wrappers and dynamic Control-specific members are not imported. No argument default values or version applicability are inferred.",
     "Excel object batch retains legacy Workbooks Count/Item and Worksheets Item/Add; omits StatusBar and SaveAs because selected evidence cannot express their precise contracts. Name/version/index getters without explicit access wording gain no read-only assertion. No namespace completeness or new profile is asserted.",
     "Table-ten batch: Count source wording is Integer, with the reviewed Long correction explained separately; getter-only descriptions do not establish read-only access. Existing ListRows.Add and collection Item/default/element contracts are unchanged. No default argument values, passing modes, namespace completeness or new profiles are asserted.",
-    "Curated Count correction: immutable VBA-Docs ListRows.Count/ListColumns.Count/ListObjects.Count inputs say Integer; the reviewed return_type Long is an explicit correction, not a claim that upstream says Long. Microsoft Excel PIA Count pages corroborate Int32. Task-owned VBA Variant observations on Excel 16.0 build 17932, VBA64: ListRows 1 and 32769, ListColumns 1 and 2, ListObjects 1 and 2 each returned VarType=3/TypeName=Long; CInt(1) control=2/Integer and CLng(1)=3/Long. Full injected source and procedure identity were verified before execution; scratch workbook and owned Excel exited. The initial stopped attempt duplicated pre-existing Option Explicit and produced no Count observations. This is bounded runtime value evidence, not native TypeLib extraction, ByRef compile proof, all-version coverage or a redistribution grant for Office metadata."
+    "Curated Count correction: immutable VBA-Docs ListRows.Count/ListColumns.Count/ListObjects.Count inputs say Integer; the reviewed return_type Long is an explicit correction, not a claim that upstream says Long. Microsoft Excel PIA Count pages corroborate Int32. Task-owned VBA Variant observations on Excel 16.0 build 17932, VBA64: ListRows 1 and 32769, ListColumns 1 and 2, ListObjects 1 and 2 each returned VarType=3/TypeName=Long; CInt(1) control=2/Integer and CLng(1)=3/Long. Full injected source and procedure identity were verified before execution; scratch workbook and owned Excel exited. The initial stopped attempt duplicated pre-existing Option Explicit and produced no Count observations. This is bounded runtime value evidence, not native TypeLib extraction, ByRef compile proof, all-version coverage or a redistribution grant for Office metadata.",
+    "Names creation batch: Add retains Excel.Name return and all eleven documented Optional Variant parameters. Conditional Name/NameLocal and RefersTo requirements, Nothing for missing references, Visible=True and MacroType=3 descriptive defaults are not new argument validation, literal defaults or non-null guarantees. Name.Visible is read/write Boolean. Existing Names.Item/default/element and Count corrections remain unchanged; no new library/profile or namespace authority is asserted."
   ]
 }

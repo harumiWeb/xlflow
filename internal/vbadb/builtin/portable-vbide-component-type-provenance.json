@@ -3,7 +3,7 @@
   "coverage": "partial-positive-only",
   "generator": "scripts/portable-catalog/vbide-component-type/generate.py",
   "generator_sha256": "ef424f69438bd05e19485057a3296180393a3804df4e47a0b108bdf298cb87ba",
-  "shared_generator_sha256": "e059d8648378115a05e535d971d848e034aeb9755df39e8830e918a683b98a15",
+  "shared_generator_sha256": "273029f15e3701375edf3c36291da283a14a3da96e5ccb42f066e8f6ece35338",
   "source_lock_sha256": "68243d02eca2f2bd85e55c14afabb622658c942a7e4b94451d5393f47255589b",
   "source_lock": {
     "schema_version": 1,

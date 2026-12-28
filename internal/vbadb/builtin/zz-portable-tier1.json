@@ -137,6 +137,89 @@
       ]
     },
     {
+      "name": "Excel.Name",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        }
+      ]
+    },
+    {
+      "name": "Excel.Names",
+      "library": "Excel",
+      "kind": "collection",
+      "confidence": "curated",
+      "source": "xlflow",
+      "methods": [
+        {
+          "name": "Add",
+          "return_type": "Excel.Name",
+          "parameters": [
+            {
+              "name": "Name",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "RefersTo",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Visible",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "MacroType",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "ShortcutKey",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Category",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "NameLocal",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "RefersToLocal",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "CategoryLocal",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "RefersToR1C1",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "RefersToR1C1Local",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Excel.Range",
       "library": "Excel",
       "kind": "class",

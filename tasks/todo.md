@@ -2380,3 +2380,9 @@ CI or publication is claimed.
 - [x] Reproduce both source-pin failures from the d519 committed archive and independently compare Git LF bytes with working-tree CRLF bytes.
 - [ ] Correct only the two test_generate.py pin entries from Git object bytes; retain raw-byte guards and Count evidence unchanged.
 - [ ] Verify fresh committed archive/clean materialization on Windows and Linux, normal hooks and same-PR delivery with new review/CI gates.
+
+## Names creation and visibility batch
+
+- Complete Names.Add optional parameters and Name.Visible using pinned documentation.
+- Preserve defaults, scoped authority and Count correction evidence.
+- Verify generation, owning packages and ordinary offline Linux old/new stdio acceptance.

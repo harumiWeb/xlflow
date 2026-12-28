@@ -203,3 +203,22 @@ consumers. Existing scoped TypeDB tests protect generated/reference priority.
 ```powershell
 rtk powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/go.ps1 test ./internal/vbadb ./internal/typedb ./internal/semanticrefs -count=1
 ```
+
+## Names creation and visibility
+
+Parameter-table headers are recognized by their four-column structure and
+Required/Optional and data-type headings, so the actual Optional Variant
+argument named Name is retained. Malformed data rows still fail validation.
+
+Names.Add now includes all eleven documented Optional Variant arguments, in
+source order, retaining its Excel.Name return. Name.Visible adds a read/write
+Boolean property. These are one completed callable signature and one new
+property, not new receiver types or complete Names coverage.
+
+The pinned VBA-Docs and public PIA descriptions agree on these types and
+optionality. Conditional Name/NameLocal and RefersTo requirements, Nothing on
+missing references, Visible=True and MacroType=3 descriptions remain limits,
+not new validation, literal defaults, passing modes or non-null guarantees.
+Names.Item/default/element and existing Count Long corrections stay unchanged.
+RefersToR1C1 property expansion is omitted because VBA String and PIA Object
+descriptions differ. No runtime or all-Office-version proof is implied.
