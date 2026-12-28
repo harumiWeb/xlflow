@@ -108,6 +108,79 @@ class ObjectPreparation(unittest.TestCase):
             self.prepare()
         self.assertFalse(self.stage.exists())
 
+    def test_all_explicit_type_statements_must_agree(self):
+        self.sources["api/Excel.Shape.Left.md"] += b"\n## Return value\n\n**String**\n"
+        before = self.snapshot()
+        with self.assertRaises(catalog.InvalidInput):
+            self.prepare()
+        self.assertFalse(self.stage.exists())
+        self.assertEqual(before, self.snapshot())
+
+    def test_tampered_records_and_paths_leave_bundle_unchanged(self):
+        self.prepare()
+        original, _ = catalog.load_lock(self.stage)
+        initial = self.snapshot()
+        for mode in ("type", "source", "path", "parent"):
+            with self.subTest(mode=mode):
+                shutil.rmtree(self.bundle)
+                self.bundle.mkdir()
+                for path, body in initial.items():
+                    target = self.bundle / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(body)
+                staged = copy.deepcopy(original)
+                item = next(i for i in staged["inputs"] if i.get("source_path") == "api/Excel.Shape.Left.md")
+                if mode == "type":
+                    item["signature"]["return_type"] = "String"
+                elif mode == "source":
+                    item["source_path"] = "api/Excel.Shape.Width.md"
+                else:
+                    target = "notes.txt" if mode == "path" else "README.md/Left.txt"
+                    (self.stage / target).parent.mkdir(exist_ok=True)
+                    (self.stage / target).write_bytes((self.stage / item["path"]).read_bytes())
+                    item["path"] = target
+                    if mode == "parent":
+                        (self.bundle / "README.md").write_bytes(b"existing")
+                (self.stage / "sources.lock.json").write_bytes(catalog.encode(staged))
+                before = self.snapshot()
+                with self.assertRaises(catalog.InvalidInput):
+                    author.apply(self.bundle, self.stage)
+                self.assertEqual(before, self.snapshot())
+
+    def test_destination_parent_collision_preflight(self):
+        self.prepare()
+        shutil.rmtree(self.bundle / "inputs")
+        (self.bundle / "inputs").write_bytes(b"existing file")
+        before = self.snapshot()
+        with self.assertRaises((catalog.InvalidInput, OSError)):
+            author.apply(self.bundle, self.stage)
+        self.assertEqual(before, self.snapshot())
+
+    def test_missing_promisor_blob_cannot_start_transport(self):
+        repo = self.root / "git"
+        repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], stderr=subprocess.PIPE).decode().strip()
+        git("init")
+        (repo / "missing.txt").write_bytes(b"missing public source")
+        git("add", "missing.txt")
+        git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "fixture")
+        revision = git("rev-parse", "HEAD")
+        blob = git("rev-parse", "HEAD:missing.txt")
+        object_path = repo / ".git/objects" / blob[:2] / blob[2:]
+        object_path.chmod(0o600)
+        object_path.unlink()
+        git("config", "remote.origin.url", "https://example.invalid/no-network")
+        git("config", "remote.origin.promisor", "true")
+        git("config", "remote.origin.partialclonefilter", "blob:none")
+        with patch.dict("os.environ", {"GIT_TRACE": "1", "GIT_ALLOW_PROTOCOL": "https"}):
+            with self.assertRaises(subprocess.CalledProcessError) as error:
+                author.source_bytes(repo, revision, "missing.txt")
+        trace = error.exception.stderr.decode(errors="replace")
+        self.assertNotIn("git remote-https", trace)
+        self.assertNotIn("git-remote-https", trace)
+        self.assertTrue("not allowed" in trace or "lazy fetching disabled" in trace, trace)
+
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):
             with self.assertRaises(catalog.InvalidInput):

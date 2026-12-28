@@ -2404,3 +2404,5 @@ CI or publication is claimed.
 - Prepare explicit scalar properties in the existing bundle format from pinned local source.
 - Stage reviewable inputs and apply new records only; preserve existing data on conflict.
 - Verify Shape8 batch, Win/Linux generation and offline CLI/LSP/local-file compatibility.
+
+- PR1094 correction: prohibit Git transport, canonical source record validation and all-path preflight; Windows/Linux regression/archive verification before push.

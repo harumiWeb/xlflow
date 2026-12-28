@@ -14,7 +14,7 @@ import generate as catalog
 
 
 def source_bytes(upstream, revision, path):
-    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
     def git(*args):
         return subprocess.check_output(["git", "-C", str(upstream), *args], env=env, stderr=subprocess.PIPE)
     if git("rev-parse", "HEAD").decode().strip() != revision:
@@ -40,6 +40,32 @@ def properties(groups):
     return [result[key] for key in sorted(result)]
 
 
+def property_record(receiver, name, typ, selected, source_hash):
+    short = receiver.split(".")[1]
+    source = "api/" + receiver + "." + name + ".md"
+    text = selected.decode("utf-8")
+    syntax = "_expression_.**" + name + "**"
+    heading = "# " + short + "." + name + " property (Excel)"
+    if heading not in text or not re.search(r"^" + re.escape(syntax) + r"\s*$", text, re.M) or "[" + short + "](" not in text:
+        raise catalog.InvalidInput("property ownership/syntax missing: " + name)
+    intro = text.split("## Syntax")[0].split(heading, 1)[1]
+    returns = re.search(r"## Return value\s+\*\*(Single|String)\*\*", text)
+    evidence = re.search(r"(?:Returns or sets[^\n]*\*\*" + typ + r"\*\*|Read/write \*\*" + typ + r"\*\*)", intro)
+    if evidence is None and (returns is None or returns[1] != typ):
+        raise catalog.InvalidInput("explicit property type missing: " + name)
+    other = {t for t in ("Single", "String", "Boolean", "Variant", "Long", "Integer") if "**" + t + "**" in intro + (text.split("## Return value", 1)[1].split("##", 1)[0] if "## Return value" in text else "")}
+    for section in text.split("## Return value")[1:]:
+        other.update(re.findall(r"\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", section.split("##", 1)[0]))
+    if other - {typ} or re.search(r"read[- /]?only", intro, re.I) or not ("Returns or sets" in intro or "Read/write" in intro):
+        raise catalog.InvalidInput("ambiguous property type/access: " + name)
+    fragment = evidence[0] if evidence else returns[0]
+    return {"path": "inputs/" + receiver + "." + name + ".txt", "source_path": source,
+            "source_sha256": source_hash, "sha256": catalog.sha(selected),
+            "selection": "signature-v1", "library": "Excel", "kind": "signature",
+            "receiver": receiver, "member_kind": "properties",
+            "signature": {"name": name, "return_type": typ, "evidence": [heading, syntax, fragment]}}
+
+
 def prepare(bundle, upstream, receiver, groups, stage):
     lock, _ = catalog.load_lock(bundle)
     catalog.generate(bundle)
@@ -58,25 +84,7 @@ def prepare(bundle, upstream, receiver, groups, stage):
         source = "api/" + receiver + "." + name + ".md"
         raw = source_bytes(upstream, lock["revision"], source)
         selected = catalog.select_source(raw, "signature-v1")
-        text = selected.decode("utf-8")
-        syntax = "_expression_.**" + name + "**"
-        heading = "# " + short + "." + name + " property (Excel)"
-        if heading not in text or not re.search(r"^" + re.escape(syntax) + r"\s*$", text, re.M) or "[" + short + "](" not in text:
-            raise catalog.InvalidInput("property ownership/syntax missing: " + name)
-        intro = text.split("## Syntax")[0].split(heading, 1)[1]
-        returns = re.search(r"## Return value\s+\*\*(Single|String)\*\*", text)
-        evidence = re.search(r"(?:Returns or sets[^\n]*\*\*" + typ + r"\*\*|Read/write \*\*" + typ + r"\*\*)", intro)
-        if evidence is None and (returns is None or returns[1] != typ):
-            raise catalog.InvalidInput("explicit property type missing: " + name)
-        other = {t for t in ("Single", "String", "Boolean", "Variant", "Long", "Integer") if "**" + t + "**" in intro}
-        if other - {typ} or not ("Returns or sets" in intro or "Read/write" in intro):
-            raise catalog.InvalidInput("ambiguous property type/access: " + name)
-        fragment = evidence[0] if evidence else returns[0]
-        item = {"path": "inputs/" + receiver + "." + name + ".txt", "source_path": source,
-                "source_sha256": catalog.sha(raw), "sha256": catalog.sha(selected),
-                "selection": "signature-v1", "library": "Excel", "kind": "signature",
-                "receiver": receiver, "member_kind": "properties",
-                "signature": {"name": name, "return_type": typ, "evidence": [heading, syntax, fragment]}}
+        item = property_record(receiver, name, typ, selected, catalog.sha(raw))
         prior = next((x for x in lock["inputs"] if x["path"] == item["path"]), None)
         if prior is not None:
             if prior != item:
@@ -123,7 +131,24 @@ def apply(bundle, stage):
     for item in additions:
         if item.get("kind") != "signature" or item.get("member_kind") != "properties" or item.get("signature", {}).get("return_type") not in ("Single", "String"):
             raise catalog.InvalidInput("stage is not a scalar property addition")
+        receiver = item.get("receiver", "")
+        name = item["signature"]["name"]
+        if not re.fullmatch(r"Excel\.[A-Za-z][A-Za-z0-9]*", receiver) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name):
+            raise catalog.InvalidInput("invalid property identity")
+        if item["path"] != "inputs/" + receiver + "." + name + ".txt":
+            raise catalog.InvalidInput("noncanonical property input path")
+        selected = catalog.confined(stage, item["path"]).read_bytes()
+        canonical = property_record(receiver, name, item["signature"]["return_type"], selected, item["source_sha256"])
+        if item != canonical:
+            raise catalog.InvalidInput("stage property record differs from selected source")
         target = catalog.confined(bundle, item["path"])
+        for parent in target.parents:
+            if parent.exists() and not parent.is_dir():
+                raise catalog.InvalidInput("input destination parent is not a directory")
+            if parent == bundle.resolve():
+                break
+        if target.exists() and not target.is_file():
+            raise catalog.InvalidInput("input destination is not a file")
         if target.exists() and target.read_bytes() != (stage / item["path"]).read_bytes():
             raise catalog.InvalidInput("new input path already contains different bytes")
     for item in additions:
