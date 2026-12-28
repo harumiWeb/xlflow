@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Complete known canonical UserForm controls immediately after a trailing member dot in two narrowly verified current-source CST shapes, while retaining strict hover/diagnostic recovery and ownership boundaries.
+
 - Honor current Designer overlays in positive legacy UserForm queries, including outside-root code, without changing candidate ownership or diagnostic readers.
 
 - Keep ordinary UserForm positive queries from borrowing Designer types after path-normalization errors or authored member collisions; validate lone getters and reject invalid authored hover in supported read/Set statement contexts.
