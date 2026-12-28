@@ -13,6 +13,11 @@ import (
 )
 
 func TestOrdinaryFormPathRepresentations(t *testing.T) {
+	fixture, err := filepath.Abs(filepath.Join("..", "..", "..", "testdata", "userform-normal-workflow"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(t.TempDir())
 	cwd, err := os.Getwd()
 	if err != nil {
 		t.Fatal(err)
@@ -34,7 +39,7 @@ func TestOrdinaryFormPathRepresentations(t *testing.T) {
 	}
 	for _, external := range []bool{false, true} {
 		root := t.TempDir()
-		if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "..", "testdata", "userform-normal-workflow"))); err != nil {
+		if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
 			t.Fatal(err)
 		}
 		forms := filepath.Join(root, "src", "forms")
@@ -130,6 +135,17 @@ func TestOrdinaryFormPathNormalizationErrorsWithholdPositives(t *testing.T) {
 		t.Skip("Linux deleted-cwd error fixture; portable read errors are covered separately")
 	}
 	root := t.TempDir()
+	forms := filepath.Join(root, "src", "forms")
+	if err := os.MkdirAll(filepath.Join(forms, "code"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(forms, "Dialog.frm"), []byte("VERSION 5.00\nBegin VB.UserForm Dialog\n Begin MSForms.ComboBox ComboBox1\n End\nEnd\nAttribute VB_Name = \"Dialog\"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	db, err := vbadb.LoadBuiltin()
+	if err != nil {
+		t.Fatal(err)
+	}
 	removed := t.TempDir()
 	t.Chdir(removed)
 	if err := os.Remove(removed); err != nil {
@@ -139,20 +155,30 @@ func TestOrdinaryFormPathNormalizationErrorsWithholdPositives(t *testing.T) {
 		t.Fatal("deleted working directory unexpectedly resolves")
 	}
 	for _, documentFailure := range []bool{false, true} {
-		cfg := config.Default()
-		a := Analyzer{RootDir: ".", Config: cfg}
-		doc := Document{Path: filepath.Join(root, "src", "forms", "code", "Dialog.bas"), ModuleKind: "form"}
-		if documentFailure {
-			a.RootDir = root
-			a.Config.Src.Forms = filepath.Join(root, "src", "forms")
-			doc.Path = filepath.Join("src", "forms", "code", "Dialog.bas")
-		}
-		a.ReadFormSource = func(string) ([]byte, error) {
-			t.Fatal("normalization error reached the Designer producer")
-			return nil, nil
-		}
-		if got := a.withNormalFormPositives(doc); len(got.positiveFormLookup) != 0 {
-			t.Fatal("normalization error supplied positive control facts")
-		}
+		t.Run(fmt.Sprintf("documentFailure=%t", documentFailure), func(t *testing.T) {
+			cfg := config.Default()
+			a := Analyzer{RootDir: ".", Config: cfg, DB: db}
+			doc := Document{Path: filepath.Join(root, "src", "forms", "code", "Dialog.bas"), ModuleKind: "form", Source: "Option Explicit\nPrivate mTitle As String\nPrivate Sub Probe()\n Me.ComboBox1.Text = vbNullString\n Me.mTitle = vbNullString\nEnd Sub\n"}
+			if documentFailure {
+				a.RootDir = root
+				a.Config.Src.Forms = filepath.Join(root, "src", "forms")
+				doc.Path = filepath.Join("src", "forms", "code", "Dialog.bas")
+			}
+			a.ReadFormSource = func(string) ([]byte, error) {
+				t.Fatal("normalization error reached the Designer producer")
+				return nil, nil
+			}
+			if got := a.withNormalFormPositives(doc); len(got.positiveFormLookup) != 0 {
+				t.Fatal("normalization error supplied positive control facts")
+			}
+			if got, ok := a.ResolveDocumentExpressionTypeAt(doc, "Me.ComboBox1.Text", 3); ok {
+				t.Fatalf("public query borrowed legacy Designer type %q", got)
+			}
+			// The existing source-symbol inspector also needs normalized paths;
+			// deleted-cwd does not establish authored declaration authority.
+			if h, err := a.Hover(doc, Position{Line: 3, Character: 7}, nil); err != nil || h != nil {
+				t.Fatalf("public hover borrowed legacy Designer: hover=%+v err=%v", h, err)
+			}
+		})
 	}
 }

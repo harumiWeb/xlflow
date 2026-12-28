@@ -5081,6 +5081,14 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 	}
 	beforeDot := strings.TrimSuffix(beforeWord, ".")
 	receiverExpr := expressionBefore(beforeDot)
+	if startByte < codeLimit(line) {
+		statements := splitRecoveryStatements(beforeDot)
+		fields := strings.Fields(statements[len(statements)-1])
+		if len(fields) == 2 && strings.EqualFold(fields[1], "Me") &&
+			(strings.EqualFold(fields[0], "Debug.Print") || strings.EqualFold(fields[0], "Set")) {
+			receiverExpr = "Me"
+		}
+	}
 	if withRelativeDotPrefix(beforeDot) {
 		receiverExpr = ""
 	}
@@ -5169,7 +5177,7 @@ func (a Analyzer) memberHover(doc Document, word string, wordRange Range, offset
 // Authored accessor groups reuse the existing declaration/signature contracts;
 // a shared spelling alone never turns duplicate or mixed declarations positive.
 func (a Analyzer) authoredMeHoverSymbol(doc Document, parsed *ast.ParsedDocument, matches []Symbol) (Symbol, bool) {
-	if len(matches) == 1 && matches[0].Kind != "property_let" && matches[0].Kind != "property_set" {
+	if len(matches) == 1 && matches[0].Kind != "property_get" && matches[0].Kind != "property_let" && matches[0].Kind != "property_set" {
 		return matches[0], true
 	}
 	seen := map[string]bool{}
@@ -5478,7 +5486,7 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 		}
 	}
 	pendingSheetsDefault := strings.EqualFold(current, "Object") && sheetsDefaultExpression(parts[0])
-	for _, raw := range parts[1:] {
+	for memberIndex, raw := range parts[1:] {
 		member := strings.TrimSpace(raw)
 		called := strings.Contains(member, "(")
 		args := ""
@@ -5490,6 +5498,9 @@ func (a Analyzer) resolveExpressionTypeAtContextWithState(doc Document, expr str
 			continue
 		}
 		if formMode {
+			if memberIndex == 0 && providedMe && state.explicitFormPositive && !called && a.moduleAuthoredFormMember(doc, member) {
+				return "", false
+			}
 			control, controlKnown := userforms.Control{}, false
 			if !providedMe || !called {
 				control, controlKnown = a.controlForPositiveFormState(doc, member, state, providedMe)
@@ -5827,6 +5838,31 @@ func (a Analyzer) formControlSymbols(doc Document) []Symbol {
 		})
 	}
 	return out
+}
+
+// Authored module matches block Designer borrowing in positive initial-Me
+// chains. This does not establish a new typed module-member resolver.
+func (a Analyzer) moduleAuthoredFormMember(doc Document, name string) bool {
+	if hasConditionalDirectives(doc.Source) {
+		return true
+	}
+	parsed, closeParsed, err := parsedDocumentForDocument(doc)
+	if err != nil {
+		return true
+	}
+	defer closeParsed()
+	complete := false
+	_ = parsed.Read(func(view ast.ParsedView) error { complete = !view.HasError && !view.HasMissing; return nil })
+	syms, err := a.inspectDocumentSourceSymbols(doc, parsed)
+	if err != nil || !complete {
+		return true
+	}
+	for _, sym := range syms {
+		if sym.Parent == "" && sym.Kind != "module" && strings.EqualFold(sym.Name, name) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a Analyzer) formControls(doc Document) []userforms.Control {

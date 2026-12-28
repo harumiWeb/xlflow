@@ -339,6 +339,19 @@ Known control/member hover and completion
 use applicable TypeDB metadata, with UTF-16 token replacement ranges; diagnostic
 type inference does not consume this additional positive knowledge.
 
+An authored module declaration at the initial `Me.Name` hop blocks borrowing
+the same-named Designer control in positive member chains. Such authored chains
+remain unknown here; this connection does not establish module-member typing
+from a field or getter return type. Procedure-local names do not shadow explicit
+`Me`, and explicit literal `Me.Controls("Name")` keeps its existing behavior.
+Direct authored hover validates all property accessors against the existing
+selected-range signature diagnostics, including a lone Get. Query-local hover
+recognizes `Debug.Print Me.Name` and `Set Me.Name` in the current statement;
+quoted/commented prefixes do not gain authored interpretation. This does not
+change general expression recovery or the pre-existing generic text hover.
+Path-normalization errors withdraw positive control lookup without falling
+through to saved Designer metadata; authored declaration resolution is unchanged.
+
 The stdio adapter captures current open Designer/FormSpec revisions for each
 request. Unsaved changes and invalid source withdraw outdated positives;
 closing a Designer restores saved source, and reopening selects the new editor

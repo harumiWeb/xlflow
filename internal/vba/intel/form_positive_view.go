@@ -241,10 +241,12 @@ func (a Analyzer) withNormalFormPositives(doc Document) Analyzer {
 	}
 	formsRoot, err := filepath.Abs(formsRoot)
 	if err != nil {
+		a.positiveFormLookup = map[string]userforms.Control{}
 		return a
 	}
 	documentPath, err := filepath.Abs(doc.Path)
 	if err != nil {
+		a.positiveFormLookup = map[string]userforms.Control{}
 		return a
 	}
 	if !pathInsideRoot(documentPath, formsRoot) {

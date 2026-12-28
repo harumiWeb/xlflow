@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Keep ordinary UserForm positive queries from borrowing Designer types after path-normalization errors or authored member collisions; validate lone getters and reject invalid authored hover in supported read/Set statement contexts.
+
 - Keep distinct UserForm capability warnings across check/preflight, preserve absolute configured form roots through sidecar classification and Designer refresh, and skip ineligible batch form source rereads while retaining current-source hash validation.
 
 - Preserve declared method/property/event kinds in member completion, including

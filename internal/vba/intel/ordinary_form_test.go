@@ -206,14 +206,6 @@ func TestOrdinaryFormPropertyAccessorHover(t *testing.T) {
 				if i := strings.Index(text, "Me.Title"); i >= 0 {
 					h, e := a.Hover(doc, Position{Line: line, Character: i + 4}, nil)
 					wantHover := tc.wantHover
-					// Existing Debug.Print receiver extraction returns a typed
-					// declaration hover; direct Me positions select the accessor.
-					if wantHover != "" && strings.HasPrefix(strings.TrimSpace(text), "Debug.Print") {
-						wantHover = "Title As String"
-						if strings.Contains(tc.wantHover, "As Object") {
-							wantHover = "Title As Object"
-						}
-					}
 					if e != nil || (h != nil) != (tc.wantHover != "") {
 						t.Fatalf("hover %+v err %v want %q", h, e, tc.wantHover)
 					}
