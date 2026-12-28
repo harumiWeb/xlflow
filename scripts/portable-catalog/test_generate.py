@@ -17,6 +17,17 @@ SPEC.loader.exec_module(generator)
 
 
 class CatalogContract(unittest.TestCase):
+    def test_table_ten_projection_and_existing_row_add_omission(self):
+        outputs = generator.generate(ROOT)
+        self.assertEqual(outputs, generator.generate(ROOT))
+        types = {t["name"]: t for t in json.loads(outputs[generator.DATA_NAME])["types"]}
+        for name in ("ListObjects", "ListColumns", "ListRows"):
+            count = next(m for m in types["Excel." + name]["properties"] if m["name"] == "Count")
+            self.assertEqual(count, {"name": "Count", "return_type": "Integer"})
+        add = next(m for m in types["Excel.ListColumns"]["methods"] if m["name"] == "Add")
+        self.assertEqual(add, {"name": "Add", "return_type": "Excel.ListColumn", "parameters": [{"name": "Position", "type": "Variant", "optional": True}]})
+        self.assertNotIn("Add", [m["name"] for m in types["Excel.ListRows"].get("methods", [])])
+
     def test_excel_object_batch_roundtrip_and_omissions(self):
         outputs = generator.generate(ROOT)
         self.assertEqual(outputs, generator.generate(ROOT))

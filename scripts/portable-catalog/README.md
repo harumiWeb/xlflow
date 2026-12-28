@@ -155,6 +155,14 @@ counts are not a substitute for its scoped semantic and FP/FN measurements.
 
 ## Verification
 
+The table-ten batch adds Count on ListObjects/ListColumns/ListRows (documented
+Integer), ListObject DisplayName/ShowHeaders/ShowTotals, ListColumn Name/Index,
+ListRow Index, and ListColumns.Add. Add returns ListColumn and takes Optional
+Position As Variant, without a fabricated default value or passing mode.
+Getter-only wording does not establish read-only access. Existing ListRows.Add
+and Item/default/element contracts are unchanged. These ten signatures remain
+partial positives, without runtime table-shape or namespace completeness claims.
+
 The Excel object batch adds reviewed properties and methods across Application,
 Workbook, Worksheet, Range, Workbooks and Worksheets through the same offline
 generator and pinned documentation revision. Formula/NumberFormat remain Variant;
