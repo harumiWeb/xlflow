@@ -150,6 +150,9 @@ class ObjectPreparation(unittest.TestCase):
         original, _ = catalog.load_lock(self.stage)
         path = "inputs/Excel.Shape.Left.txt"
         original_body = (self.stage / path).read_bytes()
+        # This source is not in the destination lock: remove the copied orphan
+        # so an unrelated file collision cannot mask the property-facts check.
+        (self.bundle / path).unlink()
         before = self.snapshot()
         for mode in ("access", "syntax"):
             with self.subTest(mode=mode):
