@@ -216,8 +216,11 @@ def signature_fact(item, text):
             name, optional, typ = map(clean, cells[:3])
             if optional not in ("Required", "Optional"):
                 raise InvalidInput("unsupported parameter optionality")
-            typ = profile.get("type_map", {}).get(typ, typ)
-            if not re.fullmatch(r"(?:Variant|String|Boolean|Byte|Integer|Long|Single|Double|Date|Object|Excel\.[A-Za-z0-9]+)", typ):
+            mapped_type = profile.get("type_map", {}).get(typ, typ)
+            if (typ == "MsoAutoShapeType") != (mapped_type == "Office.MsoAutoShapeType"):
+                raise InvalidInput("MsoAutoShapeType requires its exact reviewed source/Office pairing")
+            typ = mapped_type
+            if not re.fullmatch(r"(?:Variant|String|Boolean|Byte|Integer|Long|Single|Double|Date|Object|Excel\.[A-Za-z0-9]+|Office\.MsoAutoShapeType)", typ):
                 raise InvalidInput("unsupported parameter type: " + typ)
             param = {"name": name, "type": typ}
             if optional == "Optional":

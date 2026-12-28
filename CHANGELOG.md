@@ -6,6 +6,8 @@ All notable changes to xlflow will be documented in this file.
 
 ### Added
 
+- Portable Excel Shapes.AddShape factory metadata preserves its required Office.MsoAutoShapeType parameter, four Single coordinates and Excel.Shape return.
+
 - Portable Excel Names.Add metadata now includes eleven Optional Variant arguments; Name.Visible provides read/write Boolean metadata for ordinary analysis and editor consumers.
 
 - Correct portable table collection Count metadata to Long using bounded actual
