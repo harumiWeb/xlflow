@@ -27,6 +27,12 @@ func TestFormCursorCompletions(t *testing.T) {
 		{"direct", "", " Me.ComboBox1.|", true},
 		{"literal", "", " Me.Controls(\"ComboBox1\").|", true},
 		{"prefix", "", " Me.ComboBox1.Sh|", true},
+		{"complete direct", "", " Me.ComboBox1.|ShowDropButtonWhen = 1", true},
+		{"complete literal", "", " Me.Controls(\"ComboBox1\").|ShowDropButtonWhen = 1", true},
+		{"complete prefix direct", "", " Me.ComboBox1.Sh|owDropButtonWhen = 1", true},
+		{"complete prefix literal", "", " Me.Controls(\"ComboBox1\").Sh|owDropButtonWhen = 1", true},
+		{"anonymous missing direct", "", " x = (1\n Me.ComboBox1.|", false},
+		{"anonymous missing literal", "", " x = (1\n Me.Controls(\"ComboBox1\").|", false},
 		{"other receiver", "", " Dim r As Excel.Range\n r.|", false},
 		{"local", "", " Dim ComboBox1 As String\n Me.ComboBox1.|", true},
 		{"authored", "Private ComboBox1 As String\n", " Me.ComboBox1.|", false},
@@ -86,8 +92,18 @@ func TestFormCursorCompletions(t *testing.T) {
 					if item.Kind != "property" {
 						t.Fatalf("kind=%q", item.Kind)
 					}
-					if tc.name != "prefix" && (item.ReplaceRange == nil || *item.ReplaceRange != (Range{Start: Position{Line: line, Character: column}, End: Position{Line: line, Character: column}})) {
+					if tc.name != "prefix" && !strings.HasPrefix(tc.name, "complete") && (item.ReplaceRange == nil || *item.ReplaceRange != (Range{Start: Position{Line: line, Character: column}, End: Position{Line: line, Character: column}})) {
 						t.Fatalf("range=%+v", item.ReplaceRange)
+					}
+					if strings.HasPrefix(tc.name, "complete") {
+						start := column
+						if strings.Contains(tc.name, "prefix") {
+							start -= 2
+						}
+						want := Range{Start: Position{Line: line, Character: start}, End: Position{Line: line, Character: start + len("ShowDropButtonWhen")}}
+						if item.ReplaceRange == nil || *item.ReplaceRange != want {
+							t.Fatalf("complete range=%+v want=%+v", item.ReplaceRange, want)
+						}
 					}
 				}
 			}

@@ -55,12 +55,17 @@ func (a Analyzer) formCursorCompletions(doc Document, pos Position) ([]Completio
 	offset := byteOffsetForDocumentPosition(doc, pos)
 	name, firstHop := "", ""
 	valid, recoveries := true, 0
+	strictComplete := false
 	err = parsed.Read(func(v ast.ParsedView) error {
-		if string(v.Source) != doc.Source || !v.HasError && !v.HasMissing {
+		if string(v.Source) != doc.Source {
 			valid = false
 			return nil
 		}
-		ast.Walk(v.Root, func(n *tree_sitter.Node) bool {
+		if !v.HasError && !v.HasMissing {
+			strictComplete = true
+			return nil
+		}
+		walkFormCursorNodes(v.Root, func(n *tree_sitter.Node) bool {
 			if !n.IsError() && !n.IsMissing() {
 				return true
 			}
@@ -122,6 +127,9 @@ func (a Analyzer) formCursorCompletions(doc Document, pos Position) ([]Completio
 		})
 		return nil
 	})
+	if err == nil && strictComplete {
+		return nil, false
+	}
 	if err != nil || !valid || recoveries != 1 || name == "" {
 		return nil, true
 	}
@@ -152,4 +160,15 @@ func (a Analyzer) formCursorCompletions(doc Document, pos Position) ([]Completio
 		}
 	}
 	return nil, true
+}
+
+// Unlike declaration walks, recovery admission must include anonymous missing
+// punctuation as well as named nodes. Keep this local to the completion gate.
+func walkFormCursorNodes(node *tree_sitter.Node, visit func(*tree_sitter.Node) bool) {
+	if node == nil || !visit(node) {
+		return
+	}
+	for i := uint(0); i < node.ChildCount(); i++ {
+		walkFormCursorNodes(node.Child(i), visit)
+	}
 }
