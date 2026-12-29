@@ -378,6 +378,24 @@ batches, partial/profile/local authority and the deferred standalone-access
 quotation follow-up remain unchanged. Batch authoring reuse has no measured
 productivity or KPI result.
 
+## Application path settings batch
+
+Use `--receiver Excel.Application --property String:DefaultFilePath,AltStartupPath --readonly-property String:StartupPath,TemplatesPath,LibraryPath`
+with the same pinned local upstream and stage workflow above. All five are new
+no-argument String properties with explicit read/write or read-only declarations
+in fixed VBA documentation and public PIA agreement. Existing Application and
+Workbook.Application receivers are reused. Application.Path remains excluded:
+its pinned VBA introduction lacks explicit access, and PIA getter-only does not
+establish source read-only intent. No PathSeparator or new receiver edge is added.
+Portable metadata does not obtain host directories, map paths to Linux, verify
+values/existence/access, or perform filesystem operations. For matching references and resolvable typed receivers, the read-only flags
+enable the existing VB034 read-only assignment diagnostic for StartupPath,
+TemplatesPath and LibraryPath. No new diagnostic code is added. This is the
+existing source contract, not an executed assignment probe; actual getter/setter,
+restore, persistence and security effects are unverified. Helper/generator, prior batches and default,
+partial/profile/local authority remain unchanged. The optional standalone-access
+quotation follow-up stays deferred; batch reuse has no measured productivity/KPI.
+
 ## Worksheet state batch
 
 Use `--receiver Excel.Worksheet --property String:ScrollArea --property Boolean:AutoFilterMode,EnableCalculation,DisplayPageBreaks --readonly-property Boolean:FilterMode` with the same pinned local upstream and stage workflow above. All five properties are new; no receiver edge is added. Prepare and apply validate explicit source type/access against the requested intent. FilterMode is getter-only; this does not add a setter diagnostic. AutoFilterMode can be set to False but not True, DisplayPageBreaks requires a printer for setting, and EnableCalculation has recalculation side effects described by the original documentation. These are documentation limits, not new runtime guarantees or validation rules. Variant/Object/enums and parameterized properties remain outside the object helper.

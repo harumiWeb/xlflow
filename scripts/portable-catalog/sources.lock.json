@@ -4328,6 +4328,109 @@
           "Read/write **Boolean**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.Application.AltStartupPath.txt",
+      "source_path": "api/Excel.Application.AltStartupPath.md",
+      "source_sha256": "ac9222d23b590a25135bab52718cc2521bd8567415eb03b2f923926c73f86675",
+      "sha256": "02e26ba1493de1f6f89cd8c0493e27a2a90ff06a3b1007517440d68078ed78cc",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "AltStartupPath",
+        "return_type": "String",
+        "evidence": [
+          "# Application.AltStartupPath property (Excel)",
+          "_expression_.**AltStartupPath**",
+          "Returns or sets the name of the alternate startup folder. Read/write **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.DefaultFilePath.txt",
+      "source_path": "api/Excel.Application.DefaultFilePath.md",
+      "source_sha256": "6182e3df42067ca114975c4bb76c710e5e5f1ca6b375d38dd06714aa60809184",
+      "sha256": "6ea7e007d8795f234d4b11103ff1ad4cace85b12c71e58cc8e682e09240ababa",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "DefaultFilePath",
+        "return_type": "String",
+        "evidence": [
+          "# Application.DefaultFilePath property (Excel)",
+          "_expression_.**DefaultFilePath**",
+          "Returns or sets the default path that Microsoft Excel uses when it opens files. Read/write **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.LibraryPath.txt",
+      "source_path": "api/Excel.Application.LibraryPath.md",
+      "source_sha256": "cfb8782bf7a2b75bd62d7ace76fed242b648878e53ad574f3da8076f32cebee5",
+      "sha256": "9f948ab9dedc1d19e2cf6ffeda88355b92a63219f8d488a166709f42448e14e8",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "LibraryPath",
+        "return_type": "String",
+        "evidence": [
+          "# Application.LibraryPath property (Excel)",
+          "_expression_.**LibraryPath**",
+          "Read-only **String**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.StartupPath.txt",
+      "source_path": "api/Excel.Application.StartupPath.md",
+      "source_sha256": "10befb8c47b9e114e277622a8fd368c6746b2f9e8179b939f57777ea33191a83",
+      "sha256": "5fb43d85c85c5d33791d95af4ef989d3e628ccb67f62b41d4789e920db7d4fc9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "StartupPath",
+        "return_type": "String",
+        "evidence": [
+          "# Application.StartupPath property (Excel)",
+          "_expression_.**StartupPath**",
+          "Read-only **String**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.TemplatesPath.txt",
+      "source_path": "api/Excel.Application.TemplatesPath.md",
+      "source_sha256": "1c271c8ffc50db3e16b850a3493d041f264b23f0bf4cde5481c9030ea4f3d5da",
+      "sha256": "e4473dbe39e528cc45c170a7efcbe1e3b4899cb168eaebcb3d014b5f3ea8be08",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "TemplatesPath",
+        "return_type": "String",
+        "evidence": [
+          "# Application.TemplatesPath property (Excel)",
+          "_expression_.**TemplatesPath**",
+          "Read-only **String**"
+        ],
+        "read_only": true
+      }
     }
   ],
   "selection_profiles": [

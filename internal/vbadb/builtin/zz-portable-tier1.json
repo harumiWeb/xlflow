@@ -8,6 +8,10 @@
       "source": "xlflow",
       "properties": [
         {
+          "name": "AltStartupPath",
+          "return_type": "String"
+        },
+        {
           "name": "AskToUpdateLinks",
           "return_type": "Boolean"
         },
@@ -22,6 +26,10 @@
         {
           "name": "CellDragAndDrop",
           "return_type": "Boolean"
+        },
+        {
+          "name": "DefaultFilePath",
+          "return_type": "String"
         },
         {
           "name": "DisplayAlerts",
@@ -56,6 +64,11 @@
           "return_type": "Boolean"
         },
         {
+          "name": "LibraryPath",
+          "return_type": "String",
+          "read_only": true
+        },
+        {
           "name": "MoveAfterReturn",
           "return_type": "Boolean"
         },
@@ -75,6 +88,16 @@
         {
           "name": "ScreenUpdating",
           "return_type": "Boolean"
+        },
+        {
+          "name": "StartupPath",
+          "return_type": "String",
+          "read_only": true
+        },
+        {
+          "name": "TemplatesPath",
+          "return_type": "String",
+          "read_only": true
         },
         {
           "name": "Version",
