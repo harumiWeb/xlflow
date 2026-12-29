@@ -332,6 +332,47 @@
       ]
     },
     {
+      "name": "Excel.Shape",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "AlternativeText",
+          "return_type": "String"
+        },
+        {
+          "name": "Height",
+          "return_type": "Single"
+        },
+        {
+          "name": "Left",
+          "return_type": "Single"
+        },
+        {
+          "name": "Name",
+          "return_type": "String"
+        },
+        {
+          "name": "Rotation",
+          "return_type": "Single"
+        },
+        {
+          "name": "Title",
+          "return_type": "String"
+        },
+        {
+          "name": "Top",
+          "return_type": "Single"
+        },
+        {
+          "name": "Width",
+          "return_type": "Single"
+        }
+      ]
+    },
+    {
       "name": "Excel.Shapes",
       "library": "Excel",
       "kind": "collection",

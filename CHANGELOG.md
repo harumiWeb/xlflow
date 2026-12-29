@@ -6,6 +6,8 @@ All notable changes to xlflow will be documented in this file.
 
 ### Added
 
+- Add a developer object-batch preparation helper using existing portable catalog bundles, and seven Shape positioning, sizing, rotation and descriptive-text properties; retain the existing Shape.Name signature with pinned public-source provenance.
+
 - Portable Excel Shapes.AddShape factory metadata preserves its required Office.MsoAutoShapeType parameter, four Single coordinates and Excel.Shape return.
 
 - Portable Excel Names.Add metadata now includes eleven Optional Variant arguments; Name.Visible provides read/write Boolean metadata for ordinary analysis and editor consumers.

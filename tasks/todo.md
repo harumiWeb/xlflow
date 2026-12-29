@@ -2398,3 +2398,16 @@ CI or publication is claimed.
 - Require the reviewed enum source and target together in both directions.
 - Reject reverse mappings and retain prior output after failure.
 - Verify unchanged data, provenance-only regeneration and Windows/Linux committed LF checks.
+
+## Object authoring helper and Shape batch
+
+- Prepare explicit scalar properties in the existing bundle format from pinned local source.
+- Stage reviewable inputs and apply new records only; preserve existing data on conflict.
+- Verify Shape8 batch, Win/Linux generation and offline CLI/LSP/local-file compatibility.
+
+- PR1094 correction: prohibit Git transport, canonical source record validation and all-path preflight; Windows/Linux regression/archive verification before push.
+- PR1094 final correction2: accept exact missing-object Git rejection while independently retaining nonzero-exit/no-transport assertions and negative controls; preserve production/source/data bytes and verify Windows/Linux before delivery.
+- PR1094 owner exception: reject only write-only/access and canonical-plus-indexed syntax contradictions in shared property facts; prepare/apply preservation controls, fixed8 positives and Windows/Linux/archive verification before delivery.
+- PR1094 owner e9793: optional-article explicit type conflicts and Git repository/index/object environment isolation only; disposable outer-repo preservation and source guards, Win/Linux/archive verification and two thread readbacks before delivery.
+- PR1094 owner e9807: explicit type whitespace/emphasis conflicts and apply-time pinned local raw/selected verification only; upstream-root required on apply, source preservation tests and Win/Linux/LF pins before delivery. Capitalization compatibility remains deferred.
+- PR1094 Outside docs: clarify existing OS-write orphan-input state and identical-stage/pinned-upstream rerun recovery only; README LF pin2 refresh, focused archive verification, no helper/rollback/runtime change.

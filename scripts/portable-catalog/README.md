@@ -1,5 +1,49 @@
 # Portable Tier 1 catalog generation
 
+## Prepare an object batch
+
+`prepare_object.py` is a developer authoring helper, not a product provider.
+It requires an already available local VBA-Docs checkout at this bundle's pinned
+revision. Git object reads disable lazy fetch; there is no network fallback.
+Only explicit Single/String property groups are supported initially. The helper
+checks property ownership, syntax, scalar-type and read/write source statements;
+it does not infer types or crawl an object index. Review VBA/PIA agreement before
+applying. Ambiguous or conflicting records stop without replacing the bundle.
+
+```powershell
+python scripts/portable-catalog/prepare_object.py --receiver Excel.Shape --property Single:Left,Top,Width,Height,Rotation --property String:Name,AlternativeText,Title --upstream-root C:/sources/VBA-Docs --stage C:/temp/shape-bundle
+python scripts/portable-catalog/generate.py generate --inputs C:/temp/shape-bundle --output C:/temp/reviewed-output
+python scripts/portable-catalog/generate.py check --inputs C:/temp/shape-bundle --output C:/temp/reviewed-output
+# After reviewing the new existing-format lock and selected input bytes:
+python scripts/portable-catalog/prepare_object.py --apply --stage C:/temp/shape-bundle --upstream-root C:/sources/VBA-Docs
+python scripts/portable-catalog/generate.py generate
+```
+
+Apply requires the same pinned local checkout via `--upstream-root`. It verifies
+each addition's raw source digest and selected bytes before writing any additions.
+A missing local blob, revision mismatch, or source mismatch stops apply without
+fetching missing content or replacing the bundle.
+
+Preparation leaves the source bundle untouched. Apply adds records only, retaining the existing record prefix
+and policy. Equal preparation/application reruns are idempotent. Validation
+failures preserve existing bundle and generated outputs; writes are individual
+atomic replacements, not a transactional filesystem publication guarantee.
+
+An OS write failure before lock replacement can leave unreferenced files in
+`inputs/`; the old lock prevents them from adding catalog properties. After
+correcting the write failure, rerun the same reviewed stage with the same pinned
+`--upstream-root`: identical existing inputs are accepted and the lock can finish.
+Different existing bytes are rejected and require review.
+
+The Shape batch includes seven new properties: Left/Top/Width/Height/Rotation
+as Single and AlternativeText/Title as String. Existing Name As String receives
+source provenance. All are read/write, without new runtime coordinate or text
+behavior. Rotation rounding remains an Excel behavior, not a new validation
+rule. No new receiver or factory edge is claimed. The developer helper removes
+repeated selection/hash/receiver transcription; no productivity or KPI result
+has been measured. Existing CC BY documentation notices and MIT code distinction
+remain unchanged. Existing partial coverage and profile authority still apply.
+
 This developer tool converts a bounded, reviewed public documentation slice into
 the existing embedded VBA database. Python 3.12+ is sufficient. Runtime xlflow,
 ordinary Go tests, and releases consume the checked-in JSON without invoking
