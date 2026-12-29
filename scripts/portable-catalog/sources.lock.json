@@ -4431,6 +4431,86 @@
         ],
         "read_only": true
       }
+    },
+    {
+      "path": "inputs/Excel.Application.DisplayFormulaBar.txt",
+      "source_path": "api/Excel.Application.DisplayFormulaBar.md",
+      "source_sha256": "8db794b1c2b680638800d101301d753f0f8befe440a13a3bee9ece23b1d666a9",
+      "sha256": "a0e23cce8fb5267e1e50dc9de368fd11fa8da661ea06496576a1b9008b063574",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "DisplayFormulaBar",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.DisplayFormulaBar property (Excel)",
+          "_expression_.**DisplayFormulaBar**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.DisplayFunctionToolTips.txt",
+      "source_path": "api/Excel.Application.DisplayFunctionToolTips.md",
+      "source_sha256": "8b5c7782b9636f95cdad45b17391b5b9fe748c3939c4dae35b40c6ac4b997b20",
+      "sha256": "4bad3de372ab0236c3f44017aa16acf6984ef480f3c3bdbbd51d3673446416af",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "DisplayFunctionToolTips",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.DisplayFunctionToolTips property (Excel)",
+          "_expression_.**DisplayFunctionToolTips**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.DisplayScrollBars.txt",
+      "source_path": "api/Excel.Application.DisplayScrollBars.md",
+      "source_sha256": "d1f11ddcf5f12487632f5eb8be5ab2538a1bfa6acdb19c7fde05c968dbf802fe",
+      "sha256": "70a7dbcc06f3da3735274dd3fd2adca4a515beef63f41a0ee2ee9f18133cf506",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "DisplayScrollBars",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.DisplayScrollBars property (Excel)",
+          "_expression_.**DisplayScrollBars**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.ShowToolTips.txt",
+      "source_path": "api/Excel.Application.ShowToolTips.md",
+      "source_sha256": "ccd396118b2035d6e59ba608488bd97ea61ed087862393e1befc85b67d62ce57",
+      "sha256": "d787717d1eea011728021d1c0402bb1585c8f04ed74bd63d8474cde1346427f8",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ShowToolTips",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.ShowToolTips property (Excel)",
+          "_expression_.**ShowToolTips**",
+          "Read/write **Boolean**"
+        ]
+      }
     }
   ],
   "selection_profiles": [

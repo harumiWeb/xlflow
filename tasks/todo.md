@@ -2510,3 +2510,11 @@ Independently reproduced12016 rejection versus aaf acceptance of same-type RW pl
 - [x] Clarify only current Application paths batch docs/tasks/PR/progress: matching resolvable typed RO assignments enable existing VB034; no new diagnostic code is added. Preserve source-only attribution and runtime limits.
 - [x] Update only the README committed-LF entry in each protected manifest, verify docs-only/source identity and fresh archive pins, and use normal hooks for same-PR commit/push.
 - [ ] Reply with source evidence to formal review6547140326, validate full GET readbacks, keep #1023 closed, and stop for independent docs/latest-whole and terminal CI.
+
+# Application display/input hints Boolean4 (approved e10607)
+
+- [x] Prepare/review DisplayFormulaBar/DisplayScrollBars/ShowToolTips/DisplayFunctionToolTips Boolean RW/noarg with unchanged helper1group and pinned VBA/PIA/license; exclude fixed404 ShowWindowsInTaskbar and stop on conflict/rejection.
+- [x] Apply only four inputs/lock/Tier1/provenance, focused tests/docs and intentional LF pins; preserve all earlier metadata/policies/helper/generator/Python tests.
+- [x] Verify Windows/Linux helper25/generator39/owning3packages, repeat stage/output bytes, apply4->0 and fresh LF702 pins; record practical timeout/results without performance claims.
+- [x] Compare actual offline Linux CLI JSON and old6353801b/new stdio with directapp2/wb.Application2, four Boolean hovers/four completions and profile/unknown/Variant/local DisplayFormulaBar Variant/old RO controls. Existing RO flags enable existing VB034 on matching resolvable typed assignment; no new diagnostic code or assignment-runtime inference.
+- [ ] Deliver normal-hook commit/push/non-draft PR and dedicated English #1023 progress with full GET validation; stop for independent latest-whole/terminal CI. Closed issue does not prove parent completion; strict negatives/KPI/UI/prose2 and actual UI/hostvalues/gettersetter/restore/persistence/security remain unverified.
