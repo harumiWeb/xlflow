@@ -1,3 +1,10 @@
+# Application6 approved catalog batch
+
+- [x] Confirm main6f7e, no open duplicate PR, pinned VBA/PIA facts and publish/read back the bounded #1023 plan before edits.
+- [x] Reuse unchanged helper/generator for Boolean RW5 and explicit RO Ready; review six source/lock records and preserve other metadata.
+- [x] Verify Windows/Linux stage/repeat/apply6->0, helper25/generator39, owning packages, canonical committed-LF pins and ordinary offline CLI/actual stdio old12missing->new0 with scoped controls.
+- [ ] Run normal hooks, push a non-draft English PR with full readbacks and hand off for independent whole review and final CI; no merge/release.
+
 # PR 1078 owner-approved file-channel Rem correction
 
 - [x] Verify report1181/all raw and formal5058837579, then publish/read back the limited English Issue plan before runtime edits.

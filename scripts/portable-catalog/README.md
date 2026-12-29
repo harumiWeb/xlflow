@@ -44,6 +44,20 @@ repeated selection/hash/receiver transcription; no productivity or KPI result
 has been measured. Existing CC BY documentation notices and MIT code distinction
 remain unchanged. Existing partial coverage and profile authority still apply.
 
+The Application state batch adds read/write Boolean Interactive,
+AskToUpdateLinks, DisplayStatusBar, PrintCommunication and CalculateBeforeSave,
+plus explicit read-only Boolean Ready, using the unchanged two-group interface.
+All six are no-argument properties from the pinned VBA documentation, checked
+against public PIA signatures. Returned True/False values are distinct from the
+independent type and access declarations. AskToUpdateLinks=False means automatic
+link updates, not disabling links or guaranteeing safety. Printer communication,
+cached PageSetup commands, calculation conditions and readiness remain runtime
+behavior, not new diagnostics or setter/printing guarantees. Ready is metadata
+for reads; no new assignment diagnostic or receiver edge is added. The existing
+standalone-access quotation follow-up remains deferred; this batch has typed
+access declarations in its evidence. No helper/generator change or measured
+productivity claim is included.
+
 This developer tool converts a bounded, reviewed public documentation slice into
 the existing embedded VBA database. Python 3.12+ is sufficient. Runtime xlflow,
 ordinary Go tests, and releases consume the checked-in JSON without invoking

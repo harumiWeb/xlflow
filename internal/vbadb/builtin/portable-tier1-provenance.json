@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "ca81de8550c09d5a8e7643aa6eb27ea3f3c4bca23e5d348e243760c8534d357f",
+  "source_lock_sha256": "87d340e28eb345fe15764f3a85a7e2e549f9d18c9b266c1d34544e9370eb525f",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -1910,6 +1910,60 @@
       "selection": "signature-v1",
       "library": "Excel",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.AskToUpdateLinks.txt",
+      "source_path": "api/Excel.Application.AskToUpdateLinks.md",
+      "source_sha256": "765218cf449bcf0fda4dd3675e9dc0ab572c6fb8bbe90313fe27c01a5ea28864",
+      "sha256": "ea65d5d4b359f5e01848430c41c6353ba8851b08d34c132538add1b35006cfe3",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.CalculateBeforeSave.txt",
+      "source_path": "api/Excel.Application.CalculateBeforeSave.md",
+      "source_sha256": "6a467c2fafddb7790c856b1d9714d2669f24f3dc098d698171247d1fa24d3356",
+      "sha256": "662c3f32a67fa63b9c81c4fb5ef71a92ba19d37c33b2fe438ac0744a136c99f9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.DisplayStatusBar.txt",
+      "source_path": "api/Excel.Application.DisplayStatusBar.md",
+      "source_sha256": "9992d1636e55543a27aca93ecd8ad0c27e84d2120a5ae6a865214e787c4d64f8",
+      "sha256": "277a752b3663f9d7d648366e4400f3ea32203bf0876e21677dee502242d56613",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.Interactive.txt",
+      "source_path": "api/Excel.Application.Interactive.md",
+      "source_sha256": "69f74f268ba0468766fd84c641bb4427483497baa7b51e5f8ea8575581d6859e",
+      "sha256": "cc213000af38db796208b836a26a7b9a5876bfcb96fe2a34b0e25b2ef958ce34",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.PrintCommunication.txt",
+      "source_path": "api/Excel.Application.PrintCommunication.md",
+      "source_sha256": "76dd682451a5d70e37d6d4dd5a49e89b48d5a167baf0bca00f0b3c091e0c1311",
+      "sha256": "db65c62ebe2931ba86184746fa20b42ace9956f949dd0b227a44838d6860ce6d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.Ready.txt",
+      "source_path": "api/Excel.Application.Ready.md",
+      "source_sha256": "b6fdbe271a30135d22c4c60313d9b3dce21988b62914ec4ee1613dcb1fda2047",
+      "sha256": "f3139fdfc9121f975bae5304b6f691add6804cfeae55dbc79d157ce81ee069fd",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -1973,9 +2027,9 @@
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "2c113482328f37890100c43d4e7f9f210fe174e18c460ee1e9f13e6c42e8a7c1",
+    "sha256": "4012f04ef9ea582bfca2729a49ca40fba3ceb0236bcc621b1d5bd1dc37e05295",
     "types": 35,
-    "members": 158,
+    "members": 164,
     "constants": 241
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -6372,6 +6426,61 @@
       "member": {
         "name": "ScrollArea",
         "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.AskToUpdateLinks.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "AskToUpdateLinks",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.CalculateBeforeSave.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "CalculateBeforeSave",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.DisplayStatusBar.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "DisplayStatusBar",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.Interactive.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "Interactive",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.PrintCommunication.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "PrintCommunication",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.Ready.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "Ready",
+        "return_type": "Boolean",
+        "read_only": true
       }
     }
   ],

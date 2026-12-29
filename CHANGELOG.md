@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add six portable Excel Application Boolean state properties using the existing object-batch helper, including explicit read-only Ready metadata.
+
 - Extend the portable object helper with explicit Boolean/read-only groups and add five Worksheet report-state properties from fixed public sources.
 
 - Add portable Excel PageSetup print-title and header/footer String properties using the existing object helper; PrintArea gains source backing.
