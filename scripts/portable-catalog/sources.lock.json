@@ -4511,6 +4511,107 @@
           "Read/write **Boolean**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.Workbook.HighlightChangesOnScreen.txt",
+      "source_path": "api/Excel.Workbook.HighlightChangesOnScreen.md",
+      "source_sha256": "b7a0da91293b5d9076ecab0bfe2d1fcc86da4648b7ad2f17e147cf709c320159",
+      "sha256": "fcb6e9396bbc0993885f7929c515c0fceccf137d43b0d617f17a78bb8b84c451",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "HighlightChangesOnScreen",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.HighlightChangesOnScreen property (Excel)",
+          "_expression_.**HighlightChangesOnScreen**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.KeepChangeHistory.txt",
+      "source_path": "api/Excel.Workbook.KeepChangeHistory.md",
+      "source_sha256": "7ed41cfea2bd4d9ec6b88aa3ef770b80aa4c1379a862625b572bd08222cb0c62",
+      "sha256": "dec8fcbf5472388f7a64f4fe4da5da62d8b19fc22e4ea8de61d58b6db029ec21",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "KeepChangeHistory",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.KeepChangeHistory property (Excel)",
+          "_expression_.**KeepChangeHistory**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.ListChangesOnNewSheet.txt",
+      "source_path": "api/Excel.Workbook.ListChangesOnNewSheet.md",
+      "source_sha256": "1f3e1a72774ce0bb8a90b1ca2fd32e103dd060bca2f0b41e9be1e1fa41a4e856",
+      "sha256": "eaf2db67a2613524980b051e42606e4d411752274a130a29aa0373260ec3df00",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ListChangesOnNewSheet",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.ListChangesOnNewSheet property (Excel)",
+          "_expression_.**ListChangesOnNewSheet**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.MultiUserEditing.txt",
+      "source_path": "api/Excel.Workbook.MultiUserEditing.md",
+      "source_sha256": "b2852a4aadb79b5c111d803775973c0a0238e59f2f495228fe446d1cbcafcf41",
+      "sha256": "2bce3b408f6645966398f1dd2ee27ed6e95860f437ec60289de1936411f6628a",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "MultiUserEditing",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.MultiUserEditing property (Excel)",
+          "_expression_.**MultiUserEditing**",
+          "Read-only **Boolean**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.ShowConflictHistory.txt",
+      "source_path": "api/Excel.Workbook.ShowConflictHistory.md",
+      "source_sha256": "f5c095f624a82de6917419af34a3add840082ff92f20b1688c0c783070f604b0",
+      "sha256": "49a3b622f757e60ee6d29ef46c1644c12c5e9c54689cdd377c71dbe40b04d41d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ShowConflictHistory",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.ShowConflictHistory property (Excel)",
+          "_expression_.**ShowConflictHistory**",
+          "Read/write **Boolean**"
+        ]
+      }
     }
   ],
   "selection_profiles": [

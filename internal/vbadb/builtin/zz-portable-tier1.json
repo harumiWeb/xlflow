@@ -597,6 +597,23 @@
           "read_only": true
         },
         {
+          "name": "HighlightChangesOnScreen",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "KeepChangeHistory",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "ListChangesOnNewSheet",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "MultiUserEditing",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
           "name": "Name",
           "return_type": "String"
         },
@@ -629,6 +646,10 @@
         },
         {
           "name": "SaveLinkValues",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "ShowConflictHistory",
           "return_type": "Boolean"
         },
         {
