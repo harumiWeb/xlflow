@@ -4208,6 +4208,126 @@
           "Read/write **Boolean**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.Application.CellDragAndDrop.txt",
+      "source_path": "api/Excel.Application.CellDragAndDrop.md",
+      "source_sha256": "1d5b95b2122f778746f279290614f212cbcac931d806390f3d0a55e12dd642ec",
+      "sha256": "ae59f7d369f83ae97b04768a09100a02f6abee8d6f55832614e14215c466c25f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CellDragAndDrop",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.CellDragAndDrop property (Excel)",
+          "_expression_.**CellDragAndDrop**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.EditDirectlyInCell.txt",
+      "source_path": "api/Excel.Application.EditDirectlyInCell.md",
+      "source_sha256": "0427c9d42ffaffd253fa02b26b705e6eada576aae6d71ad921386de7e1060841",
+      "sha256": "261a9fa227d233c09543ce327d8fcf28df22d03d3ceb650199358a4fc1914466",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "EditDirectlyInCell",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.EditDirectlyInCell property (Excel)",
+          "_expression_.**EditDirectlyInCell**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.EnableAutoComplete.txt",
+      "source_path": "api/Excel.Application.EnableAutoComplete.md",
+      "source_sha256": "5a4548a04300fd7da072a88f6731fd3931ba16a6f63f7bb9f0821b45757748d6",
+      "sha256": "e619d3ef231bccbc73b95c785e659c93a1c026318b069e92416ff50f3143febc",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "EnableAutoComplete",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.EnableAutoComplete property (Excel)",
+          "_expression_.**EnableAutoComplete**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.ExtendList.txt",
+      "source_path": "api/Excel.Application.ExtendList.md",
+      "source_sha256": "a23404a8ff7da972e4b8b150e0452f0f51a7f1b9c501b9a74f15db5fa89e4cd2",
+      "sha256": "f2bfef31ef9fca81bb6b89747723fe8e150919c48a9ed6189efcf94bb1f78cb3",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ExtendList",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.ExtendList property (Excel)",
+          "_expression_.**ExtendList**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.FixedDecimal.txt",
+      "source_path": "api/Excel.Application.FixedDecimal.md",
+      "source_sha256": "af124ff464fc7d37339b72557acb80877d3fe3817b92c81a4751f34e868f22f5",
+      "sha256": "dfb5f342bc297519d428cce8a655386c2c979992e5e2349263ac91f51f5bbefd",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "FixedDecimal",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.FixedDecimal property (Excel)",
+          "_expression_.**FixedDecimal**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.MoveAfterReturn.txt",
+      "source_path": "api/Excel.Application.MoveAfterReturn.md",
+      "source_sha256": "3cb36189a47bcd91fecdd6411bb6993f4a5c81d401dce2f1f53b29fa2b06a6d6",
+      "sha256": "c060d0fd2cd533fdf68705a3e0e3917fbcd46ffcb1985e965eff5810d8ae6f92",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "MoveAfterReturn",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.MoveAfterReturn property (Excel)",
+          "_expression_.**MoveAfterReturn**",
+          "Read/write **Boolean**"
+        ]
+      }
     }
   ],
   "selection_profiles": [

@@ -360,6 +360,24 @@ standalone-access quotation follow-up remain unchanged. FullCalculationOnLoad
 is excluded because its source path is unavailable at the pinned revision.
 Object-batch authoring reuse has no measured productivity or KPI result.
 
+## Application editing and input batch
+
+Use `--receiver Excel.Application --property Boolean:EditDirectlyInCell,CellDragAndDrop,MoveAfterReturn,ExtendList,FixedDecimal,EnableAutoComplete`
+with the same pinned local upstream and stage workflow above. All six are new
+no-argument read/write Boolean properties, with independent explicit type/access
+declarations and public PIA agreement. Returned True/False values do not establish
+a declaration type. Existing Application and Workbook.Application receivers are
+reused, with no new receiver/factory edge or helper/generator change.
+These properties describe Excel editing/input flags; portable metadata does not
+implement the UI or verify getter/setter, restore or persistence effects.
+MoveAfterReturnDirection and FixedDecimalPlaces are separate properties that
+are not added, and directions, decimal places and defaults are not inferred.
+ExtendList's documented input-pattern conditions are not new diagnostics or
+runtime validation. Ready retains its existing read-only metadata. Previous
+batches, partial/profile/local authority and the deferred standalone-access
+quotation follow-up remain unchanged. Batch authoring reuse has no measured
+productivity or KPI result.
+
 ## Worksheet state batch
 
 Use `--receiver Excel.Worksheet --property String:ScrollArea --property Boolean:AutoFilterMode,EnableCalculation,DisplayPageBreaks --readonly-property Boolean:FilterMode` with the same pinned local upstream and stage workflow above. All five properties are new; no receiver edge is added. Prepare and apply validate explicit source type/access against the requested intent. FilterMode is getter-only; this does not add a setter diagnostic. AutoFilterMode can be set to False but not True, DisplayPageBreaks requires a printer for setting, and EnableCalculation has recalculation side effects described by the original documentation. These are documentation limits, not new runtime guarantees or validation rules. Variant/Object/enums and parameterized properties remain outside the object helper.

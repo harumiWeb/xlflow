@@ -2488,3 +2488,11 @@ Independently reproduced12016 rejection versus aaf acceptance of same-type RW pl
 - [x] Verify Windows/Linux helper25/generator39/owning packages, repeated stage/output bytes, apply5->0 and fresh LF702 pins.
 - [x] Execute offline Linux CLI JSON and actual old16687/new stdio with five hovers/five completions, Workbook/ActiveWorkbook paths and bounded reference/local/unknown/old-RO controls.
 - [ ] Deliver normal-hook commit/push, non-draft PR and English existing #1023 progress with full GET validation; stop for independent latest-whole/terminal CI. Closed issue does not imply parent completion; strict negatives/KPI/UI/prose2 and runtime/persistence/security limits remain.
+
+# Application input Boolean6 (approved e10373)
+
+- [x] Prepare and review six no-argument Boolean RW Application records with unchanged one-group helper and fixed local source/PIA/license facts; stop on conflict or rejection, no direction/decimal-place/default inference.
+- [x] Apply only six inputs/lock/Tier1/provenance plus focused tests/docs/necessary LF pins; preserve helper/generator/Python tests, all earlier metadata/policies and deferred standalone-access quotation.
+- [x] Verify Windows/Linux helper25/generator39/owning packages, repeated stage/output bytes, apply6->0 and fresh LF702 pins; record timeout/rerun history without performance claims.
+- [x] Compare actual offline Linux CLI JSON and old84923448/new stdio with app3/wb.Application3 paths, six hovers/six completions and bounded references/local/unknown/Ready-RO controls.
+- [ ] Deliver normal-hook commit/push, non-draft PR and English existing #1023 progress with full GET validation; stop for independent latest-whole/terminal CI. Closed issue does not establish parent completion; strict negatives/KPI/UI/prose2 and UI/setter/restore/persistence/security limits remain.

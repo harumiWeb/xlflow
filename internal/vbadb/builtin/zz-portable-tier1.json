@@ -20,6 +20,10 @@
           "return_type": "Excel.XlCalculation"
         },
         {
+          "name": "CellDragAndDrop",
+          "return_type": "Boolean"
+        },
+        {
           "name": "DisplayAlerts",
           "return_type": "Boolean"
         },
@@ -28,11 +32,31 @@
           "return_type": "Boolean"
         },
         {
+          "name": "EditDirectlyInCell",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "EnableAutoComplete",
+          "return_type": "Boolean"
+        },
+        {
           "name": "EnableEvents",
           "return_type": "Boolean"
         },
         {
+          "name": "ExtendList",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "FixedDecimal",
+          "return_type": "Boolean"
+        },
+        {
           "name": "Interactive",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "MoveAfterReturn",
           "return_type": "Boolean"
         },
         {
