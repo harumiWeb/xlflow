@@ -117,6 +117,9 @@ class ObjectPreparation(unittest.TestCase):
         self.assertEqual(before, self.snapshot())
 
     def contradict(self, body, mode):
+        if mode in ("no-article", "the-article"):
+            article = b"" if mode == "no-article" else b"the "
+            return body.replace(b"## Syntax", b"Returns or sets " + article + b"**String** values.\n\n## Syntax")
         if mode == "access":
             return body.replace(b"## Syntax", b"Write-only.\n\n## Syntax")
         return body.replace(b"_expression_.**Left**", b"_expression_.**Left**\n\n_expression_.**Left** (_Index_)")
@@ -126,7 +129,7 @@ class ObjectPreparation(unittest.TestCase):
         original = self.sources["api/Excel.Shape.Left.md"]
         stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
         before = self.snapshot()
-        for mode in ("access", "syntax"):
+        for mode in ("access", "syntax", "no-article", "the-article"):
             with self.subTest(mode=mode):
                 self.sources["api/Excel.Shape.Left.md"] = self.contradict(original, mode)
                 with self.assertRaisesRegex(catalog.InvalidInput, "access|syntax"):
@@ -137,7 +140,7 @@ class ObjectPreparation(unittest.TestCase):
     def test_contradictions_prepare_never_creates_stage(self):
         original = self.sources["api/Excel.Shape.Left.md"]
         before = self.snapshot()
-        for mode in ("access", "syntax"):
+        for mode in ("access", "syntax", "no-article", "the-article"):
             with self.subTest(mode=mode):
                 self.sources["api/Excel.Shape.Left.md"] = self.contradict(original, mode)
                 with self.assertRaisesRegex(catalog.InvalidInput, "access|syntax"):
@@ -154,7 +157,7 @@ class ObjectPreparation(unittest.TestCase):
         # so an unrelated file collision cannot mask the property-facts check.
         (self.bundle / path).unlink()
         before = self.snapshot()
-        for mode in ("access", "syntax"):
+        for mode in ("access", "syntax", "no-article", "the-article"):
             with self.subTest(mode=mode):
                 shutil.rmtree(self.bundle)
                 self.bundle.mkdir()
@@ -238,11 +241,11 @@ class ObjectPreparation(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 self.assert_local_missing_blob(subprocess.CalledProcessError(code, "git", stderr=message.encode()), revision)
 
-    def test_missing_promisor_blob_cannot_start_transport(self):
-        repo = self.root / "git"
+    def missing_promisor_fixture(self, name="git"):
+        repo = self.root / name
         repo.mkdir()
         def git(*args):
-            return subprocess.check_output(["git", "-C", str(repo), *args], stderr=subprocess.PIPE).decode().strip()
+            return subprocess.check_output(["git", "-C", str(repo), *args], env=author.local_git_environment(), stderr=subprocess.PIPE).decode().strip()
         git("init")
         (repo / "missing.txt").write_bytes(b"missing public source")
         git("add", "missing.txt")
@@ -265,6 +268,46 @@ class ObjectPreparation(unittest.TestCase):
         self.assertFalse(object_path.exists())
         self.assertEqual((repo / ".git/config").read_bytes(), config)
         self.assertEqual(git("rev-parse", "HEAD"), revision)
+
+    def test_missing_promisor_blob_cannot_start_transport(self):
+        self.missing_promisor_fixture()
+
+    def test_git_repository_environment_isolation(self):
+        def git(repo, *args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], env=author.local_git_environment(), stderr=subprocess.PIPE).decode().strip()
+        def repository(name):
+            repo = self.root / name
+            repo.mkdir()
+            git(repo, "init")
+            (repo / "source.txt").write_bytes(name.encode())
+            git(repo, "add", "source.txt")
+            git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "fixture")
+            return repo, git(repo, "rev-parse", "HEAD")
+        outer, outer_revision = repository("outer")
+        source, revision = repository("pinned")
+        outer_before = {str(p.relative_to(outer)): p.read_bytes() for p in outer.rglob("*") if p.is_file()}
+        contexts = {
+            "index": {"GIT_INDEX_FILE": str(outer / ".git/index")},
+            "repository": {
+                "GIT_DIR": str(outer / ".git"), "GIT_WORK_TREE": str(outer),
+                "GIT_INDEX_FILE": str(outer / ".git/index"), "GIT_COMMON_DIR": str(outer / ".git"),
+                "GIT_OBJECT_DIRECTORY": str(outer / ".git/objects"),
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES": str(outer / ".git/objects"),
+                "GIT_IMPLICIT_WORK_TREE": "0", "GIT_PREFIX": "caller/", "GIT_NAMESPACE": "caller",
+                "GIT_SHALLOW_FILE": str(outer / "shallow"), "GIT_GRAFT_FILE": str(outer / "grafts"),
+                "GIT_REPLACE_REF_BASE": "refs/caller/", "GIT_NO_REPLACE_OBJECTS": "1",
+            },
+        }
+        for label, variables in contexts.items():
+            with self.subTest(label=label), patch.dict("os.environ", variables):
+                env = author.local_git_environment()
+                self.assertTrue(all(k not in env for k in variables))
+                self.assertEqual(env["GIT_ALLOW_PROTOCOL"], "")
+                self.assertEqual(env["GIT_NO_LAZY_FETCH"], "1")
+                self.assertEqual(author.source_bytes(source, revision, "source.txt"), b"pinned")
+                self.missing_promisor_fixture("git-" + label)
+            self.assertEqual({str(p.relative_to(outer)): p.read_bytes() for p in outer.rglob("*") if p.is_file()}, outer_before)
+            self.assertEqual(git(outer, "rev-parse", "HEAD"), outer_revision)
 
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):

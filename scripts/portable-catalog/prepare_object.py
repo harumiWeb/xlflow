@@ -13,8 +13,22 @@ import subprocess
 import generate as catalog
 
 
+def local_git_environment():
+    # Repository-local variables (git rev-parse --local-env-vars), not a
+    # general Git configuration policy. Also exclude namespace redirection.
+    repository_vars = {
+        "GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE",
+        "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_GRAFT_FILE", "GIT_SHALLOW_FILE", "GIT_REPLACE_REF_BASE",
+        "GIT_NO_REPLACE_OBJECTS", "GIT_PREFIX", "GIT_NAMESPACE",
+    }
+    env = {k: v for k, v in os.environ.items() if k.upper() not in repository_vars}
+    env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+    return env
+
+
 def source_bytes(upstream, revision, path):
-    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
+    env = local_git_environment()
     def git(*args):
         return subprocess.check_output(["git", "-C", str(upstream), *args], env=env, stderr=subprocess.PIPE)
     if git("rev-parse", "HEAD").decode().strip() != revision:
@@ -59,7 +73,7 @@ def property_record(receiver, name, typ, selected, source_hash):
     evidence = re.search(r"(?:Returns or sets[^\n]*\*\*" + typ + r"\*\*|Read/write \*\*" + typ + r"\*\*)", intro)
     if evidence is None and (returns is None or returns[1] != typ):
         raise catalog.InvalidInput("explicit property type missing: " + name)
-    other = set(re.findall(r"(?:Read/write|Returns or sets (?:a|an)) \*\*([A-Za-z][A-Za-z0-9.]*)\*\*", intro))
+    other = set(re.findall(r"(?:Read/write |Returns or sets (?:(?:a|an|the) )?)\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", intro))
     for section in text.split("## Return value")[1:]:
         other.update(re.findall(r"\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", section.split("##", 1)[0]))
     if other - {typ} or re.search(r"\b(?:read|write)[\s/-]*only\b", intro, re.I) or not ("Returns or sets" in intro or "Read/write" in intro):

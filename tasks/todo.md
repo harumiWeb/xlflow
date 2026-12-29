@@ -2408,3 +2408,4 @@ CI or publication is claimed.
 - PR1094 correction: prohibit Git transport, canonical source record validation and all-path preflight; Windows/Linux regression/archive verification before push.
 - PR1094 final correction2: accept exact missing-object Git rejection while independently retaining nonzero-exit/no-transport assertions and negative controls; preserve production/source/data bytes and verify Windows/Linux before delivery.
 - PR1094 owner exception: reject only write-only/access and canonical-plus-indexed syntax contradictions in shared property facts; prepare/apply preservation controls, fixed8 positives and Windows/Linux/archive verification before delivery.
+- PR1094 owner e9793: optional-article explicit type conflicts and Git repository/index/object environment isolation only; disposable outer-repo preservation and source guards, Win/Linux/archive verification and two thread readbacks before delivery.
