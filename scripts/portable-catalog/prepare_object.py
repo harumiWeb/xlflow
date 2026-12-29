@@ -73,7 +73,9 @@ def property_record(receiver, name, typ, selected, source_hash):
     evidence = re.search(r"(?:Returns or sets[^\n]*\*\*" + typ + r"\*\*|Read/write \*\*" + typ + r"\*\*)", intro)
     if evidence is None and (returns is None or returns[1] != typ):
         raise catalog.InvalidInput("explicit property type missing: " + name)
-    other = set(re.findall(r"(?:Read/write |Returns or sets (?:(?:a|an|the) )?)\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", intro))
+    declaration = (r"(?:Read/write\s+|Returns\s+or\s+sets\s+(?:(?:a|an|the)\s+)?)"
+                   r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)")
+    other = {match["type"] for match in re.finditer(declaration, intro)}
     for section in text.split("## Return value")[1:]:
         other.update(re.findall(r"\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", section.split("##", 1)[0]))
     if other - {typ} or re.search(r"\b(?:read|write)[\s/-]*only\b", intro, re.I) or not ("Returns or sets" in intro or "Read/write" in intro):
@@ -136,7 +138,7 @@ def prepare(bundle, upstream, receiver, groups, stage):
     return len(additions)
 
 
-def apply(bundle, stage):
+def apply(bundle, stage, upstream):
     current, _ = catalog.load_lock(bundle)
     staged, _ = catalog.load_lock(stage)
     catalog.generate(bundle)
@@ -161,6 +163,11 @@ def apply(bundle, stage):
         canonical = property_record(receiver, name, item["signature"]["return_type"], selected, item["source_sha256"])
         if item != canonical:
             raise catalog.InvalidInput("stage property record differs from selected source")
+        raw = source_bytes(upstream, staged["revision"], item["source_path"])
+        if catalog.sha(raw) != item["source_sha256"]:
+            raise catalog.InvalidInput("staged upstream source digest mismatch")
+        if catalog.select_source(raw, item["selection"]) != selected:
+            raise catalog.InvalidInput("staged selected source differs from pinned upstream")
         target = catalog.confined(bundle, item["path"])
         for parent in target.parents:
             if parent.exists() and not parent.is_dir():
@@ -189,7 +196,9 @@ def main():
     args = parser.parse_args()
     try:
         if args.apply:
-            count = apply(args.bundle, args.stage)
+            if not args.upstream_root:
+                parser.error("application requires --upstream-root")
+            count = apply(args.bundle, args.stage, args.upstream_root)
         else:
             if not args.upstream_root or not args.receiver:
                 parser.error("preparation requires --upstream-root and --receiver")

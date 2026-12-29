@@ -15,9 +15,14 @@ python scripts/portable-catalog/prepare_object.py --receiver Excel.Shape --prope
 python scripts/portable-catalog/generate.py generate --inputs C:/temp/shape-bundle --output C:/temp/reviewed-output
 python scripts/portable-catalog/generate.py check --inputs C:/temp/shape-bundle --output C:/temp/reviewed-output
 # After reviewing the new existing-format lock and selected input bytes:
-python scripts/portable-catalog/prepare_object.py --apply --stage C:/temp/shape-bundle
+python scripts/portable-catalog/prepare_object.py --apply --stage C:/temp/shape-bundle --upstream-root C:/sources/VBA-Docs
 python scripts/portable-catalog/generate.py generate
 ```
+
+Apply requires the same pinned local checkout via `--upstream-root`. It verifies
+each addition's raw source digest and selected bytes before writing any additions.
+A missing local blob, revision mismatch, or source mismatch stops apply without
+fetching missing content or replacing the bundle.
 
 Preparation leaves the source bundle untouched. Apply adds records only, retaining the existing record prefix
 and policy. Equal preparation/application reruns are idempotent. Validation

@@ -47,6 +47,10 @@ class ObjectPreparation(unittest.TestCase):
         with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
             return author.prepare(self.bundle, self.root / "upstream", "Excel.Shape", GROUPS, self.stage)
 
+    def apply(self):
+        with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+            return author.apply(self.bundle, self.stage, self.root / "upstream")
+
     def test_batch_stage_repeat_apply_preserves_existing(self):
         before = self.snapshot()
         self.assertEqual(self.prepare(), 8)
@@ -54,8 +58,8 @@ class ObjectPreparation(unittest.TestCase):
         staged = (self.stage / "sources.lock.json").read_bytes()
         self.assertEqual(self.prepare(), 8)
         self.assertEqual((self.stage / "sources.lock.json").read_bytes(), staged)
-        self.assertEqual(author.apply(self.bundle, self.stage), 8)
-        self.assertEqual(author.apply(self.bundle, self.stage), 0)
+        self.assertEqual(self.apply(), 8)
+        self.assertEqual(self.apply(), 0)
         self.assertEqual((self.bundle / catalog.DATA_NAME).read_bytes(), b"prior output")
         self.assertEqual((self.bundle / catalog.PROVENANCE_NAME).read_bytes(), b"prior provenance")
         applied, _ = catalog.load_lock(self.bundle)
@@ -77,6 +81,87 @@ class ObjectPreparation(unittest.TestCase):
                 self.assertEqual(self.snapshot(), before)
                 self.sources["api/Excel.Shape.Left.md"] = original
 
+    def test_apply_checks_raw_digest_and_selected_bytes_before_writes(self):
+        self.prepare()
+        original, _ = catalog.load_lock(self.stage)
+        path = "inputs/Excel.Shape.Left.txt"
+        body = (self.stage / path).read_bytes()
+        before = self.snapshot()
+        for mode in ("digest", "selected"):
+            with self.subTest(mode=mode):
+                staged = copy.deepcopy(original)
+                item = next(i for i in staged["inputs"] if i["path"] == path)
+                (self.stage / path).write_bytes(body)
+                if mode == "digest":
+                    item["source_sha256"] = "0" * 64
+                else:
+                    (self.stage / path).write_bytes(body + b"\n")
+                    item["sha256"] = catalog.sha(body + b"\n")
+                (self.stage / "sources.lock.json").write_bytes(catalog.encode(staged))
+                catalog.generate(self.stage)
+                stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                with self.assertRaisesRegex(catalog.InvalidInput, "digest|selected source"):
+                    self.apply()
+                self.assertEqual(self.snapshot(), before)
+                self.assertEqual({str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}, stage_before)
+
+    def test_apply_cli_requires_upstream(self):
+        before = self.snapshot()
+        with patch("sys.argv", ["prepare_object.py", "--apply", "--stage", str(self.stage)]):
+            with self.assertRaises(SystemExit) as error:
+                author.main()
+        self.assertEqual(error.exception.code, 2)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_apply_real_local_source_and_missing_blob_preservation(self):
+        repo = self.root / "pinned-source"
+        repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], env=author.local_git_environment(), stderr=subprocess.PIPE).decode().strip()
+        git("init")
+        for path, raw in self.sources.items():
+            target = repo / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+        git("add", ".")
+        git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "public selected-source fixture")
+        revision = git("rev-parse", "HEAD")
+        self.lock["revision"] = revision
+        self.write_lock()
+        # Pin this synthetic local repository for the test; production keeps
+        # its immutable public revision. No source_bytes mocking in this case.
+        with patch.object(catalog, "REVISION", revision):
+            self.assertEqual(author.prepare(self.bundle, repo, "Excel.Shape", GROUPS, self.stage), 8)
+            before = self.snapshot()
+            stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+            with self.assertRaises(subprocess.CalledProcessError):
+                author.apply(self.bundle, self.stage, self.root / "missing-upstream")
+            (repo / "extra.txt").write_bytes(b"different revision")
+            git("add", "extra.txt")
+            git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "different revision")
+            with self.assertRaisesRegex(catalog.InvalidInput, "revision"):
+                author.apply(self.bundle, self.stage, repo)
+            git("update-ref", "HEAD", revision)
+            blob = git("rev-parse", revision + ":api/Excel.Shape.Left.md")
+            object_path = repo / ".git/objects" / blob[:2] / blob[2:]
+            compressed_blob = object_path.read_bytes()
+            object_path.chmod(0o600)
+            object_path.unlink()
+            git("config", "remote.origin.url", "https://example.invalid/no-network")
+            git("config", "remote.origin.promisor", "true")
+            git("config", "remote.origin.partialclonefilter", "blob:none")
+            with patch.dict("os.environ", {"GIT_TRACE": "1", "GIT_ALLOW_PROTOCOL": "https"}):
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    author.apply(self.bundle, self.stage, repo)
+            self.assertNotEqual(error.exception.returncode, 0)
+            self.assertNotRegex(error.exception.stderr.decode(errors="replace"), r"git[ -]remote-")
+            self.assertFalse(object_path.exists())
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual({str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}, stage_before)
+            object_path.write_bytes(compressed_blob)
+            self.assertEqual(author.apply(self.bundle, self.stage, repo), 8)
+            self.assertEqual(author.apply(self.bundle, self.stage, repo), 0)
+
     def test_apply_rejects_existing_record_changes_and_input_collision(self):
         self.prepare()
         before = self.snapshot()
@@ -84,7 +169,7 @@ class ObjectPreparation(unittest.TestCase):
         staged["inputs"][0]["reason"] = "unrelated change"
         (self.stage / "sources.lock.json").write_bytes(catalog.encode(staged))
         with self.assertRaises(catalog.InvalidInput):
-            author.apply(self.bundle, self.stage)
+            self.apply()
         self.assertEqual(self.snapshot(), before)
 
     def test_revision_mismatch_never_reads_source(self):
@@ -99,7 +184,7 @@ class ObjectPreparation(unittest.TestCase):
         (self.bundle / "inputs/Excel.Shape.Left.txt").write_bytes(b"different pre-existing file")
         before = self.snapshot()
         with self.assertRaisesRegex(catalog.InvalidInput, "different bytes"):
-            author.apply(self.bundle, self.stage)
+            self.apply()
         self.assertEqual(self.snapshot(), before)
 
     def test_indexed_property_is_not_silently_simplified(self):
@@ -117,6 +202,11 @@ class ObjectPreparation(unittest.TestCase):
         self.assertEqual(before, self.snapshot())
 
     def contradict(self, body, mode):
+        variants = {"type-newline": b"Returns or sets\n**String** values.",
+                    "rw-newline": b"Read/write\n**String**.",
+                    "type-underscore": b"Returns or sets __String__ values."}
+        if mode in variants:
+            return body.replace(b"## Syntax", variants[mode] + b"\n\n## Syntax") + b"\n## Return value\n\n**Single**\n"
         if mode in ("no-article", "the-article"):
             article = b"" if mode == "no-article" else b"the "
             return body.replace(b"## Syntax", b"Returns or sets " + article + b"**String** values.\n\n## Syntax")
@@ -129,7 +219,7 @@ class ObjectPreparation(unittest.TestCase):
         original = self.sources["api/Excel.Shape.Left.md"]
         stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
         before = self.snapshot()
-        for mode in ("access", "syntax", "no-article", "the-article"):
+        for mode in ("access", "syntax", "no-article", "the-article", "type-newline", "rw-newline", "type-underscore"):
             with self.subTest(mode=mode):
                 self.sources["api/Excel.Shape.Left.md"] = self.contradict(original, mode)
                 with self.assertRaisesRegex(catalog.InvalidInput, "access|syntax"):
@@ -140,7 +230,7 @@ class ObjectPreparation(unittest.TestCase):
     def test_contradictions_prepare_never_creates_stage(self):
         original = self.sources["api/Excel.Shape.Left.md"]
         before = self.snapshot()
-        for mode in ("access", "syntax", "no-article", "the-article"):
+        for mode in ("access", "syntax", "no-article", "the-article", "type-newline", "rw-newline", "type-underscore"):
             with self.subTest(mode=mode):
                 self.sources["api/Excel.Shape.Left.md"] = self.contradict(original, mode)
                 with self.assertRaisesRegex(catalog.InvalidInput, "access|syntax"):
@@ -157,7 +247,7 @@ class ObjectPreparation(unittest.TestCase):
         # so an unrelated file collision cannot mask the property-facts check.
         (self.bundle / path).unlink()
         before = self.snapshot()
-        for mode in ("access", "syntax", "no-article", "the-article"):
+        for mode in ("access", "syntax", "no-article", "the-article", "type-newline", "rw-newline", "type-underscore"):
             with self.subTest(mode=mode):
                 shutil.rmtree(self.bundle)
                 self.bundle.mkdir()
@@ -177,7 +267,7 @@ class ObjectPreparation(unittest.TestCase):
                 catalog.generate(self.stage)
                 stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
                 with self.assertRaisesRegex(catalog.InvalidInput, "access|syntax"):
-                    author.apply(self.bundle, self.stage)
+                    self.apply()
                 self.assertEqual(self.snapshot(), before)
                 self.assertEqual({str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}, stage_before)
 
@@ -209,7 +299,7 @@ class ObjectPreparation(unittest.TestCase):
                 (self.stage / "sources.lock.json").write_bytes(catalog.encode(staged))
                 before = self.snapshot()
                 with self.assertRaises(catalog.InvalidInput):
-                    author.apply(self.bundle, self.stage)
+                    self.apply()
                 self.assertEqual(before, self.snapshot())
 
     def test_destination_parent_collision_preflight(self):
@@ -218,7 +308,7 @@ class ObjectPreparation(unittest.TestCase):
         (self.bundle / "inputs").write_bytes(b"existing file")
         before = self.snapshot()
         with self.assertRaises((catalog.InvalidInput, OSError)):
-            author.apply(self.bundle, self.stage)
+            self.apply()
         self.assertEqual(before, self.snapshot())
 
     def assert_local_missing_blob(self, error, revision):
