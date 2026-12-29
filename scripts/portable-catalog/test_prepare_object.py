@@ -586,6 +586,47 @@ class ObjectPreparation(unittest.TestCase):
                         self.assertEqual(staged, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
                 shutil.rmtree(self.stage)
 
+    def test_rw_rejects_conservative_readonly_conflicts(self):
+        original = (catalog.ROOT / "inputs/Excel.Worksheet.EnableCalculation.txt").read_bytes()
+        path = "inputs/Excel.Worksheet.EnableCalculation.txt"
+        source = "api/Excel.Worksheet.EnableCalculation.md"
+        self.lock["inputs"] = [i for i in self.lock["inputs"] if i["path"] != path]
+        for declaration in (b"Read/write **Boolean**.", b"Read/write **Boolean**; Read-only **Boolean**.",
+                            b"Read/write **Boolean**. This property is read-only.",
+                            b"Read/write **Boolean**. Read only **Boolean**."):
+            with self.subTest(declaration=declaration):
+                self.write_lock()
+                (self.bundle / path).unlink(missing_ok=True)
+                body = original.replace(b"Read/write **Boolean**.", declaration)
+                self.sources[source] = body
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+                    args = (self.bundle, self.root, "Excel.Worksheet", ["Boolean:EnableCalculation"], self.stage)
+                    if body == original:
+                        self.assertEqual(author.prepare(*args), 1)
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertEqual(author.apply(self.bundle, self.stage, self.root), 1)
+                        self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+                    else:
+                        with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                            author.prepare(*args)
+                        self.assertFalse(self.stage.exists())
+                        self.assertEqual(self.snapshot(), before)
+                        shutil.copytree(self.bundle, self.stage)
+                        selected = catalog.select_source(body, "signature-v1")
+                        record = author.property_record("Excel.Worksheet", "EnableCalculation", "Boolean", original, catalog.sha(body))
+                        record["sha256"] = catalog.sha(selected)
+                        lock = copy.deepcopy(self.lock)
+                        lock["inputs"].append(record)
+                        (self.stage / path).write_bytes(selected)
+                        (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+                        staged = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                        with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                            author.apply(self.bundle, self.stage, self.root)
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertEqual(staged, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+                shutil.rmtree(self.stage)
+
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):
             with self.assertRaises(catalog.InvalidInput):

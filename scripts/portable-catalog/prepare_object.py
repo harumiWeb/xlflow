@@ -95,10 +95,12 @@ def property_record(receiver, name, typ, selected, source_hash, read_only=False)
         r"(?P=access_em)\s*(?:\.(?=\s|$)|\Z))")
     readonly_statement = any(re.search(readonly_declaration, section)
                              for section in [intro, *return_sections])
+    # Strict RO proof does not replace conservative rejection of RW conflicts.
+    readonly_conflict = bool(re.search(r"\bread[\s/-]*only\b", facts, re.I))
     readwrite_statement = bool(re.search(r"\bread\s*/\s*write\b|Returns\s+or\s+sets", facts, re.I))
     if (other - {typ} or re.search(r"\bwrite[\s/-]*only\b", facts, re.I)
             or (read_only and (not readonly_statement or readwrite_statement))
-            or (not read_only and (readonly_statement or not ("Returns or sets" in intro or "Read/write" in intro)))):
+            or (not read_only and (readonly_conflict or not ("Returns or sets" in intro or "Read/write" in intro)))):
         raise catalog.InvalidInput("ambiguous property type/access: " + name)
     fragment = evidence[0] if evidence else returns[0]
     item = {"path": "inputs/" + receiver + "." + name + ".txt", "source_path": source,
