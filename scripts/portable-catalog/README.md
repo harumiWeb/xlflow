@@ -378,6 +378,22 @@ batches, partial/profile/local authority and the deferred standalone-access
 quotation follow-up remain unchanged. Batch authoring reuse has no measured
 productivity or KPI result.
 
+## Application display/input hints batch
+
+Use `--receiver Excel.Application --property Boolean:DisplayFormulaBar,DisplayScrollBars,ShowToolTips,DisplayFunctionToolTips`
+with the same pinned local upstream and stage workflow above. The four new
+no-argument Boolean read/write properties have explicit fixed VBA declarations
+and public PIA agreement. Existing Application and Workbook.Application receivers
+are reused without new edges. DisplayScrollBars describes all workbooks;
+ShowWindowsInTaskbar stays excluded because its fixed VBA source was unavailable.
+Portable metadata does not implement Excel UI, observe host settings, or guarantee
+getter/setter, restore, persistence or security effects. Existing read-only flags
+can enable existing VB034 for matching references and resolvable typed assignments;
+this batch adds no read-only flag or diagnostic code. Hover/completion observations
+do not measure assignment execution. Helper/generator, earlier batches and
+default/partial/profile/local authority remain unchanged. The optional quotation
+follow-up remains deferred; productivity/KPI gains are unmeasured.
+
 ## Application path settings batch
 
 Use `--receiver Excel.Application --property String:DefaultFilePath,AltStartupPath --readonly-property String:StartupPath,TemplatesPath,LibraryPath`

@@ -36,6 +36,18 @@
           "return_type": "Boolean"
         },
         {
+          "name": "DisplayFormulaBar",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "DisplayFunctionToolTips",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "DisplayScrollBars",
+          "return_type": "Boolean"
+        },
+        {
           "name": "DisplayStatusBar",
           "return_type": "Boolean"
         },
@@ -87,6 +99,10 @@
         },
         {
           "name": "ScreenUpdating",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "ShowToolTips",
           "return_type": "Boolean"
         },
         {
