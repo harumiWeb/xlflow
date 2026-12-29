@@ -220,6 +220,39 @@
       ]
     },
     {
+      "name": "Excel.PageSetup",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "CenterFooter",
+          "return_type": "String"
+        },
+        {
+          "name": "CenterHeader",
+          "return_type": "String"
+        },
+        {
+          "name": "PrintArea",
+          "return_type": "String"
+        },
+        {
+          "name": "PrintTitleColumns",
+          "return_type": "String"
+        },
+        {
+          "name": "PrintTitleRows",
+          "return_type": "String"
+        },
+        {
+          "name": "RightHeader",
+          "return_type": "String"
+        }
+      ]
+    },
+    {
       "name": "Excel.Range",
       "library": "Excel",
       "kind": "class",
