@@ -2480,3 +2480,11 @@ Independently reproduced12016 rejection versus aaf acceptance of same-type RW pl
 - [x] Verify Windows/Linux helper25/generator39/owning packages, deterministic stage/output bytes, apply6->0, committed-LF702 pins and focused reference/type/access controls.
 - [x] Compare actual offline Linux CLI JSON and stdio against old d9e13ea7 with six hovers/six completions and typed PageSetup/Worksheet chain plus bounded scope/local/unknown controls.
 - [ ] Commit/push with normal hooks, non-draft PR and English existing #1023 progress with full GET validation; stop for independent latest-whole and terminal CI. Parent gaps and printing/UI/getter/setter/persistence/security limits remain.
+
+# Workbook calculation/link settings5 (approved e10333)
+
+- [x] Prepare and review five no-argument Boolean RW Workbook records with unchanged one-group helper and fixed local upstream; keep ForceFullCalculation intro access plus independent Return value type, and stop on rejection/conflict.
+- [x] Apply only five inputs/lock/Tier1/provenance plus focused tests/docs/necessary LF pins; preserve earlier metadata/policies, all helper/generator/Python tests and deferred standalone-access quotation.
+- [x] Verify Windows/Linux helper25/generator39/owning packages, repeated stage/output bytes, apply5->0 and fresh LF702 pins.
+- [x] Execute offline Linux CLI JSON and actual old16687/new stdio with five hovers/five completions, Workbook/ActiveWorkbook paths and bounded reference/local/unknown/old-RO controls.
+- [ ] Deliver normal-hook commit/push, non-draft PR and English existing #1023 progress with full GET validation; stop for independent latest-whole/terminal CI. Closed issue does not imply parent completion; strict negatives/KPI/UI/prose2 and runtime/persistence/security limits remain.

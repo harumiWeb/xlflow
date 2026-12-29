@@ -4108,6 +4108,106 @@
           "Read/write **Boolean**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.Workbook.Date1904.txt",
+      "source_path": "api/Excel.Workbook.Date1904.md",
+      "source_sha256": "18a8a33ebcc956614258cc7cf2f86abc6228dde6adcf94ff0b7a0c4f10a4ca95",
+      "sha256": "8631dbbb6f5ad7198da17e3574b1c9cfff028284cac8ed1269a5c990a110291a",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Date1904",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.Date1904 property (Excel)",
+          "_expression_.**Date1904**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.ForceFullCalculation.txt",
+      "source_path": "api/Excel.Workbook.ForceFullCalculation.md",
+      "source_sha256": "aae3eb96855e1d78db6c71bd4ca191e66aa0ea5acf68a65d96221d4d82bf8c3c",
+      "sha256": "e457582eac2d3e61f830978e47d20a397c39ef1bf8105b35693687bc6d43d2cc",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ForceFullCalculation",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.ForceFullCalculation property (Excel)",
+          "_expression_.**ForceFullCalculation**",
+          "## Return value\n\n**Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.PrecisionAsDisplayed.txt",
+      "source_path": "api/Excel.Workbook.PrecisionAsDisplayed.md",
+      "source_sha256": "7c998550c4a47a9e64575f2516d65ab51c62914b69de89a956974f1242f3e0eb",
+      "sha256": "60835a2a3cc2282f8de928443e4aac41e0a5c4745005c5ed51b454398d77df7d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "PrecisionAsDisplayed",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.PrecisionAsDisplayed property (Excel)",
+          "_expression_.**PrecisionAsDisplayed**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.SaveLinkValues.txt",
+      "source_path": "api/Excel.Workbook.SaveLinkValues.md",
+      "source_sha256": "84519b17ce8f85480376f04ff19c31af3a81fc866b99536c43d16e22532b6826",
+      "sha256": "3302ec39426315cd6c7ca9326cd2cb9afdb669c451d8570681f5b29f39e61900",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "SaveLinkValues",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.SaveLinkValues property (Excel)",
+          "_expression_.**SaveLinkValues**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.UpdateRemoteReferences.txt",
+      "source_path": "api/Excel.Workbook.UpdateRemoteReferences.md",
+      "source_sha256": "6d505688998ad1978009af0de86a1714b94fc41fef346cfddb0f2e887d97ee90",
+      "sha256": "4523592c02d4e369c2e4d74bdefb4ee79e43c8beddabb66d026451d12333905f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "UpdateRemoteReferences",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.UpdateRemoteReferences property (Excel)",
+          "_expression_.**UpdateRemoteReferences**",
+          "Read/write **Boolean**"
+        ]
+      }
     }
   ],
   "selection_profiles": [
