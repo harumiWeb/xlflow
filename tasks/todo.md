@@ -2472,3 +2472,11 @@ Fix only the state-prose-to-RO inference at12016. Require an explicit RO declara
 ## e10039 same-cause RW regression repair
 
 Independently reproduced12016 rejection versus aaf acceptance of same-type RW plus semicolon RO, explicit property-is-read-only prose and spaced read-only contradictions. The strict predicate used to prove RO must not weaken the existing conservative RW rejection. Keep strict positive RO proof and restore a separate conservative read-only conflict predicate only for RW intent. No broader grammar, positive compatibility or source contract change. Add prepare/direct-apply old-stage/output-preservation controls, normal RW, original state-prose negatives/true explicit RO/Boolean literals/prior14/case/bypass controls. Verify Windows/Linux helper/generator39/owning packages and fresh LF702 pins; product data/input/lock/generator/provenance remain unchanged and LSP proof inherited. New independent correction/latest whole and CI required; no extra exception/COM/merge/release.
+
+# PageSetup layout Boolean6 (approved e10288)
+
+- [x] Add CenterHorizontally/CenterVertically/PrintGridlines/PrintHeadings/BlackAndWhite/Draft as no-argument Boolean RW through the unchanged one-group helper and pinned local VBA source. Stop on source conflict or helper rejection.
+- [x] Preserve existing PageSetup variants, previous batches, partial/profile/local authority, helper/generator/Python tests and all runtime/provider contracts; review the six-record stage before apply.
+- [x] Verify Windows/Linux helper25/generator39/owning packages, deterministic stage/output bytes, apply6->0, committed-LF702 pins and focused reference/type/access controls.
+- [x] Compare actual offline Linux CLI JSON and stdio against old d9e13ea7 with six hovers/six completions and typed PageSetup/Worksheet chain plus bounded scope/local/unknown controls.
+- [ ] Commit/push with normal hooks, non-draft PR and English existing #1023 progress with full GET validation; stop for independent latest-whole and terminal CI. Parent gaps and printing/UI/getter/setter/persistence/security limits remain.

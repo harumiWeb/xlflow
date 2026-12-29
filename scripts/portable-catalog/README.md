@@ -326,6 +326,22 @@ enum-group constants; that pre-existing Office type resolution is unchanged.
 
 Six source-backed String read/write properties cover PrintArea (existing), PrintTitleRows, PrintTitleColumns, CenterHeader, RightHeader and CenterFooter (five new properties). The existing Worksheet.PageSetup receiver edge is reused. LeftHeader/LeftFooter lack explicit scalar type in the pinned VBA source; RightFooter has contradictory descriptive text and remains excluded. These facts do not establish printing behavior or setter coercion. Reuse the object helper with `--receiver Excel.PageSetup --property String:PrintArea,PrintTitleRows,PrintTitleColumns,CenterHeader,RightHeader,CenterFooter` and the same pinned local upstream for prepare and apply.
 
+## PageSetup layout batch
+
+Use `--receiver Excel.PageSetup --property Boolean:CenterHorizontally,CenterVertically,PrintGridlines,PrintHeadings,BlackAndWhite,Draft`
+with the same pinned local upstream and stage workflow above. All six are new
+no-argument read/write Boolean properties, with explicit type/access declarations
+in pinned VBA documentation and public PIA agreement. Returned True/False values
+do not establish the independent type/access facts. The existing Worksheet.PageSetup
+edge is reused; no receiver/factory edge or helper/generator change is added.
+PrintGridlines and PrintHeadings apply to worksheets; PrintHeadings concerns
+printing rather than the Window.DisplayHeadings screen setting. Draft describes
+omitting graphics, without a measured printing-performance claim. These metadata
+facts do not execute printing or guarantee printer/UI behavior, setter effects
+or persistence. Existing String properties and Variant Orientation/Zoom/Fit
+metadata, partial/profile/local authority and the deferred standalone-access
+quotation follow-up remain unchanged. Batch authoring reuse has no measured KPI.
+
 ## Worksheet state batch
 
 Use `--receiver Excel.Worksheet --property String:ScrollArea --property Boolean:AutoFilterMode,EnableCalculation,DisplayPageBreaks --readonly-property Boolean:FilterMode` with the same pinned local upstream and stage workflow above. All five properties are new; no receiver edge is added. Prepare and apply validate explicit source type/access against the requested intent. FilterMode is getter-only; this does not add a setter diagnostic. AutoFilterMode can be set to False but not True, DisplayPageBreaks requires a printer for setting, and EnableCalculation has recalculation side effects described by the original documentation. These are documentation limits, not new runtime guarantees or validation rules. Variant/Object/enums and parameterized properties remain outside the object helper.

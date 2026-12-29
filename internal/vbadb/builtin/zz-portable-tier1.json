@@ -252,6 +252,10 @@
       "source": "xlflow",
       "properties": [
         {
+          "name": "BlackAndWhite",
+          "return_type": "Boolean"
+        },
+        {
           "name": "CenterFooter",
           "return_type": "String"
         },
@@ -260,8 +264,28 @@
           "return_type": "String"
         },
         {
+          "name": "CenterHorizontally",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "CenterVertically",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Draft",
+          "return_type": "Boolean"
+        },
+        {
           "name": "PrintArea",
           "return_type": "String"
+        },
+        {
+          "name": "PrintGridlines",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "PrintHeadings",
+          "return_type": "Boolean"
         },
         {
           "name": "PrintTitleColumns",
