@@ -3398,6 +3398,126 @@
           "Returns or sets a **Single**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.CenterFooter.txt",
+      "source_path": "api/Excel.PageSetup.CenterFooter.md",
+      "source_sha256": "fb20730ac00e4716d17b653846c7914d2cfb54b1aed28af5c4b05684ba49f0cf",
+      "sha256": "32c93922dad647da1f7e8f63700b7d42d9a9706bafe57d368502d8ae305b4ef1",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CenterFooter",
+        "return_type": "String",
+        "evidence": [
+          "# PageSetup.CenterFooter property (Excel)",
+          "_expression_.**CenterFooter**",
+          "Read/write **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.CenterHeader.txt",
+      "source_path": "api/Excel.PageSetup.CenterHeader.md",
+      "source_sha256": "6eecc0913a605fa8bdd9b4d802f489c3d9ea205c15972323bf6e52892597cd56",
+      "sha256": "3e63cbfb508dea0bd8a49b45d95bfed848cc56b7d99f379c0afcd1cbbb575254",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CenterHeader",
+        "return_type": "String",
+        "evidence": [
+          "# PageSetup.CenterHeader property (Excel)",
+          "_expression_.**CenterHeader**",
+          "Read/write **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.PrintArea.txt",
+      "source_path": "api/Excel.PageSetup.PrintArea.md",
+      "source_sha256": "3174bdf0c5a5e035819a2489b35b00c6d18f658e0374ecd6037acbb79982a93e",
+      "sha256": "bb25279866b4b1838b5a1f3e18b5e37c7bee3ee5ccbd437ec307b60d93a8f672",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "PrintArea",
+        "return_type": "String",
+        "evidence": [
+          "# PageSetup.PrintArea property (Excel)",
+          "_expression_.**PrintArea**",
+          "Returns or sets the range to be printed as a **String** using A1-style references in the language of the macro. Read/write **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.PrintTitleColumns.txt",
+      "source_path": "api/Excel.PageSetup.PrintTitleColumns.md",
+      "source_sha256": "8ba97ee216a91fc1d94c2c5b84cbd977a5e013759f456691f6e908d9107d28b2",
+      "sha256": "f5c378e0b344c6b3b33603d881f32800dfc32cbac5ffbb7576d727314863bf66",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "PrintTitleColumns",
+        "return_type": "String",
+        "evidence": [
+          "# PageSetup.PrintTitleColumns property (Excel)",
+          "_expression_.**PrintTitleColumns**",
+          "Returns or sets the columns that contain the cells to be repeated on the left side of each page, as a **String** in A1-style notation in the language of the macro. Read/write **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.PrintTitleRows.txt",
+      "source_path": "api/Excel.PageSetup.PrintTitleRows.md",
+      "source_sha256": "b6d103a563bb398c644f23e73147dd1d7895dfca4866011d998bffe53f333613",
+      "sha256": "dbadd33930efc2d0336107c49eb29a1c8b8dcb6b0442e1febdc4e553587103e5",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "PrintTitleRows",
+        "return_type": "String",
+        "evidence": [
+          "# PageSetup.PrintTitleRows property (Excel)",
+          "_expression_.**PrintTitleRows**",
+          "Returns or sets the rows that contain the cells to be repeated at the top of each page, as a **String** in A1-style notation in the language of the macro. Read/write **String**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.RightHeader.txt",
+      "source_path": "api/Excel.PageSetup.RightHeader.md",
+      "source_sha256": "82f88c822f0e030c51678605b747ee237d923f9349699c8342249abf6fbdb9ef",
+      "sha256": "1f2e6b45d394aad6427fa0cc08ad4ee1db654510ec6fda1e744c63db25176c08",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "RightHeader",
+        "return_type": "String",
+        "evidence": [
+          "# PageSetup.RightHeader property (Excel)",
+          "_expression_.**RightHeader**",
+          "Returns or sets the right part of the header. Read/write **String**"
+        ]
+      }
     }
   ],
   "selection_profiles": [

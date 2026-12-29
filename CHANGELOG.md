@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add portable Excel PageSetup print-title and header/footer String properties using the existing object helper; PrintArea gains source backing.
+
 ### Added
 
 - Add a developer object-batch preparation helper using existing portable catalog bundles, and seven Shape positioning, sizing, rotation and descriptive-text properties; retain the existing Shape.Name signature with pinned public-source provenance.

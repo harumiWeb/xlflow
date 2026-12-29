@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "4a3559a414259cde1e2025a7a56250d610ca25cbc7787bf540751f9aaab80d57",
+  "source_lock_sha256": "162d8bc73a88c69e34d8ac5275da31b1b9278e96422f19fee99fb431df9410e4",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -1811,6 +1811,60 @@
       "selection": "signature-v1",
       "library": "Excel",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.CenterFooter.txt",
+      "source_path": "api/Excel.PageSetup.CenterFooter.md",
+      "source_sha256": "fb20730ac00e4716d17b653846c7914d2cfb54b1aed28af5c4b05684ba49f0cf",
+      "sha256": "32c93922dad647da1f7e8f63700b7d42d9a9706bafe57d368502d8ae305b4ef1",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.CenterHeader.txt",
+      "source_path": "api/Excel.PageSetup.CenterHeader.md",
+      "source_sha256": "6eecc0913a605fa8bdd9b4d802f489c3d9ea205c15972323bf6e52892597cd56",
+      "sha256": "3e63cbfb508dea0bd8a49b45d95bfed848cc56b7d99f379c0afcd1cbbb575254",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.PrintArea.txt",
+      "source_path": "api/Excel.PageSetup.PrintArea.md",
+      "source_sha256": "3174bdf0c5a5e035819a2489b35b00c6d18f658e0374ecd6037acbb79982a93e",
+      "sha256": "bb25279866b4b1838b5a1f3e18b5e37c7bee3ee5ccbd437ec307b60d93a8f672",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.PrintTitleColumns.txt",
+      "source_path": "api/Excel.PageSetup.PrintTitleColumns.md",
+      "source_sha256": "8ba97ee216a91fc1d94c2c5b84cbd977a5e013759f456691f6e908d9107d28b2",
+      "sha256": "f5c378e0b344c6b3b33603d881f32800dfc32cbac5ffbb7576d727314863bf66",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.PrintTitleRows.txt",
+      "source_path": "api/Excel.PageSetup.PrintTitleRows.md",
+      "source_sha256": "b6d103a563bb398c644f23e73147dd1d7895dfca4866011d998bffe53f333613",
+      "sha256": "dbadd33930efc2d0336107c49eb29a1c8b8dcb6b0442e1febdc4e553587103e5",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.RightHeader.txt",
+      "source_path": "api/Excel.PageSetup.RightHeader.md",
+      "source_sha256": "82f88c822f0e030c51678605b747ee237d923f9349699c8342249abf6fbdb9ef",
+      "sha256": "1f2e6b45d394aad6427fa0cc08ad4ee1db654510ec6fda1e744c63db25176c08",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -1874,9 +1928,9 @@
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "1e8333a6688ddf0982cae8bdf4aa9168d990f7dcd9d12c9ca56eda64ebac3cbc",
-    "types": 34,
-    "members": 147,
+    "sha256": "891b3b2796c66d4397b21e7edae2e30cc1334954ac05c0ee0ae1e8c4c013ab25",
+    "types": 35,
+    "members": 153,
     "constants": 241
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -6173,6 +6227,60 @@
       "member": {
         "name": "Width",
         "return_type": "Single"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.CenterFooter.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "CenterFooter",
+        "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.CenterHeader.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "CenterHeader",
+        "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.PrintArea.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "PrintArea",
+        "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.PrintTitleColumns.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "PrintTitleColumns",
+        "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.PrintTitleRows.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "PrintTitleRows",
+        "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.RightHeader.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "RightHeader",
+        "return_type": "String"
       }
     }
   ],

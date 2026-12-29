@@ -281,3 +281,7 @@ coordinate validation, non-null or actual Excel creation guarantee is added.
 Displaying the parameter type is distinct from resolving an enum declaration.
 The existing DB loader already synthesizes curated enum types from scoped
 enum-group constants; that pre-existing Office type resolution is unchanged.
+
+## PageSetup print-report batch
+
+Six source-backed String read/write properties cover PrintArea (existing), PrintTitleRows, PrintTitleColumns, CenterHeader, RightHeader and CenterFooter (five new properties). The existing Worksheet.PageSetup receiver edge is reused. LeftHeader/LeftFooter lack explicit scalar type in the pinned VBA source; RightFooter has contradictory descriptive text and remains excluded. These facts do not establish printing behavior or setter coercion. Reuse the object helper with `--receiver Excel.PageSetup --property String:PrintArea,PrintTitleRows,PrintTitleColumns,CenterHeader,RightHeader,CenterFooter` and the same pinned local upstream for prepare and apply.

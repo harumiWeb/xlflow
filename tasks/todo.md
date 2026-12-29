@@ -2411,3 +2411,13 @@ CI or publication is claimed.
 - PR1094 owner e9793: optional-article explicit type conflicts and Git repository/index/object environment isolation only; disposable outer-repo preservation and source guards, Win/Linux/archive verification and two thread readbacks before delivery.
 - PR1094 owner e9807: explicit type whitespace/emphasis conflicts and apply-time pinned local raw/selected verification only; upstream-root required on apply, source preservation tests and Win/Linux/LF pins before delivery. Capitalization compatibility remains deferred.
 - PR1094 Outside docs: clarify existing OS-write orphan-input state and identical-stage/pinned-upstream rerun recovery only; README LF pin2 refresh, focused archive verification, no helper/rollback/runtime change.
+
+## PageSetup6 approved batch
+
+PageSetup6 implementation scope approved by owner e9857.
+
+Add five String read/write parameterless properties to Excel.PageSetup: PrintTitleRows, PrintTitleColumns, CenterHeader, RightHeader, CenterFooter. Source-back existing PrintArea without counting it as a new capability. Reuse existing Worksheet.PageSetup edge and existing prepare_object.py/generate.py unchanged at pinned VBA-Docs revision 98410e36dbec545ad507cbca370a13c1b948b881.
+
+Review six fixed VBA documents against public PIA, prepare one explicit String group with a local pinned checkout, inspect stage, generate/check/repeat and apply six then zero. Preserve exclusions LeftHeader/LeftFooter (missing explicit VBA type) and RightFooter (contradictory description). Preserve CountLong, Names11, AddShape/Shape8 and legacy settings.
+
+Verify Windows/Linux helper19/generator39 and focused owning packages, canonical committed LF archive preservation pins, ordinary offline Linux lint/analyze JSON and actual stdio old/new with five new String hover/property completion pairs and existing PrintArea/Worksheet edge/profile/unknown/local-priority controls. No helper, generator, resolver, schema or production changes; no Excel/COM or printing-runtime claims. Parent #1023/#452, strict typo negatives, KPI, TextEdit/UI and historical prose limitations remain incomplete. Final exact-head independent review and CI remain required; no merge.

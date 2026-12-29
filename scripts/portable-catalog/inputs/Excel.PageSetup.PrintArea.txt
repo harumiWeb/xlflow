@@ -1,0 +1,23 @@
+---
+title: PageSetup.PrintArea property (Excel)
+keywords: vbaxl10.chm473092
+f1_keywords:
+- vbaxl10.chm473092
+api_name:
+- Excel.PageSetup.PrintArea
+ms.assetid: da4d5231-cc74-5940-ffd4-224b78e5244c
+ms.date: 05/03/2019
+ms.localizationpriority: medium
+---
+
+
+# PageSetup.PrintArea property (Excel)
+
+Returns or sets the range to be printed as a **String** using A1-style references in the language of the macro. Read/write **String**.
+
+
+## Syntax
+
+_expression_.**PrintArea**
+
+_expression_ A variable that represents a **[PageSetup](Excel.PageSetup.md)** object.
