@@ -76,7 +76,7 @@ def property_record(receiver, name, typ, selected, source_hash, read_only=False)
     evidence = re.search(r"(?:" + ("" if read_only else r"Returns or sets[^\n]*\*\*" + typ + r"\*\*|") + re.escape(access) + r" \*\*" + typ + r"\*\*)", intro)
     if evidence is None and (returns is None or returns[1] != typ):
         raise catalog.InvalidInput("explicit property type missing: " + name)
-    declaration = (r"(?:(?:Read/write|Read-only)\s+|Returns\s+or\s+sets\s+(?:(?:a|an|the)\s+)?|"
+    declaration = (r"(?:(?i:Read/write|Read-only)\s+|Returns\s+or\s+sets\s+(?:(?:a|an|the)\s+)?|"
                    r"(?P<getter>Returns)\s+(?P<article>(?:a|an|the)\s+)?)"
                    r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)")
     return_sections = [section.split("##", 1)[0] for section in text.split("## Return value")[1:]]

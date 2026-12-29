@@ -467,7 +467,10 @@ class ObjectPreparation(unittest.TestCase):
         cases += [(True, "Read-only **Boolean**.", "__String__."),
                   (True, "Read-only **Boolean**.", "Read/write **Boolean**."),
                   (False, "Read/write **Boolean**.", "Read-only **Boolean**."),
-                  (True, "Read-only **Boolean**.", "Write-only **Boolean**.")]
+                  (True, "Read-only **Boolean**.", "Write-only **Boolean**."),
+                  (True, "Read-only **Boolean**. read-only **String**.", ""),
+                  (True, "Read-only **Boolean**. READ-ONLY __String__.", ""),
+                  (False, "Read/write **Boolean**. read/write **Single**.", "")]
         for readonly, intro, returns in cases:
             with self.subTest(readonly=readonly, intro=intro, returns=returns):
                 body = ("# Worksheet.FilterMode property (Excel)\n\n" + intro +
@@ -476,9 +479,10 @@ class ObjectPreparation(unittest.TestCase):
                 self.sources["api/Excel.Worksheet.FilterMode.md"] = body
                 self.lock["inputs"] = [i for i in self.lock["inputs"] if i.get("source_path") != "api/Excel.Worksheet.FilterMode.md"]
                 self.write_lock()
+                (self.bundle / "inputs/Excel.Worksheet.FilterMode.txt").unlink(missing_ok=True)
                 before = self.snapshot()
                 with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
-                    with self.assertRaises(catalog.InvalidInput):
+                    with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
                         author.prepare(self.bundle, self.root, "Excel.Worksheet", [] if readonly else ["Boolean:FilterMode"], self.stage, ["Boolean:FilterMode"] if readonly else [])
                     self.assertFalse(self.stage.exists())
                     self.assertEqual(self.snapshot(), before)
@@ -487,13 +491,16 @@ class ObjectPreparation(unittest.TestCase):
                     shutil.copytree(self.bundle, self.stage)
                     lock = copy.deepcopy(self.lock)
                     signature = {"name": "FilterMode", "return_type": "Boolean", "evidence": ["# Worksheet.FilterMode property (Excel)", "_expression_.**FilterMode**", "Read-only **Boolean**" if readonly else "Read/write **Boolean**"]}
-                    if readonly: signature["read_only"] = True
-                    item = {"path": "inputs/Excel.Worksheet.FilterMode.txt", "source_path": "api/Excel.Worksheet.FilterMode.md", "source_sha256": catalog.sha(body), "sha256": catalog.sha(body), "selection": "signature-v1", "library": "Excel", "kind": "signature", "receiver": "Excel.Worksheet", "member_kind": "properties", "signature": signature}
+                    if readonly:
+                        signature["read_only"] = True
+                    selected = catalog.select_source(body, "signature-v1")
+                    item = {"path": "inputs/Excel.Worksheet.FilterMode.txt", "source_path": "api/Excel.Worksheet.FilterMode.md", "source_sha256": catalog.sha(body), "sha256": catalog.sha(selected), "selection": "signature-v1", "library": "Excel", "kind": "signature", "receiver": "Excel.Worksheet", "member_kind": "properties", "signature": signature}
                     lock["inputs"].append(item)
-                    (self.stage / item["path"]).write_bytes(body)
+                    (self.stage / item["path"]).write_bytes(selected)
                     (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
                     stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
-                    with self.assertRaises(catalog.InvalidInput): author.apply(self.bundle, self.stage, self.root)
+                    with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                        author.apply(self.bundle, self.stage, self.root)
                     self.assertEqual(self.snapshot(), before)
                     self.assertEqual(stage_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
                     shutil.rmtree(self.stage)
