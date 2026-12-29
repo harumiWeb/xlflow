@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add five portable Excel Application path-setting String properties through the unchanged object helper, with explicit read-only metadata for StartupPath, TemplatesPath and LibraryPath.
+
 - Add six portable Excel Application input-setting Boolean properties through the unchanged object-batch helper and existing Workbook.Application edge.
 
 - Add five portable Excel Workbook date-system, calculation and link-setting Boolean properties through the unchanged object-batch helper and existing ActiveWorkbook edge.
