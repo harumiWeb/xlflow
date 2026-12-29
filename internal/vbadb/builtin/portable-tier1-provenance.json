@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "ae4b50e36e896eae475714c8de4827d9a4a179c17d16f77ba795ab1bf1cbfb45",
+  "source_lock_sha256": "9a0e5048548bfac8a61e7025b87cd16fde5df72ebeb4ffddeeba4e781249f057",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -2027,6 +2027,51 @@
       "selection": "signature-v1",
       "library": "Excel",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.EnableAutoFilter.txt",
+      "source_path": "api/Excel.Worksheet.EnableAutoFilter.md",
+      "source_sha256": "892987eb58aa3d9848ad05fb9165e310287ce3ec4cd55613dddaeb64ef88fb25",
+      "sha256": "f28023219cb6576c2954cb7427e46e5d7d285d8d5bf0221f559742663b5bdda9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.EnableOutlining.txt",
+      "source_path": "api/Excel.Worksheet.EnableOutlining.md",
+      "source_sha256": "581d4025176409093e74ffe75387afa6a032702924b0a5bdd25115a8461f06bf",
+      "sha256": "a37978ffcef034bc8c3701f0dd1f47702d0f1e0bc107123895913f6e01655227",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.EnablePivotTable.txt",
+      "source_path": "api/Excel.Worksheet.EnablePivotTable.md",
+      "source_sha256": "b7a4badcd4c777a4276b6ff7d18c93324acff22b66e4382a105b9d12c6dbb2d3",
+      "sha256": "434c217f726e0c318894423d678e20fe2094cc2435c555323e6def5f1c48ae2a",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.ProtectDrawingObjects.txt",
+      "source_path": "api/Excel.Worksheet.ProtectDrawingObjects.md",
+      "source_sha256": "7eaa2494ef55a848fa54e61be37059cbb67c246af19db9156b6d30b90b4a08d2",
+      "sha256": "051084877251e3150c0f0ed7d98b2a613281f8f7cdeed3c8c183127aa79194fa",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.ProtectScenarios.txt",
+      "source_path": "api/Excel.Worksheet.ProtectScenarios.md",
+      "source_sha256": "3f1eccd7afe9a6a0cf2de2a54cb97d8c71f857d54f404b176451364c2e5f262a",
+      "sha256": "b4563c1da26d4476cadb55570291dca35b5fe9d4935159470d572690a0238d6c",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -2090,9 +2135,9 @@
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "1b0e34775e72caf47117e708fe04a28c401039458a61c509f8f647b8d4c48332",
+    "sha256": "8ce3f5e23a738fd4ea0fadf70600cadb22d867158efd227ff7a14d118c58386b",
     "types": 35,
-    "members": 171,
+    "members": 176,
     "constants": 241
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -6611,6 +6656,53 @@
       "member_kind": "properties",
       "member": {
         "name": "ProtectWindows",
+        "return_type": "Boolean",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.EnableAutoFilter.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "EnableAutoFilter",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.EnableOutlining.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "EnableOutlining",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.EnablePivotTable.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "EnablePivotTable",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.ProtectDrawingObjects.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "ProtectDrawingObjects",
+        "return_type": "Boolean",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.ProtectScenarios.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "ProtectScenarios",
         "return_type": "Boolean",
         "read_only": true
       }
