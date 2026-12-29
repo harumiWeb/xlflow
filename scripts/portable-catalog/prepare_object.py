@@ -40,8 +40,8 @@ def properties(groups):
     result = {}
     for group in groups:
         typ, separator, members = group.partition(":")
-        if not separator or typ not in ("Single", "String"):
-            raise catalog.InvalidInput("explicit Single/String property group required")
+        if not separator or typ not in ("Single", "String", "Boolean"):
+            raise catalog.InvalidInput("explicit Single/String/Boolean property group required")
         for member in members.split(","):
             if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", member):
                 raise catalog.InvalidInput("invalid explicit member name")
@@ -54,7 +54,9 @@ def properties(groups):
     return [result[key] for key in sorted(result)]
 
 
-def property_record(receiver, name, typ, selected, source_hash):
+def property_record(receiver, name, typ, selected, source_hash, read_only=False):
+    if typ not in ("Single", "String", "Boolean") or type(read_only) is not bool:
+        raise catalog.InvalidInput("unsupported scalar property intent")
     short = receiver.split(".")[1]
     source = "api/" + receiver + "." + name + ".md"
     text = selected.decode("utf-8")
@@ -69,26 +71,50 @@ def property_record(receiver, name, typ, selected, source_hash):
     if heading not in text or syntax_forms != [syntax] or "[" + short + "](" not in text:
         raise catalog.InvalidInput("property ownership/syntax missing: " + name)
     intro = text.split("## Syntax")[0].split(heading, 1)[1]
-    returns = re.search(r"## Return value\s+\*\*(Single|String)\*\*", text)
-    evidence = re.search(r"(?:Returns or sets[^\n]*\*\*" + typ + r"\*\*|Read/write \*\*" + typ + r"\*\*)", intro)
+    returns = re.search(r"## Return value\s+\*\*(Single|String|Boolean)\*\*", text)
+    access = "Read-only" if read_only else "Read/write"
+    evidence = re.search(r"(?:" + ("" if read_only else r"Returns or sets[^\n]*\*\*" + typ + r"\*\*|") + re.escape(access) + r" \*\*" + typ + r"\*\*)", intro)
     if evidence is None and (returns is None or returns[1] != typ):
         raise catalog.InvalidInput("explicit property type missing: " + name)
-    declaration = (r"(?:Read/write\s+|Returns\s+or\s+sets\s+(?:(?:a|an|the)\s+)?)"
+    declaration = (r"(?:(?i:Read/write|Read-only)\s+|Returns\s+or\s+sets\s+(?:(?:a|an|the)\s+)?|"
+                   r"(?P<getter>Returns)\s+(?P<article>(?:a|an|the)\s+)?)"
                    r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)")
-    other = {match["type"] for match in re.finditer(declaration, intro)}
-    for section in text.split("## Return value")[1:]:
-        other.update(re.findall(r"\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", section.split("##", 1)[0]))
-    if other - {typ} or re.search(r"\b(?:read|write)[\s/-]*only\b", intro, re.I) or not ("Returns or sets" in intro or "Read/write" in intro):
+    return_sections = [section.split("##", 1)[0] for section in text.split("## Return value")[1:]]
+    facts = "\n".join([intro, *return_sections])
+    literals = {"True", "False"} if typ == "Boolean" else set()
+    other = {match["type"] for match in re.finditer(declaration, facts)
+             if not (match["getter"] and not match["article"] and match["type"] in literals)}
+    for section in return_sections:
+        other.update(match["type"] for match in re.finditer(
+            r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)", section)
+                     if match["type"] not in literals)
+    readonly_declaration = (
+        r"(?:\A|(?<=\.))\s*(?i:Read-only)(?:"
+        r"\s*(?:\.(?=\s|$)|\Z)|"
+        r"\s+(?P<access_em>\*\*|__)[A-Za-z][A-Za-z0-9.]*"
+        r"(?P=access_em)\s*(?:\.(?=\s|$)|\Z))")
+    readonly_statement = any(re.search(readonly_declaration, section)
+                             for section in [intro, *return_sections])
+    # Strict RO proof does not replace conservative rejection of RW conflicts.
+    readonly_conflict = bool(re.search(r"\bread[\s/-]*only\b", facts, re.I))
+    readwrite_statement = bool(re.search(r"\bread\s*/\s*write\b|Returns\s+or\s+sets", facts, re.I))
+    if (other - {typ} or re.search(r"\bwrite[\s/-]*only\b", facts, re.I)
+            or (read_only and (not readonly_statement or readwrite_statement))
+            or (not read_only and (readonly_conflict or not ("Returns or sets" in intro or "Read/write" in intro)))):
         raise catalog.InvalidInput("ambiguous property type/access: " + name)
     fragment = evidence[0] if evidence else returns[0]
-    return {"path": "inputs/" + receiver + "." + name + ".txt", "source_path": source,
+    item = {"path": "inputs/" + receiver + "." + name + ".txt", "source_path": source,
             "source_sha256": source_hash, "sha256": catalog.sha(selected),
             "selection": "signature-v1", "library": "Excel", "kind": "signature",
             "receiver": receiver, "member_kind": "properties",
             "signature": {"name": name, "return_type": typ, "evidence": [heading, syntax, fragment]}}
 
+    if read_only:
+        item["signature"]["read_only"] = True
+    return item
 
-def prepare(bundle, upstream, receiver, groups, stage):
+
+def prepare(bundle, upstream, receiver, groups, stage, readonly_groups=()):
     lock, _ = catalog.load_lock(bundle)
     catalog.generate(bundle)
     if not re.fullmatch(r"Excel\.[A-Za-z][A-Za-z0-9]*", receiver):
@@ -102,11 +128,13 @@ def prepare(bundle, upstream, receiver, groups, stage):
     updated = copy.deepcopy(lock)
     additions = {}
     short = receiver.split(".")[1]
-    for name, typ in properties(groups):
+    requested = properties(list(groups) + list(readonly_groups))
+    readonly_names = {name.casefold() for name, _ in properties(readonly_groups)} if readonly_groups else set()
+    for name, typ in requested:
         source = "api/" + receiver + "." + name + ".md"
         raw = source_bytes(upstream, lock["revision"], source)
         selected = catalog.select_source(raw, "signature-v1")
-        item = property_record(receiver, name, typ, selected, catalog.sha(raw))
+        item = property_record(receiver, name, typ, selected, catalog.sha(raw), name.casefold() in readonly_names)
         prior = next((x for x in lock["inputs"] if x["path"] == item["path"]), None)
         if prior is not None:
             if prior != item:
@@ -151,7 +179,7 @@ def apply(bundle, stage, upstream):
     existing = {i["path"] for i in current["inputs"]}
     additions = [i for i in staged["inputs"] if i["path"] not in existing]
     for item in additions:
-        if item.get("kind") != "signature" or item.get("member_kind") != "properties" or item.get("signature", {}).get("return_type") not in ("Single", "String"):
+        if item.get("kind") != "signature" or item.get("member_kind") != "properties" or item.get("signature", {}).get("return_type") not in ("Single", "String", "Boolean"):
             raise catalog.InvalidInput("stage is not a scalar property addition")
         receiver = item.get("receiver", "")
         name = item["signature"]["name"]
@@ -160,7 +188,7 @@ def apply(bundle, stage, upstream):
         if item["path"] != "inputs/" + receiver + "." + name + ".txt":
             raise catalog.InvalidInput("noncanonical property input path")
         selected = catalog.confined(stage, item["path"]).read_bytes()
-        canonical = property_record(receiver, name, item["signature"]["return_type"], selected, item["source_sha256"])
+        canonical = property_record(receiver, name, item["signature"]["return_type"], selected, item["source_sha256"], item["signature"].get("read_only", False))
         if item != canonical:
             raise catalog.InvalidInput("stage property record differs from selected source")
         raw = source_bytes(upstream, staged["revision"], item["source_path"])
@@ -191,6 +219,7 @@ def main():
     parser.add_argument("--stage", type=Path, required=True)
     parser.add_argument("--receiver")
     parser.add_argument("--property", action="append", default=[], dest="groups")
+    parser.add_argument("--readonly-property", action="append", default=[], dest="readonly_groups")
     parser.add_argument("--upstream-root", type=Path)
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
@@ -202,7 +231,7 @@ def main():
         else:
             if not args.upstream_root or not args.receiver:
                 parser.error("preparation requires --upstream-root and --receiver")
-            count = prepare(args.bundle, args.upstream_root, args.receiver, args.groups, args.stage)
+            count = prepare(args.bundle, args.upstream_root, args.receiver, args.groups, args.stage, args.readonly_groups)
         print(str(count) + " scalar property records; review source/PIA before applying")
     except (catalog.InvalidInput, OSError, subprocess.CalledProcessError, KeyError, ValueError) as error:
         parser.exit(1, "object preparation: " + str(error) + "\n")

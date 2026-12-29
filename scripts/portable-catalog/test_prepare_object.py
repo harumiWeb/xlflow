@@ -399,6 +399,234 @@ class ObjectPreparation(unittest.TestCase):
             self.assertEqual({str(p.relative_to(outer)): p.read_bytes() for p in outer.rglob("*") if p.is_file()}, outer_before)
             self.assertEqual(git(outer, "rev-parse", "HEAD"), outer_revision)
 
+    def test_boolean_readonly_explicit_source_intent(self):
+        def source(statement):
+            return ("# Worksheet.FilterMode property (Excel)\n\n" + statement +
+                    "\n\n## Syntax\n\n_expression_.**FilterMode**\n\n_expression_ A **[Worksheet](Excel.Worksheet.md)** object.\n").encode()
+        for readonly, statement in ((True, "Read-only **Boolean**."), (False, "Read/write **Boolean**.")):
+            record = author.property_record("Excel.Worksheet", "FilterMode", "Boolean", source(statement), "0" * 64, readonly)
+            self.assertEqual(record["signature"].get("read_only", False), readonly)
+            for bad in ("Read/write **Boolean**. Read-only **Boolean**.", "Write-only **Boolean**.",
+                        statement + " Read/write __String__.", statement.replace("Boolean", "Variant")):
+                with self.subTest(bad=bad, readonly=readonly), self.assertRaises(catalog.InvalidInput):
+                    author.property_record("Excel.Worksheet", "FilterMode", "Boolean", source(bad), "0" * 64, readonly)
+            with self.assertRaises(catalog.InvalidInput):
+                author.property_record("Excel.Worksheet", "FilterMode", "Boolean", source(statement), "0" * 64, not readonly)
+            with self.assertRaises(catalog.InvalidInput):
+                author.property_record("Excel.Worksheet", "FilterMode", "Boolean", source(statement).replace(b"## Syntax", b"## Syntax\n_expression_.**FilterMode**(Index)"), "0" * 64, readonly)
+
+    def test_boolean_readonly_batch_apply_and_tamper(self):
+        self.lock["inputs"] = [i for i in self.lock["inputs"] if i.get("receiver") != "Excel.Worksheet"]
+        self.write_lock()
+        for name, typ, access in (("ScrollArea", "String", "Read/write"), ("AutoFilterMode", "Boolean", "Read/write"), ("FilterMode", "Boolean", "Read-only")):
+            # This synthetic fixture replaces these copied catalog inputs only.
+            (self.bundle / "inputs" / ("Excel.Worksheet." + name + ".txt")).unlink(missing_ok=True)
+            self.sources["api/Excel.Worksheet." + name + ".md"] = ("# Worksheet." + name + " property (Excel)\n\n" + access + " **" + typ + "**.\n\n## Syntax\n\n_expression_.**" + name + "**\n\n_expression_ A **[Worksheet](Excel.Worksheet.md)** object.\n").encode()
+        before = self.snapshot()
+        with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+            args = (self.bundle, self.root / "upstream", "Excel.Worksheet", ["String:ScrollArea", "Boolean:AutoFilterMode"], self.stage, ["Boolean:FilterMode"])
+            with self.assertRaises(catalog.InvalidInput):
+                author.prepare(self.bundle, self.root / "upstream", "Excel.Worksheet", ["Boolean:FilterMode"], self.stage)
+            self.assertFalse(self.stage.exists())
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual(author.prepare(*args), 3)
+            staged = (self.stage / "sources.lock.json").read_bytes()
+            self.assertEqual(author.prepare(*args), 3)
+            self.assertEqual((self.stage / "sources.lock.json").read_bytes(), staged)
+            path = "inputs/Excel.Worksheet.FilterMode.txt"
+            original = (self.stage / path).read_bytes()
+            bad = original.replace(b"Read-only **Boolean**.", b"Read-only **Boolean**. Read/write **Boolean**.")
+            lock = json.loads(staged)
+            item = next(i for i in lock["inputs"] if i["path"] == path)
+            item["sha256"] = catalog.sha(bad)
+            (self.stage / path).write_bytes(bad)
+            (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+            stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+            with self.assertRaises(catalog.InvalidInput):
+                author.apply(self.bundle, self.stage, self.root / "upstream")
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual(stage_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+            (self.stage / path).write_bytes(original)
+            for mutate in ("access", "type"):
+                lock = json.loads(staged)
+                item = next(i for i in lock["inputs"] if i.get("signature", {}).get("name") == "FilterMode")
+                if mutate == "access": item["signature"].pop("read_only")
+                else: item["signature"]["return_type"] = "String"
+                (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+                stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                with self.assertRaises(catalog.InvalidInput): author.apply(self.bundle, self.stage, self.root / "upstream")
+                self.assertEqual(self.snapshot(), before)
+                self.assertEqual(stage_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+            (self.stage / "sources.lock.json").write_bytes(staged)
+            self.assertEqual(author.apply(self.bundle, self.stage, self.root / "upstream"), 3)
+            self.assertEqual(author.apply(self.bundle, self.stage, self.root / "upstream"), 0)
+
+    def test_getter_and_return_section_conflicts_preserve_bundles(self):
+        cases = [(True, "Returns " + article + emphasis + "String" + emphasis + ". Read-only **Boolean**.", "")
+                 for article in ("", "a ", "an ", "the ") for emphasis in ("**", "__")]
+        cases += [(True, "Read-only **Boolean**.", "__String__."),
+                  (True, "Read-only **Boolean**.", "Read/write **Boolean**."),
+                  (False, "Read/write **Boolean**.", "Read-only **Boolean**."),
+                  (True, "Read-only **Boolean**.", "Write-only **Boolean**."),
+                  (True, "Read-only **Boolean**. read-only **String**.", ""),
+                  (True, "Read-only **Boolean**. READ-ONLY __String__.", ""),
+                  (False, "Read/write **Boolean**. read/write **Single**.", "")]
+        for readonly, intro, returns in cases:
+            with self.subTest(readonly=readonly, intro=intro, returns=returns):
+                body = ("# Worksheet.FilterMode property (Excel)\n\n" + intro +
+                        "\n\n## Syntax\n\n_expression_.**FilterMode**\n\n_expression_ A **[Worksheet](Excel.Worksheet.md)** object.\n" +
+                        ("\n## Return value\n\n" + returns if returns else "")).encode()
+                self.sources["api/Excel.Worksheet.FilterMode.md"] = body
+                self.lock["inputs"] = [i for i in self.lock["inputs"] if i.get("source_path") != "api/Excel.Worksheet.FilterMode.md"]
+                self.write_lock()
+                (self.bundle / "inputs/Excel.Worksheet.FilterMode.txt").unlink(missing_ok=True)
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+                    with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                        author.prepare(self.bundle, self.root, "Excel.Worksheet", [] if readonly else ["Boolean:FilterMode"], self.stage, ["Boolean:FilterMode"] if readonly else [])
+                    self.assertFalse(self.stage.exists())
+                    self.assertEqual(self.snapshot(), before)
+                    # Forge a structurally valid old-style stage without calling
+                    # the corrected canonical builder, to exercise direct apply.
+                    shutil.copytree(self.bundle, self.stage)
+                    lock = copy.deepcopy(self.lock)
+                    signature = {"name": "FilterMode", "return_type": "Boolean", "evidence": ["# Worksheet.FilterMode property (Excel)", "_expression_.**FilterMode**", "Read-only **Boolean**" if readonly else "Read/write **Boolean**"]}
+                    if readonly:
+                        signature["read_only"] = True
+                    selected = catalog.select_source(body, "signature-v1")
+                    item = {"path": "inputs/Excel.Worksheet.FilterMode.txt", "source_path": "api/Excel.Worksheet.FilterMode.md", "source_sha256": catalog.sha(body), "sha256": catalog.sha(selected), "selection": "signature-v1", "library": "Excel", "kind": "signature", "receiver": "Excel.Worksheet", "member_kind": "properties", "signature": signature}
+                    lock["inputs"].append(item)
+                    (self.stage / item["path"]).write_bytes(selected)
+                    (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+                    stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                    with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                        author.apply(self.bundle, self.stage, self.root)
+                    self.assertEqual(self.snapshot(), before)
+                    self.assertEqual(stage_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+                    shutil.rmtree(self.stage)
+
+    def test_real_boolean_return_literals_require_type_and_access(self):
+        original = (catalog.ROOT / "inputs/Excel.Workbook.ReadOnly.txt").read_bytes()
+        self.assertIn(b"Returns **True**", original)
+        path = "inputs/Excel.Workbook.ReadOnly.txt"
+        self.lock["inputs"] = [i for i in self.lock["inputs"] if i["source_path"] != "api/Excel.Workbook.ReadOnly.md"]
+        for value in (b"True", b"False", b"Boolean"):
+            with self.subTest(value=value):
+                self.write_lock()
+                (self.bundle / path).unlink(missing_ok=True)
+                body = original.replace(b"Returns **True**", b"Returns **" + value + b"**")
+                self.sources["api/Excel.Workbook.ReadOnly.md"] = body
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+                    self.assertEqual(author.prepare(self.bundle, self.root, "Excel.Workbook", [], self.stage, ["Boolean:ReadOnly"]), 1)
+                    self.assertEqual(self.snapshot(), before)
+                    staged, _ = catalog.load_lock(self.stage)
+                    item = staged["inputs"][-1]
+                    self.assertTrue(item["signature"]["read_only"])
+                    self.assertEqual(item["signature"]["return_type"], "Boolean")
+                    self.assertEqual(author.apply(self.bundle, self.stage, self.root), 1)
+                    self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+                shutil.rmtree(self.stage)
+        bads = [original.replace(b"Read-only **Boolean**.", replacement) for replacement in (
+            b"Read-only.", b"Read-only **String**.", b"Read-only **Single**.",
+            b"Read-only **UnknownType**.", b"Read-only **True**. Read-only **Boolean**.",
+            b"Read-only **Boolean**. Read/write **Boolean**.")]
+        bads += [original.replace(b"Returns **True**", b"Returns a **True**"),
+                 original + b"\n## Return value\n\n__String__.\n"]
+        for body in bads:
+            with self.subTest(body=body):
+                with self.assertRaises(catalog.InvalidInput):
+                    author.property_record("Excel.Workbook", "ReadOnly", "Boolean", body, catalog.sha(body), True)
+        for marker in ("**", "__"):
+            body = original + ("\n## Return value\n\n" + marker + "False" + marker + ".\n").encode()
+            self.assertEqual(author.property_record("Excel.Workbook", "ReadOnly", "Boolean", body, catalog.sha(body), True)["signature"]["return_type"], "Boolean")
+
+    def test_readonly_requires_explicit_declaration_not_state_prose(self):
+        original = (catalog.ROOT / "inputs/Excel.Workbook.ReadOnly.txt").read_bytes()
+        marker = b"Read-only **Boolean**."
+        no_access = original.replace(marker, b"") + b"\n## Return value\n\n**Boolean**\n"
+        positives = [original, original.replace(marker, b"Read-only.") + b"\n## Return value\n\n**Boolean**\n",
+                     original.replace(marker, b"") + b"\n## Return value\n\n**Boolean**.\n\nRead-only.\n"]
+        negatives = [no_access, no_access.replace(b" as read-only", b""),
+                     no_access.replace(b"as read-only", b"as\nread-only")]
+        self.lock["inputs"] = [i for i in self.lock["inputs"] if i["path"] != "inputs/Excel.Workbook.ReadOnly.txt"]
+        for body in positives + negatives:
+            with self.subTest(body=body):
+                self.write_lock()
+                (self.bundle / "inputs/Excel.Workbook.ReadOnly.txt").unlink(missing_ok=True)
+                self.sources["api/Excel.Workbook.ReadOnly.md"] = body
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+                    args = (self.bundle, self.root, "Excel.Workbook", [], self.stage, ["Boolean:ReadOnly"])
+                    if body in positives:
+                        self.assertEqual(author.prepare(*args), 1)
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertEqual(author.apply(self.bundle, self.stage, self.root), 1)
+                        self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+                    else:
+                        with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                            author.prepare(*args)
+                        self.assertFalse(self.stage.exists())
+                        self.assertEqual(self.snapshot(), before)
+                        # Match the previously accepted record, with genuine raw
+                        # versus selected bytes and no destination collision.
+                        shutil.copytree(self.bundle, self.stage)
+                        selected = catalog.select_source(body, "signature-v1")
+                        record = author.property_record("Excel.Workbook", "ReadOnly", "Boolean", original, catalog.sha(body), True)
+                        record["sha256"] = catalog.sha(selected)
+                        record["signature"]["evidence"][-1] = "## Return value\n\n**Boolean**"
+                        lock = copy.deepcopy(self.lock)
+                        lock["inputs"].append(record)
+                        (self.stage / record["path"]).write_bytes(selected)
+                        (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+                        staged = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                        with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                            author.apply(self.bundle, self.stage, self.root)
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertEqual(staged, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+                shutil.rmtree(self.stage)
+
+    def test_rw_rejects_conservative_readonly_conflicts(self):
+        original = (catalog.ROOT / "inputs/Excel.Worksheet.EnableCalculation.txt").read_bytes()
+        path = "inputs/Excel.Worksheet.EnableCalculation.txt"
+        source = "api/Excel.Worksheet.EnableCalculation.md"
+        self.lock["inputs"] = [i for i in self.lock["inputs"] if i["path"] != path]
+        for declaration in (b"Read/write **Boolean**.", b"Read/write **Boolean**; Read-only **Boolean**.",
+                            b"Read/write **Boolean**. This property is read-only.",
+                            b"Read/write **Boolean**. Read only **Boolean**."):
+            with self.subTest(declaration=declaration):
+                self.write_lock()
+                (self.bundle / path).unlink(missing_ok=True)
+                body = original.replace(b"Read/write **Boolean**.", declaration)
+                self.sources[source] = body
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+                    args = (self.bundle, self.root, "Excel.Worksheet", ["Boolean:EnableCalculation"], self.stage)
+                    if body == original:
+                        self.assertEqual(author.prepare(*args), 1)
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertEqual(author.apply(self.bundle, self.stage, self.root), 1)
+                        self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+                    else:
+                        with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                            author.prepare(*args)
+                        self.assertFalse(self.stage.exists())
+                        self.assertEqual(self.snapshot(), before)
+                        shutil.copytree(self.bundle, self.stage)
+                        selected = catalog.select_source(body, "signature-v1")
+                        record = author.property_record("Excel.Worksheet", "EnableCalculation", "Boolean", original, catalog.sha(body))
+                        record["sha256"] = catalog.sha(selected)
+                        lock = copy.deepcopy(self.lock)
+                        lock["inputs"].append(record)
+                        (self.stage / path).write_bytes(selected)
+                        (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+                        staged = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                        with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                            author.apply(self.bundle, self.stage, self.root)
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertEqual(staged, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+                shutil.rmtree(self.stage)
+
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):
             with self.assertRaises(catalog.InvalidInput):
