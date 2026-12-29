@@ -88,7 +88,13 @@ def property_record(receiver, name, typ, selected, source_hash, read_only=False)
         other.update(match["type"] for match in re.finditer(
             r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)", section)
                      if match["type"] not in literals)
-    readonly_statement = bool(re.search(r"\bread[\s/-]*only\b", facts, re.I))
+    readonly_declaration = (
+        r"(?:\A|(?<=\.))\s*(?i:Read-only)(?:"
+        r"\s*(?:\.(?=\s|$)|\Z)|"
+        r"\s+(?P<access_em>\*\*|__)[A-Za-z][A-Za-z0-9.]*"
+        r"(?P=access_em)\s*(?:\.(?=\s|$)|\Z))")
+    readonly_statement = any(re.search(readonly_declaration, section)
+                             for section in [intro, *return_sections])
     readwrite_statement = bool(re.search(r"\bread\s*/\s*write\b|Returns\s+or\s+sets", facts, re.I))
     if (other - {typ} or re.search(r"\bwrite[\s/-]*only\b", facts, re.I)
             or (read_only and (not readonly_statement or readwrite_statement))

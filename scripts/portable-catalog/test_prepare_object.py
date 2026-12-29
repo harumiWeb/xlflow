@@ -541,6 +541,51 @@ class ObjectPreparation(unittest.TestCase):
             body = original + ("\n## Return value\n\n" + marker + "False" + marker + ".\n").encode()
             self.assertEqual(author.property_record("Excel.Workbook", "ReadOnly", "Boolean", body, catalog.sha(body), True)["signature"]["return_type"], "Boolean")
 
+    def test_readonly_requires_explicit_declaration_not_state_prose(self):
+        original = (catalog.ROOT / "inputs/Excel.Workbook.ReadOnly.txt").read_bytes()
+        marker = b"Read-only **Boolean**."
+        no_access = original.replace(marker, b"") + b"\n## Return value\n\n**Boolean**\n"
+        positives = [original, original.replace(marker, b"Read-only.") + b"\n## Return value\n\n**Boolean**\n",
+                     original.replace(marker, b"") + b"\n## Return value\n\n**Boolean**.\n\nRead-only.\n"]
+        negatives = [no_access, no_access.replace(b" as read-only", b""),
+                     no_access.replace(b"as read-only", b"as\nread-only")]
+        self.lock["inputs"] = [i for i in self.lock["inputs"] if i["path"] != "inputs/Excel.Workbook.ReadOnly.txt"]
+        for body in positives + negatives:
+            with self.subTest(body=body):
+                self.write_lock()
+                (self.bundle / "inputs/Excel.Workbook.ReadOnly.txt").unlink(missing_ok=True)
+                self.sources["api/Excel.Workbook.ReadOnly.md"] = body
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+                    args = (self.bundle, self.root, "Excel.Workbook", [], self.stage, ["Boolean:ReadOnly"])
+                    if body in positives:
+                        self.assertEqual(author.prepare(*args), 1)
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertEqual(author.apply(self.bundle, self.stage, self.root), 1)
+                        self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+                    else:
+                        with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                            author.prepare(*args)
+                        self.assertFalse(self.stage.exists())
+                        self.assertEqual(self.snapshot(), before)
+                        # Match the previously accepted record, with genuine raw
+                        # versus selected bytes and no destination collision.
+                        shutil.copytree(self.bundle, self.stage)
+                        selected = catalog.select_source(body, "signature-v1")
+                        record = author.property_record("Excel.Workbook", "ReadOnly", "Boolean", original, catalog.sha(body), True)
+                        record["sha256"] = catalog.sha(selected)
+                        record["signature"]["evidence"][-1] = "## Return value\n\n**Boolean**"
+                        lock = copy.deepcopy(self.lock)
+                        lock["inputs"].append(record)
+                        (self.stage / record["path"]).write_bytes(selected)
+                        (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+                        staged = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                        with self.assertRaisesRegex(catalog.InvalidInput, "ambiguous property type/access"):
+                            author.apply(self.bundle, self.stage, self.root)
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertEqual(staged, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+                shutil.rmtree(self.stage)
+
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):
             with self.assertRaises(catalog.InvalidInput):
