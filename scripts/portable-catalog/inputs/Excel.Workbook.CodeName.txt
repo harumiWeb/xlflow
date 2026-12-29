@@ -1,0 +1,23 @@
+---
+title: Workbook.CodeName property (Excel)
+keywords: vbaxl10.chm199086
+f1_keywords:
+- vbaxl10.chm199086
+api_name:
+- Excel.Workbook.CodeName
+ms.assetid: 236e97b8-2bb9-c3a9-b4da-b1c327acde95
+ms.date: 05/29/2019
+ms.localizationpriority: medium
+---
+
+
+# Workbook.CodeName property (Excel)
+
+Returns the code name for the object. Read-only **String**.
+
+
+## Syntax
+
+_expression_.**CodeName**
+
+_expression_ An expression that returns a **[Workbook](Excel.Workbook.md)** object.

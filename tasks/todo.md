@@ -1,3 +1,10 @@
+# Workbook7 approved catalog batch
+
+- [x] Confirm fresh main cf0d, no open duplicate PR, pinned Workbook7 facts and read back the bounded #1023 plan before edits.
+- [x] Use unchanged three-group helper/generator to review seven source records, preserving prior metadata and explicit type/access evidence.
+- [x] Verify Windows/Linux helper25/generator39/owning packages, deterministic stage/apply7->0, fresh LF702 pins and ordinary offline CLI/actual stdio old14missing->new0 with scoped controls.
+- [ ] Run normal hooks, push one non-draft PR with English full readbacks and hand off for independent whole review and final CI; no merge/release.
+
 # Application6 approved catalog batch
 
 - [x] Confirm main6f7e, no open duplicate PR, pinned VBA/PIA facts and publish/read back the bounded #1023 plan before edits.
