@@ -498,6 +498,42 @@ class ObjectPreparation(unittest.TestCase):
                     self.assertEqual(stage_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
                     shutil.rmtree(self.stage)
 
+    def test_real_boolean_return_literals_require_type_and_access(self):
+        original = (catalog.ROOT / "inputs/Excel.Workbook.ReadOnly.txt").read_bytes()
+        self.assertIn(b"Returns **True**", original)
+        path = "inputs/Excel.Workbook.ReadOnly.txt"
+        self.lock["inputs"] = [i for i in self.lock["inputs"] if i["source_path"] != "api/Excel.Workbook.ReadOnly.md"]
+        for value in (b"True", b"False", b"Boolean"):
+            with self.subTest(value=value):
+                self.write_lock()
+                (self.bundle / path).unlink(missing_ok=True)
+                body = original.replace(b"Returns **True**", b"Returns **" + value + b"**")
+                self.sources["api/Excel.Workbook.ReadOnly.md"] = body
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+                    self.assertEqual(author.prepare(self.bundle, self.root, "Excel.Workbook", [], self.stage, ["Boolean:ReadOnly"]), 1)
+                    self.assertEqual(self.snapshot(), before)
+                    staged, _ = catalog.load_lock(self.stage)
+                    item = staged["inputs"][-1]
+                    self.assertTrue(item["signature"]["read_only"])
+                    self.assertEqual(item["signature"]["return_type"], "Boolean")
+                    self.assertEqual(author.apply(self.bundle, self.stage, self.root), 1)
+                    self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+                shutil.rmtree(self.stage)
+        bads = [original.replace(b"Read-only **Boolean**.", replacement) for replacement in (
+            b"Read-only.", b"Read-only **String**.", b"Read-only **Single**.",
+            b"Read-only **UnknownType**.", b"Read-only **True**. Read-only **Boolean**.",
+            b"Read-only **Boolean**. Read/write **Boolean**.")]
+        bads += [original.replace(b"Returns **True**", b"Returns a **True**"),
+                 original + b"\n## Return value\n\n__String__.\n"]
+        for body in bads:
+            with self.subTest(body=body):
+                with self.assertRaises(catalog.InvalidInput):
+                    author.property_record("Excel.Workbook", "ReadOnly", "Boolean", body, catalog.sha(body), True)
+        for marker in ("**", "__"):
+            body = original + ("\n## Return value\n\n" + marker + "False" + marker + ".\n").encode()
+            self.assertEqual(author.property_record("Excel.Workbook", "ReadOnly", "Boolean", body, catalog.sha(body), True)["signature"]["return_type"], "Boolean")
+
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):
             with self.assertRaises(catalog.InvalidInput):

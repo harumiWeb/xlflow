@@ -76,14 +76,18 @@ def property_record(receiver, name, typ, selected, source_hash, read_only=False)
     evidence = re.search(r"(?:" + ("" if read_only else r"Returns or sets[^\n]*\*\*" + typ + r"\*\*|") + re.escape(access) + r" \*\*" + typ + r"\*\*)", intro)
     if evidence is None and (returns is None or returns[1] != typ):
         raise catalog.InvalidInput("explicit property type missing: " + name)
-    declaration = (r"(?:Read/write\s+|Read-only\s+|Returns(?:\s+or\s+sets)?\s+(?:(?:a|an|the)\s+)?)"
+    declaration = (r"(?:(?:Read/write|Read-only)\s+|Returns\s+or\s+sets\s+(?:(?:a|an|the)\s+)?|"
+                   r"(?P<getter>Returns)\s+(?P<article>(?:a|an|the)\s+)?)"
                    r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)")
     return_sections = [section.split("##", 1)[0] for section in text.split("## Return value")[1:]]
     facts = "\n".join([intro, *return_sections])
-    other = {match["type"] for match in re.finditer(declaration, facts)}
+    literals = {"True", "False"} if typ == "Boolean" else set()
+    other = {match["type"] for match in re.finditer(declaration, facts)
+             if not (match["getter"] and not match["article"] and match["type"] in literals)}
     for section in return_sections:
         other.update(match["type"] for match in re.finditer(
-            r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)", section))
+            r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)", section)
+                     if match["type"] not in literals)
     readonly_statement = bool(re.search(r"\bread[\s/-]*only\b", facts, re.I))
     readwrite_statement = bool(re.search(r"\bread\s*/\s*write\b|Returns\s+or\s+sets", facts, re.I))
     if (other - {typ} or re.search(r"\bwrite[\s/-]*only\b", facts, re.I)
