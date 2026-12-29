@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add five portable Excel Workbook date-system, calculation and link-setting Boolean properties through the unchanged object-batch helper and existing ActiveWorkbook edge.
+
 - Add six portable Excel PageSetup print-layout Boolean properties through the unchanged object-batch helper and existing Worksheet.PageSetup receiver edge.
 
 - Add five portable Excel Worksheet protection-state and operation-setting Boolean properties using the unchanged object-batch helper, with explicit read-only metadata for two getters.

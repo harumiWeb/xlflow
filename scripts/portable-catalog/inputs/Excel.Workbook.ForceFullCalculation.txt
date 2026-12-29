@@ -1,0 +1,28 @@
+---
+title: Workbook.ForceFullCalculation property (Excel)
+keywords: vbaxl10.chm199264
+f1_keywords:
+- vbaxl10.chm199264
+api_name:
+- Excel.Workbook.ForceFullCalculation
+ms.assetid: 76f46d18-79e3-9828-d126-e221ae1a8157
+ms.date: 05/29/2019
+ms.localizationpriority: medium
+---
+
+
+# Workbook.ForceFullCalculation property (Excel)
+
+Returns or sets the specified workbook to forced calculation mode. Read/write.
+
+
+## Syntax
+
+_expression_.**ForceFullCalculation**
+
+_expression_ An expression that returns a **[Workbook](Excel.Workbook.md)** object.
+
+
+## Return value
+
+**Boolean**

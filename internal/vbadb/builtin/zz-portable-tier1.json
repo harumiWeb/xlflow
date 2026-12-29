@@ -511,6 +511,14 @@
           "read_only": true
         },
         {
+          "name": "Date1904",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "ForceFullCalculation",
+          "return_type": "Boolean"
+        },
+        {
           "name": "FullName",
           "return_type": "String",
           "read_only": true
@@ -534,6 +542,10 @@
           "return_type": "String"
         },
         {
+          "name": "PrecisionAsDisplayed",
+          "return_type": "Boolean"
+        },
+        {
           "name": "ProtectStructure",
           "return_type": "Boolean",
           "read_only": true
@@ -550,6 +562,14 @@
         },
         {
           "name": "Saved",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "SaveLinkValues",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "UpdateRemoteReferences",
           "return_type": "Boolean"
         }
       ]
