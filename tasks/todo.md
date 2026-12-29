@@ -2502,5 +2502,11 @@ Independently reproduced12016 rejection versus aaf acceptance of same-type RW pl
 - [x] Prepare/review explicit String RO StartupPath/TemplatesPath/LibraryPath and RW DefaultFilePath/AltStartupPath using unchanged helper2groups and fixed source/PIA/license facts; exclude Application.Path and stop on conflict/rejection.
 - [x] Apply only five inputs/lock/Tier1/provenance plus focused tests/docs and necessary LF pins, preserving earlier metadata/policies, all helper/generator/Python tests and deferred standalone-access quotation.
 - [x] Verify Windows/Linux helper25/generator39/owning packages, repeated stage/output bytes, apply5->0 and fresh LF702 pins; record practical timeout/results without performance claims.
-- [x] Compare actual offline Linux CLI JSON and oldcc2cab6e/new stdio with app3/wb.Application2 paths, five String hovers/five completions and bounded references/local StartupPath Variant/unknown/old-member controls; RO metadata adds no setter diagnostic.
+- [x] Compare actual offline Linux CLI JSON and oldcc2cab6e/new stdio with app3/wb.Application2 paths, five String hovers/five completions and bounded references/local StartupPath Variant/unknown/old-member controls; RO flags enable existing VB034 for resolvable matching typed assignments to StartupPath/TemplatesPath/LibraryPath; no new diagnostic code is added. This is source-contract evidence, not an executed assignment probe.
 - [ ] Deliver normal-hook commit/push, non-draft PR and English existing #1023 progress with full GET validation; stop for independent latest-whole/terminal CI. Closed issue does not establish parent completion; strict negatives/KPI/UI/prose2 and host-path/getter/setter/restore/persistence/security limits remain.
+
+# PR1103 read-only assignment wording (routine correction attempt 1)
+
+- [x] Clarify only current Application paths batch docs/tasks/PR/progress: matching resolvable typed RO assignments enable existing VB034; no new diagnostic code is added. Preserve source-only attribution and runtime limits.
+- [x] Update only the README committed-LF entry in each protected manifest, verify docs-only/source identity and fresh archive pins, and use normal hooks for same-PR commit/push.
+- [ ] Reply with source evidence to formal review6547140326, validate full GET readbacks, keep #1023 closed, and stop for independent docs/latest-whole and terminal CI.

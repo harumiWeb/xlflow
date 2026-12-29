@@ -388,9 +388,11 @@ Workbook.Application receivers are reused. Application.Path remains excluded:
 its pinned VBA introduction lacks explicit access, and PIA getter-only does not
 establish source read-only intent. No PathSeparator or new receiver edge is added.
 Portable metadata does not obtain host directories, map paths to Linux, verify
-values/existence/access, or perform filesystem operations. Read-only flags are
-metadata, not a new setter diagnostic; getter/setter, restore, persistence and
-security effects are unverified. Helper/generator, prior batches and default,
+values/existence/access, or perform filesystem operations. For matching references and resolvable typed receivers, the read-only flags
+enable the existing VB034 read-only assignment diagnostic for StartupPath,
+TemplatesPath and LibraryPath. No new diagnostic code is added. This is the
+existing source contract, not an executed assignment probe; actual getter/setter,
+restore, persistence and security effects are unverified. Helper/generator, prior batches and default,
 partial/profile/local authority remain unchanged. The optional standalone-access
 quotation follow-up stays deferred; batch reuse has no measured productivity/KPI.
 
