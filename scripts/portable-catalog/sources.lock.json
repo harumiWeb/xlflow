@@ -3988,6 +3988,126 @@
         ],
         "read_only": true
       }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.BlackAndWhite.txt",
+      "source_path": "api/Excel.PageSetup.BlackAndWhite.md",
+      "source_sha256": "cfc59d45c74e6d9c2227dd64aa7b5feeaabb14dc7402c599779347bd182d874a",
+      "sha256": "8afac4adcce965c5b9157babc7ba6fd39e54923fa6e501cfea07faa2272dba80",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "BlackAndWhite",
+        "return_type": "Boolean",
+        "evidence": [
+          "# PageSetup.BlackAndWhite property (Excel)",
+          "_expression_.**BlackAndWhite**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.CenterHorizontally.txt",
+      "source_path": "api/Excel.PageSetup.CenterHorizontally.md",
+      "source_sha256": "3c00f0e01eb283f16a276878c77fc36c4013a0651970f1056e30a25a7201dffc",
+      "sha256": "d651460d24438b08bab063cd62c0ba40b307cad9ea7ea8116a2e42b2ba922f43",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CenterHorizontally",
+        "return_type": "Boolean",
+        "evidence": [
+          "# PageSetup.CenterHorizontally property (Excel)",
+          "_expression_.**CenterHorizontally**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.CenterVertically.txt",
+      "source_path": "api/Excel.PageSetup.CenterVertically.md",
+      "source_sha256": "1ab2a1ab80ac5d8f0df7dd8441c2406629dfdf1b7f591295e4db41d54cdbcced",
+      "sha256": "ac17c9eabcc792c0dc910a0258ca4bc0c69afce603bb714326631e49e41a1448",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CenterVertically",
+        "return_type": "Boolean",
+        "evidence": [
+          "# PageSetup.CenterVertically property (Excel)",
+          "_expression_.**CenterVertically**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.Draft.txt",
+      "source_path": "api/Excel.PageSetup.Draft.md",
+      "source_sha256": "8a45d4d8ae2f99431befeff3d035346004994e8fea560558d586466ba20873d3",
+      "sha256": "e62b5c7f45d831ba0b8a351ede578f5b73f545af91e14d218e7da371106f492f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Draft",
+        "return_type": "Boolean",
+        "evidence": [
+          "# PageSetup.Draft property (Excel)",
+          "_expression_.**Draft**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.PrintGridlines.txt",
+      "source_path": "api/Excel.PageSetup.PrintGridlines.md",
+      "source_sha256": "a09f3a86f79c3675c112348d0c8fc4cc44494fff10e69d6516d33d5563ca3a57",
+      "sha256": "30532c2f616ba7ea3458d1824c0f4d3540c6d47869655868fcea6f77cb50044f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "PrintGridlines",
+        "return_type": "Boolean",
+        "evidence": [
+          "# PageSetup.PrintGridlines property (Excel)",
+          "_expression_.**PrintGridlines**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.PrintHeadings.txt",
+      "source_path": "api/Excel.PageSetup.PrintHeadings.md",
+      "source_sha256": "45d4de163e1704b816e5f0fdc0be68b86a087581794a5a7c34497bce8db8d7e4",
+      "sha256": "56ef6cb83243d3a2c7c64bece7e870f481554671c57085374d42d356247e30cb",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "PrintHeadings",
+        "return_type": "Boolean",
+        "evidence": [
+          "# PageSetup.PrintHeadings property (Excel)",
+          "_expression_.**PrintHeadings**",
+          "Read/write **Boolean**"
+        ]
+      }
     }
   ],
   "selection_profiles": [
