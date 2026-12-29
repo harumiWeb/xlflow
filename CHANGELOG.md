@@ -4,6 +4,8 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add five portable Excel Worksheet protection-state and operation-setting Boolean properties using the unchanged object-batch helper, with explicit read-only metadata for two getters.
+
 - Add seven portable Excel Workbook identity, save-compatibility and protection-state properties using the unchanged object-batch helper, with explicit read-only metadata for six getters.
 
 - Add six portable Excel Application Boolean state properties using the existing object-batch helper, including explicit read-only Ready metadata.

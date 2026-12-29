@@ -71,6 +71,19 @@ diagnostics. No getter/setter execution, helper/generator change or measured
 productivity result is claimed. Existing partial/profile/local authority and
 the deferred standalone-access quotation follow-up remain unchanged.
 
+The Worksheet protection batch adds read-only Boolean ProtectDrawingObjects and
+ProtectScenarios, and read/write Boolean EnableAutoFilter, EnableOutlining and
+EnablePivotTable, using the unchanged two-group interface. All five are
+no-argument properties with explicit type/access declarations in the pinned VBA
+documentation and public PIA agreement. The enablement settings apply under
+user-interface-only protection; runtime conditions and persistence limitations
+are not new diagnostics or guaranteed setter effects. The catalog does not
+protect or unprotect a sheet, assess security strength, or prove getter/setter
+execution. Existing ProtectContents and AutoFilterMode remain unchanged. No
+helper/generator change, new receiver edge or measured productivity claim is
+included; partial/profile/local authority and the deferred standalone-access
+quotation follow-up remain unchanged.
+
 This developer tool converts a bounded, reviewed public documentation slice into
 the existing embedded VBA database. Python 3.12+ is sufficient. Runtime xlflow,
 ordinary Go tests, and releases consume the checked-in JSON without invoking

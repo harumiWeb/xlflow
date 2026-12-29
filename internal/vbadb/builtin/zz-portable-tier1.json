@@ -566,7 +566,19 @@
           "return_type": "Boolean"
         },
         {
+          "name": "EnableAutoFilter",
+          "return_type": "Boolean"
+        },
+        {
           "name": "EnableCalculation",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "EnableOutlining",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "EnablePivotTable",
           "return_type": "Boolean"
         },
         {
@@ -584,6 +596,16 @@
         },
         {
           "name": "ProtectContents",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "ProtectDrawingObjects",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "ProtectScenarios",
           "return_type": "Boolean",
           "read_only": true
         },

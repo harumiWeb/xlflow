@@ -1,3 +1,10 @@
+# Worksheet protection5 approved catalog batch
+
+- [x] Confirm fresh main03543b99, #1023/open-PR state, pinned facts and read back the bounded English plan before edits.
+- [x] Reuse unchanged two-group helper/generator for Boolean RO2/RW3, review five sources and preserve prior metadata/policies.
+- [x] Verify Windows/Linux helper25/generator39/owning packages, deterministic stage/apply5->0, fresh LF702 pins and ordinary offline CLI/actual stdio old10missing->new0 with scoped controls.
+- [ ] Run normal hooks and publish one non-draft PR with English full readbacks; independent whole review/final CI remain gates, no merge/release.
+
 # Workbook7 approved catalog batch
 
 - [x] Confirm fresh main cf0d, no open duplicate PR, pinned Workbook7 facts and read back the bounded #1023 plan before edits.
