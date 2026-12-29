@@ -3740,6 +3740,152 @@
         ],
         "read_only": true
       }
+    },
+    {
+      "path": "inputs/Excel.Workbook.CheckCompatibility.txt",
+      "source_path": "api/Excel.Workbook.CheckCompatibility.md",
+      "source_sha256": "306a0540b83f5a6a309be92766d1c7f7a8797e2fcb11f0ce5222b5b64466943e",
+      "sha256": "76efbcec69884290ebeba80df48b7516fc008b74334f6958f2fb862dcf8b5453",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CheckCompatibility",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.CheckCompatibility property (Excel)",
+          "_expression_.**CheckCompatibility**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.CodeName.txt",
+      "source_path": "api/Excel.Workbook.CodeName.md",
+      "source_sha256": "66ce2b94ef01f064b4467c10b2c86d0621e7066a8fe844ee1fe728a7bd698a2e",
+      "sha256": "1fcd3f778a3ee70722ac119ed0ad5f0e51d3b0eaf0f76e37e34e0e82fb5a002e",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CodeName",
+        "return_type": "String",
+        "evidence": [
+          "# Workbook.CodeName property (Excel)",
+          "_expression_.**CodeName**",
+          "Read-only **String**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.CreateBackup.txt",
+      "source_path": "api/Excel.Workbook.CreateBackup.md",
+      "source_sha256": "820dc0a50bc998f36749640a147546e2a90ffe8b4ebd441ad9c0d9f5ec0a1381",
+      "sha256": "7638e81585b2680c13680b6c7eed8611c5f82bcd74c16b70727fae2670f83295",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CreateBackup",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.CreateBackup property (Excel)",
+          "_expression_.**CreateBackup**",
+          "Read-only **Boolean**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.HasPassword.txt",
+      "source_path": "api/Excel.Workbook.HasPassword.md",
+      "source_sha256": "283e870f50a6c6fc4ca4abb19df463f1433ffb895b8ee901a2f46719c44d5108",
+      "sha256": "48b6ee03c2f71ce3bf1ecca897d61172b191c4c6a2e287300241a47a2f455a85",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "HasPassword",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.HasPassword property (Excel)",
+          "_expression_.**HasPassword**",
+          "Read-only **Boolean**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.HasVBProject.txt",
+      "source_path": "api/Excel.Workbook.HasVBProject.md",
+      "source_sha256": "42f366965fd72067d3ecbc868c045a8e94a4dd9cfa51821c6a75c8e4885b9db6",
+      "sha256": "cbb4a2743e2b647155680eeb879399fce48b5ffac024c9f14e8cb100f5bbeacb",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "HasVBProject",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.HasVBProject property (Excel)",
+          "_expression_.**HasVBProject**",
+          "Read-only **Boolean**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.ProtectStructure.txt",
+      "source_path": "api/Excel.Workbook.ProtectStructure.md",
+      "source_sha256": "38898294b0d02776c220e04552b9261a80e3318e09b4c78af2c0dca968fad284",
+      "sha256": "9a94b34ced1f70080115048630a72b34dc97c05db2e77ef00b0f7cb7f4086d08",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ProtectStructure",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.ProtectStructure property (Excel)",
+          "_expression_.**ProtectStructure**",
+          "Read-only **Boolean**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Workbook.ProtectWindows.txt",
+      "source_path": "api/Excel.Workbook.ProtectWindows.md",
+      "source_sha256": "08171ec318969043cbd6929bc28cefaf445c7205f0fbb82148bc9e4a25085fa5",
+      "sha256": "0662bfafc81ba83ddc0590199d883c514cdee15bdbb1e375ca98de3c5dc0b32f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Workbook",
+      "member_kind": "properties",
+      "signature": {
+        "name": "ProtectWindows",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Workbook.ProtectWindows property (Excel)",
+          "_expression_.**ProtectWindows**",
+          "Read-only **Boolean**"
+        ],
+        "read_only": true
+      }
     }
   ],
   "selection_profiles": [

@@ -58,6 +58,19 @@ standalone-access quotation follow-up remains deferred; this batch has typed
 access declarations in its evidence. No helper/generator change or measured
 productivity claim is included.
 
+The Workbook state batch adds read-only String CodeName, read-only Boolean
+HasPassword, HasVBProject, ProtectStructure, ProtectWindows and CreateBackup,
+and read/write Boolean CheckCompatibility. All seven are no-argument properties
+from the pinned VBA documentation, checked against public PIA signatures, using
+the unchanged three-group interface. Type and access come from explicit
+declarations, not returned True/False values or state prose. CodeName does not
+add identifier binding or runtime renaming. Protection/password/project flags
+are observations, not security-strength, encryption or bypass guarantees;
+CreateBackup and CheckCompatibility do not add file-backend behavior or new
+diagnostics. No getter/setter execution, helper/generator change or measured
+productivity result is claimed. Existing partial/profile/local authority and
+the deferred standalone-access quotation follow-up remain unchanged.
+
 This developer tool converts a bounded, reviewed public documentation slice into
 the existing embedded VBA database. Python 3.12+ is sufficient. Runtime xlflow,
 ordinary Go tests, and releases consume the checked-in JSON without invoking

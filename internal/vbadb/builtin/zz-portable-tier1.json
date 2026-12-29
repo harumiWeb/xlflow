@@ -473,8 +473,32 @@
       "source": "xlflow",
       "properties": [
         {
+          "name": "CheckCompatibility",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "CodeName",
+          "return_type": "String",
+          "read_only": true
+        },
+        {
+          "name": "CreateBackup",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
           "name": "FullName",
           "return_type": "String",
+          "read_only": true
+        },
+        {
+          "name": "HasPassword",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "HasVBProject",
+          "return_type": "Boolean",
           "read_only": true
         },
         {
@@ -484,6 +508,16 @@
         {
           "name": "Path",
           "return_type": "String"
+        },
+        {
+          "name": "ProtectStructure",
+          "return_type": "Boolean",
+          "read_only": true
+        },
+        {
+          "name": "ProtectWindows",
+          "return_type": "Boolean",
+          "read_only": true
         },
         {
           "name": "ReadOnly",
