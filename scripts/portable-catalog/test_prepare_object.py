@@ -461,6 +461,43 @@ class ObjectPreparation(unittest.TestCase):
             self.assertEqual(author.apply(self.bundle, self.stage, self.root / "upstream"), 3)
             self.assertEqual(author.apply(self.bundle, self.stage, self.root / "upstream"), 0)
 
+    def test_getter_and_return_section_conflicts_preserve_bundles(self):
+        cases = [(True, "Returns " + article + emphasis + "String" + emphasis + ". Read-only **Boolean**.", "")
+                 for article in ("", "a ", "an ", "the ") for emphasis in ("**", "__")]
+        cases += [(True, "Read-only **Boolean**.", "__String__."),
+                  (True, "Read-only **Boolean**.", "Read/write **Boolean**."),
+                  (False, "Read/write **Boolean**.", "Read-only **Boolean**."),
+                  (True, "Read-only **Boolean**.", "Write-only **Boolean**.")]
+        for readonly, intro, returns in cases:
+            with self.subTest(readonly=readonly, intro=intro, returns=returns):
+                body = ("# Worksheet.FilterMode property (Excel)\n\n" + intro +
+                        "\n\n## Syntax\n\n_expression_.**FilterMode**\n\n_expression_ A **[Worksheet](Excel.Worksheet.md)** object.\n" +
+                        ("\n## Return value\n\n" + returns if returns else "")).encode()
+                self.sources["api/Excel.Worksheet.FilterMode.md"] = body
+                self.lock["inputs"] = [i for i in self.lock["inputs"] if i.get("source_path") != "api/Excel.Worksheet.FilterMode.md"]
+                self.write_lock()
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+                    with self.assertRaises(catalog.InvalidInput):
+                        author.prepare(self.bundle, self.root, "Excel.Worksheet", [] if readonly else ["Boolean:FilterMode"], self.stage, ["Boolean:FilterMode"] if readonly else [])
+                    self.assertFalse(self.stage.exists())
+                    self.assertEqual(self.snapshot(), before)
+                    # Forge a structurally valid old-style stage without calling
+                    # the corrected canonical builder, to exercise direct apply.
+                    shutil.copytree(self.bundle, self.stage)
+                    lock = copy.deepcopy(self.lock)
+                    signature = {"name": "FilterMode", "return_type": "Boolean", "evidence": ["# Worksheet.FilterMode property (Excel)", "_expression_.**FilterMode**", "Read-only **Boolean**" if readonly else "Read/write **Boolean**"]}
+                    if readonly: signature["read_only"] = True
+                    item = {"path": "inputs/Excel.Worksheet.FilterMode.txt", "source_path": "api/Excel.Worksheet.FilterMode.md", "source_sha256": catalog.sha(body), "sha256": catalog.sha(body), "selection": "signature-v1", "library": "Excel", "kind": "signature", "receiver": "Excel.Worksheet", "member_kind": "properties", "signature": signature}
+                    lock["inputs"].append(item)
+                    (self.stage / item["path"]).write_bytes(body)
+                    (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+                    stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+                    with self.assertRaises(catalog.InvalidInput): author.apply(self.bundle, self.stage, self.root)
+                    self.assertEqual(self.snapshot(), before)
+                    self.assertEqual(stage_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+                    shutil.rmtree(self.stage)
+
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):
             with self.assertRaises(catalog.InvalidInput):

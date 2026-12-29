@@ -76,14 +76,17 @@ def property_record(receiver, name, typ, selected, source_hash, read_only=False)
     evidence = re.search(r"(?:" + ("" if read_only else r"Returns or sets[^\n]*\*\*" + typ + r"\*\*|") + re.escape(access) + r" \*\*" + typ + r"\*\*)", intro)
     if evidence is None and (returns is None or returns[1] != typ):
         raise catalog.InvalidInput("explicit property type missing: " + name)
-    declaration = (r"(?:Read/write\s+|Read-only\s+|Returns\s+or\s+sets\s+(?:(?:a|an|the)\s+)?)"
+    declaration = (r"(?:Read/write\s+|Read-only\s+|Returns(?:\s+or\s+sets)?\s+(?:(?:a|an|the)\s+)?)"
                    r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)")
-    other = {match["type"] for match in re.finditer(declaration, intro)}
-    for section in text.split("## Return value")[1:]:
-        other.update(re.findall(r"\*\*([A-Za-z][A-Za-z0-9.]*)\*\*", section.split("##", 1)[0]))
-    readonly_statement = bool(re.search(r"\bread[\s/-]*only\b", intro, re.I))
-    readwrite_statement = bool(re.search(r"\bread\s*/\s*write\b|Returns\s+or\s+sets", intro, re.I))
-    if (other - {typ} or re.search(r"\bwrite[\s/-]*only\b", intro, re.I)
+    return_sections = [section.split("##", 1)[0] for section in text.split("## Return value")[1:]]
+    facts = "\n".join([intro, *return_sections])
+    other = {match["type"] for match in re.finditer(declaration, facts)}
+    for section in return_sections:
+        other.update(match["type"] for match in re.finditer(
+            r"(?P<em>\*\*|__)(?P<type>[A-Za-z][A-Za-z0-9.]*)(?P=em)", section))
+    readonly_statement = bool(re.search(r"\bread[\s/-]*only\b", facts, re.I))
+    readwrite_statement = bool(re.search(r"\bread\s*/\s*write\b|Returns\s+or\s+sets", facts, re.I))
+    if (other - {typ} or re.search(r"\bwrite[\s/-]*only\b", facts, re.I)
             or (read_only and (not readonly_statement or readwrite_statement))
             or (not read_only and (readonly_statement or not ("Returns or sets" in intro or "Read/write" in intro)))):
         raise catalog.InvalidInput("ambiguous property type/access: " + name)
