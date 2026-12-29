@@ -5,7 +5,7 @@
 `prepare_object.py` is a developer authoring helper, not a product provider.
 It requires an already available local VBA-Docs checkout at this bundle's pinned
 revision. Git object reads disable lazy fetch; there is no network fallback.
-Only explicit Single/String property groups are supported initially. The helper
+Explicit Single/String/Boolean property groups are supported. `--property` declares read/write intent; `--readonly-property` declares read-only intent. Existing Single/String commands remain compatible. The helper
 checks property ownership, syntax, scalar-type and read/write source statements;
 it does not infer types or crawl an object index. Review VBA/PIA agreement before
 applying. Ambiguous or conflicting records stop without replacing the bundle.
@@ -285,3 +285,7 @@ enum-group constants; that pre-existing Office type resolution is unchanged.
 ## PageSetup print-report batch
 
 Six source-backed String read/write properties cover PrintArea (existing), PrintTitleRows, PrintTitleColumns, CenterHeader, RightHeader and CenterFooter (five new properties). The existing Worksheet.PageSetup receiver edge is reused. LeftHeader/LeftFooter lack explicit scalar type in the pinned VBA source; RightFooter has contradictory descriptive text and remains excluded. These facts do not establish printing behavior or setter coercion. Reuse the object helper with `--receiver Excel.PageSetup --property String:PrintArea,PrintTitleRows,PrintTitleColumns,CenterHeader,RightHeader,CenterFooter` and the same pinned local upstream for prepare and apply.
+
+## Worksheet state batch
+
+Use `--receiver Excel.Worksheet --property String:ScrollArea --property Boolean:AutoFilterMode,EnableCalculation,DisplayPageBreaks --readonly-property Boolean:FilterMode` with the same pinned local upstream and stage workflow above. All five properties are new; no receiver edge is added. Prepare and apply validate explicit source type/access against the requested intent. FilterMode is getter-only; this does not add a setter diagnostic. AutoFilterMode can be set to False but not True, DisplayPageBreaks requires a printer for setting, and EnableCalculation has recalculation side effects described by the original documentation. These are documentation limits, not new runtime guarantees or validation rules. Variant/Object/enums and parameterized properties remain outside the object helper.

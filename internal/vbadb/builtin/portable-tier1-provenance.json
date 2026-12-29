@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "162d8bc73a88c69e34d8ac5275da31b1b9278e96422f19fee99fb431df9410e4",
+  "source_lock_sha256": "ca81de8550c09d5a8e7643aa6eb27ea3f3c4bca23e5d348e243760c8534d357f",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -1865,6 +1865,51 @@
       "selection": "signature-v1",
       "library": "Excel",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.AutoFilterMode.txt",
+      "source_path": "api/Excel.Worksheet.AutoFilterMode.md",
+      "source_sha256": "a60e993d01dd2cb5d8794eb0661edef378623ecc267000bfc6610bd73afac343",
+      "sha256": "a7c590b4c33299ad50b5bbb694ee5788aa1d450087680e48cb8b58bc218f5ddd",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.DisplayPageBreaks.txt",
+      "source_path": "api/Excel.Worksheet.DisplayPageBreaks.md",
+      "source_sha256": "f993878480932c8663c42d7b06ae6ef78139a0da51a97e2aa729397f806f8604",
+      "sha256": "27a3d00c8bae0e6e70019af34deba7e95ca131e3819b18c6eb996b92e03a2607",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.EnableCalculation.txt",
+      "source_path": "api/Excel.Worksheet.EnableCalculation.md",
+      "source_sha256": "d2b216987bc7e1620b43203e10f23b668629367c512b2344486ea2be1d18b055",
+      "sha256": "76328708707a3b97be53e0f20dd11a4cca0b5cec3f274c22d1d3f3c8f51e91e7",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.FilterMode.txt",
+      "source_path": "api/Excel.Worksheet.FilterMode.md",
+      "source_sha256": "977569325f829c1499bb3650f018535e82e92ed594d32902bea0ae6ad2717671",
+      "sha256": "e13e06c77235233929fb85388853af2b09bc4f54cb7252f411a5a911198a4dcc",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.ScrollArea.txt",
+      "source_path": "api/Excel.Worksheet.ScrollArea.md",
+      "source_sha256": "5cdecd4259759b6f07d436b65fa97008b93339f50aec9b8eead7a4969a9608c9",
+      "sha256": "0ac93cee9037a38292ff375c4f11664e1a118d07a1ecd0898454002256e37de9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -1928,9 +1973,9 @@
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "891b3b2796c66d4397b21e7edae2e30cc1334954ac05c0ee0ae1e8c4c013ab25",
+    "sha256": "2c113482328f37890100c43d4e7f9f210fe174e18c460ee1e9f13e6c42e8a7c1",
     "types": 35,
-    "members": 153,
+    "members": 158,
     "constants": 241
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -6280,6 +6325,52 @@
       "member_kind": "properties",
       "member": {
         "name": "RightHeader",
+        "return_type": "String"
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.AutoFilterMode.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "AutoFilterMode",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.DisplayPageBreaks.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "DisplayPageBreaks",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.EnableCalculation.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "EnableCalculation",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.FilterMode.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "FilterMode",
+        "return_type": "Boolean",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.ScrollArea.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "properties",
+      "member": {
+        "name": "ScrollArea",
         "return_type": "String"
       }
     }
