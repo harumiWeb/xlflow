@@ -29,6 +29,12 @@ and policy. Equal preparation/application reruns are idempotent. Validation
 failures preserve existing bundle and generated outputs; writes are individual
 atomic replacements, not a transactional filesystem publication guarantee.
 
+An OS write failure before lock replacement can leave unreferenced files in
+`inputs/`; the old lock prevents them from adding catalog properties. After
+correcting the write failure, rerun the same reviewed stage with the same pinned
+`--upstream-root`: identical existing inputs are accepted and the lock can finish.
+Different existing bytes are rejected and require review.
+
 The Shape batch includes seven new properties: Left/Top/Width/Height/Rotation
 as Single and AlternativeText/Title as String. Existing Name As String receives
 source provenance. All are read/write, without new runtime coordinate or text
