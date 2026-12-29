@@ -3619,6 +3619,127 @@
           "Returns or sets the range where scrolling is allowed, as an A1-style range reference. Cells outside the scroll area cannot be selected. Read/write **String**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.Application.AskToUpdateLinks.txt",
+      "source_path": "api/Excel.Application.AskToUpdateLinks.md",
+      "source_sha256": "765218cf449bcf0fda4dd3675e9dc0ab572c6fb8bbe90313fe27c01a5ea28864",
+      "sha256": "ea65d5d4b359f5e01848430c41c6353ba8851b08d34c132538add1b35006cfe3",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "AskToUpdateLinks",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.AskToUpdateLinks property (Excel)",
+          "_expression_.**AskToUpdateLinks**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.CalculateBeforeSave.txt",
+      "source_path": "api/Excel.Application.CalculateBeforeSave.md",
+      "source_sha256": "6a467c2fafddb7790c856b1d9714d2669f24f3dc098d698171247d1fa24d3356",
+      "sha256": "662c3f32a67fa63b9c81c4fb5ef71a92ba19d37c33b2fe438ac0744a136c99f9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CalculateBeforeSave",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.CalculateBeforeSave property (Excel)",
+          "_expression_.**CalculateBeforeSave**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.DisplayStatusBar.txt",
+      "source_path": "api/Excel.Application.DisplayStatusBar.md",
+      "source_sha256": "9992d1636e55543a27aca93ecd8ad0c27e84d2120a5ae6a865214e787c4d64f8",
+      "sha256": "277a752b3663f9d7d648366e4400f3ea32203bf0876e21677dee502242d56613",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "DisplayStatusBar",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.DisplayStatusBar property (Excel)",
+          "_expression_.**DisplayStatusBar**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.Interactive.txt",
+      "source_path": "api/Excel.Application.Interactive.md",
+      "source_sha256": "69f74f268ba0468766fd84c641bb4427483497baa7b51e5f8ea8575581d6859e",
+      "sha256": "cc213000af38db796208b836a26a7b9a5876bfcb96fe2a34b0e25b2ef958ce34",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Interactive",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.Interactive property (Excel)",
+          "_expression_.**Interactive**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.PrintCommunication.txt",
+      "source_path": "api/Excel.Application.PrintCommunication.md",
+      "source_sha256": "76dd682451a5d70e37d6d4dd5a49e89b48d5a167baf0bca00f0b3c091e0c1311",
+      "sha256": "db65c62ebe2931ba86184746fa20b42ace9956f949dd0b227a44838d6860ce6d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "PrintCommunication",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.PrintCommunication property (Excel)",
+          "_expression_.**PrintCommunication**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.Ready.txt",
+      "source_path": "api/Excel.Application.Ready.md",
+      "source_sha256": "b6fdbe271a30135d22c4c60313d9b3dce21988b62914ec4ee1613dcb1fda2047",
+      "sha256": "f3139fdfc9121f975bae5304b6f691add6804cfeae55dbc79d157ce81ee069fd",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Ready",
+        "return_type": "Boolean",
+        "evidence": [
+          "# Application.Ready property (Excel)",
+          "_expression_.**Ready**",
+          "Read-only **Boolean**"
+        ],
+        "read_only": true
+      }
     }
   ],
   "selection_profiles": [

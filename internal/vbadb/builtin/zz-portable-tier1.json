@@ -8,6 +8,14 @@
       "source": "xlflow",
       "properties": [
         {
+          "name": "AskToUpdateLinks",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "CalculateBeforeSave",
+          "return_type": "Boolean"
+        },
+        {
           "name": "Calculation",
           "return_type": "Excel.XlCalculation"
         },
@@ -16,12 +24,29 @@
           "return_type": "Boolean"
         },
         {
+          "name": "DisplayStatusBar",
+          "return_type": "Boolean"
+        },
+        {
           "name": "EnableEvents",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Interactive",
           "return_type": "Boolean"
         },
         {
           "name": "Name",
           "return_type": "String"
+        },
+        {
+          "name": "PrintCommunication",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Ready",
+          "return_type": "Boolean",
+          "read_only": true
         },
         {
           "name": "ScreenUpdating",
