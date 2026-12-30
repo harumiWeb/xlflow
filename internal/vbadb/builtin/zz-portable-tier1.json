@@ -422,12 +422,80 @@
       "source": "xlflow",
       "methods": [
         {
+          "name": "AutoFill",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Destination",
+              "type": "Excel.Range"
+            },
+            {
+              "name": "Type",
+              "type": "Excel.XlAutoFillType",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "AutoFit",
+          "return_type": "Variant"
+        },
+        {
           "name": "Calculate",
           "return_type": "Variant"
         },
         {
           "name": "Clear",
           "return_type": "Variant"
+        },
+        {
+          "name": "ClearContents",
+          "return_type": "Variant"
+        },
+        {
+          "name": "ClearFormats",
+          "return_type": "Variant"
+        },
+        {
+          "name": "ClearNotes",
+          "return_type": "Variant"
+        },
+        {
+          "name": "ClearOutline",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Copy",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Destination",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Cut",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Destination",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Delete",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Shift",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
         },
         {
           "name": "Find",
@@ -474,6 +542,59 @@
             },
             {
               "name": "SearchFormat",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "FindNext",
+          "return_type": "Excel.Range",
+          "parameters": [
+            {
+              "name": "After",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Insert",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Shift",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "CopyOrigin",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "PasteSpecial",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Paste",
+              "type": "Excel.XlPasteType",
+              "optional": true
+            },
+            {
+              "name": "Operation",
+              "type": "Excel.XlPasteSpecialOperation",
+              "optional": true
+            },
+            {
+              "name": "SkipBlanks",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Transpose",
               "type": "Variant",
               "optional": true
             }
@@ -1462,6 +1583,102 @@
   ],
   "constants": [
     {
+      "name": "xlFillCopy",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillDays",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillDefault",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillMonths",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillSeries",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillValues",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillWeekdays",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillYears",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFlashFill",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlGrowthTrend",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlLinearTrend",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "XlAutoFillType"
+    },
+    {
       "name": "xlDiagonalDown",
       "library": "Excel",
       "kind": "enum",
@@ -1884,6 +2101,134 @@
       "type": "Long",
       "value": "2",
       "enum_group": "XlListObjectSourceType"
+    },
+    {
+      "name": "xlPasteSpecialOperationAdd",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteSpecialOperationDivide",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteSpecialOperationMultiply",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteSpecialOperationNone",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4142",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteSpecialOperationSubtract",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteAll",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4104",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteAllExceptBorders",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteAllMergingConditionalFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "14",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteAllUsingSourceTheme",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteColumnWidths",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteComments",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4144",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4122",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteFormulas",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4123",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteFormulasAndNumberFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteValidation",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteValuesAndNumberFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "XlPasteType"
     },
     {
       "name": "xlPrinter",

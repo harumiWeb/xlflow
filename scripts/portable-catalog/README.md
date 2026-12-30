@@ -1,6 +1,46 @@
 # Portable Tier 1 catalog generation
 
-## Prepare an object batch
+## Prepare a method batch
+
+Use a local MicrosoftDocs/VBA-Docs checkout at
+`98410e36dbec545ad507cbca370a13c1b948b881`. The same stage, review, apply and
+offline generation steps below apply to methods. The following example prepares
+the Range batch from the preceding bundle. On a current bundle it verifies the
+same records and adds zero.
+
+```sh
+python scripts/portable-catalog/prepare_object.py --receiver Excel.Range --method Copy,Cut,PasteSpecial,AutoFill,FindNext,Insert,Delete --method AutoFit,ClearFormats,ClearOutline,ClearNotes,ClearContents --upstream-root /src/VBA-Docs --stage /tmp/review-range
+```
+
+Only reviewed receiver/method pairs are eligible. Check the pinned
+[Range VBA pages](https://github.com/MicrosoftDocs/VBA-Docs/tree/98410e36dbec545ad507cbca370a13c1b948b881/api)
+against the [public Excel PIA Range signatures](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.range?view=excel-pia)
+when extending the profiles. The PIA is a cross-check only. Selected VBA text,
+numeric facts, attribution and license inputs follow the Tier 1 policy below.
+The helper checks ownership, ordered syntax and table agreement, required and
+optional counts, supported types and an explicit return section. Missing tables
+are accepted only for reviewed zero-argument methods. Enum parameters bring
+their reviewed tables into the stage. Apply reconstructs records and checks
+upstream bytes before publication.
+
+Ten methods are new. Copy keeps its optional Destination and ClearContents
+keeps zero arguments, both gaining Variant returns. AutoFill requires Destination
+As Excel.Range and accepts optional Type. PasteSpecial accepts four optional
+arguments in order (Paste, Operation, SkipBlanks, Transpose). XlAutoFillType,
+XlPasteType and XlPasteSpecialOperation contribute 28 new constants and retain
+the existing xlPasteValues. Insert and Delete keep Variant shift arguments.
+FindNext accepts optional After and returns Excel.Range. Find stays unchanged,
+including its Variant SearchDirection. FindPrevious remains excluded because
+VBA-Docs names Before and the PIA names After.
+
+The catalog separates properties and methods. A return type supplies a
+value-bearing signature. A missing return cannot distinguish an unknown result
+from a Sub. ParamInfo supports ParamArray but these sources do not establish it.
+No passing mode, array shape or default value is inferred. Extending these facts
+requires separate evidence and consumer review. The batch changes no host
+behavior, absence proof, reference gating or generated DB precedence.
+
+## Prepare a property batch
 
 `prepare_object.py` is a developer authoring helper, not a product provider.
 It requires an already available local VBA-Docs checkout at this bundle's pinned

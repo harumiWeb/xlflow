@@ -1,0 +1,35 @@
+---
+title: Range.FindNext method (Excel)
+keywords: vbaxl10.chm144129
+f1_keywords:
+- vbaxl10.chm144129
+api_name:
+- Excel.Range.FindNext
+ms.assetid: 308c6241-2398-13e6-ba68-17ec713376f6
+ms.date: 05/10/2019
+ms.localizationpriority: medium
+---
+
+
+# Range.FindNext method (Excel)
+
+Continues a search that was begun with the **[Find](Excel.Range.Find.md)** method. Finds the next cell that matches those same conditions and returns a **Range** object that represents that cell. This does not affect the selection or the active cell.
+
+
+## Syntax
+
+_expression_.**FindNext** (_After_)
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.
+
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _After_|Optional| **Variant**|The cell after which you want to search. This corresponds to the position of the active cell when a search is done from the user interface. Be aware that _After_ must be a single cell in the range.
+ Remember that the search begins after this cell; the specified cell is not searched until the method wraps back around to this cell. If this argument is not specified, the search starts after the cell in the upper-left corner of the range.|
+
+## Return value
+
+Range

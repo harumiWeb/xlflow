@@ -2677,20 +2677,28 @@ End Sub
 
 func TestDiagnosticsIncludeNoReturnValueMisuse(t *testing.T) {
 	analyzer := newTestAnalyzer(t)
+	// Use an explicit void fixture. Range.ClearContents and Copy return Variant.
+	if err := analyzer.DB.MergeJSON([]byte(`{"types":[{"name":"Vendor.Widget","library":"Vendor","kind":"class","methods":[{"name":"Reset"}]}]}`)); err != nil {
+		t.Fatal(err)
+	}
 	doc := Document{
 		Path: filepath.Join(t.TempDir(), "Main.bas"),
 		Source: `Option Explicit
 Sub Test()
     Dim rng As Excel.Range
+    Dim widget As Vendor.Widget
     Dim result As Variant
     result = rng.ClearContents
     rng.ClearContents
+    result = rng.Copy
+    result = widget.Reset
+    widget.Reset
 End Sub
 `,
 	}
 
 	diagnostics := diagnosticsByCode(analyzer.Diagnostics(doc), "VB039")
-	if len(diagnostics) != 1 || !hasDiagnosticMessage(diagnostics, `Method "ClearContents" on Excel.Range does not return a value.`) {
+	if len(diagnostics) != 1 || !hasDiagnosticMessage(diagnostics, `Method "Reset" on Vendor.Widget does not return a value.`) {
 		t.Fatalf("no-return-value diagnostic missing: %+v", diagnostics)
 	}
 }

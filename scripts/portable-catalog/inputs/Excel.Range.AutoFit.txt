@@ -1,0 +1,28 @@
+---
+title: Range.AutoFit method (Excel)
+keywords: vbaxl10.chm144085
+f1_keywords:
+- vbaxl10.chm144085
+api_name:
+- Excel.Range.AutoFit
+ms.assetid: 53a35cd3-00e7-f9f5-2cd2-8492d7814a11
+ms.date: 05/10/2019
+ms.localizationpriority: medium
+---
+
+
+# Range.AutoFit method (Excel)
+
+Changes the width of the columns in the range or the height of the rows in the range to achieve the best fit.
+
+
+## Syntax
+
+_expression_.**AutoFit**
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.
+
+
+## Return value
+
+Variant

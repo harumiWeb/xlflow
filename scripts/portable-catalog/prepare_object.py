@@ -1,4 +1,4 @@
-"""Prepare reviewed scalar-property batches in the existing catalog format.
+"""Prepare reviewed property and method batches in the existing catalog format.
 
 No network, type inference or product-runtime API. Review the stage before apply.
 """
@@ -114,38 +114,161 @@ def property_record(receiver, name, typ, selected, source_hash, read_only=False)
     return item
 
 
-def prepare(bundle, upstream, receiver, groups, stage, readonly_groups=()):
+# Limit automatic selection to reviewed VBA/PIA pairs. The order, names,
+# optionality and parameter types are read from the pinned parameter table.
+# Reviewed return type, required count, optional count. Missing parameter
+# sections are accepted only for independently confirmed zero-argument methods.
+METHODS = {
+    "Excel.Range": {
+        "AutoFill": ("Variant", 1, 1),
+        "AutoFit": ("Variant", 0, 0),
+        "ClearContents": ("Variant", 0, 0),
+        "ClearFormats": ("Variant", 0, 0),
+        "ClearNotes": ("Variant", 0, 0),
+        "ClearOutline": ("Variant", 0, 0),
+        "Copy": ("Variant", 0, 1),
+        "Cut": ("Variant", 0, 1),
+        "Delete": ("Variant", 0, 1),
+        "FindNext": ("Range", 0, 1),
+        "Insert": ("Variant", 0, 2),
+        "PasteSpecial": ("Variant", 0, 4),
+    },
+}
+ENUMS = {"XlAutoFillType", "XlPasteType", "XlPasteSpecialOperation"}
+
+
+def method_record(receiver, name, selected, source_hash):
+    profile = METHODS.get(receiver, {}).get(name)
+    if not profile:
+        raise catalog.InvalidInput("unreviewed method: " + name)
+    result, required, optional = profile
+    count = required + optional
+    text = selected.decode("utf-8")
+    short = receiver.split(".")[1]
+    heading = f"# {short}.{name} method (Excel)"
+    sections = re.split(r"^## (.+)$", text, flags=re.M)
+    expected = ["Syntax", "Parameters", "Return value"] if count else ["Syntax", "Return value"]
+    if (sections[1::2] != expected
+            or re.findall(r"^# .+$", text, re.M) != [heading]
+            or f"api_name:\n- {receiver}.{name}\n" not in sections[0]):
+        raise catalog.InvalidInput("method ownership/sections differ: " + name)
+    feedback = "[!include[Support and feedback](~/includes/feedback-boilerplate.md)]"
+    if sections[-1].strip().removesuffix(feedback).strip() != result:
+        raise catalog.InvalidInput("ambiguous method return: " + name)
+    rows = catalog.tables(sections[4]) if count else []
+    header = ["Name", "Required/Optional", "Data type", "Description"]
+    if catalog.tables(text) != rows or (count and (len(rows) != count + 1 or rows[0] != header)):
+        raise catalog.InvalidInput("invalid method parameter table: " + name)
+    names, mapping = [], {}
+    for index, row in enumerate(rows[1:]):
+        if len(row) != 4 or not re.fullmatch(r"_[A-Za-z][A-Za-z0-9]*_", row[0]):
+            raise catalog.InvalidInput("invalid parameter: " + name)
+        param = row[0][1:-1]
+        if (param.casefold() in {n.casefold() for n in names}
+                or row[1] != ("Required" if index < required else "Optional")):
+            raise catalog.InvalidInput("duplicate or invalid parameter order: " + name)
+        names.append(param)
+        typ = catalog.clean(row[2])
+        if typ in ENUMS and row[2] == f"**[{typ}](Excel.{typ}.md)**":
+            mapping[typ] = "Excel." + typ
+        elif row[2] == "**Range**":
+            mapping[typ] = "Excel.Range"
+        elif row[2] != "**Variant**":
+            raise catalog.InvalidInput("unreviewed method parameter type: " + row[2])
+    syntax = f"_expression_.**{name}**"
+    if names:
+        syntax += " (" + ", ".join("_" + n + "_" for n in names) + ")"
+    owner = f"**[{short}]({receiver.lower()}(object).md)** object."
+    lines = [line for line in sections[2].splitlines() if line.strip()]
+    owners = ["_expression_ " + prefix + owner for prefix in
+              ("A variable that represents a ", "An expression that returns a ")]
+    if len(lines) != 2 or lines[0] != syntax or lines[1] not in owners:
+        raise catalog.InvalidInput("method syntax/ownership differs: " + name)
+    signature = {"name": name, "return_type": "Excel.Range" if result == "Range" else result,
+                 "evidence": [heading, syntax, owner, "## Return value\n\n" + result]}
+    if names:
+        signature.update(parameters_from_table=True, parameter_names=names)
+    if mapping:
+        signature["type_map"] = mapping
+    return {"path": f"inputs/{receiver}.{name}.txt", "source_path": f"api/{receiver}.{name}.md",
+            "source_sha256": source_hash, "sha256": catalog.sha(selected),
+            "selection": "signature-v1", "library": "Excel", "kind": "signature",
+            "receiver": receiver, "member_kind": "methods", "signature": signature}
+
+
+def enum_record(name, raw):
+    text = raw.decode("utf-8-sig").replace("\r\n", "\n")
+    if name not in ENUMS or re.findall(r"^# .+$", text, re.M) != [f"# {name} enumeration (Excel)"]:
+        raise catalog.InvalidInput("unreviewed enumeration")
+    selected = catalog.select_source(raw, "constants-v1")
+    item = {"path": f"inputs/Excel.{name}.txt", "source_path": f"api/Excel.{name}.md",
+            "source_sha256": catalog.sha(raw), "sha256": catalog.sha(selected),
+            "selection": "constants-v1", "library": "Excel", "kind": "constants",
+            "prefix": "xl", "enum_group": name}
+    if name == "XlPasteType":
+        facts = catalog.constant_facts(item, selected.decode("utf-8"))
+        if [f["value"] for f in facts if f["name"] == "xlPasteValues"] != ["-4163"]:
+            raise catalog.InvalidInput("xlPasteValues differs from existing declaration")
+        item["retain_legacy"] = {"xlPasteValues": "Preserve the matching Excel.XlPasteType declaration in constants.json."}
+    return item, selected
+
+
+def verify_licenses(upstream, lock):
+    for notice in lock["licenses"]:
+        raw = source_bytes(upstream, lock["revision"], notice["source_path"])
+        if catalog.sha(raw) != notice["source_sha256"]:
+            raise catalog.InvalidInput("pinned source license mismatch")
+
+
+def prepare(bundle, upstream, receiver, groups, stage, readonly_groups=(), methods=()):
     lock, _ = catalog.load_lock(bundle)
     catalog.generate(bundle)
     if not re.fullmatch(r"Excel\.[A-Za-z][A-Za-z0-9]*", receiver):
         raise catalog.InvalidInput("explicit Excel receiver required")
     if stage.resolve() == bundle.resolve() or stage.resolve().is_relative_to(bundle.resolve()):
         raise catalog.InvalidInput("stage must be outside the source bundle")
-    for notice in lock["licenses"]:
-        raw = source_bytes(upstream, lock["revision"], notice["source_path"])
-        if catalog.sha(raw) != notice["source_sha256"]:
-            raise catalog.InvalidInput("pinned source license mismatch")
+    verify_licenses(upstream, lock)
     updated = copy.deepcopy(lock)
     additions = {}
-    short = receiver.split(".")[1]
-    requested = properties(list(groups) + list(readonly_groups))
+    prop_groups = list(groups) + list(readonly_groups)
+    requested = properties(prop_groups) if prop_groups else []
+    if not requested and not methods:
+        raise catalog.InvalidInput("empty object batch")
     readonly_names = {name.casefold() for name, _ in properties(readonly_groups)} if readonly_groups else set()
-    for name, typ in requested:
-        source = "api/" + receiver + "." + name + ".md"
-        raw = source_bytes(upstream, lock["revision"], source)
-        selected = catalog.select_source(raw, "signature-v1")
-        item = property_record(receiver, name, typ, selected, catalog.sha(raw), name.casefold() in readonly_names)
+    for group in methods:
+        for name in group.split(","):
+            if name not in METHODS.get(receiver, {}) or any(n.casefold() == name.casefold() for n, _ in requested):
+                raise catalog.InvalidInput("unreviewed or duplicate method: " + name)
+            requested.append((name, None))
+
+    def append(item, selected):
         prior = next((x for x in lock["inputs"] if x["path"] == item["path"]), None)
         if prior is not None:
             if prior != item:
-                raise catalog.InvalidInput("existing record conflicts: " + name)
-            continue
-        existing = next((x for x in lock["inputs"] if x.get("receiver", "").casefold() == receiver.casefold()
-                         and x.get("signature", {}).get("name", "").casefold() == name.casefold()), None)
-        if existing:
-            raise catalog.InvalidInput("member already has a reviewed record: " + name)
+                raise catalog.InvalidInput("existing record conflicts: " + item["path"])
+            return
+        if item["kind"] == "signature" and any(
+                x.get("receiver", "").casefold() == receiver.casefold()
+                and x.get("signature", {}).get("name", "").casefold() == item["signature"]["name"].casefold()
+                for x in lock["inputs"]):
+            raise catalog.InvalidInput("member already has a reviewed record: " + item["path"])
         updated["inputs"].append(item)
         additions[item["path"]] = selected
+
+    enums = set()
+    for name, typ in sorted(requested, key=lambda pair: pair[0].casefold()):
+        source = "api/" + receiver + "." + name + ".md"
+        raw = source_bytes(upstream, lock["revision"], source)
+        selected = catalog.select_source(raw, "signature-v1")
+        if typ is None:
+            item = method_record(receiver, name, selected, catalog.sha(raw))
+            enums.update(ENUMS.intersection(item["signature"].get("type_map", {})))
+        else:
+            item = property_record(receiver, name, typ, selected, catalog.sha(raw), name.casefold() in readonly_names)
+        append(item, selected)
+    for name in sorted(enums):
+        raw = source_bytes(upstream, lock["revision"], f"api/Excel.{name}.md")
+        append(*enum_record(name, raw))
     if stage.exists():
         staged, _ = catalog.load_lock(stage)
         if staged != updated:
@@ -178,20 +301,36 @@ def apply(bundle, stage, upstream):
         raise catalog.InvalidInput("stage changes/removes/reorders an existing record")
     existing = {i["path"] for i in current["inputs"]}
     additions = [i for i in staged["inputs"] if i["path"] not in existing]
+    if any(i.get("member_kind") == "methods" for i in additions):
+        verify_licenses(upstream, current)
+    required_enums = set()
+    added_enums = set()
     for item in additions:
-        if item.get("kind") != "signature" or item.get("member_kind") != "properties" or item.get("signature", {}).get("return_type") not in ("Single", "Double", "String", "Boolean"):
-            raise catalog.InvalidInput("stage is not a scalar property addition")
-        receiver = item.get("receiver", "")
-        name = item["signature"]["name"]
-        if not re.fullmatch(r"Excel\.[A-Za-z][A-Za-z0-9]*", receiver) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name):
-            raise catalog.InvalidInput("invalid property identity")
-        if item["path"] != "inputs/" + receiver + "." + name + ".txt":
-            raise catalog.InvalidInput("noncanonical property input path")
         selected = catalog.confined(stage, item["path"]).read_bytes()
-        canonical = property_record(receiver, name, item["signature"]["return_type"], selected, item["source_sha256"], item["signature"].get("read_only", False))
+        if item["kind"] == "constants":
+            group = item.get("enum_group")
+            if group not in ENUMS:
+                raise catalog.InvalidInput("unsupported method enumeration")
+            raw = source_bytes(upstream, staged["revision"], f"api/Excel.{group}.md")
+            canonical, _ = enum_record(group, raw)
+            added_enums.add(group)
+        elif item["kind"] == "signature":
+            receiver = item["receiver"]
+            signature = item["signature"]
+            name = signature["name"]
+            if not re.fullmatch(r"Excel\.[A-Za-z][A-Za-z0-9]*", receiver) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name):
+                raise catalog.InvalidInput("invalid member identity")
+            if item["member_kind"] == "methods":
+                canonical = method_record(receiver, name, selected, item["source_sha256"])
+                required_enums.update(ENUMS.intersection(canonical["signature"].get("type_map", {})))
+            else:
+                canonical = property_record(receiver, name, signature["return_type"], selected, item["source_sha256"], signature.get("read_only", False))
+        else:
+            raise catalog.InvalidInput("unsupported object addition")
         if item != canonical:
-            raise catalog.InvalidInput("stage property record differs from selected source")
-        raw = source_bytes(upstream, staged["revision"], item["source_path"])
+            raise catalog.InvalidInput("stage record differs from selected source")
+        if item["kind"] == "signature":
+            raw = source_bytes(upstream, staged["revision"], canonical["source_path"])
         if catalog.sha(raw) != item["source_sha256"]:
             raise catalog.InvalidInput("staged upstream source digest mismatch")
         if catalog.select_source(raw, item["selection"]) != selected:
@@ -206,6 +345,9 @@ def apply(bundle, stage, upstream):
             raise catalog.InvalidInput("input destination is not a file")
         if target.exists() and target.read_bytes() != (stage / item["path"]).read_bytes():
             raise catalog.InvalidInput("new input path already contains different bytes")
+    existing_enums = {i.get("enum_group") for i in current["inputs"] if i["kind"] == "constants"}
+    if added_enums != required_enums - existing_enums:
+        raise catalog.InvalidInput("missing or unrelated method enumeration")
     for item in additions:
         catalog.atomic_write(catalog.confined(bundle, item["path"]), (stage / item["path"]).read_bytes())
     if additions:
@@ -220,6 +362,7 @@ def main():
     parser.add_argument("--receiver")
     parser.add_argument("--property", action="append", default=[], dest="groups")
     parser.add_argument("--readonly-property", action="append", default=[], dest="readonly_groups")
+    parser.add_argument("--method", action="append", default=[], dest="methods")
     parser.add_argument("--upstream-root", type=Path)
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
@@ -231,8 +374,8 @@ def main():
         else:
             if not args.upstream_root or not args.receiver:
                 parser.error("preparation requires --upstream-root and --receiver")
-            count = prepare(args.bundle, args.upstream_root, args.receiver, args.groups, args.stage, args.readonly_groups)
-        print(str(count) + " scalar property records; review source/PIA before applying")
+            count = prepare(args.bundle, args.upstream_root, args.receiver, args.groups, args.stage, args.readonly_groups, args.methods)
+        print(str(count) + " object records; review source/PIA before applying")
     except (catalog.InvalidInput, OSError, subprocess.CalledProcessError, KeyError, ValueError) as error:
         parser.exit(1, "object preparation: " + str(error) + "\n")
 
