@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -2350,7 +2349,8 @@ type argumentSiteKey struct {
 
 type requiredArgumentSite struct {
 	target, receiverType, member string
-	count                        int
+	end                          argumentSiteKey
+	bare                         bool
 }
 
 func localArgumentReceivers(proc *procedureir.ProcedureIR, conditional map[int]bool) map[string]string {
@@ -2369,7 +2369,7 @@ func localArgumentReceivers(proc *procedureir.ProcedureIR, conditional map[int]b
 // Only extend blocking checks for direct calls on explicitly typed locals.
 // A property or a returned object's default member can have a different
 // signature, and absent parameter metadata does not establish zero arity.
-func (a Analyzer) requiredArgumentSites(ctx context.Context, ir procedureir.DocumentIR, conditional map[int]bool) map[argumentSiteKey]requiredArgumentSite {
+func (a Analyzer) requiredArgumentSites(ctx context.Context, ir procedureir.DocumentIR, source string, conditional map[int]bool) map[argumentSiteKey]requiredArgumentSite {
 	var sites map[argumentSiteKey]requiredArgumentSite
 	for i := range ir.Procedures {
 		if ctx.Err() != nil {
@@ -2384,10 +2384,13 @@ func (a Analyzer) requiredArgumentSites(ctx context.Context, ir procedureir.Docu
 				continue
 			}
 			stmt := &proc.Statements[c.StatementID-1]
-			if stmt.Recovered || (c.Arguments.Count == 0 && (stmt.Kind != procedureir.StatementCall || stmt.Text != c.Callee.Text)) {
+			if stmt.Recovered || c.Range.StartByte < 0 || c.Range.EndByte > len(source) || c.Range.EndByte <= c.Range.StartByte {
 				continue
 			}
-			if c.Arguments.Count > 0 && len(c.Arguments.Named) == 0 && !slices.Contains(c.Arguments.ExpressionIDs, 0) {
+			// Parenthesized IR lists can omit empty slots entirely. The source
+			// parser retains them, so don't require IR count or zero-ID parity.
+			bare := stmt.Kind == procedureir.StatementCall && c.Arguments.Count == 0
+			if !bare && len(c.Arguments.Named) == 0 && !strings.Contains(source[c.Range.StartByte:c.Range.EndByte], ",") {
 				continue
 			}
 			if receivers == nil {
@@ -2404,7 +2407,10 @@ func (a Analyzer) requiredArgumentSites(ctx context.Context, ir procedureir.Docu
 			if sites == nil {
 				sites = make(map[argumentSiteKey]requiredArgumentSite)
 			}
-			sites[argumentSiteKey{line, c.Range.StartColumn - 1}] = requiredArgumentSite{target: c.Callee.Text, receiverType: typ.Name, member: c.Callee.Member, count: c.Arguments.Count}
+			sites[argumentSiteKey{line, c.Range.StartColumn - 1}] = requiredArgumentSite{
+				target: c.Callee.Text, receiverType: typ.Name, member: c.Callee.Member,
+				end: argumentSiteKey{c.Range.EndLine - 1, c.Range.EndColumn - 1}, bare: bare,
+			}
 		}
 	}
 	return sites
@@ -2450,7 +2456,7 @@ func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document, 
 		localSymbolsByName[key] = append(localSymbolsByName[key], symbol)
 	}
 	conditionalLines := conditionalCompilationLines(doc.AnalysisSource())
-	methods := a.requiredArgumentSites(ctx, ir, conditionalLines)
+	methods := a.requiredArgumentSites(ctx, ir, doc.AnalysisSource(), conditionalLines)
 	var out []Diagnostic
 	inUserDefinedType := false
 	for i, logicalLine := range logicalLinesForCallAnalysis(doc.AnalysisSource()) {
@@ -2473,24 +2479,42 @@ func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document, 
 			continue
 		}
 		calls := callsOnLine(logicalLine.Text)
-		line := logicalLine.Segments[0].Line
-		addedBare := false
-		if len(calls) == 0 && len(methods) > 0 {
-			start := strings.Index(logicalLine.Text, trimmed)
-			if site, ok := methods[argumentSiteKey{line, start}]; ok && site.count == 0 && trimmed == site.target {
-				addedBare = true
-				calls = append(calls, parsedCall{Target: trimmed, Line: logicalLine.Text, Start: start, End: start + len(trimmed)})
-			}
+		// An explicit Call statement starts at the keyword in IR. Keep
+		// diagnostics anchored to the callee, including after a continuation.
+		head := strings.Index(logicalLine.Text, trimmed)
+		callee := head
+		if len(trimmed) > 4 && strings.EqualFold(trimmed[:4], "Call") && (trimmed[4] == ' ' || trimmed[4] == '\t') {
+			callee = head + len(trimmed) - len(strings.TrimLeft(trimmed[4:], " \t"))
+		}
+		end := head + len(trimmed)
+		outer, found := methods[logicalLine.bytePosition(head)]
+		outerMatches := found && outer.end == logicalLine.bytePosition(end)
+		addedBare := outerMatches && outer.bare && logicalLine.Text[callee:end] == outer.target
+		if addedBare {
+			calls = []parsedCall{{Target: outer.target, Line: logicalLine.Text, Start: callee, End: end}}
 		}
 		for _, call := range calls {
+			// A nested argument may repeat the outer target. Anchor only
+			// this rule's statement call to the IR-confirmed source head.
+			if !call.Parenthesized && outerMatches && call.Target == outer.target && strings.HasPrefix(logicalLine.Text[callee:end], call.Target) {
+				call.Start = callee
+			}
 			callRange := logicalLine.callRange(call)
 			call.DiagnosticRange = &callRange
 			sig, ok, err := a.resolveArgumentCallSignature(doc, localSymbolsByName, call.Target, callRange.Start, conditionalLines)
 			if err != nil || !ok || len(sig.Parameters) == 0 {
 				continue
 			}
-			site, exists := methods[argumentSiteKey{line, call.Start}]
-			confirmed := exists && site.target == call.Target && site.count == len(call.Arguments) &&
+			start := call.Start
+			if start == callee {
+				start = head
+			}
+			site, exists := methods[logicalLine.bytePosition(start)]
+			callEnd := call.End
+			if !call.Parenthesized {
+				callEnd = end // exclude trailing whitespace before a comment
+			}
+			confirmed := exists && site.target == call.Target && site.end == logicalLine.bytePosition(callEnd) &&
 				strings.EqualFold(site.receiverType, sig.receiverType) && strings.EqualFold(site.member, sig.memberName)
 			if addedBare && !confirmed {
 				continue
@@ -2933,9 +2957,19 @@ func (line logicalCallAnalysisLine) callRange(call parsedCall) Range {
 	}
 }
 
+func (line logicalCallAnalysisLine) bytePosition(offset int) argumentSiteKey {
+	segment, column := line.segmentAt(offset)
+	return argumentSiteKey{segment.Line, column}
+}
+
 func (line logicalCallAnalysisLine) positionForOffset(offset int) (int, int) {
+	segment, column := line.segmentAt(offset)
+	return segment.Line, utf16Len(segment.Text[:column])
+}
+
+func (line logicalCallAnalysisLine) segmentAt(offset int) (logicalCallAnalysisSegment, int) {
 	if len(line.Segments) == 0 {
-		return 0, 0
+		return logicalCallAnalysisSegment{}, 0
 	}
 	offset = max(0, min(offset, len(line.Text)))
 	segment := line.Segments[len(line.Segments)-1]
@@ -2946,7 +2980,7 @@ func (line logicalCallAnalysisLine) positionForOffset(offset int) (int, int) {
 		}
 	}
 	column := max(0, min(offset-segment.LogicalStart, len(segment.Text)))
-	return segment.Line, utf16Len(segment.Text[:column])
+	return segment, column
 }
 
 func (a Analyzer) documentationDiagnosticsParsed(doc Document, parsed *ast.ParsedDocument) []Diagnostic {

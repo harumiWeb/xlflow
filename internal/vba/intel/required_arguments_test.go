@@ -2,6 +2,7 @@ package intel
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -60,6 +61,8 @@ Sub Probe(ByVal dst As Excel.Range)
  f.Fill dst
  f.Fill Type:=1, _
      Destination:=dst
+ Call f.Pair(1, , 3)
+ Call f.Pair(1, 2, 3)
 End Sub
 Sub Late(ByVal f As Object, ByVal v As Variant)
  f.Fill
@@ -77,7 +80,7 @@ Sub Conditional()
  f.Fill Type:=1
 End Sub
 `}
-	assertRequiredLines(t, a, doc, []int{3, 4, 5, 6, 7})
+	assertRequiredLines(t, a, doc, []int{3, 4, 5, 6, 7, 21})
 }
 
 func assertRequiredLines(t *testing.T, a Analyzer, doc Document, want []int) {
@@ -93,6 +96,62 @@ func assertRequiredLines(t *testing.T, a Analyzer, doc Document, want []int) {
 		}
 		if !slices.Equal(got, want) {
 			t.Errorf("VB045 lines %v, want %v: %+v", got, want, ds)
+		}
+	}
+}
+
+func TestRequiredMethodCallRanges(t *testing.T) {
+	a := newTestAnalyzer(t)
+	doc := Document{Path: "Main.bas", Source: strings.ReplaceAll(`Option Explicit
+Sub Probe(ByVal r As Excel.Range, ByVal dst As Excel.Range)
+    Call r.Find(After:=dst)
+    Call r.Find(, dst)
+    Call r.Find
+    Set dst = r.Find(, dst)
+    Set dst = _
+        r.Find(After:=dst)
+    Call _
+        r.Find(After:=dst)
+    r.Find After:=r.Find("x")
+    r.Find After:=r.Find(What:=dst)
+    Call r.AutoFill(, xlFillDefault)
+    Call r.AutoFill(Type:=xlFillDefault)
+    Call r.AutoFill
+    Call r.Find(What:="x")
+    Call r.Find("x", , 1)
+    Call r.AutoFill(Type:=xlFillDefault, Destination:=dst)
+    r.AutoFill dst
+    r.ClearFormats 1
+    Set dst = r.Find(What:=r.Find("x"))
+    r.Find What:=r.Find(After:=dst)
+    With r
+        .Find After:=dst
+    End With
+    Call r.Find(After:=dst, What:="x")
+    Call r.AutoFill(dst)
+    Call r.Find(What:="x", After:=r.Find(What:=dst))
+    r.Offset(1, 1).Find After:=dst
+    Call r.Find( _
+        What:=dst)
+End Sub
+`, "\n", "\r\n")}
+	lines := normalizedLines(doc.Source)
+	for _, all := range [][]Diagnostic{a.Diagnostics(doc), a.CompileEquivalentDiagnosticsContext(t.Context(), doc)} {
+		ds := diagnosticsByCode(all, "VB045")
+		want := []int{2, 3, 4, 5, 7, 9, 10, 11, 12, 13, 14, 21}
+		if len(ds) != len(want) {
+			t.Errorf("VB045 count %d, want %d: %+v", len(ds), len(want), ds)
+			continue
+		}
+		for i, line := range want {
+			start := strings.Index(lines[line], "r.")
+			if line == 21 {
+				start = strings.Index(lines[line], "r.Find(After")
+			}
+			expected := Range{Start: Position{Line: line, Character: start}, End: Position{Line: line, Character: len(lines[line])}}
+			if ds[i].Range != expected {
+				t.Errorf("line %d got %+v want %+v", line, ds[i], expected)
+			}
 		}
 	}
 }
