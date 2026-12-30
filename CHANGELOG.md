@@ -8,6 +8,10 @@ All notable changes to xlflow will be documented in this file.
   a named argument or an empty position skips it on a statically typed
   local receiver.
 
+- Add ten portable Excel Range methods, including AutoFill, PasteSpecial and
+  FindNext, and 28 related enum constants. Copy and ClearContents now expose
+  their Variant returns. The offline object helper can prepare methods in batches.
+
 - Add portable Excel metadata for 13 WorksheetFunction methods, table and
   filter operations, and sort properties. Describe the required Range argument
   of Sort.SetRange and include four sort constants for offline use.

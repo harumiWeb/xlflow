@@ -1,0 +1,35 @@
+---
+title: Range.AutoFill method (Excel)
+keywords: vbaxl10.chm144083
+f1_keywords:
+- vbaxl10.chm144083
+api_name:
+- Excel.Range.AutoFill
+ms.assetid: 257f6608-9211-86f9-79de-e3c44df8f3fd
+ms.date: 05/10/2019
+ms.localizationpriority: medium
+---
+
+
+# Range.AutoFill method (Excel)
+
+Performs an autofill on the cells in the specified range.
+
+
+## Syntax
+
+_expression_.**AutoFill** (_Destination_, _Type_)
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.
+
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _Destination_|Required| **Range**|The cells to be filled. The destination must include the source range.|
+| _Type_|Optional| **[XlAutoFillType](Excel.XlAutoFillType.md)**|Specifies the fill type.|
+
+## Return value
+
+Variant
