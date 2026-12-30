@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Support explicit Double property groups in the offline object authoring helper
+  and add six source-backed PageSetup margin properties for portable hover and
+  completion; printing, unit conversion and runtime setter effects are unverified.
+
 - Add five portable Workbook shared-state/change-history Boolean properties through the unchanged object helper, including explicit read-only MultiUserEditing metadata.
 
 - Add four portable Excel Application display/input-hint Boolean read/write properties through the unchanged object helper and existing receiver paths.

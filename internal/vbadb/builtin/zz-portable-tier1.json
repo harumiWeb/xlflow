@@ -319,6 +319,10 @@
           "return_type": "Boolean"
         },
         {
+          "name": "BottomMargin",
+          "return_type": "Double"
+        },
+        {
           "name": "CenterFooter",
           "return_type": "String"
         },
@@ -337,6 +341,18 @@
         {
           "name": "Draft",
           "return_type": "Boolean"
+        },
+        {
+          "name": "FooterMargin",
+          "return_type": "Double"
+        },
+        {
+          "name": "HeaderMargin",
+          "return_type": "Double"
+        },
+        {
+          "name": "LeftMargin",
+          "return_type": "Double"
         },
         {
           "name": "PrintArea",
@@ -361,6 +377,14 @@
         {
           "name": "RightHeader",
           "return_type": "String"
+        },
+        {
+          "name": "RightMargin",
+          "return_type": "Double"
+        },
+        {
+          "name": "TopMargin",
+          "return_type": "Double"
         }
       ]
     },

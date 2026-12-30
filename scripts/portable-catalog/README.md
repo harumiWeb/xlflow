@@ -5,7 +5,7 @@
 `prepare_object.py` is a developer authoring helper, not a product provider.
 It requires an already available local VBA-Docs checkout at this bundle's pinned
 revision. Git object reads disable lazy fetch; there is no network fallback.
-Explicit Single/String/Boolean property groups are supported. `--property` declares read/write intent; `--readonly-property` declares read-only intent. Existing Single/String commands remain compatible. The helper
+Explicit Single/Double/String/Boolean property groups are supported. `--property` declares read/write intent; `--readonly-property` declares read-only intent. Existing Single/String commands remain compatible. The helper
 checks property ownership, syntax, scalar-type and read/write source statements;
 it does not infer types or crawl an object index. Review VBA/PIA agreement before
 applying. Ambiguous or conflicting records stop without replacing the bundle.
@@ -434,3 +434,30 @@ quotation follow-up stays deferred; batch reuse has no measured productivity/KPI
 ## Worksheet state batch
 
 Use `--receiver Excel.Worksheet --property String:ScrollArea --property Boolean:AutoFilterMode,EnableCalculation,DisplayPageBreaks --readonly-property Boolean:FilterMode` with the same pinned local upstream and stage workflow above. All five properties are new; no receiver edge is added. Prepare and apply validate explicit source type/access against the requested intent. FilterMode is getter-only; this does not add a setter diagnostic. AutoFilterMode can be set to False but not True, DisplayPageBreaks requires a printer for setting, and EnableCalculation has recalculation side effects described by the original documentation. These are documentation limits, not new runtime guarantees or validation rules. Variant/Object/enums and parameterized properties remain outside the object helper.
+
+## PageSetup margins and limited Double authoring
+
+Use `--receiver Excel.PageSetup --property Double:LeftMargin,RightMargin,TopMargin,BottomMargin,HeaderMargin,FooterMargin`
+with the pinned local upstream and prepare/review/generate/check/apply workflow
+above. All six new properties are no-argument read/write Double values, with
+explicit ownership, type and access in fixed VBA documentation and public PIA
+agreement. Worksheet.PageSetup is the existing receiver edge; no edge is added.
+The values are documented in points. This metadata does not execute printing,
+convert units, observe host values or guarantee getter/setter, restore,
+persistence or security effects.
+
+The helper adds Double to four explicit type gates, including Return value
+evidence and canonical apply revalidation. There is no coercion from Single,
+Variant, String or Boolean, no other numeric-type expansion, and no new type
+framework. Generic declaration-conflict detection, strict positive read-only
+proof, conservative read/write conflict rejection and Boolean-literal handling
+remain unchanged. Generator code/hash/version, schema and providers are unchanged;
+the helper alone does not change lock/data/provenance. The six reviewed inputs
+intentionally update those artifacts through the existing generator.
+
+Existing String/Boolean and Variant Orientation/Zoom/Fit policies and
+default/partial/profile/local authority remain unchanged. Existing RO metadata
+can enable VB034 on matching references and resolvable typed assignments; no new
+diagnostic code is added. Hover/completion evidence does not measure assignment
+runtime. The optional standalone-access quotation follow-up remains deferred.
+Authoring reuse has no measured productivity or KPI result.

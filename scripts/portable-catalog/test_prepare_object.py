@@ -627,6 +627,159 @@ class ObjectPreparation(unittest.TestCase):
                         self.assertEqual(staged, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
                 shutil.rmtree(self.stage)
 
+    def double_source(self, intro, returns=""):
+        return ("# PageSetup.DoubleProbe property (Excel)\n\n" + intro +
+                "\n\n## Syntax\n\n_expression_.**DoubleProbe**\n\n" +
+                "_expression_ A **[PageSetup](Excel.PageSetup.md)** object.\n" +
+                ("\n## Return value\n\n" + returns if returns else "")).encode()
+
+    def double_rejection(self, intro, returns="", readonly=False, intent="Double", reason="ambiguous property type/access"):
+        path = "inputs/Excel.PageSetup.DoubleProbe.txt"
+        source = "api/Excel.PageSetup.DoubleProbe.md"
+        access = "Read-only" if readonly else "Read/write"
+        good = self.double_source(access + " **" + intent + "**.")
+        bad = self.double_source(intro, returns)
+        self.write_lock()
+        (self.bundle / path).unlink(missing_ok=True)
+        before = self.snapshot()
+        args = (self.bundle, self.root, "Excel.PageSetup", [] if readonly else [intent + ":DoubleProbe"], self.stage,
+                [intent + ":DoubleProbe"] if readonly else [])
+        with patch.object(author, "source_bytes", side_effect=lambda root, revision, name: self.sources[name]):
+            self.sources[source] = bad
+            with self.assertRaisesRegex(catalog.InvalidInput, reason):
+                author.prepare(*args)
+            self.assertFalse(self.stage.exists())
+            self.assertEqual(self.snapshot(), before)
+            # A valid preparation must succeed before testing an existing stage.
+            self.sources[source] = good
+            self.assertEqual(author.prepare(*args), 1)
+            staged_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+            self.sources[source] = bad
+            with self.assertRaisesRegex(catalog.InvalidInput, reason):
+                author.prepare(*args)
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual(staged_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+            # Forge a structurally valid stage from genuine bad raw/selected
+            # bytes. Its evidence and hashes pass generate; no path collision
+            # or stale digest may mask canonical source-fact rejection.
+            selected = catalog.select_source(bad, "signature-v1")
+            lock = copy.deepcopy(self.lock)
+            signature = {"name": "DoubleProbe", "return_type": intent,
+                         "evidence": ["# PageSetup.DoubleProbe property (Excel)", "_expression_.**DoubleProbe**", intro]}
+            if readonly:
+                signature["read_only"] = True
+            lock["inputs"].append({"path": path, "source_path": source, "source_sha256": catalog.sha(bad),
+                                   "sha256": catalog.sha(selected), "selection": "signature-v1", "library": "Excel",
+                                   "kind": "signature", "receiver": "Excel.PageSetup", "member_kind": "properties", "signature": signature})
+            (self.stage / path).write_bytes(selected)
+            (self.stage / "sources.lock.json").write_bytes(catalog.encode(lock))
+            catalog.generate(self.stage)
+            stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+            with self.assertRaisesRegex(catalog.InvalidInput, reason):
+                author.apply(self.bundle, self.stage, self.root)
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual(stage_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+            # Restoring source/stage must permit apply, guarding against a
+            # harness that rejects every case for an unrelated reason.
+            shutil.rmtree(self.stage)
+            self.sources[source] = good
+            self.assertEqual(author.prepare(*args), 1)
+            self.assertEqual(author.apply(self.bundle, self.stage, self.root), 1)
+            self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+            self.assertEqual((self.bundle / catalog.DATA_NAME).read_bytes(), before[catalog.DATA_NAME])
+            self.assertEqual((self.bundle / catalog.PROVENANCE_NAME).read_bytes(), before[catalog.PROVENANCE_NAME])
+        shutil.rmtree(self.stage)
+        self.write_lock()
+        (self.bundle / path).unlink()
+        self.assertEqual(self.snapshot(), before)
+
+    def test_double_groups_are_explicit_and_do_not_coerce(self):
+        self.assertEqual(author.properties(["Double:LeftMargin"]), [("LeftMargin", "Double")])
+        self.assertEqual(author.properties(GROUPS), [(name, "Single" if name in NAMES[1:6] else "String") for name in sorted(NAMES, key=str.casefold)])
+        for groups in (["Variant:LeftMargin"], ["Long:LeftMargin"], ["Date:LeftMargin"], ["double:LeftMargin"],
+                       ["Double:LeftMargin", "Single:leftmargin"], ["Double:"]):
+            with self.subTest(groups=groups), self.assertRaises(catalog.InvalidInput):
+                author.properties(groups)
+
+    def test_real_double_margin_batch_repeat_apply(self):
+        names = ["LeftMargin", "RightMargin", "TopMargin", "BottomMargin", "HeaderMargin", "FooterMargin"]
+        paths = {"inputs/Excel.PageSetup." + n + ".txt" for n in names}
+        self.lock["inputs"] = [i for i in self.lock["inputs"] if i["path"] not in paths]
+        self.write_lock()
+        for name in names:
+            path = "inputs/Excel.PageSetup." + name + ".txt"
+            body = (catalog.ROOT / path).read_bytes()
+            self.assertIn(b"Read/write **Double**", body)
+            self.sources["api/Excel.PageSetup." + name + ".md"] = body
+            (self.bundle / path).unlink(missing_ok=True)
+        before = self.snapshot()
+        with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+            args = (self.bundle, self.root, "Excel.PageSetup", ["Double:" + ",".join(names)], self.stage)
+            self.assertEqual(author.prepare(*args), 6)
+            self.assertEqual(self.snapshot(), before)
+            stage_before = {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()}
+            self.assertEqual(author.prepare(*args), 6)
+            self.assertEqual(stage_before, {str(p.relative_to(self.stage)): p.read_bytes() for p in self.stage.rglob("*") if p.is_file()})
+            data = json.loads(catalog.generate(self.stage)[catalog.DATA_NAME])
+            typ = next(t for t in data["types"] if t["name"] == "Excel.PageSetup")
+            members = [m for m in typ["properties"] if m["name"] in names]
+            self.assertEqual(len(members), 6)
+            self.assertTrue(all(m["return_type"] == "Double" and not m.get("read_only") and not m.get("parameters") for m in members))
+            self.assertEqual(author.apply(self.bundle, self.stage, self.root), 6)
+            self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+            applied, _ = catalog.load_lock(self.bundle)
+            self.assertEqual(applied["inputs"][:len(self.lock["inputs"])], self.lock["inputs"])
+            self.assertEqual((self.bundle / catalog.DATA_NAME).read_bytes(), before[catalog.DATA_NAME])
+            self.assertEqual((self.bundle / catalog.PROVENANCE_NAME).read_bytes(), before[catalog.PROVENANCE_NAME])
+
+    def test_double_type_and_return_value_ro_rw_intent(self):
+        cases = [(False, "Read/write **Double**.", ""), (False, "Returns or sets a **Double**.", ""),
+                 (False, "Returns a **Double**. Read/write **Double**.", ""), (False, "Read/write.", "**Double**."),
+                 (True, "Read-only **Double**.", ""), (True, "Returns the **Double** value. Read-only **Double**.", ""),
+                 (True, "Read-only.", "**Double**.")]
+        source = "api/Excel.PageSetup.DoubleProbe.md"
+        for readonly, intro, returns in cases:
+            with self.subTest(readonly=readonly, intro=intro, returns=returns):
+                self.write_lock()
+                (self.bundle / "inputs/Excel.PageSetup.DoubleProbe.txt").unlink(missing_ok=True)
+                body = self.double_source(intro, returns)
+                self.sources[source] = body
+                before = self.snapshot()
+                with patch.object(author, "source_bytes", side_effect=lambda root, revision, name: self.sources[name]):
+                    self.assertEqual(author.prepare(self.bundle, self.root, "Excel.PageSetup", [] if readonly else ["Double:DoubleProbe"], self.stage, ["Double:DoubleProbe"] if readonly else []), 1)
+                    self.assertEqual(self.snapshot(), before)
+                    lock, _ = catalog.load_lock(self.stage)
+                    self.assertEqual(lock["inputs"][-1]["signature"].get("read_only", False), readonly)
+                    self.assertEqual(lock["inputs"][-1]["signature"]["return_type"], "Double")
+                    self.assertEqual(author.apply(self.bundle, self.stage, self.root), 1)
+                    self.assertEqual(author.apply(self.bundle, self.stage, self.root), 0)
+                shutil.rmtree(self.stage)
+
+    def test_double_type_conflicts_prepare_and_direct_apply_preserve(self):
+        for other in ("Single", "Variant", "String", "Boolean"):
+            with self.subTest(other=other, form="getter"):
+                self.double_rejection("Read/write **Double**. Returns the **" + other + "** value.")
+            with self.subTest(other=other, form="return-value"):
+                self.double_rejection("Read/write **Double**.", "__" + other + "__.")
+            with self.subTest(other=other, form="no-coercion"):
+                self.double_rejection("Read/write **" + other + "**.", reason="explicit property type missing")
+        self.double_rejection("Read/write **Double**.", intent="Single", reason="explicit property type missing")
+        self.double_rejection("Read/write **Double**. read/write __Single__.")
+        self.double_rejection("Read/write **True**.", reason="explicit property type missing")
+
+    def test_double_access_conflicts_prepare_and_direct_apply_preserve(self):
+        for intro in ("Read/write **Double**; Read-only **Double**.", "Read/write **Double**. This property is read-only.",
+                      "Read/write **Double**. Read only **Double**.", "Read/write **Double**. Write-only."):
+            with self.subTest(intro=intro):
+                self.double_rejection(intro)
+        for intro, returns in (("Read-only **Double**. Read/write **Double**.", ""),
+                               ("Read-only **Double**. Returns or sets **Double**.", ""),
+                               ("Returns a **Double** when opened as read-only.", "**Double**."),
+                               ("Returns **Double**.", "**Double**.")):
+            with self.subTest(intro=intro):
+                self.double_rejection(intro, returns, readonly=True)
+
+
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):
             with self.assertRaises(catalog.InvalidInput):
