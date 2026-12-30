@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "4bed63361646a2c4ba672d4a25ec8fa31d17973e61fdc1329068079325c6da9e",
+  "source_lock_sha256": "de25be5d0a343fd7ffe27ea55057725bb51460d791568f7f558128f28d6e4ec6",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -2405,6 +2405,60 @@
       "selection": "signature-v1",
       "library": "Excel",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.Height.txt",
+      "source_path": "api/Excel.Application.Height.md",
+      "source_sha256": "58d025f10aa4ae8e468a54935cac4b8ac6f328180ce9e24699664a52f32f0b80",
+      "sha256": "5960b61f29123a0653d6099cd4deaecfdb06d133026b0d48223eefde316780e1",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.Left.txt",
+      "source_path": "api/Excel.Application.Left.md",
+      "source_sha256": "b4146b6f4cd7f72aaf4c299dd4ad3e19207788f8b75ba028275a06e6b5f992c9",
+      "sha256": "375cb4c95b8883f300ddc273cf8794b66538e151ab11237b476e7a4aed4073a2",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.Top.txt",
+      "source_path": "api/Excel.Application.Top.md",
+      "source_sha256": "6522791d1828112ee354f5ce0e672dfbd53a0ebdff2bc600e7adff6fa81b11cb",
+      "sha256": "90b4dd45866214f929c36c3f90718cf574ce7f4783979ddbe290d681b7918ee9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.UsableHeight.txt",
+      "source_path": "api/Excel.Application.UsableHeight.md",
+      "source_sha256": "bbfa4bb04322f0bc31a3ae6340f3665f50c5c0f8f08d16ed81875b49bf106816",
+      "sha256": "5e638d3dadcda32d878414198df7821886626b7d905b145d012cfa77dd67eacd",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.UsableWidth.txt",
+      "source_path": "api/Excel.Application.UsableWidth.md",
+      "source_sha256": "890981bde9f06eb21c83ad9858957ec784528ca823f4b1b660c3df64c382dde8",
+      "sha256": "78ac3525f816a9c92f97aa84e5b9db01079e279ca2c4d94f70e4c871f99eb4e9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Application.Width.txt",
+      "source_path": "api/Excel.Application.Width.md",
+      "source_sha256": "ea648bb63dc8e55fc3c62dd1f3567868422862eca9d8e6a52e5b83c525ce8e10",
+      "sha256": "3d0fcf20567cf804246ef1dcbb2c8bd2d5ea649ad52e6fe5eaa55bcdc6fcf64e",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -2468,9 +2522,9 @@
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "e97c49091289bd4097b736e81eadd819f6d40e6e93828fc179b189b6a88c7132",
+    "sha256": "dc5f4d957a208317ee85a7fd831658326b3bed86b9dbbb664bfff3f9000b7f9e",
     "types": 35,
-    "members": 213,
+    "members": 219,
     "constants": 241
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -7374,6 +7428,62 @@
       "member_kind": "properties",
       "member": {
         "name": "TopMargin",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.Height.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.Left.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "Left",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.Top.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "Top",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.UsableHeight.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "UsableHeight",
+        "return_type": "Double",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.UsableWidth.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "UsableWidth",
+        "return_type": "Double",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Excel.Application.Width.txt",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
         "return_type": "Double"
       }
     }

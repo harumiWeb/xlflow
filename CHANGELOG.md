@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add six portable Excel Application geometry/usable-area Double properties
+  through the unchanged object helper, including explicit read-only usable bounds
+  and documented state-dependent setter restrictions. Actual UI effects are unverified.
+
 - Support explicit Double property groups in the offline object authoring helper
   and add six source-backed PageSetup margin properties for portable hover and
   completion; printing, unit conversion and runtime setter effects are unverified.

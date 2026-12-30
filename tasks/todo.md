@@ -2534,3 +2534,11 @@ Independently reproduced12016 rejection versus aaf acceptance of same-type RW pl
 - [x] Prepare/review/apply fixed-source PageSetup LeftMargin/RightMargin/TopMargin/BottomMargin/HeaderMargin/FooterMargin Double RW/noarg via helper; add only six sources/lock/Tier1/provenance/focused tests/docs and intentional LF pins, generator unchanged.
 - [x] Verify Windows/Linux helper old+new actual count/generator39/Go3, deterministic stage/output bytes/apply6->0/freshLF702; actual offline old9e7e9b23/new CLI JSON and stdio six Double hovers/six completions, directps3/ws.PageSetup3 and bounded scope/local/unknown/old String-Boolean-Variant controls.
 - [ ] Deliver normal hooks/commit/push/non-draft PR and English dedicated #1023 progress with full GET validation; stop for independent latest-whole/new terminal CI. Closed issue does not prove parent completion; strict negatives/KPI/UI/prose2, printing/unit conversion/hostvalues/runtime/persistence/security remain unverified.
+
+# Application geometry Double6 (approved e10955)
+
+- [x] Preserve helper/generator/Python tests/schema/provider/resolver/typechecker unchanged; review fixed VBA/PIA/license/noarg and fresh duplicates for Application Left/Top/Width/Height Double RW, UsableWidth/UsableHeight Double RO through existing receivers.
+- [x] Prepare/review/repeat/generate/check/apply6->0 using unchanged helper2groups; add only six inputs/lock/Tier1/provenance/focused metadata tests/docs and intentional committed-LF protected pins; preserve state-dependent minimized/maximized restrictions without new WindowState/diagnostics.
+- [x] Verify both OS helper30/generator39/Go3, fresh archive LF702, actual stage/output OS bytes and determinism; respect each actual lock/provenance hash, record Windows timeout/results without performance claims.
+- [x] Compare same-input actual offline Linux CLI JSON and stdio old723fe46c/new six Double hovers/six completions, directapp3/wb.Application3 and scope/unknownVariant/localLeftVariant/oldReady-StartupPathRO-Interactive-Name-Version-PageSetup.LeftMargin controls.
+- [ ] Deliver normal hooks/commit/push/non-draft PR and English dedicated #1023 progress with full GET validation; stop for independent latest-whole/terminal CI. #1023 stays closed, parent strict negatives/KPI/UI/prose2 and actualUI/hostvalues/gettersetter/restore/persistence/security remain unverified.

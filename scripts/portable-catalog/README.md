@@ -461,3 +461,32 @@ can enable VB034 on matching references and resolvable typed assignments; no new
 diagnostic code is added. Hover/completion evidence does not measure assignment
 runtime. The optional standalone-access quotation follow-up remains deferred.
 Authoring reuse has no measured productivity or KPI result.
+
+## Application geometry and usable-area batch
+
+Use `--receiver Excel.Application --property Double:Left,Top,Width,Height --readonly-property Double:UsableWidth,UsableHeight`
+with the same pinned local upstream and prepare/review/generate/check/apply
+workflow above. These six new no-argument Double properties use the unchanged
+two-group helper: Left/Top/Width/Height have explicit Returns-or-sets declarations,
+and UsableWidth/UsableHeight have explicit Read-only Double declarations. Public
+PIA signatures agree. Existing Application and Workbook.Application receivers
+are reused; no receiver/factory edge is added.
+
+Values are in points. Left/Top locate the main application window relative to
+the screen; Width/Height describe its dimensions. UsableWidth/UsableHeight are
+the maximum space a window can occupy in the application window area, not a
+general pixel-resolution or current-screen-value contract. Runtime restrictions
+remain explicit: Width is read-only when minimized and returns icon width;
+Height is read-only/icon height when minimized and cannot be set when maximized;
+Top controls icon position when minimized. General RW metadata does not promise
+unconditional setting. WindowState enums, defaults, state diagnostics and runtime
+validation are outside this batch.
+
+Portable metadata supports editing these VBA expressions on Linux; it does not
+implement Excel UI or observe host values. The two RO flags can enable existing
+VB034 for matching references and resolvable typed assignments; no new diagnostic
+code is added. Hover/completion does not measure assignment runtime or actual
+getter/setter effects. Restore, persistence and security remain unverified.
+Helper/generator/Python tests, earlier batches and default/partial/profile/local
+authority remain unchanged; the optional quotation follow-up stays deferred.
+Authoring reuse has no measured productivity or KPI result.
