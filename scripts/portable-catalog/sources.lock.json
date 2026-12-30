@@ -4854,6 +4854,126 @@
           "Returns or sets a **Double**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Height.txt",
+      "source_path": "api/Excel.ChartObject.Height.md",
+      "source_sha256": "4abf8c026d5f32e9e8a8df778fa269133b6286e09ad5bcdff302ca4e2c83533a",
+      "sha256": "57eba0674abbb8574f83b536bce380abc71f01259bb3b682042c6464b9fd78be",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Height",
+        "return_type": "Double",
+        "evidence": [
+          "# ChartObject.Height property (Excel)",
+          "_expression_.**Height**",
+          "Returns or sets a **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Left.txt",
+      "source_path": "api/Excel.ChartObject.Left.md",
+      "source_sha256": "5464f9dea76e61edc7fb1fd416b835f6243292e016944ab1fc71bf7f604c0be5",
+      "sha256": "c9f1b10b209a04e6b0b51a1ab7a6e1e670fdeab23d7127d8631582701c774144",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Left",
+        "return_type": "Double",
+        "evidence": [
+          "# ChartObject.Left property (Excel)",
+          "_expression_.**Left**",
+          "Returns or sets a **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.ChartObject.PrintObject.txt",
+      "source_path": "api/Excel.ChartObject.PrintObject.md",
+      "source_sha256": "c3f2f2b783442ac6b38c06cb935667d7eed1d2055c1528dc961ab737d5ba2237",
+      "sha256": "1fa67d0fa4859c5193d2bb965ac880d4778423bdd357546d1a564ffab57d523f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "PrintObject",
+        "return_type": "Boolean",
+        "evidence": [
+          "# ChartObject.PrintObject property (Excel)",
+          "_expression_.**PrintObject**",
+          "Read/write **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Top.txt",
+      "source_path": "api/Excel.ChartObject.Top.md",
+      "source_sha256": "41928b80a3a12a61a0610c2d0f3d5bf75ecbf4dd84f6b47f79c0600e863bb7b7",
+      "sha256": "3b438fbb1cbf3717025e2d192c29dba8142a0aba5cd80cd49f0755253112c5fd",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Top",
+        "return_type": "Double",
+        "evidence": [
+          "# ChartObject.Top property (Excel)",
+          "_expression_.**Top**",
+          "Returns or sets a **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Visible.txt",
+      "source_path": "api/Excel.ChartObject.Visible.md",
+      "source_sha256": "02eca69937ca0bc664736816e9caef8147e6d0a2e8caef64c3aacf4cb623b8aa",
+      "sha256": "b7fdf25a7a8ce4fba1738f2cd6ad812bb5281d8de16c87105c5e7136014c9b99",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Visible",
+        "return_type": "Boolean",
+        "evidence": [
+          "# ChartObject.Visible property (Excel)",
+          "_expression_.**Visible**",
+          "Returns or sets a **Boolean**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Width.txt",
+      "source_path": "api/Excel.ChartObject.Width.md",
+      "source_sha256": "53e0e33ac1e392c16885682f7beba9449fee6d0730f5c95a4c06cf4a99976015",
+      "sha256": "ab8bb9fd595d06ac18c400813ebcf3d82d3f245e3f067fba30cf1676c4609ec3",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Width",
+        "return_type": "Double",
+        "evidence": [
+          "# ChartObject.Width property (Excel)",
+          "_expression_.**Width**",
+          "Returns or sets a **Double**"
+        ]
+      }
     }
   ],
   "selection_profiles": [

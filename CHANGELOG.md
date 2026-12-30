@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add six portable ChartObject layout, visibility and printing properties through
+  the unchanged object helper and existing Worksheet.ChartObjects.Item path;
+  actual UI, printing and runtime setter effects remain unverified.
+
 - Add six portable Excel Application geometry/usable-area Double properties
   through the unchanged object helper, including explicit read-only usable bounds
   and documented state-dependent setter restrictions. Actual UI effects are unverified.
