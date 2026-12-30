@@ -67,5 +67,5 @@ func (s *Server) formValueResolver(a intel.Analyzer, project procedureir.SymbolR
 			forms[strings.ToLower(doc.IR.ModuleName)] = form
 		}
 	}
-	return semanticrefs.FormValueResolver{ValueResolver: semanticrefs.Resolver(project, symbols), Forms: forms, DB: a.DB}
+	return semanticrefs.NewFormValueResolver(project, symbols, a.DB, forms)
 }

@@ -72,9 +72,9 @@ func (l Linter) UndeclaredVariablesFromIRContext(ctx context.Context, path, sour
 }
 
 func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string) ([]Issue, []map[string]any, error) {
-	var valueSymbols *typedb.SymbolResolver
+	var references typedb.LoadResult
 	if l.referenceMetadata != nil {
-		valueSymbols = l.referenceMetadata.Symbols
+		references = *l.referenceMetadata
 	}
 	documents := make([]procedureir.DocumentIR, 0, len(l.batchIRCache))
 	for _, entry := range l.batchIRCache {
@@ -96,10 +96,7 @@ func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string)
 			}
 		}
 	}
-	resolver := semanticrefs.FormValueResolver{ValueResolver: semanticrefs.Resolver(project, valueSymbols), Forms: forms}
-	if l.referenceMetadata != nil {
-		resolver.DB = l.referenceMetadata.DB
-	}
+	resolver := semanticrefs.NewFormValueResolver(project, references.Symbols, references.DB, forms)
 	var out []Issue
 	var warnings []map[string]any
 	for _, doc := range documents {

@@ -1223,7 +1223,7 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 				}
 			}
 		}
-		resolver := semanticrefs.FormValueResolver{ValueResolver: semanticrefs.Resolver(canonical.WithCompleteness(projectComplete), analysis.valueSymbols), Forms: forms, DB: analysis.typeDB}
+		resolver := semanticrefs.NewFormValueResolver(canonical.WithCompleteness(projectComplete), analysis.valueSymbols, analysis.typeDB, forms)
 		analysis.valueResolver = resolver
 		for _, file := range parsedFiles {
 			if strings.EqualFold(file.ModuleKind, "form") && file.IR.OptionExplicit {

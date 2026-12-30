@@ -252,3 +252,4 @@
 
 - Configuration-dependent launch arguments and executable selection must share the final synchronous launch decision after all preflight awaits. Invalidate selection generations in the configuration event before awaiting probes, so ABA cannot authorize stale results. Keep childless discovery cancellation separate from owned-process retirement; releasing obsolete discovery must consume late rejections without weakening child-exit ownership.
 - Treat ordinary red tests as part of the authorized fix loop; stop-and-report instructions for execution-platform safety failures do not require abandoning a portable assertion correction. Check the specific Go operation's closed-state contract rather than assuming every post-Close method returns os.ErrClosed.
+- Before suggesting a bare enum replacement, check the ordered value winner's declaration kind, library and enum group. A unique catalog constant may be shadowed by a global in an earlier reference.

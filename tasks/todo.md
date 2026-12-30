@@ -1,3 +1,9 @@
+# PR #1109 reference-order correction
+
+- [x] Check the independent collision evidence against the ordered SymbolValue contract.
+- [x] Require the actual enum constant winner and cover both reference orders and both individual libraries.
+- [x] Verify Windows and Linux regressions, Linux CLI and stdio actions.
+
 # Worksheet protection5 approved catalog batch
 
 - [x] Confirm fresh main03543b99, #1023/open-PR state, pinned facts and read back the bounded English plan before edits.

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/ast"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 	"github.com/harumiWeb/xlflow/internal/vba/userforms"
@@ -84,11 +85,7 @@ func (r FormValueResolver) EnumSuggestions(ctx context.Context, doc procedureir.
 						if c.EnumGroup == "" || !strings.EqualFold(c.Library, typ.Library) {
 							continue
 						}
-						group := c.EnumGroup
-						if !strings.Contains(group, ".") {
-							group = c.Library + "." + group
-						}
-						key := strings.ToLower(group)
+						key := strings.ToLower(qualifiedEnumGroup(c))
 						groups[key] = append(groups[key], c.Name)
 					}
 				}
@@ -97,13 +94,34 @@ func (r FormValueResolver) EnumSuggestions(ctx context.Context, doc procedureir.
 			if candidate == "" || shadow(candidate) || controlType(form, candidate) != "" || len(r.DB.ResolveConstants(candidate)) != 1 {
 				continue
 			}
-			if r.External != nil && r.External(procedureir.SymbolReference{Name: candidate}).Status != procedureir.ResolutionExternal {
+			if !r.matchesEnumWinner(candidate, enum) {
 				continue
 			}
 			out = append(out, EnumSuggestion{Name: name, Replacement: candidate, Expected: expected, Procedure: proc.Symbol.Name, Range: stmt.Value.Range})
 		}
 	}
 	return out
+}
+
+func qualifiedEnumGroup(c vbadb.ConstantInfo) string {
+	if strings.Contains(c.EnumGroup, ".") {
+		return c.EnumGroup
+	}
+	return c.Library + "." + c.EnumGroup
+}
+
+func (r FormValueResolver) matchesEnumWinner(name string, enum vbadb.TypeInfo) bool {
+	if r.symbols == nil {
+		// Ordinary portable projects have no reference inventory. Keep their
+		// unique catalog positive without inferring anything about absence.
+		return r.External == nil
+	}
+	// A unique catalog constant can still lose to an earlier global value.
+	winner := r.symbols.Resolve(name, typedb.SymbolValue)
+	return winner.State == typedb.Resolved && winner.Constant != nil &&
+		strings.EqualFold(winner.Library, enum.Library) &&
+		strings.EqualFold(winner.Constant.Library, enum.Library) &&
+		strings.EqualFold(qualifiedEnumGroup(*winner.Constant), enum.Name)
 }
 
 func (r FormValueResolver) knownValue(name string) bool {
