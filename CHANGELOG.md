@@ -8,6 +8,10 @@ All notable changes to xlflow will be documented in this file.
   FindNext, and 28 related enum constants. Copy and ClearContents now expose
   their Variant returns. The offline object helper can prepare methods in batches.
 
+- Add portable Excel metadata for 13 WorksheetFunction methods, table and
+  filter operations, and sort properties. Describe the required Range argument
+  of Sort.SetRange and include four sort constants for offline use.
+
 - Add six portable Excel Application geometry/usable-area Double properties
   through the unchanged object helper, including explicit read-only usable bounds
   and documented state-dependent setter restrictions. Actual UI effects are unverified.
