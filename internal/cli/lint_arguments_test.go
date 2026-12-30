@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/harumiWeb/xlflow/internal/lint"
@@ -20,6 +21,10 @@ func TestLintCommandVB045(t *testing.T) {
 	}{
 		{"explicit", "    Call r.Find(After:=dst)", 10},
 		{"unicode", "    r.Find What:=\"\u65e5\U0001f600\": Call r.Find(After:=dst)", 30},
+		{"nested", "    r.Find What:=r.Find(After:=dst)", 18},
+		{"multi", "    r.Find What:=1: Call r.Find(After:=dst)", 26},
+		{"continuation", "    Call _\n        r.Find(After:=dst)", 9},
+		{"inline call", "    If True Then Call r.Find(After:=dst)", 23},
 		{"other argument rule", "    Dim values() As Variant\n    TakeObject values", 0},
 		{"valid", "    r.Find After:=dst, What:=1\n    Call r.Find(1, , 1)", 0},
 		{"uncertain", "    late.Find After:=dst\n    r.ClearFormats 1\n    With r\n        .Find After:=dst\n    End With", 0},
@@ -35,31 +40,104 @@ func TestLintCommandVB045(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(dir, "src", "modules", "Other.bas"), []byte(other), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			var stdout bytes.Buffer
-			a := &app{cwd: dir, stdout: &stdout, stderr: &bytes.Buffer{}, stdoutTerminal: func() bool { return false }, stderrTerminal: func() bool { return false }}
-			root := a.rootCommand()
-			root.SetArgs([]string{"--json", "lint"})
-			err := root.Execute()
-			var got struct {
-				Issues []lint.Issue
-				Status string
-			}
-			if e := json.Unmarshal(stdout.Bytes(), &got); e != nil {
-				t.Fatal(e, stdout.String())
-			}
+			got, err := runArgumentLint(t, dir)
 			if tc.column == 0 {
 				if err != nil || len(got.Issues) != 0 {
-					t.Fatalf("unexpected lint failure %v: %s", err, stdout.String())
+					t.Fatalf("unexpected lint failure %v: %+v", err, got)
 				}
 				return
 			}
 			if output.ExitCode(err) != output.ExitValidation || got.Status != "failed" || len(got.Issues) != 1 {
-				t.Fatalf("want one blocking issue, got %v: %s", err, stdout.String())
+				t.Fatalf("want one blocking issue, got %v: %+v", err, got)
 			}
 			i := got.Issues[0]
-			if i.Code != "VB045" || i.Severity != "error" || i.File != "src/modules/Main.bas" || i.Line != 4 || i.Column != tc.column || i.EndLine != 4 || i.EndColumn != tc.column+18 || i.Message != "Missing required argument(s): What." {
+			line := 4 + strings.Count(tc.body, "\n")
+			if i.Code != "VB045" || i.Severity != "error" || i.File != "src/modules/Main.bas" || i.Line != line || i.Column != tc.column || i.EndLine != line || i.EndColumn != tc.column+18 || i.Message != "Missing required argument(s): What." {
 				t.Fatalf("issue = %+v", i)
 			}
 		})
+	}
+}
+
+type argumentLintResult struct {
+	Issues []lint.Issue
+	Status string
+}
+
+func runArgumentLint(t *testing.T, dir string) (argumentLintResult, error) {
+	t.Helper()
+	var stdout bytes.Buffer
+	a := &app{cwd: dir, stdout: &stdout, stderr: &bytes.Buffer{}, stdoutTerminal: func() bool { return false }, stderrTerminal: func() bool { return false }}
+	root := a.rootCommand()
+	root.SetArgs([]string{"--json", "lint"})
+	err := root.Execute()
+	var got argumentLintResult
+	if e := json.Unmarshal(stdout.Bytes(), &got); e != nil {
+		t.Fatal(e, stdout.String())
+	}
+
+	return got, err
+}
+
+func TestLintCommandVB045Workspace(t *testing.T) {
+	t.Setenv(typedb.EnvDir, t.TempDir())
+	const caller = "Private Sub Probe()\n    Call Replace(1,2,3,4,5,6,7,8)\nEnd Sub"
+	const shadow = "Public Sub Replace(ParamArray args() As Variant)\nEnd Sub"
+	const octal = "Sub Probe(Optional ByVal n As Long = &O10)\n    Dim result As Long\n    result = Len(1, 2)\n    Debug.Print result\nEnd Sub"
+	for _, tc := range []struct {
+		name, callerDir, body, production, test, want string
+	}{
+		{"test shadow", "tests", caller, "", shadow, ""},
+		{"source shadow", "src/modules", caller, shadow, "", ""},
+		{"source visible to tests", "tests", caller, shadow, "", ""},
+		{"test invisible to source", "src/modules", caller, "", shadow, "Replace expects at most 6"},
+		{"private test declaration", "tests", caller, "", strings.Replace(shadow, "Public", "Private", 1), "Replace expects at most 6"},
+		{"builtin in tests", "tests", caller, "", "", "Replace expects at most 6"},
+		{"ambiguous", "tests", caller, "Public Sub Replace(ByVal value As Long)\nEnd Sub", shadow, ""},
+		{"conditional", "tests", caller, "", "#If Win64 Then\nPublic Sub Replace(ByVal value As Long)\nEnd Sub\n#End If", ""},
+		{"octal default", "src/modules", octal, "", "", "Len expects at most 1"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := writeCLIWarningLintProject(t, "")
+
+			writeArgumentModule(t, dir, tc.callerDir, "Caller", tc.body)
+			writeArgumentModule(t, dir, "src/modules", "Production", tc.production)
+			writeArgumentModule(t, dir, "tests", "Other", tc.test)
+			got, err := runArgumentLint(t, dir)
+			if tc.want == "" {
+				if err != nil || len(got.Issues) != 0 {
+					t.Fatalf("unexpected diagnostics: %v %+v", err, got)
+				}
+				return
+			}
+			if output.ExitCode(err) != output.ExitValidation || len(got.Issues) != 1 || got.Issues[0].Code != "VB045" || got.Issues[0].File != tc.callerDir+"/Caller.bas" || !strings.Contains(got.Issues[0].Message, tc.want) {
+				t.Fatalf("want %s, got %v %+v", tc.want, err, got)
+			}
+		})
+	}
+}
+
+func TestLintCommandVB045IncompleteTestSignature(t *testing.T) {
+	t.Setenv(typedb.EnvDir, t.TempDir())
+	dir := writeCLIWarningLintProject(t, "")
+	writeArgumentModule(t, dir, "tests", "Other", "Public Sub Replace(ByVal bad As Long, )\nEnd Sub")
+	writeArgumentModule(t, dir, "tests", "Caller", "Private Sub Probe()\n    Call Replace(1,2,3,4,5,6,7,8)\n    Call Mid(1,2,3,4)\nEnd Sub")
+	got, err := runArgumentLint(t, dir)
+	if output.ExitCode(err) != output.ExitValidation || len(got.Issues) != 2 || got.Issues[0].Code != "VB045" || got.Issues[0].Line != 5 || got.Issues[1].Code != "VB014" {
+		t.Fatalf("want only Mid and the parse error, got %v %+v", err, got)
+	}
+}
+
+func writeArgumentModule(t *testing.T, dir, folder, name, body string) {
+	t.Helper()
+	if body == "" {
+		return
+	}
+	path := filepath.Join(dir, folder, name+".bas")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("Attribute VB_Name = \""+name+"\"\nOption Explicit\n"+body+"\n"), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }

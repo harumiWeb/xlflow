@@ -68,7 +68,6 @@ type Linter struct {
 	// Other consumers already run compile-equivalent diagnostics separately.
 	PrepareArgumentChecks func(string, config.Config, typedb.LoadResult, []symbols.FileResult) ArgumentCheck
 	argumentCheck         ArgumentCheck
-	projectSymbols        *symbols.Result
 	RootDir               string
 	Config                config.Config
 	// ModuleKind overrides path-based classification for a caller-owned
@@ -181,13 +180,6 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 	l.batchIRCache = nil
 	if l.PathFilter == nil {
 		l.batchIRCache = make(map[string]batchIRCacheEntry, len(files))
-		if l.PrepareArgumentChecks != nil {
-			l.projectSymbols, err = l.inspectProject(ctx)
-			if err != nil {
-				return Result{}, err
-			}
-			l.argumentCheck = l.PrepareArgumentChecks(l.RootDir, l.Config, references, l.projectSymbols.Files)
-		}
 	}
 	if l.ConstantValues == nil {
 		l.ConstantValues = l.projectConstantValuesContext(ctx, files)
@@ -207,8 +199,15 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 		missing++
 	}
 	var projectConstants map[string]bool
-	if missing > 0 || visibleConstants == nil {
-		projectVisible, projectTypes, projectObjects, constants := l.projectDeclarationsContext(ctx, files)
+	// This declaration pass covers the exact lint file set, including test
+	// modules outside the configured production roots.
+	var declarations []symbols.FileResult
+	var collect func(symbols.FileResult)
+	if l.PrepareArgumentChecks != nil && l.PathFilter == nil {
+		collect = func(file symbols.FileResult) { declarations = append(declarations, file) }
+	}
+	if missing > 0 || visibleConstants == nil || collect != nil {
+		projectVisible, projectTypes, projectObjects, constants := l.projectDeclarationsContext(ctx, files, collect)
 		projectConstants = constants
 		if visibleDeclarations == nil {
 			visibleDeclarations = projectVisible
@@ -219,6 +218,9 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 		if objectTypeDeclarations == nil {
 			objectTypeDeclarations = projectObjects
 		}
+	}
+	if collect != nil && len(declarations) == len(files) {
+		l.argumentCheck = l.PrepareArgumentChecks(l.RootDir, l.Config, references, declarations)
 	}
 	if visibleConstants == nil {
 		visibleConstants = projectConstants
@@ -390,7 +392,7 @@ func (l Linter) LintParsed(doc *vbaast.ParsedDocument) ([]Issue, error) {
 
 // LintParsedContext runs file-local rules against a caller-owned parse tree.
 func (l Linter) LintParsedContext(ctx context.Context, doc *vbaast.ParsedDocument) ([]Issue, error) {
-	return l.lintParsedContext(ctx, doc, false)
+	return l.lintParsedContext(ctx, doc, false, nil)
 }
 
 func (l Linter) lintSourceContext(ctx context.Context, path string, source []byte, includeFilesystemRules bool) ([]Issue, error) {
@@ -402,17 +404,11 @@ func (l Linter) lintSourceContext(ctx context.Context, path string, source []byt
 	if err != nil {
 		return nil, err
 	}
-	issues, err := l.lintParsedContext(ctx, doc, includeFilesystemRules)
-	if err == nil && includeFilesystemRules && l.argumentCheck != nil {
-		if entry, ok := l.batchIRCache[filepath.Clean(path)]; ok {
-			return append(issues, l.argumentCheck(ctx, path, source, doc, entry.ir)...), nil
-		}
-	}
-	doc.Close()
-	return issues, err
+	defer doc.Close()
+	return l.lintParsedContext(ctx, doc, includeFilesystemRules, source)
 }
 
-func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocument, includeFilesystemRules bool) ([]Issue, error) {
+func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocument, includeFilesystemRules bool, rawSource []byte) ([]Issue, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -468,8 +464,9 @@ func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocumen
 	} else {
 		l.ConstantValues = constantValuesFromSource(string(source), procedureIR, l.ConstantValues)
 	}
+	var numericLiteralRecovery bool
 	if err := doc.ReadContext(ctx, func(view vbaast.ParsedView) error {
-		numericLiteralRecovery := vbaast.IsNumericLiteralRecovery(view.Root, view.Source)
+		numericLiteralRecovery = vbaast.IsNumericLiteralRecovery(view.Root, view.Source)
 		lintCtx := astLintContext{
 			ctx:    ctx,
 			linter: l,
@@ -624,6 +621,11 @@ func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocumen
 			})
 		}
 	}
+	// A recognized numeric default can be safe for diagnostics even though
+	// its recovered IR must never enter the reusable batch cache.
+	if includeFilesystemRules && l.argumentCheck != nil && (numericLiteralRecovery || (!ir.Parse.HasError && !ir.Parse.HasMissing)) {
+		issues = append(issues, l.argumentCheck(ctx, path, rawSource, doc, ir)...)
+	}
 	if !includeFilesystemRules {
 		directives, _ := suppression.DirectivesForSource(l.RootDir, path, string(source))
 		issues, _ = applyInlineSuppressions(issues, directives)
@@ -710,7 +712,7 @@ func uniqueVisibleConstants(counts map[string]int) map[string]bool {
 // projectDeclarationsContext parses each project file once and collects all
 // declaration maps needed by project-aware lint rules. Keeping these scans
 // together avoids reparsing the same tree three times during a normal lint run.
-func (l Linter) projectDeclarationsContext(ctx context.Context, files []string) (map[string]bool, map[string]int, map[string]int, map[string]bool) {
+func (l Linter) projectDeclarationsContext(ctx context.Context, files []string, collect func(symbols.FileResult)) (map[string]bool, map[string]int, map[string]int, map[string]bool) {
 	visible := make(map[string]bool)
 	types := make(map[string]int)
 	objects := make(map[string]int)
@@ -746,6 +748,9 @@ func (l Linter) projectDeclarationsContext(ctx context.Context, files []string) 
 		parsed.Close()
 		if err != nil {
 			continue
+		}
+		if collect != nil {
+			collect(file)
 		}
 		moduleName := file.ModuleName
 		if moduleName == "" {
@@ -2438,13 +2443,6 @@ afterVisibility:
 	}
 }
 
-func (l Linter) inspectProject(ctx context.Context) (*symbols.Result, error) {
-	if l.projectSymbols != nil {
-		return l.projectSymbols, nil
-	}
-	return symbols.InspectContext(ctx, symbols.Options{RootDir: l.RootDir, Config: l.Config, IncludePrivate: true})
-}
-
 func (l Linter) projectIssuesContext(ctx context.Context, files []string) ([]Issue, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -2458,7 +2456,7 @@ func (l Linter) projectIssuesContext(ctx context.Context, files []string) ([]Iss
 		// Resolution and scope rules consume the same canonical symbol index.
 		// Keep one extraction per project run so module identity and parse
 		// completeness cannot diverge between the two surfaces.
-		result, err = l.inspectProject(ctx)
+		result, err = symbols.Inspect(symbols.Options{RootDir: l.RootDir, Config: l.Config, IncludePrivate: true, IncludeLabels: false})
 		if err != nil {
 			return nil, err
 		}

@@ -1593,7 +1593,10 @@ Core declaration, member-access, error-handling, Excel object, and procedure-sco
   and reports VB045 in `issues` with a one-based range, returning
   `lint_failed` (exit 1) for confirmed errors. It uses the same project
   reference selection as other lint checks and requires no generated manifest
-  for portable signatures. Binding uses visible local/project declarations before
+  for portable signatures. Calls in additional lint-only test modules see
+  both configured sources and other visible test declarations. Test-only
+  declarations do not shadow calls in configured production sources.
+  Binding uses visible local/project declarations before
   built-in signatures and fails closed for ambiguous or conditionally compiled
   call signatures. For an unqualified call, a callable declaration in the
   current module wins over a same-named Public procedure in another standard
