@@ -346,7 +346,13 @@ func (a Analyzer) compileEquivalentDiagnosticsContext(ctx context.Context, doc D
 			}
 		}
 	}
-	appendCompileEquivalent(a.argumentDiagnosticsContext(ctx, doc))
+	var ir procedureir.DocumentIR
+	parsed, closeParsed, irErr := parsedDocumentForDocumentContext(ctx, doc)
+	if irErr == nil {
+		defer closeParsed()
+		ir, irErr = procedureIRForDocumentContext(ctx, doc, a.RootDir, parsed)
+	}
+	appendCompileEquivalent(a.argumentDiagnosticsContext(ctx, doc, ir))
 	if byRefDiagnosticsReady {
 		appendCompileEquivalent(byRefDiagnostics)
 	} else {
@@ -367,33 +373,27 @@ func (a Analyzer) compileEquivalentDiagnosticsContext(ctx context.Context, doc D
 	if ctx.Err() != nil {
 		return out
 	}
-	if parsed, closeParsed, err := parsedDocumentForDocument(doc); err == nil {
-		defer closeParsed()
-		if ctx.Err() != nil {
-			return out
+	if irErr == nil {
+		issues, issuesErr := (lint.Linter{RootDir: a.RootDir, Config: a.Config, ModuleKind: doc.ModuleKind, VisibleDeclarations: a.visibleDeclarations, ValueResolver: a.valueReferenceResolver()}).UndeclaredVariablesFromIRContext(ctx, doc.Path, doc.AnalysisSource(), ir)
+		if issuesErr != nil {
+			return nil
 		}
-		if ir, err := procedureIRForDocumentContext(ctx, doc, a.RootDir, parsed); err == nil {
-			issues, issuesErr := (lint.Linter{RootDir: a.RootDir, Config: a.Config, ModuleKind: doc.ModuleKind, VisibleDeclarations: a.visibleDeclarations, ValueResolver: a.valueReferenceResolver()}).UndeclaredVariablesFromIRContext(ctx, doc.Path, doc.AnalysisSource(), ir)
-			if issuesErr != nil {
-				return nil
+		for _, issue := range issues {
+			rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
+			if issue.EndLine > 0 && issue.EndColumn > 0 {
+				rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
 			}
-			for _, issue := range issues {
-				rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
-				if issue.EndLine > 0 && issue.EndColumn > 0 {
-					rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
-				}
-				out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
+			out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
+		}
+		for _, issue := range lint.CompileEquivalentArrayShapeIssuesWithValues(doc.Path, doc.AnalysisSource(), &ir, a.VisibleConstants, a.ConstantValues) {
+			if !isCompileEquivalentDiagnostic(issue.Code) {
+				continue
 			}
-			for _, issue := range lint.CompileEquivalentArrayShapeIssuesWithValues(doc.Path, doc.AnalysisSource(), &ir, a.VisibleConstants, a.ConstantValues) {
-				if !isCompileEquivalentDiagnostic(issue.Code) {
-					continue
-				}
-				rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
-				if issue.EndLine > 0 && issue.EndColumn > 0 {
-					rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
-				}
-				out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
+			rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
+			if issue.EndLine > 0 && issue.EndColumn > 0 {
+				rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
 			}
+			out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
 		}
 	}
 	return out
@@ -553,7 +553,7 @@ func (a Analyzer) diagnosticsFullContext(ctx context.Context, doc Document) []Di
 		return nil
 	}
 	finishStage = analysisstats.Measure(ctx, "argument_diagnostics")
-	stageDiagnostics := a.argumentDiagnosticsContext(ctx, doc)
+	stageDiagnostics := a.argumentDiagnosticsContext(ctx, doc, procedureIR)
 	finishStage(len(stageDiagnostics), nil)
 	out = append(out, stageDiagnostics...)
 	if ctx.Err() != nil {
@@ -2343,7 +2343,114 @@ func signatureFromSymbol(sym Symbol) Signature {
 	return Signature{Label: label, Parameters: params, Documentation: doccomments.Markdown(sym.Documentation, ""), DocumentationModel: sym.Documentation, projectLocal: true, declare: strings.EqualFold(sym.Kind, "declare_sub") || strings.EqualFold(sym.Kind, "declare_function"), declaringModule: sym.Module}
 }
 
-func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document) []Diagnostic {
+type argumentSiteKey struct {
+	line, start int // zero-based physical line and byte column
+}
+
+type requiredArgumentSite struct {
+	target, receiverType, member string
+	end                          argumentSiteKey
+	bare                         bool
+}
+
+func localArgumentReceivers(proc *procedureir.ProcedureIR, conditional map[int]bool) map[string]string {
+	receivers := make(map[string]string)
+	for _, decl := range proc.Declarations {
+		key := strings.ToLower(decl.Name)
+		if _, dup := receivers[key]; dup || decl.Recovered || decl.IsArray || len(decl.ConditionalBranches) > 0 || conditional[decl.Range.StartLine-1] {
+			receivers[key] = ""
+			continue
+		}
+		receivers[key] = decl.Type
+	}
+	return receivers
+}
+
+// Only extend blocking checks for direct calls on explicitly typed locals.
+// A property or a returned object's default member can have a different
+// signature, and absent parameter metadata does not establish zero arity.
+func (a Analyzer) requiredArgumentSites(ctx context.Context, ir procedureir.DocumentIR, source string, conditional map[int]bool) (map[argumentSiteKey]requiredArgumentSite, map[int][]ast.Range) {
+	var statements map[int][]ast.Range
+	var sites map[argumentSiteKey]requiredArgumentSite
+	for i := range ir.Procedures {
+		if ctx.Err() != nil {
+			return nil, nil
+		}
+		proc := &ir.Procedures[i]
+		var receivers map[string]string
+		for _, c := range proc.Calls {
+			line := c.Range.StartLine - 1
+			if c.MemberOperator != procedureir.MemberOperatorDot || c.Callee.Receiver == nil || c.IsRaiseEvent ||
+				c.StatementID <= 0 || c.StatementID > len(proc.Statements) || conditional[line] {
+				continue
+			}
+			stmt := &proc.Statements[c.StatementID-1]
+			if stmt.Recovered || c.Range.StartByte < 0 || c.Range.EndByte > len(source) || c.Range.EndByte <= c.Range.StartByte {
+				continue
+			}
+			// Parenthesized IR lists can omit empty slots entirely. The source
+			// parser retains them, so don't require IR count or zero-ID parity.
+			statement := stmt.Kind == procedureir.StatementCall && stmt.Range == c.Range
+			if !statement && len(c.Arguments.Named) == 0 && !strings.Contains(source[c.Range.StartByte:c.Range.EndByte], ",") {
+				continue
+			}
+			if receivers == nil {
+				receivers = localArgumentReceivers(proc, conditional)
+			}
+			name := receivers[strings.ToLower(*c.Callee.Receiver)]
+			if name == "" || strings.EqualFold(name, "Object") || strings.EqualFold(name, "Variant") {
+				continue
+			}
+			typ, ok := a.DB.ResolveType(name)
+			if !ok || !hasRequiredMethodParameter(typ, c.Callee.Member) {
+				continue
+			}
+			if sites == nil {
+				sites = make(map[argumentSiteKey]requiredArgumentSite)
+				statements = make(map[int][]ast.Range)
+			}
+			if statement {
+				statements[line] = append(statements[line], c.Range)
+			}
+			sites[argumentSiteKey{line, c.Range.StartColumn - 1}] = requiredArgumentSite{
+				target: c.Callee.Text, receiverType: typ.Name, member: c.Callee.Member,
+				end: argumentSiteKey{c.Range.EndLine - 1, c.Range.EndColumn - 1}, bare: statement && c.Arguments.Count == 0,
+			}
+		}
+	}
+	return sites, statements
+}
+
+func hasRequiredMethodParameter(typ vbadb.TypeInfo, member string) bool {
+	for _, p := range typ.Properties {
+		if strings.EqualFold(p.Name, member) {
+			return false
+		}
+	}
+	found := false
+	for _, m := range typ.Methods {
+		if !strings.EqualFold(m.Name, member) {
+			continue
+		}
+		if found {
+			return false
+		}
+		found = true
+		required := false
+		for _, p := range m.Parameters {
+			if strings.TrimSpace(p.Name) == "" {
+				return false
+			}
+			required = required || (!p.Optional && !p.ParamArray)
+		}
+		if !required {
+			return false
+		}
+	}
+	return found
+}
+
+func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document, ir procedureir.DocumentIR) []Diagnostic {
 	localSymbols, err := a.DocumentSymbolsContext(ctx, doc)
 	if err != nil || ctx.Err() != nil {
 		return nil
@@ -2354,6 +2461,8 @@ func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document) 
 		localSymbolsByName[key] = append(localSymbolsByName[key], symbol)
 	}
 	conditionalLines := conditionalCompilationLines(doc.AnalysisSource())
+	methods, statements := a.requiredArgumentSites(ctx, ir, doc.AnalysisSource(), conditionalLines)
+	var spans []argumentSpan
 	var out []Diagnostic
 	inUserDefinedType := false
 	for i, logicalLine := range logicalLinesForCallAnalysis(doc.AnalysisSource()) {
@@ -2372,18 +2481,60 @@ func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document) 
 			inUserDefinedType = true
 			continue
 		}
-		if isDeclarationLineForTypeDiagnostics(trimmed) {
-			continue
-		}
-		for _, call := range callsOnLine(logicalLine.Text) {
-			callRange := logicalLine.callRange(call)
-			call.DiagnosticRange = &callRange
-			sig, ok, err := a.resolveArgumentCallSignature(doc, localSymbolsByName, call.Target, callRange.Start, conditionalLines)
-			if err != nil || !ok || len(sig.Parameters) == 0 {
+		spans = logicalLine.argumentSpans(spans[:0], statements)
+		for _, span := range spans {
+			text := logicalLine.Text[span.start:span.end]
+			trimmed := strings.TrimSpace(text)
+			if isDeclarationLineForTypeDiagnostics(trimmed) {
 				continue
 			}
-			out = append(out, diagnosticsForCallArguments(callRange.Start.Line, call, sig)...)
-			out = append(out, a.arrayObjectArgumentDiagnostics(doc, callRange.Start, callRange.Start.Line, call, sig)...)
+			calls := callsOnLine(text)
+			// An explicit Call statement starts at the keyword in IR. Keep
+			// diagnostics anchored to the callee, including after a continuation.
+			head := span.start + strings.Index(text, trimmed)
+			callee := head
+			if len(trimmed) > 4 && strings.EqualFold(trimmed[:4], "Call") && (trimmed[4] == ' ' || trimmed[4] == '\t') {
+				callee = head + len(trimmed) - len(strings.TrimLeft(trimmed[4:], " \t"))
+			}
+			end := head + len(trimmed)
+			outer, found := methods[logicalLine.bytePosition(head)]
+			outerMatches := found && outer.end == logicalLine.bytePosition(end)
+			addedBare := outerMatches && outer.bare && logicalLine.Text[callee:end] == outer.target
+			if addedBare {
+				calls = []parsedCall{{Target: outer.target, Line: logicalLine.Text, Start: callee - span.start, End: end - span.start}}
+			}
+			for _, call := range calls {
+				call.Start += span.start
+				call.End += span.start
+				call.Line = logicalLine.Text
+				// A nested argument may repeat the outer target. Anchor only
+				// this rule's statement call to the IR-confirmed source head.
+				if !call.Parenthesized && outerMatches && call.Target == outer.target && strings.HasPrefix(logicalLine.Text[callee:end], call.Target) {
+					call.Start = callee
+				}
+				callRange := logicalLine.callRange(call)
+				call.DiagnosticRange = &callRange
+				sig, ok, err := a.resolveArgumentCallSignature(doc, localSymbolsByName, call.Target, callRange.Start, conditionalLines)
+				if err != nil || !ok || len(sig.Parameters) == 0 {
+					continue
+				}
+				start := call.Start
+				if start == callee {
+					start = head
+				}
+				site, exists := methods[logicalLine.bytePosition(start)]
+				callEnd := call.End
+				if !call.Parenthesized {
+					callEnd = end // exclude trailing whitespace before a comment
+				}
+				confirmed := exists && site.target == call.Target && site.end == logicalLine.bytePosition(callEnd) &&
+					strings.EqualFold(site.receiverType, sig.receiverType) && strings.EqualFold(site.member, sig.memberName)
+				if addedBare && !confirmed {
+					continue
+				}
+				out = append(out, diagnosticsForCallArguments(callRange.Start.Line, call, sig, confirmed)...)
+				out = append(out, a.arrayObjectArgumentDiagnostics(doc, callRange.Start, callRange.Start.Line, call, sig)...)
+			}
 		}
 	}
 	return out
@@ -2811,6 +2962,48 @@ func logicalLinesForCallAnalysis(source string) []logicalCallAnalysisLine {
 	return out
 }
 
+type argumentSpan struct{ start, end int }
+
+// Isolate complete method statements before parsing arguments. A colon can
+// also be part of a named argument, a time literal, a label or a string.
+// Only IR boundaries split the line. Keep expressions outside these spans
+// (such as an If condition) available to the existing call scanner.
+func (line logicalCallAnalysisLine) argumentSpans(spans []argumentSpan, statements map[int][]ast.Range) []argumentSpan {
+	cursor := 0
+	for i, segment := range line.Segments {
+		for _, r := range statements[segment.Line] {
+			last := i + r.EndLine - r.StartLine
+			if last < i || last >= len(line.Segments) {
+				continue
+			}
+			start := segment.LogicalStart + r.StartColumn - 1
+			end := line.Segments[last].LogicalStart + r.EndColumn - 1
+			if start < cursor || start >= end || start >= segment.LogicalStart+len(segment.Text) ||
+				end > line.Segments[last].LogicalStart+len(line.Segments[last].Text) {
+				continue
+			}
+			// The parser can represent Call holder.Pick(1).Import() as
+			// adjacent call statements. Preserve the whole chain unless
+			// the source confirms an actual statement boundary.
+			tail := strings.TrimLeft(line.Text[end:], " \t")
+			colon := strings.HasPrefix(tail, ":") && !strings.HasPrefix(tail, ":=")
+			elseBranch := len(tail) > 4 && strings.EqualFold(tail[:4], "Else") && (tail[4] == ' ' || tail[4] == '\t')
+			if tail != "" && !colon && !elseBranch {
+				continue
+			}
+			if start > cursor && strings.TrimSpace(line.Text[cursor:start]) != "" {
+				spans = append(spans, argumentSpan{cursor, start})
+			}
+			spans = append(spans, argumentSpan{start, end})
+			cursor = end
+		}
+	}
+	if cursor < len(line.Text) && strings.TrimSpace(line.Text[cursor:]) != "" {
+		spans = append(spans, argumentSpan{cursor, len(line.Text)})
+	}
+	return spans
+}
+
 func (line logicalCallAnalysisLine) callRange(call parsedCall) Range {
 	startLine, startColumn := line.positionForOffset(call.Start)
 	endLine, endColumn := line.positionForOffset(call.End)
@@ -2820,9 +3013,19 @@ func (line logicalCallAnalysisLine) callRange(call parsedCall) Range {
 	}
 }
 
+func (line logicalCallAnalysisLine) bytePosition(offset int) argumentSiteKey {
+	segment, column := line.segmentAt(offset)
+	return argumentSiteKey{segment.Line, column}
+}
+
 func (line logicalCallAnalysisLine) positionForOffset(offset int) (int, int) {
+	segment, column := line.segmentAt(offset)
+	return segment.Line, utf16Len(segment.Text[:column])
+}
+
+func (line logicalCallAnalysisLine) segmentAt(offset int) (logicalCallAnalysisSegment, int) {
 	if len(line.Segments) == 0 {
-		return 0, 0
+		return logicalCallAnalysisSegment{}, 0
 	}
 	offset = max(0, min(offset, len(line.Text)))
 	segment := line.Segments[len(line.Segments)-1]
@@ -2833,7 +3036,7 @@ func (line logicalCallAnalysisLine) positionForOffset(offset int) (int, int) {
 		}
 	}
 	column := max(0, min(offset-segment.LogicalStart, len(segment.Text)))
-	return segment.Line, utf16Len(segment.Text[:column])
+	return segment, column
 }
 
 func (a Analyzer) documentationDiagnosticsParsed(doc Document, parsed *ast.ParsedDocument) []Diagnostic {
@@ -3691,7 +3894,7 @@ func matchingParen(line string, open int) int {
 	return -1
 }
 
-func diagnosticsForCallArguments(lineNo int, call parsedCall, sig Signature) []Diagnostic {
+func diagnosticsForCallArguments(lineNo int, call parsedCall, sig Signature, confirmedMethod bool) []Diagnostic {
 	messages := make([]string, 0, 2)
 	minArgs, maxArgs := signatureArityForCall(call, sig)
 	got := len(call.Arguments)
@@ -3723,6 +3926,17 @@ func diagnosticsForCallArguments(lineNo int, call parsedCall, sig Signature) []D
 				msg += fmt.Sprintf(" Did you mean %q?", suggestion)
 			}
 			messages = append(messages, msg)
+		}
+	}
+	if len(messages) == 0 && confirmedMethod && minArgs > 0 {
+		var required []string
+		for _, p := range sig.Parameters {
+			if !p.Optional && !p.ParamArray {
+				required = append(required, p.Name)
+			}
+		}
+		if missing := omittedCallParameters(sig.Parameters, call.Arguments, required); len(missing) > 0 {
+			messages = append(messages, "Missing required argument(s): "+strings.Join(missing, ", ")+".")
 		}
 	}
 	if len(messages) == 0 {

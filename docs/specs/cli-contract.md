@@ -1594,6 +1594,13 @@ Core declaration, member-access, error-handling, Excel object, and procedure-sco
   call signatures. For an unqualified call, a callable declaration in the
   current module wins over a same-named Public procedure in another standard
   module; the latter is used only when no current-module callable exists.
+  For direct method calls on explicitly typed locals and parameters, the
+  argument checker also verifies required positions skipped by named arguments
+  or empty slots. A standalone bare member statement can omit a required
+  argument too. These checks require a matching procedure IR call and method
+  signature. They exclude dynamic receivers, conditional declarations,
+  properties and implicit default members. Missing parameter metadata does
+  not prove that a method accepts zero arguments.
   Qualified calls retain their explicit receiver. The batch analyzer may
   project the same compile-equivalent diagnostic on its `analyze` surface.
 - `VB046`: duplicate declaration rejected by the VBE. Declaration names are
