@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -346,7 +347,13 @@ func (a Analyzer) compileEquivalentDiagnosticsContext(ctx context.Context, doc D
 			}
 		}
 	}
-	appendCompileEquivalent(a.argumentDiagnosticsContext(ctx, doc))
+	var ir procedureir.DocumentIR
+	parsed, closeParsed, irErr := parsedDocumentForDocumentContext(ctx, doc)
+	if irErr == nil {
+		defer closeParsed()
+		ir, irErr = procedureIRForDocumentContext(ctx, doc, a.RootDir, parsed)
+	}
+	appendCompileEquivalent(a.argumentDiagnosticsContext(ctx, doc, ir))
 	if byRefDiagnosticsReady {
 		appendCompileEquivalent(byRefDiagnostics)
 	} else {
@@ -367,33 +374,27 @@ func (a Analyzer) compileEquivalentDiagnosticsContext(ctx context.Context, doc D
 	if ctx.Err() != nil {
 		return out
 	}
-	if parsed, closeParsed, err := parsedDocumentForDocument(doc); err == nil {
-		defer closeParsed()
-		if ctx.Err() != nil {
-			return out
+	if irErr == nil {
+		issues, issuesErr := (lint.Linter{RootDir: a.RootDir, Config: a.Config, ModuleKind: doc.ModuleKind, VisibleDeclarations: a.visibleDeclarations, ValueResolver: a.valueReferenceResolver()}).UndeclaredVariablesFromIRContext(ctx, doc.Path, doc.AnalysisSource(), ir)
+		if issuesErr != nil {
+			return nil
 		}
-		if ir, err := procedureIRForDocumentContext(ctx, doc, a.RootDir, parsed); err == nil {
-			issues, issuesErr := (lint.Linter{RootDir: a.RootDir, Config: a.Config, ModuleKind: doc.ModuleKind, VisibleDeclarations: a.visibleDeclarations, ValueResolver: a.valueReferenceResolver()}).UndeclaredVariablesFromIRContext(ctx, doc.Path, doc.AnalysisSource(), ir)
-			if issuesErr != nil {
-				return nil
+		for _, issue := range issues {
+			rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
+			if issue.EndLine > 0 && issue.EndColumn > 0 {
+				rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
 			}
-			for _, issue := range issues {
-				rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
-				if issue.EndLine > 0 && issue.EndColumn > 0 {
-					rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
-				}
-				out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
+			out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
+		}
+		for _, issue := range lint.CompileEquivalentArrayShapeIssuesWithValues(doc.Path, doc.AnalysisSource(), &ir, a.VisibleConstants, a.ConstantValues) {
+			if !isCompileEquivalentDiagnostic(issue.Code) {
+				continue
 			}
-			for _, issue := range lint.CompileEquivalentArrayShapeIssuesWithValues(doc.Path, doc.AnalysisSource(), &ir, a.VisibleConstants, a.ConstantValues) {
-				if !isCompileEquivalentDiagnostic(issue.Code) {
-					continue
-				}
-				rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
-				if issue.EndLine > 0 && issue.EndColumn > 0 {
-					rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
-				}
-				out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
+			rangeAt := issueRange(doc.Source, issue.Line, issue.Column)
+			if issue.EndLine > 0 && issue.EndColumn > 0 {
+				rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
 			}
+			out = append(out, Diagnostic{Code: issue.Code, Severity: issue.Severity, Source: "xlflow", Message: issue.Message, Range: rangeAt})
 		}
 	}
 	return out
@@ -553,7 +554,7 @@ func (a Analyzer) diagnosticsFullContext(ctx context.Context, doc Document) []Di
 		return nil
 	}
 	finishStage = analysisstats.Measure(ctx, "argument_diagnostics")
-	stageDiagnostics := a.argumentDiagnosticsContext(ctx, doc)
+	stageDiagnostics := a.argumentDiagnosticsContext(ctx, doc, procedureIR)
 	finishStage(len(stageDiagnostics), nil)
 	out = append(out, stageDiagnostics...)
 	if ctx.Err() != nil {
@@ -2343,7 +2344,102 @@ func signatureFromSymbol(sym Symbol) Signature {
 	return Signature{Label: label, Parameters: params, Documentation: doccomments.Markdown(sym.Documentation, ""), DocumentationModel: sym.Documentation, projectLocal: true, declare: strings.EqualFold(sym.Kind, "declare_sub") || strings.EqualFold(sym.Kind, "declare_function"), declaringModule: sym.Module}
 }
 
-func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document) []Diagnostic {
+type argumentSiteKey struct {
+	line, start int // zero-based physical line and byte column
+}
+
+type requiredArgumentSite struct {
+	target, receiverType, member string
+	count                        int
+}
+
+func localArgumentReceivers(proc *procedureir.ProcedureIR, conditional map[int]bool) map[string]string {
+	receivers := make(map[string]string)
+	for _, decl := range proc.Declarations {
+		key := strings.ToLower(decl.Name)
+		if _, dup := receivers[key]; dup || decl.Recovered || decl.IsArray || len(decl.ConditionalBranches) > 0 || conditional[decl.Range.StartLine-1] {
+			receivers[key] = ""
+			continue
+		}
+		receivers[key] = decl.Type
+	}
+	return receivers
+}
+
+// Only extend blocking checks for direct calls on explicitly typed locals.
+// A property or a returned object's default member can have a different
+// signature, and absent parameter metadata does not establish zero arity.
+func (a Analyzer) requiredArgumentSites(ctx context.Context, ir procedureir.DocumentIR, conditional map[int]bool) map[argumentSiteKey]requiredArgumentSite {
+	var sites map[argumentSiteKey]requiredArgumentSite
+	for i := range ir.Procedures {
+		if ctx.Err() != nil {
+			return nil
+		}
+		proc := &ir.Procedures[i]
+		var receivers map[string]string
+		for _, c := range proc.Calls {
+			line := c.Range.StartLine - 1
+			if c.MemberOperator != procedureir.MemberOperatorDot || c.Callee.Receiver == nil || c.IsRaiseEvent ||
+				c.StatementID <= 0 || c.StatementID > len(proc.Statements) || conditional[line] {
+				continue
+			}
+			stmt := &proc.Statements[c.StatementID-1]
+			if stmt.Recovered || (c.Arguments.Count == 0 && (stmt.Kind != procedureir.StatementCall || stmt.Text != c.Callee.Text)) {
+				continue
+			}
+			if c.Arguments.Count > 0 && len(c.Arguments.Named) == 0 && !slices.Contains(c.Arguments.ExpressionIDs, 0) {
+				continue
+			}
+			if receivers == nil {
+				receivers = localArgumentReceivers(proc, conditional)
+			}
+			name := receivers[strings.ToLower(*c.Callee.Receiver)]
+			if name == "" || strings.EqualFold(name, "Object") || strings.EqualFold(name, "Variant") {
+				continue
+			}
+			typ, ok := a.DB.ResolveType(name)
+			if !ok || !hasRequiredMethodParameter(typ, c.Callee.Member) {
+				continue
+			}
+			if sites == nil {
+				sites = make(map[argumentSiteKey]requiredArgumentSite)
+			}
+			sites[argumentSiteKey{line, c.Range.StartColumn - 1}] = requiredArgumentSite{target: c.Callee.Text, receiverType: typ.Name, member: c.Callee.Member, count: c.Arguments.Count}
+		}
+	}
+	return sites
+}
+
+func hasRequiredMethodParameter(typ vbadb.TypeInfo, member string) bool {
+	for _, p := range typ.Properties {
+		if strings.EqualFold(p.Name, member) {
+			return false
+		}
+	}
+	found := false
+	for _, m := range typ.Methods {
+		if !strings.EqualFold(m.Name, member) {
+			continue
+		}
+		if found {
+			return false
+		}
+		found = true
+		required := false
+		for _, p := range m.Parameters {
+			if strings.TrimSpace(p.Name) == "" {
+				return false
+			}
+			required = required || (!p.Optional && !p.ParamArray)
+		}
+		if !required {
+			return false
+		}
+	}
+	return found
+}
+
+func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document, ir procedureir.DocumentIR) []Diagnostic {
 	localSymbols, err := a.DocumentSymbolsContext(ctx, doc)
 	if err != nil || ctx.Err() != nil {
 		return nil
@@ -2354,6 +2450,7 @@ func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document) 
 		localSymbolsByName[key] = append(localSymbolsByName[key], symbol)
 	}
 	conditionalLines := conditionalCompilationLines(doc.AnalysisSource())
+	methods := a.requiredArgumentSites(ctx, ir, conditionalLines)
 	var out []Diagnostic
 	inUserDefinedType := false
 	for i, logicalLine := range logicalLinesForCallAnalysis(doc.AnalysisSource()) {
@@ -2375,14 +2472,30 @@ func (a Analyzer) argumentDiagnosticsContext(ctx context.Context, doc Document) 
 		if isDeclarationLineForTypeDiagnostics(trimmed) {
 			continue
 		}
-		for _, call := range callsOnLine(logicalLine.Text) {
+		calls := callsOnLine(logicalLine.Text)
+		line := logicalLine.Segments[0].Line
+		addedBare := false
+		if len(calls) == 0 && len(methods) > 0 {
+			start := strings.Index(logicalLine.Text, trimmed)
+			if site, ok := methods[argumentSiteKey{line, start}]; ok && site.count == 0 && trimmed == site.target {
+				addedBare = true
+				calls = append(calls, parsedCall{Target: trimmed, Line: logicalLine.Text, Start: start, End: start + len(trimmed)})
+			}
+		}
+		for _, call := range calls {
 			callRange := logicalLine.callRange(call)
 			call.DiagnosticRange = &callRange
 			sig, ok, err := a.resolveArgumentCallSignature(doc, localSymbolsByName, call.Target, callRange.Start, conditionalLines)
 			if err != nil || !ok || len(sig.Parameters) == 0 {
 				continue
 			}
-			out = append(out, diagnosticsForCallArguments(callRange.Start.Line, call, sig)...)
+			site, exists := methods[argumentSiteKey{line, call.Start}]
+			confirmed := exists && site.target == call.Target && site.count == len(call.Arguments) &&
+				strings.EqualFold(site.receiverType, sig.receiverType) && strings.EqualFold(site.member, sig.memberName)
+			if addedBare && !confirmed {
+				continue
+			}
+			out = append(out, diagnosticsForCallArguments(callRange.Start.Line, call, sig, confirmed)...)
 			out = append(out, a.arrayObjectArgumentDiagnostics(doc, callRange.Start, callRange.Start.Line, call, sig)...)
 		}
 	}
@@ -3691,7 +3804,7 @@ func matchingParen(line string, open int) int {
 	return -1
 }
 
-func diagnosticsForCallArguments(lineNo int, call parsedCall, sig Signature) []Diagnostic {
+func diagnosticsForCallArguments(lineNo int, call parsedCall, sig Signature, confirmedMethod bool) []Diagnostic {
 	messages := make([]string, 0, 2)
 	minArgs, maxArgs := signatureArityForCall(call, sig)
 	got := len(call.Arguments)
@@ -3723,6 +3836,17 @@ func diagnosticsForCallArguments(lineNo int, call parsedCall, sig Signature) []D
 				msg += fmt.Sprintf(" Did you mean %q?", suggestion)
 			}
 			messages = append(messages, msg)
+		}
+	}
+	if len(messages) == 0 && confirmedMethod && minArgs > 0 {
+		var required []string
+		for _, p := range sig.Parameters {
+			if !p.Optional && !p.ParamArray {
+				required = append(required, p.Name)
+			}
+		}
+		if missing := omittedCallParameters(sig.Parameters, call.Arguments, required); len(missing) > 0 {
+			messages = append(messages, "Missing required argument(s): "+strings.Join(missing, ", ")+".")
 		}
 	}
 	if len(messages) == 0 {

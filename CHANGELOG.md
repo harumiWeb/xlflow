@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Report VB045 for a missing required method argument when a bare call,
+  a named argument or an empty position skips it on a statically typed
+  local receiver.
+
 - Add portable Excel metadata for 13 WorksheetFunction methods, table and
   filter operations, and sort properties. Describe the required Range argument
   of Sort.SetRange and include four sort constants for offline use.
