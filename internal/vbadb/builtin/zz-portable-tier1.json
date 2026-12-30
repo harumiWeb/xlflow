@@ -72,8 +72,16 @@
           "return_type": "Boolean"
         },
         {
+          "name": "Height",
+          "return_type": "Double"
+        },
+        {
           "name": "Interactive",
           "return_type": "Boolean"
+        },
+        {
+          "name": "Left",
+          "return_type": "Double"
         },
         {
           "name": "LibraryPath",
@@ -116,8 +124,26 @@
           "read_only": true
         },
         {
+          "name": "Top",
+          "return_type": "Double"
+        },
+        {
+          "name": "UsableHeight",
+          "return_type": "Double",
+          "read_only": true
+        },
+        {
+          "name": "UsableWidth",
+          "return_type": "Double",
+          "read_only": true
+        },
+        {
           "name": "Version",
           "return_type": "String"
+        },
+        {
+          "name": "Width",
+          "return_type": "Double"
         }
       ]
     },

@@ -4732,6 +4732,128 @@
           "Returns or sets the size of the top margin, in [points](../language/glossary/vbe-glossary.md#point). Read/write **Double**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.Application.Height.txt",
+      "source_path": "api/Excel.Application.Height.md",
+      "source_sha256": "58d025f10aa4ae8e468a54935cac4b8ac6f328180ce9e24699664a52f32f0b80",
+      "sha256": "5960b61f29123a0653d6099cd4deaecfdb06d133026b0d48223eefde316780e1",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Height",
+        "return_type": "Double",
+        "evidence": [
+          "# Application.Height property (Excel)",
+          "_expression_.**Height**",
+          "Returns or sets a **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.Left.txt",
+      "source_path": "api/Excel.Application.Left.md",
+      "source_sha256": "b4146b6f4cd7f72aaf4c299dd4ad3e19207788f8b75ba028275a06e6b5f992c9",
+      "sha256": "375cb4c95b8883f300ddc273cf8794b66538e151ab11237b476e7a4aed4073a2",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Left",
+        "return_type": "Double",
+        "evidence": [
+          "# Application.Left property (Excel)",
+          "_expression_.**Left**",
+          "Returns or sets a **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.Top.txt",
+      "source_path": "api/Excel.Application.Top.md",
+      "source_sha256": "6522791d1828112ee354f5ce0e672dfbd53a0ebdff2bc600e7adff6fa81b11cb",
+      "sha256": "90b4dd45866214f929c36c3f90718cf574ce7f4783979ddbe290d681b7918ee9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Top",
+        "return_type": "Double",
+        "evidence": [
+          "# Application.Top property (Excel)",
+          "_expression_.**Top**",
+          "Returns or sets a **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.UsableHeight.txt",
+      "source_path": "api/Excel.Application.UsableHeight.md",
+      "source_sha256": "bbfa4bb04322f0bc31a3ae6340f3665f50c5c0f8f08d16ed81875b49bf106816",
+      "sha256": "5e638d3dadcda32d878414198df7821886626b7d905b145d012cfa77dd67eacd",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "UsableHeight",
+        "return_type": "Double",
+        "evidence": [
+          "# Application.UsableHeight property (Excel)",
+          "_expression_.**UsableHeight**",
+          "Read-only **Double**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.UsableWidth.txt",
+      "source_path": "api/Excel.Application.UsableWidth.md",
+      "source_sha256": "890981bde9f06eb21c83ad9858957ec784528ca823f4b1b660c3df64c382dde8",
+      "sha256": "78ac3525f816a9c92f97aa84e5b9db01079e279ca2c4d94f70e4c871f99eb4e9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "UsableWidth",
+        "return_type": "Double",
+        "evidence": [
+          "# Application.UsableWidth property (Excel)",
+          "_expression_.**UsableWidth**",
+          "Read-only **Double**"
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "path": "inputs/Excel.Application.Width.txt",
+      "source_path": "api/Excel.Application.Width.md",
+      "source_sha256": "ea648bb63dc8e55fc3c62dd1f3567868422862eca9d8e6a52e5b83c525ce8e10",
+      "sha256": "3d0fcf20567cf804246ef1dcbb2c8bd2d5ea649ad52e6fe5eaa55bcdc6fcf64e",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Application",
+      "member_kind": "properties",
+      "signature": {
+        "name": "Width",
+        "return_type": "Double",
+        "evidence": [
+          "# Application.Width property (Excel)",
+          "_expression_.**Width**",
+          "Returns or sets a **Double**"
+        ]
+      }
     }
   ],
   "selection_profiles": [
