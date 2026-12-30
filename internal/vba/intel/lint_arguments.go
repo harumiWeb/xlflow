@@ -25,15 +25,7 @@ func PrepareLintArgumentChecks(root string, cfg config.Config, refs typedb.LoadR
 		}
 		if !production {
 			testFiles[file.Path] = true
-			extra := symbolsFromFile(file, "")
-			// A recovered test declaration can shadow a built-in without
-			// proving its own parameter list. Preserve the name and visibility.
-			if file.Parse.HasError || file.Parse.HasMissing {
-				for i := range extra {
-					extra[i].Parameters = nil
-				}
-			}
-			tests = append(tests, extra...)
+			tests = append(tests, symbolsFromFile(file, "")...)
 			continue
 		}
 		workspace = append(workspace, symbolsFromFile(file, "")...)

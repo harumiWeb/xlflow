@@ -709,6 +709,34 @@ func uniqueVisibleConstants(counts map[string]int) map[string]bool {
 	return constants
 }
 
+// Keep a recovered declaration visible for shadowing, but do not infer
+// arity from a partial parameter list. A recovery elsewhere in this file
+// says nothing about this declaration. Use the same projected CST and byte
+// ranges as the symbol extractor, before the declaration pass closes it.
+func filterRecoveredArgumentSignatures(ctx context.Context, parsed *vbaast.ParsedDocument, file symbols.FileResult) error {
+	return parsed.ReadContext(ctx, func(view vbaast.ParsedView) error {
+		for i := range file.Symbols {
+			sym := &file.Symbols[i]
+			if len(sym.Parameters) == 0 {
+				continue
+			}
+			node := view.Root.DescendantForByteRange(uint(sym.StartByte), uint(sym.EndByte))
+			if node == nil || int(node.StartByte()) != sym.StartByte || int(node.EndByte()) != sym.EndByte {
+				sym.Parameters = nil
+				continue
+			}
+			list := node.ChildByFieldName("parameters")
+			if list == nil {
+				list = firstNamedChildKind(node, "parameter_list")
+			}
+			if list == nil || ((list.HasError() || vbaast.HasMissing(list)) && !vbaast.IsNumericLiteralRecovery(list, view.Source)) {
+				sym.Parameters = nil
+			}
+		}
+		return ctx.Err()
+	})
+}
+
 // projectDeclarationsContext parses each project file once and collects all
 // declaration maps needed by project-aware lint rules. Keeping these scans
 // together avoids reparsing the same tree three times during a normal lint run.
@@ -745,6 +773,9 @@ func (l Linter) projectDeclarationsContext(ctx context.Context, files []string, 
 		file, err := symbols.InspectParsedContext(ctx, symbols.SourceOptions{
 			RootDir: l.RootDir, Path: path, ModuleKind: l.moduleKindForPath(path), IncludePrivate: true,
 		}, parsed)
+		if err == nil && collect != nil && (file.Parse.HasError || file.Parse.HasMissing) {
+			err = filterRecoveredArgumentSignatures(ctx, parsed, file)
+		}
 		parsed.Close()
 		if err != nil {
 			continue

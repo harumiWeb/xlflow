@@ -128,6 +128,56 @@ func TestLintCommandVB045IncompleteTestSignature(t *testing.T) {
 	}
 }
 
+func TestLintCommandVB045DeclarationRecovery(t *testing.T) {
+	t.Setenv(typedb.EnvDir, t.TempDir())
+	const src = "src/modules"
+	const good = "Public Sub TakeOne(ByVal x As Long)\nEnd Sub"
+	const broken = "Public Sub TakeOne(ByVal bad As Long, )\nEnd Sub"
+	const numeric = "Private Sub Numeric(Optional ByVal n As Long = &O10)\nEnd Sub"
+	const call = "Call TakeOne(1,2)"
+	for _, tc := range []struct {
+		name, callerDir, otherDir, body, decl string
+		parseError                            bool
+		wantLine                              int
+	}{
+		{"source", src, src, call, broken, true, 0},
+		{"qualified", src, src, "Call Other.TakeOne(1,2)", broken, true, 0},
+		{"shadow from tests", "tests", src, "Call Replace(1,2,3,4,5,6,7,8)", strings.Replace(broken, "TakeOne", "Replace", 1), true, 0},
+		{"test numeric", "tests", "tests", call, good + "\n" + numeric, false, 4},
+		{"source numeric", src, src, call, good + "\n" + numeric, false, 4},
+		{"numeric signature", "tests", "tests", call, "Public Sub TakeOne(Optional ByVal n As Long = &O10)\nEnd Sub", false, 4},
+		{"mixed declarations", "tests", "tests", "Call Broken(1,2)\n    " + call, strings.Replace(broken, "TakeOne", "Broken", 1) + "\n" + good, true, 5},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := writeCLIWarningLintProject(t, "")
+			writeArgumentModule(t, dir, tc.otherDir, "Other", tc.decl)
+			writeArgumentModule(t, dir, tc.callerDir, "Caller", "Private Sub Probe()\n    "+tc.body+"\nEnd Sub")
+			got, err := runArgumentLint(t, dir)
+			if output.ExitCode(err) != output.ExitValidation {
+				t.Fatalf("want validation failure, got %v %+v", err, got)
+			}
+			var parseError bool
+			var line int
+			for _, issue := range got.Issues {
+				switch issue.Code {
+				case "VB014":
+					parseError = true
+				case "VB045":
+					if line != 0 || issue.File != tc.callerDir+"/Caller.bas" || !strings.Contains(issue.Message, "TakeOne expects at most 1") {
+						t.Fatalf("unexpected issue %+v", issue)
+					}
+					line = issue.Line
+				default:
+					t.Fatalf("unexpected issue %+v", issue)
+				}
+			}
+			if parseError != tc.parseError || line != tc.wantLine {
+				t.Fatalf("want parse error %v and VB045 line %d, got %+v", tc.parseError, tc.wantLine, got)
+			}
+		})
+	}
+}
+
 func writeArgumentModule(t *testing.T, dir, folder, name, body string) {
 	t.Helper()
 	if body == "" {
