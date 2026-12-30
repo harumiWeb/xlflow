@@ -72,9 +72,9 @@ func (l Linter) UndeclaredVariablesFromIRContext(ctx context.Context, path, sour
 }
 
 func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string) ([]Issue, []map[string]any, error) {
-	var valueSymbols *typedb.SymbolResolver
+	var references typedb.LoadResult
 	if l.referenceMetadata != nil {
-		valueSymbols = l.referenceMetadata.Symbols
+		references = *l.referenceMetadata
 	}
 	documents := make([]procedureir.DocumentIR, 0, len(l.batchIRCache))
 	for _, entry := range l.batchIRCache {
@@ -96,7 +96,7 @@ func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string)
 			}
 		}
 	}
-	resolver := semanticrefs.FormValueResolver{ValueResolver: semanticrefs.Resolver(project, valueSymbols), Forms: forms}
+	resolver := semanticrefs.NewFormValueResolver(project, references.Symbols, references.DB, forms)
 	var out []Issue
 	var warnings []map[string]any
 	for _, doc := range documents {
@@ -108,8 +108,24 @@ func (l Linter) projectValueReferenceIssues(ctx context.Context, files []string)
 			return nil, nil, err
 		}
 		out = append(out, issues...)
+		out = append(out, l.formEnumIssues(ctx, doc.Path, doc, resolver)...)
 	}
 	return out, warnings, ctx.Err()
+}
+
+func (l Linter) formEnumIssues(ctx context.Context, path string, doc procedureir.DocumentIR, resolver procedureir.Resolver) []Issue {
+	forms, ok := resolver.(semanticrefs.FormValueResolver)
+	if !ok {
+		return nil
+	}
+	var out []Issue
+	for _, hint := range forms.EnumSuggestions(ctx, doc) {
+		issue := l.issueAt(path, hint.Range, "VB093", "warning", hint.Message())
+		issue.EndLine, issue.EndColumn = hint.Range.EndLine, hint.Range.EndColumn
+		issue.Kind, issue.Symbol, issue.Suggestion = "possible_enum_typo", hint.Name, hint.Replacement
+		out = append(out, issue)
+	}
+	return out
 }
 
 func (l Linter) valueReferenceIssues(ctx context.Context, path string, doc procedureir.DocumentIR, resolver procedureir.Resolver) ([]Issue, error) {

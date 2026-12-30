@@ -331,6 +331,21 @@ func (r SymbolResolver) WithCompleteness(complete bool) SymbolResolver {
 
 func (r SymbolResolver) Complete() bool { return r.complete }
 
+// HasVisibleSourceName includes ambiguous and conditional declarations. A
+// spelling suggestion must not displace even a possible project binding.
+func (r SymbolResolver) HasVisibleSourceName(ref SymbolReference) bool {
+	key := strings.ToLower(cleanIdentifier(ref.Name))
+	if r.defaultInstances[key] {
+		return true
+	}
+	for _, entry := range r.visibleForCaller(r.entriesByName(key), ref.Module, callerProcedureName(ref.Caller)) {
+		if !strings.EqualFold(entry.moduleKind, "external") {
+			return true
+		}
+	}
+	return false
+}
+
 func (r SymbolResolver) ResolveCall(site CallSite) CallResolution {
 	if strings.HasPrefix(strings.TrimSpace(site.Callee.Text), ".") {
 		return CallResolution{Status: ResolutionMemberCall}

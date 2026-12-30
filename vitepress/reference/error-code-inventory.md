@@ -1050,6 +1050,7 @@ Generated from structured error-code literals in `internal/`. Descriptions and r
 - `planned_runtime_runs`
 - `poison_reason`
 - `positional_literal_count`
+- `possible_enum_typo`
 - `possible_reachability`
 - `possibly_reachable`
 - `post_until`

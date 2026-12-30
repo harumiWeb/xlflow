@@ -295,7 +295,8 @@ func validateSurfaces(rule RuleMetadata) error {
 	// analysis so source preflight can report them alongside analyzer
 	// findings. Keep the public lint/LSP order first while allowing that
 	// additional internal batch surface.
-	batchAnalysisProjection := rule.Family == FamilyLint && rule.CompileEquivalent && len(rule.Surfaces) == wantLen+1 && rule.Surfaces[wantLen] == SurfaceAnalyze
+	// VB093 also projects into batch analysis as a non-blocking suggestion.
+	batchAnalysisProjection := rule.Family == FamilyLint && (rule.CompileEquivalent || rule.ID == "VB093") && len(rule.Surfaces) == wantLen+1 && rule.Surfaces[wantLen] == SurfaceAnalyze
 	if len(rule.Surfaces) != wantLen && !batchAnalysisProjection {
 		return fmt.Errorf("%s surfaces do not match realtime=%t", rule.ID, rule.Realtime)
 	}

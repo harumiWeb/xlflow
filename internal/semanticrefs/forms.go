@@ -5,8 +5,10 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/harumiWeb/xlflow/internal/typedb"
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 	"github.com/harumiWeb/xlflow/internal/vba/userforms"
+	"github.com/harumiWeb/xlflow/internal/vbadb"
 )
 
 // FormValueResolver supplies only existing control-name positives after source
@@ -15,7 +17,15 @@ import (
 // original resolver. This adapter cannot manufacture external absence.
 type FormValueResolver struct {
 	procedureir.ValueResolver
-	Forms map[string]userforms.Form
+	Forms   map[string]userforms.Form
+	DB      *vbadb.DB
+	symbols *typedb.SymbolResolver
+}
+
+// NewFormValueResolver retains the same ordered index for declaration checks
+// that the general value resolver uses for its coarser resolution status.
+func NewFormValueResolver(project procedureir.Resolver, symbols *typedb.SymbolResolver, db *vbadb.DB, forms map[string]userforms.Form) FormValueResolver {
+	return FormValueResolver{ValueResolver: Resolver(project, symbols), Forms: forms, DB: db, symbols: symbols}
 }
 
 func (r FormValueResolver) ResolveSymbol(ref procedureir.SymbolReference) procedureir.SymbolResolution {

@@ -2664,6 +2664,28 @@
       "preflight_blocking": false
     },
     {
+      "id": "VB093",
+      "title": "Possible UserForm enum typo",
+      "description": "A bare value in a UserForm control assignment resembles exactly one known constant of the expected enum. Verify the spelling before replacing it.",
+      "family": "lint",
+      "category": "type-safety",
+      "evidence_class": "inference",
+      "compile_equivalent": false,
+      "default_severity": "warning",
+      "supported_severities": ["warning"],
+      "surfaces": ["lint", "lsp", "analyze"],
+      "default_enabled": true,
+      "scope": "project-wide",
+      "realtime": true,
+      "precision": "high",
+      "fix_available": true,
+      "documentation_url": "https://harumiweb.github.io/xlflow/reference/diagnostics#vb093",
+      "configurable": false,
+      "configuration_key": "",
+      "inline_suppressible": false,
+      "preflight_blocking": false
+    },
+    {
       "id": "VBA228",
       "title": "ByRef type mismatch",
       "description": "A resolved project-local ByRef call passes a statically incompatible argument type that the VBE rejects at compile time.",
