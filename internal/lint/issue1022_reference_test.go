@@ -8,6 +8,21 @@ import (
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 )
 
+func TestContinuedFormMemberPreservesNeighboringVB029(t *testing.T) {
+	const source = "Option Explicit\nPrivate Sub UserForm_Initialize()\n Me.ComboBox1. _\n  ShowDropButtonWhen = 2: missing = 3\nEnd Sub\n"
+	ir, err := procedureir.BuildSource(procedureir.BuildOptions{Path: "Dialog.bas", ModuleKind: "form"}, []byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	issues, err := (Linter{Config: config.Default()}).UndeclaredVariablesFromIRContext(t.Context(), "Dialog.bas", source, ir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := issuesByCode(issues, "VB029"); len(got) != 1 || got[0].Symbol != "missing" || got[0].Line != 4 {
+		t.Fatalf("expected only the independent assignment to be reported: %+v", got)
+	}
+}
+
 func TestIssue1022IncompleteSourcePreservesAssignmentDetection(t *testing.T) {
 	issues, err := (Linter{Config: config.Default()}).LintSource("Main.bas", []byte(`Option Explicit
 Public Sub Example()

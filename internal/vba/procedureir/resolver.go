@@ -335,13 +335,22 @@ func (r SymbolResolver) Complete() bool { return r.complete }
 // spelling suggestion must not displace even a possible project binding.
 func (r SymbolResolver) HasVisibleSourceName(ref SymbolReference) bool {
 	key := strings.ToLower(cleanIdentifier(ref.Name))
-	if r.defaultInstances[key] {
+	if r.defaultInstances[key] || r.isProjectModule(key) {
 		return true
 	}
 	for _, entry := range r.visibleForCaller(r.entriesByName(key), ref.Module, callerProcedureName(ref.Caller)) {
-		if !strings.EqualFold(entry.moduleKind, "external") {
-			return true
+		switch strings.ToLower(entry.moduleKind) {
+		case "external":
+			continue
+		case "class", "form", "document":
+			// Ordinary instance members require a receiver outside their
+			// owner. Keep project-visible enum members and default instances.
+			if !strings.EqualFold(entry.module, ref.Module) && (isProcedureSymbolKind(entry.Kind) ||
+				isVariableSymbolKind(entry.Kind) || strings.EqualFold(entry.Kind, "const") || strings.EqualFold(entry.Kind, "constant")) {
+				continue
+			}
 		}
+		return true
 	}
 	return false
 }

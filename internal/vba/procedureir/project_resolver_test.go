@@ -7,6 +7,26 @@ import (
 	"github.com/harumiWeb/xlflow/internal/vba/ast"
 )
 
+func TestHasVisibleSourceNameForFormSuggestions(t *testing.T) {
+	for _, kind := range []string{"class", "form", "document"} {
+		r := NewSymbolResolver([]ResolverSymbol{
+			{Module: "Other", ModuleKind: kind, Name: "Method", Kind: "function", Visibility: "Public"},
+			{Module: "Other", ModuleKind: kind, Name: "Field", Kind: "variable", Visibility: "Public"},
+			{Module: "Other", ModuleKind: kind, Name: "MemberConst", Kind: "const", Visibility: "Public"},
+			{Module: "Other", ModuleKind: kind, Name: "Choice", Kind: "enum_member", Parent: "Flags", Visibility: "Public", IsConst: true},
+			{Module: "Other", ModuleKind: kind, Name: "Hidden", Kind: "enum_member", Parent: "Flags", Visibility: "Private"},
+			{Module: "Dialog", ModuleKind: "form", Name: "LocalMethod", Kind: "function"},
+			{Module: "Globals", ModuleKind: "standard", Name: "SharedValue", Kind: "const", Visibility: "Public"},
+			{Name: "DefaultObject", DefaultInstance: true},
+		})
+		for name, want := range map[string]bool{"Method": false, "Field": false, "MemberConst": false, "Choice": true, "Hidden": false, "LocalMethod": true, "SharedValue": true, "Other": true, "DefaultObject": true} {
+			if got := r.HasVisibleSourceName(SymbolReference{Module: "Dialog", Name: name}); got != want {
+				t.Errorf("%s %s visible=%v, want %v", kind, name, got, want)
+			}
+		}
+	}
+}
+
 func TestBuildProjectResolverProjectsDocumentAndExternalSymbols(t *testing.T) {
 	branch := ConditionalBranch{Condition: "VBA7", Branch: 0}
 	documents := []DocumentIR{{

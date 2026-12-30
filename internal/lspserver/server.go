@@ -1243,14 +1243,15 @@ func (s *Server) scheduleProjectDependentDiagnostics(ctx *glsp.Context, changedU
 		}
 		s.semanticInvalidationMu.Unlock()
 	}
-	// Reference-aware VB029 is always enabled when an explicit reference
-	// resolver exists. Its dependent publication must not be gated by VBA237.
-	if len(paths) == 0 || (!s.opts.Config.Analyze.DetectErrorSuppressionPropagation && s.analyzer.ValueSymbols == nil) {
+	if len(paths) == 0 {
 		return
 	}
+	// Reference-aware VB029 and form spelling suggestions both depend on
+	// sibling declarations. VB093 also runs without a reference inventory.
+	refreshAll := s.opts.Config.Analyze.DetectErrorSuppressionPropagation || s.analyzer.ValueSymbols != nil
 	openByPath := make(map[string]intel.Document)
 	for _, doc := range s.docs.openDocuments() {
-		if doc.URI != changedURI {
+		if doc.URI != changedURI && (refreshAll || strings.EqualFold(doc.ModuleKind, "form")) {
 			openByPath[symbolFileKey(doc.Path)] = doc
 		}
 	}
@@ -2609,6 +2610,7 @@ func (s *Server) runDiagnosticsBody(
 	state.mu.Unlock()
 	var result intel.DiagnosticResult
 	projectAwareFull := false
+	var projectRevision uint64
 	if s.documentKind(doc) == DocumentKindVBA && s.diagnosticsRequest != nil {
 		request := intel.DiagnosticRequest{Document: doc, Mode: mode, Changes: changes, PreviousCache: previousCache, Recorder: recorder, InitialFast: initialFast && mode == intel.DiagnosticModeFast}
 		project := intel.ProjectAnalysisSnapshot{}
@@ -2617,6 +2619,7 @@ func (s *Server) runDiagnosticsBody(
 			// A document-local fallback may miss project-wide AddressOf
 			// constraints, so it cannot authorize ByRef-to-ByVal edits.
 			projectAwareFull = project.Complete && s.projectDiagnosticsEnabled()
+			projectRevision = project.Revision
 			if !project.Complete && s.projectDiagnosticsEnabled() {
 				s.scheduleProjectReadyDiagnostics(state)
 			}
@@ -2661,6 +2664,9 @@ func (s *Server) runDiagnosticsBody(
 		}
 		if mode == intel.DiagnosticModeFull && projectAwareFull && notify != nil && sameScheduledDocument(state.latest, doc) {
 			state.quickFixEvidence = newQuickFixDiagnosticEvidence(doc, generation, dependencyGeneration, projectAwareFull, diagnostics)
+			if state.quickFixEvidence != nil {
+				state.quickFixEvidence.projectRevision = projectRevision
+			}
 		} else {
 			state.quickFixEvidence = nil
 		}

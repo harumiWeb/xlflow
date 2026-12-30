@@ -7,6 +7,8 @@ All notable changes to xlflow will be documented in this file.
 - Suggest a likely enum constant with non-blocking VB093 in lint, analyze and
   LSP for direct UserForm control property assignments. For example, a ComboBox
   assigned `fmShowDropButtonAlways` can suggest `fmShowDropButtonWhenAlways`.
+  Explicitly continued form property assignments retain this suggestion without
+  reporting the property suffix as an undeclared variable.
 
 - Add six portable Excel Application geometry/usable-area Double properties
   through the unchanged object helper, including explicit read-only usable bounds

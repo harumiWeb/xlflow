@@ -1,3 +1,9 @@
+# PR #1109 continuation and visibility review
+
+- [x] Reproduce both missed suggestions and the immediate stale action on the previous head.
+- [x] Reuse direct member IR, preserve real assignment checks, narrow instance collisions and guard pending project edits.
+- [x] Verify CLI, stdio, Windows regressions and reference priority.
+
 # PR #1109 reference-order correction
 
 - [x] Check the independent collision evidence against the ordered SymbolValue contract.

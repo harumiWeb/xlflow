@@ -18,7 +18,17 @@ func TestOrdinaryFormEnumPublishedLifecycle(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "testdata", "userform-normal-workflow"))); err != nil {
 		t.Fatal(err)
 	}
-	s, cleanup, err := New(Options{RootDir: root, Config: config.Default(), PortableOnly: true, TypeDBDir: t.TempDir()})
+	helper := filepath.Join(root, "src", "modules", "Globals.bas")
+	const globals = "Attribute VB_Name = \"Globals\"\nOption Explicit\n"
+	if err := os.MkdirAll(filepath.Dir(helper), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(helper, []byte(globals), 0644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := config.Default()
+	cfg.Analyze.DetectErrorSuppressionPropagation = false // VBA237 cannot gate VB093 refresh.
+	s, cleanup, err := New(Options{RootDir: root, Config: cfg, PortableOnly: true, TypeDBDir: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,6 +137,8 @@ func TestOrdinaryFormEnumPublishedLifecycle(t *testing.T) {
 			t.Fatalf("want enum action %v, got %+v", want, result)
 		}
 	}
+	helperURI := protocol.DocumentUri(pathToFileURI(helper))
+	open(helperURI, globals)
 	open(uri, source)
 	wait(true)
 	checkAction(true)
@@ -137,4 +149,21 @@ func TestOrdinaryFormEnumPublishedLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	wait(true)
+	checkAction(true)
+	change := func(version int32, text string) {
+		t.Helper()
+		if err := s.didChange(ctx, &protocol.DidChangeTextDocumentParams{
+			TextDocument:   protocol.VersionedTextDocumentIdentifier{TextDocumentIdentifier: protocol.TextDocumentIdentifier{URI: helperURI}, Version: version},
+			ContentChanges: []any{protocol.TextDocumentContentChangeEventWhole{Text: text}},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	change(2, globals+"Public Const "+typo+" As Long = 1\n")
+	checkAction(false)
+	wait(false)
+	checkAction(false)
+	change(3, globals)
+	wait(true)
+	checkAction(true)
 }

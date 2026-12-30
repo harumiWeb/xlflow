@@ -1529,6 +1529,32 @@ func statementByID(procedure *ProcedureIR, id int) *Statement {
 	return &procedure.Statements[id-1]
 }
 
+// DotMember returns the receiver and identifier of a parsed dot access.
+// A continuation after the dot leaves MemberOperator empty because the
+// physical separator ends in an underscore. Inspect only the separator
+// between the two IR children in that case, never the receiver's own dots.
+func (p *ProcedureIR) DotMember(id int) (receiver, member *Expression) {
+	expr := expressionByID(p, id)
+	if expr == nil || expr.Kind != ExpressionMember || expr.Recovered || len(expr.Children) != 2 {
+		return nil, nil
+	}
+	receiver = expressionByID(p, expr.Children[0])
+	member = expressionByID(p, expr.Children[1])
+	if receiver == nil || receiver.Recovered || member == nil || member.Recovered || member.Kind != ExpressionIdentifier {
+		return nil, nil
+	}
+	if expr.MemberOperator != MemberOperatorDot {
+		if expr.MemberOperator != "" || member.Range.StartLine <= receiver.Range.EndLine {
+			return nil, nil
+		}
+		separator, ok := strings.CutPrefix(expr.Text, receiver.Text)
+		if !ok || !strings.HasPrefix(strings.TrimSpace(separator), ".") {
+			return nil, nil
+		}
+	}
+	return receiver, member
+}
+
 func expressionByID(procedure *ProcedureIR, id int) *Expression {
 	if procedure == nil || id <= 0 || id > len(procedure.Expressions) {
 		return nil

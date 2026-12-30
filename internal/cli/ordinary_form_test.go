@@ -81,6 +81,75 @@ func TestOrdinaryFormCLIOriginalPairRemainsHonest(t *testing.T) {
 	}
 }
 
+func TestOrdinaryFormDirectMemberAndClassVisibility(t *testing.T) {
+	t.Setenv("XLFLOW_TYPE_DB_DIR", t.TempDir())
+	const typo = "fmShowDropButtonAlways"
+	const direct = "Me.ComboBox1.ShowDropButtonWhen"
+	for _, tc := range []struct {
+		name, target, class string
+		want                bool
+	}{
+		{"continued property", "Me.ComboBox1. _\r\n    ShowDropButtonWhen", "", true},
+		{"continued control", "Me. _\n    ComboBox1.ShowDropButtonWhen", "", true},
+		{"computed", `Me.Controls("ComboBox1").ShowDropButtonWhen`, "", false},
+		{"bang", "Me.ComboBox1!ShowDropButtonWhen", "", false},
+		{"method", direct, "Public Function " + typo + "() As Long\nEnd Function\n", true},
+		{"field", direct, "Public " + typo + " As Long\n", true},
+		{"property", direct, "Public Property Get " + typo + "() As Long\nEnd Property\n", true},
+		{"enum", direct, "Public Enum Flags\n " + typo + " = 1\nEnd Enum\n", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "testdata", "userform-normal-workflow"))); err != nil {
+				t.Fatal(err)
+			}
+			prefix := "Option Explicit\nPrivate Sub UserForm_Initialize()\n    " + tc.target + " = "
+			if err := os.WriteFile(filepath.Join(root, "src", "forms", "code", "Dialog.bas"), []byte(prefix+typo+"\nEnd Sub\n"), 0644); err != nil {
+				t.Fatal(err)
+			}
+			if tc.class != "" {
+				path := filepath.Join(root, "src", "classes", "Other.cls")
+				if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte("VERSION 1.0 CLASS\nBEGIN\n  MultiUse = -1\nEND\nAttribute VB_Name = \"Other\"\nOption Explicit\n"+tc.class), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, command := range []string{"lint", "analyze"} {
+				var out bytes.Buffer
+				cmd := (&app{cwd: root, stdout: &out, stderr: &bytes.Buffer{}}).rootCommand()
+				cmd.SetArgs([]string{command, "--json"})
+				if err := cmd.Execute(); err != nil {
+					t.Errorf("%s: %v %s", command, err, out.String())
+					continue
+				}
+				var rows struct {
+					Issues, Analysis []struct {
+						Code         string
+						Line, Column int
+					}
+				}
+				if err := json.Unmarshal(out.Bytes(), &rows); err != nil {
+					t.Fatal(err)
+				}
+				count := 0
+				for _, row := range append(rows.Issues, rows.Analysis...) {
+					if row.Code == "VB093" {
+						count++
+						if row.Line != 1+strings.Count(prefix, "\n") || row.Column != len(prefix)-strings.LastIndex(prefix, "\n") {
+							t.Errorf("%s RHS range: %+v", command, row)
+						}
+					}
+				}
+				if count > 1 || (count == 1) != tc.want {
+					t.Errorf("%s: VB093 count=%d, want present=%v", command, count, tc.want)
+				}
+			}
+		})
+	}
+}
+
 func TestOrdinaryFormCLIConservativeControls(t *testing.T) {
 	t.Setenv("XLFLOW_TYPE_DB_DIR", t.TempDir())
 	for _, control := range []string{"missing Designer", "unknown references", "computed Controls", "local shadow", "project shadow", "local value", "public value", "user enum", "candidate shadow", "unrelated", "conditional", "recovery"} {

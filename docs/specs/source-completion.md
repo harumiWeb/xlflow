@@ -419,6 +419,14 @@ changes resolution status, never blocks preflight and never edits code automatic
 Quick Fix uses the current project-aware Full publication and changes that
 identifier only. It is excluded from Fix All.
 
+Explicit continuations in a direct assignment preserve the identifier children
+and physical RHS range. A continued property suffix is not a bare VB029 target.
+Ordinary members of another class, document or form require a receiver and do
+not suppress a bare suggestion. Visible enum members, standard-module constants
+and default instances still protect both spellings. Pending sibling edits
+withhold Quick Fix evidence until a current Full result or completed dependency
+handoff permits reuse, even with VBA237 disabled.
+
 The artificial MIT project in `testdata/userform-normal-workflow` exercises this
 ordinary path. Windows/Linux regressions and Linux actual stdio checks are
 source/portable evidence only, not COM/VBE, production Windows LSP, corpus FP/FN

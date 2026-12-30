@@ -564,7 +564,7 @@ func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocumen
 		}
 		issues = append(issues, nameIssues...)
 		if sourceSymbols != nil {
-			undeclared, undeclaredErr := l.undeclaredVariableIssuesContext(ctx, path, string(source), view.Root, *sourceSymbols)
+			undeclared, undeclaredErr := l.undeclaredVariableIssuesContext(ctx, path, string(source), view.Root, *sourceSymbols, procedureIR)
 			if undeclaredErr != nil {
 				return undeclaredErr
 			}
@@ -1297,17 +1297,42 @@ func (l Linter) flowIssuesContext(ctx context.Context, path string, source strin
 	return issues, ctx.Err()
 }
 
-func (l Linter) undeclaredVariableIssuesContext(ctx context.Context, path string, source string, root *tree_sitter.Node, file symbols.FileResult) ([]Issue, error) {
+func (l Linter) undeclaredVariableIssuesContext(ctx context.Context, path string, source string, root *tree_sitter.Node, file symbols.FileResult, ir *procedureir.DocumentIR) ([]Issue, error) {
 	if !sourceHasOptionExplicit(source) {
 		return nil, nil
 	}
 	scope := declarationScopeFromSymbols(file.Symbols)
 	lines := normalizedSourceLines(source)
 	scope.addTextDeclarations(lines, sourceProceduresFromAST(root, []byte(source)))
-	return l.undeclaredVariableIssuesFromScopeContext(ctx, path, lines, scope)
+	return l.undeclaredVariableIssuesFromScopeContext(ctx, path, lines, scope, ir)
 }
 
-func (l Linter) undeclaredVariableIssuesFromScopeContext(ctx context.Context, path string, lines []string, scope declarationScope) ([]Issue, error) {
+// The physical-line scanner can mistake the last member of a continued
+// assignment for a bare target. Exclude only that exact parsed position.
+func continuedFormMembers(ir *procedureir.DocumentIR) map[int]int {
+	if ir == nil || !strings.EqualFold(ir.ModuleKind, "form") || ir.Parse.HasError || ir.Parse.HasMissing {
+		return nil
+	}
+	var columns map[int]int
+	for _, proc := range ir.Procedures {
+		for _, stmt := range proc.Statements {
+			if stmt.Kind != procedureir.StatementAssignment || stmt.Recovered || stmt.Target == nil || stmt.Target.Range.StartLine == stmt.Target.Range.EndLine {
+				continue
+			}
+			receiver, member := proc.DotMember(stmt.TargetID)
+			if receiver != nil && member.Range.StartLine > receiver.Range.EndLine {
+				if columns == nil {
+					columns = make(map[int]int)
+				}
+				columns[member.Range.StartLine] = member.Range.StartColumn
+			}
+		}
+	}
+	return columns
+}
+
+func (l Linter) undeclaredVariableIssuesFromScopeContext(ctx context.Context, path string, lines []string, scope declarationScope, ir *procedureir.DocumentIR) ([]Issue, error) {
+	continued := continuedFormMembers(ir)
 	var issues []Issue
 	visible := make(map[string]bool, len(l.VisibleDeclarations))
 	for name := range l.VisibleDeclarations {
@@ -1329,8 +1354,11 @@ func (l Linter) undeclaredVariableIssuesFromScopeContext(ctx context.Context, pa
 			}
 			lineNo := i + 1
 			code := maskStringLiterals(gui.StripComment(lines[i]))
-			for _, statement := range splitStatements(code) {
-				name, hadParens, ok := undeclaredAssignmentTarget(statement)
+			for _, statement := range splitStatementsWithColumns(code) {
+				if continued[lineNo] == statement.start+1 {
+					continue
+				}
+				name, hadParens, ok := undeclaredAssignmentTarget(statement.text)
 				if !ok {
 					continue
 				}

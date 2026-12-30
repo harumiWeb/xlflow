@@ -60,7 +60,7 @@ func (l Linter) UndeclaredVariablesFromIRContext(ctx context.Context, path, sour
 	}
 	lines := normalizedSourceLines(source)
 	scope.addTextDeclarations(lines, procedures)
-	issues, err := l.undeclaredVariableIssuesFromScopeContext(ctx, path, lines, scope)
+	issues, err := l.undeclaredVariableIssuesFromScopeContext(ctx, path, lines, scope, &doc)
 	if err != nil {
 		return nil, err
 	}

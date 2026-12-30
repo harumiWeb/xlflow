@@ -61,19 +61,22 @@ func (r FormValueResolver) EnumSuggestions(ctx context.Context, doc procedureir.
 				continue
 			}
 			name := stmt.Value.Text
-			parts := strings.Split(stmt.Target.Text, ".")
-			if len(parts) != 3 || !strings.EqualFold(strings.TrimSpace(parts[0]), "Me") {
+			receiver, property := proc.DotMember(stmt.TargetID)
+			if receiver == nil {
 				continue
 			}
-			control := strings.TrimSpace(parts[1])
-			if shadow(control) {
+			root, control := proc.DotMember(receiver.ID)
+			if root == nil || root.Kind != procedureir.ExpressionIdentifier || !strings.EqualFold(root.Text, "Me") {
 				continue
 			}
-			typ, ok := r.DB.ResolveType(controlType(form, control))
+			if shadow(control.Text) {
+				continue
+			}
+			typ, ok := r.DB.ResolveType(controlType(form, control.Text))
 			if !ok || !strings.EqualFold(typ.Library, "MSForms") {
 				continue
 			}
-			expected := enumProperty(typ, strings.TrimSpace(parts[2]))
+			expected := enumProperty(typ, property.Text)
 			enum, ok := r.DB.ResolveType(expected)
 			if !ok || !strings.EqualFold(enum.Kind, "enum") || !strings.EqualFold(enum.Library, typ.Library) || shadow(name) || controlType(form, name) != "" || r.knownValue(name) {
 				continue
