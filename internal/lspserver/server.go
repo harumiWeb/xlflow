@@ -1791,9 +1791,9 @@ func (s *Server) codeActionForDocument(ctx context.Context, doc intel.Document, 
 
 func (s *Server) projectCodeActions(doc intel.Document, requestURI protocol.DocumentUri, actions []intel.CodeAction) []protocol.CodeAction {
 	out := make([]protocol.CodeAction, 0, len(actions))
-	revalidateByVal := hasByValQuickFixDiagnostic(actions)
+	revalidateProjectFix := hasProjectQuickFixDiagnostic(actions)
 	var projectedSources []intel.CodeAction
-	if revalidateByVal {
+	if revalidateProjectFix {
 		projectedSources = make([]intel.CodeAction, 0, len(actions))
 	}
 	for _, action := range actions {
@@ -1820,7 +1820,7 @@ func (s *Server) projectCodeActions(doc intel.Document, requestURI protocol.Docu
 				requestURI: edits,
 			}},
 		})
-		if revalidateByVal {
+		if revalidateProjectFix {
 			projectedSources = append(projectedSources, action)
 		}
 	}
@@ -1846,11 +1846,11 @@ func (s *Server) projectCodeActions(doc intel.Document, requestURI protocol.Docu
 			}}}
 		}
 	}
-	if revalidateByVal {
+	if revalidateProjectFix {
 		// Discovery and protocol/versioned-edit projection can outlive the
 		// project evidence. Recheck after all conversion, without holding
 		// lifecycle locks during parsing or projection.
-		return retainCurrentByValQuickFixActions(projectedSources, out, s.currentQuickFixDiagnostics(doc))
+		return retainCurrentProjectQuickFixActions(projectedSources, out, s.currentQuickFixDiagnostics(doc))
 	}
 	return out
 }

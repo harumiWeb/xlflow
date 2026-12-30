@@ -7,6 +7,7 @@ import (
 
 	"github.com/harumiWeb/xlflow/internal/vba/procedureir"
 	"github.com/harumiWeb/xlflow/internal/vba/userforms"
+	"github.com/harumiWeb/xlflow/internal/vbadb"
 )
 
 // FormValueResolver supplies only existing control-name positives after source
@@ -16,6 +17,7 @@ import (
 type FormValueResolver struct {
 	procedureir.ValueResolver
 	Forms map[string]userforms.Form
+	DB    *vbadb.DB
 }
 
 func (r FormValueResolver) ResolveSymbol(ref procedureir.SymbolReference) procedureir.SymbolResolution {

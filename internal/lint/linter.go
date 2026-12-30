@@ -580,6 +580,7 @@ func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocumen
 			return valueErr
 		}
 		issues = append(issues, valueIssues...)
+		issues = append(issues, l.formEnumIssues(ctx, path, ir, l.ValueResolver)...)
 		return nil
 	}); err != nil {
 		return nil, err

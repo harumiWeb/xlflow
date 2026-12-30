@@ -9,6 +9,10 @@ import (
 
 const byValQuickFixDiagnosticCode = "VBA275"
 
+func requiresProjectEvidence(code string) bool {
+	return code == byValQuickFixDiagnosticCode || code == "VB093"
+}
+
 type quickFixDiagnosticEvidence struct {
 	document             intel.Document
 	generation           uint64
@@ -29,11 +33,10 @@ func newQuickFixDiagnosticEvidence(
 	}
 	var accepted []intel.Diagnostic
 	for _, diagnostic := range diagnostics {
-		if diagnostic.Code != byValQuickFixDiagnosticCode {
+		if !requiresProjectEvidence(diagnostic.Code) {
 			continue
 		}
-		// VBA275 has no family-specific context. Keep only its standalone
-		// diagnostic value and do not retain unrelated diagnostic metadata.
+		// Neither action requires default member metadata.
 		diagnostic.DefaultMember = nil
 		accepted = append(accepted, diagnostic)
 	}
@@ -49,10 +52,10 @@ func newQuickFixDiagnosticEvidence(
 	}
 }
 
-func hasByValQuickFixDiagnostic(actions []intel.CodeAction) bool {
+func hasProjectQuickFixDiagnostic(actions []intel.CodeAction) bool {
 	for _, action := range actions {
 		for _, diagnostic := range action.Diagnostics {
-			if diagnostic.Code == byValQuickFixDiagnosticCode {
+			if requiresProjectEvidence(diagnostic.Code) {
 				return true
 			}
 		}
@@ -62,7 +65,7 @@ func hasByValQuickFixDiagnostic(actions []intel.CodeAction) bool {
 
 // actions and projected contain matching entries after projection eligibility
 // checks. Filter by their original diagnostic values after protocol conversion.
-func retainCurrentByValQuickFixActions(actions []intel.CodeAction, projected []protocol.CodeAction, current []intel.Diagnostic) []protocol.CodeAction {
+func retainCurrentProjectQuickFixActions(actions []intel.CodeAction, projected []protocol.CodeAction, current []intel.Diagnostic) []protocol.CodeAction {
 	if len(actions) == 0 {
 		return projected
 	}
@@ -74,7 +77,7 @@ func retainCurrentByValQuickFixActions(actions []intel.CodeAction, projected []p
 	for i, action := range actions {
 		isCurrent := true
 		for _, diagnostic := range action.Diagnostics {
-			if diagnostic.Code != byValQuickFixDiagnosticCode {
+			if !requiresProjectEvidence(diagnostic.Code) {
 				continue
 			}
 			if _, ok := currentEvidence[diagnostic]; !ok {
@@ -89,7 +92,7 @@ func retainCurrentByValQuickFixActions(actions []intel.CodeAction, projected []p
 	return retained
 }
 
-// currentQuickFixDiagnostics returns only VBA275 evidence from the accepted
+// currentQuickFixDiagnostics returns VBA275 and VB093 evidence from the accepted
 // Full publication for the requested current open document. It does not run
 // analysis or consult project state.
 func (s *Server) currentQuickFixDiagnostics(doc intel.Document) []intel.Diagnostic {

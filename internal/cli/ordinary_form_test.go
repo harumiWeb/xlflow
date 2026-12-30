@@ -27,7 +27,8 @@ func TestOrdinaryFormCLIOriginalPairRemainsHonest(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			body = []byte(strings.ReplaceAll(string(body), "fmShowDropButtonWhenAlways", name))
+			const prefix = "    Debug.Print \"é😀\": Me.ComboBox1.ShowDropButtonWhen = "
+			body = []byte(strings.ReplaceAll(string(body), "    Me.ComboBox1.ShowDropButtonWhen = fmShowDropButtonWhenAlways", prefix+name))
 			if err := os.WriteFile(path, body, 0644); err != nil {
 				t.Fatal(err)
 			}
@@ -44,6 +45,30 @@ func TestOrdinaryFormCLIOriginalPairRemainsHonest(t *testing.T) {
 				if err != nil || env["status"] == "failed" {
 					t.Fatalf("%s %s false blocking: %v %s stderr=%s", command, name, err, out.String(), stderr.String())
 				}
+				var rows struct {
+					Issues   []map[string]any
+					Analysis []map[string]any
+				}
+				if err := json.Unmarshal(out.Bytes(), &rows); err != nil {
+					t.Fatal(err)
+				}
+				diagnostics := rows.Issues
+				if command == "analyze" {
+					diagnostics = rows.Analysis
+				}
+				count := 0
+				for _, row := range diagnostics {
+					if row["code"] != "VB093" {
+						continue
+					}
+					count++
+					if row["severity"] != "warning" || row["suggestion"] != "fmShowDropButtonWhenAlways" || row["line"] != float64(4) || row["column"] != float64(len(prefix)+1) || command == "lint" && row["end_column"] != float64(len(prefix)+1+len(name)) {
+						t.Fatalf("%s VB093: %+v", command, row)
+					}
+				}
+				if count > 1 || (count == 1) != (name == "fmShowDropButtonAlways") {
+					t.Fatalf("%s enum suggestion: %s", command, out.String())
+				}
 				encoded, _ := json.Marshal(env["warnings"])
 				if !strings.Contains(string(encoded), "instance/control reference(s) resolved") || !strings.Contains(string(encoded), "absence are unproven") {
 					t.Fatalf("%s missing positive/incomplete boundary: %s", command, out.String())
@@ -58,7 +83,7 @@ func TestOrdinaryFormCLIOriginalPairRemainsHonest(t *testing.T) {
 
 func TestOrdinaryFormCLIConservativeControls(t *testing.T) {
 	t.Setenv("XLFLOW_TYPE_DB_DIR", t.TempDir())
-	for _, control := range []string{"missing Designer", "unknown references", "computed Controls", "local shadow", "project shadow", "conditional", "recovery"} {
+	for _, control := range []string{"missing Designer", "unknown references", "computed Controls", "local shadow", "project shadow", "local value", "public value", "user enum", "candidate shadow", "unrelated", "conditional", "recovery"} {
 		t.Run(control, func(t *testing.T) {
 			root := t.TempDir()
 			if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "testdata", "userform-normal-workflow"))); err != nil {
@@ -69,7 +94,7 @@ func TestOrdinaryFormCLIConservativeControls(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			source := string(body)
+			source := strings.ReplaceAll(string(body), "fmShowDropButtonWhenAlways", "fmShowDropButtonAlways")
 			switch control {
 			case "missing Designer":
 				if err := os.Remove(filepath.Join(root, "src", "forms", "specs", "Dialog.yaml")); err != nil {
@@ -89,14 +114,26 @@ func TestOrdinaryFormCLIConservativeControls(t *testing.T) {
 				source = strings.ReplaceAll(source, "Me.ComboBox1", `Me.Controls("ComboBox" & "1")`)
 			case "local shadow":
 				source = strings.ReplaceAll(source, "    Me.ComboBox1", "    Dim ComboBox1 As Object\n    Me.ComboBox1")
-			case "project shadow":
+			case "local value":
+				source = strings.ReplaceAll(source, "    Me.ComboBox1", "    Dim fmShowDropButtonAlways As Long\n    Me.ComboBox1")
+			case "candidate shadow":
+				source = strings.ReplaceAll(source, "    Me.ComboBox1", "    Dim fmShowDropButtonWhenAlways As Long\n    Me.ComboBox1")
+			case "unrelated":
+				source = strings.ReplaceAll(source, "Me.ComboBox1.ShowDropButtonWhen", "Me.Caption")
+			case "public value", "user enum", "project shadow":
 				if err := os.MkdirAll(filepath.Join(root, "src", "modules"), 0755); err != nil {
 					t.Fatal(err)
 				}
-				if err := os.WriteFile(filepath.Join(root, "src", "modules", "Globals.bas"), []byte("Attribute VB_Name = \"Globals\"\nOption Explicit\nPublic Const fmShowDropButtonAlways As Long = 2\nPublic Const ComboBox1 As Long = 1\n"), 0644); err != nil {
+				decl := "Public Const fmShowDropButtonAlways As Long = 2\n"
+				if control == "project shadow" {
+					decl += "Public Const ComboBox1 As Long = 1\n"
+				}
+				if control == "user enum" {
+					decl = "Public Enum Flags\n fmShowDropButtonAlways = 2\nEnd Enum\n"
+				}
+				if err := os.WriteFile(filepath.Join(root, "src", "modules", "Globals.bas"), []byte("Attribute VB_Name = \"Globals\"\nOption Explicit\n"+decl), 0644); err != nil {
 					t.Fatal(err)
 				}
-				source = strings.ReplaceAll(source, "fmShowDropButtonWhenAlways", "fmShowDropButtonAlways")
 			case "conditional":
 				source = "#If UnconfiguredFlag Then\n" + source + "#End If\n"
 			case "recovery":
@@ -114,7 +151,7 @@ func TestOrdinaryFormCLIConservativeControls(t *testing.T) {
 				if control != "recovery" && err != nil {
 					t.Fatalf("%s false blocking: %v %s", command, err, out.String())
 				}
-				if strings.Contains(out.String(), `"code": "VB029"`) {
+				if strings.Contains(out.String(), "VB093") || strings.Contains(out.String(), `"code": "VB029"`) {
 					t.Fatalf("unsupported control became undeclared: %s", out.String())
 				}
 			}

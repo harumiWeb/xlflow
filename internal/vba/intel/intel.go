@@ -189,13 +189,15 @@ type Range struct {
 }
 
 type Diagnostic struct {
-	Code       string
-	Severity   string
-	Source     string
-	Message    string
-	Range      Range
-	Rule       string
-	Confidence string
+	// enumTypo and enumReplacement are server-owned VB093 edit evidence.
+	enumTypo, enumReplacement string
+	Code                      string
+	Severity                  string
+	Source                    string
+	Message                   string
+	Range                     Range
+	Rule                      string
+	Confidence                string
 	// DefaultMember classifies VBA253-VBA255 and default-member-owned VBA249
 	// findings without exposing parser implementation details to adapters.
 	DefaultMember *DefaultMemberDiagnosticContext
@@ -467,13 +469,17 @@ func (a Analyzer) diagnosticsFullContext(ctx context.Context, doc Document) []Di
 		if issue.EndLine > 0 && issue.EndColumn > 0 {
 			rangeAt = issueRangeWithEnd(doc.Source, issue.Line, issue.Column, issue.EndLine, issue.EndColumn)
 		}
-		out = append(out, Diagnostic{
+		diagnostic := Diagnostic{
 			Code:     issue.Code,
 			Severity: issue.Severity,
 			Source:   "xlflow",
 			Message:  lintDiagnosticMessage(issue),
 			Range:    rangeAt,
-		})
+		}
+		if issue.Code == "VB093" {
+			diagnostic.enumTypo, diagnostic.enumReplacement = issue.Symbol, issue.Suggestion
+		}
+		out = append(out, diagnostic)
 	}
 	if ctx.Err() != nil {
 		return nil
@@ -1632,6 +1638,13 @@ func (a Analyzer) CodeActionsContext(ctx context.Context, doc Document, selectio
 			return nil, fixErr
 		}
 		out = append(out, fixActions...)
+		if a.QuickFixDiagnosticsFunc != nil && strings.EqualFold(doc.ModuleKind, "form") {
+			for _, d := range a.QuickFixDiagnosticsFunc(doc) {
+				if d.Code == "VB093" && rangeIntersects(selection, d.Range) && normalVBAIdentifier(d.enumReplacement) && rangeIsCodeIdentifier(doc.Source, d.Range, d.enumTypo) {
+					out = append(out, CodeAction{Title: "Replace with " + d.enumReplacement, Kind: "quickfix", Edits: []CodeActionEdit{{Range: d.Range, NewText: d.enumReplacement}}, Diagnostics: []Diagnostic{d}})
+				}
+			}
+		}
 	}
 	if allowFixAll {
 		fixActions, fixErr := a.documentFixAllCodeActionsContext(ctx, doc, only)

@@ -1223,7 +1223,7 @@ func (a Analyzer) analyzeProjectContext(ctx context.Context, queryContext semant
 				}
 			}
 		}
-		resolver := semanticrefs.FormValueResolver{ValueResolver: semanticrefs.Resolver(canonical.WithCompleteness(projectComplete), analysis.valueSymbols), Forms: forms}
+		resolver := semanticrefs.FormValueResolver{ValueResolver: semanticrefs.Resolver(canonical.WithCompleteness(projectComplete), analysis.valueSymbols), Forms: forms, DB: analysis.typeDB}
 		analysis.valueResolver = resolver
 		for _, file := range parsedFiles {
 			if strings.EqualFold(file.ModuleKind, "form") && file.IR.OptionExplicit {
@@ -1671,6 +1671,14 @@ func (a Analyzer) analyzeParsedFileBounded(ctx context.Context, file parsedFile,
 	finishStage = analysisstats.Measure(ctx, "compile_equivalent_diagnostics")
 	compileFindings, filePreflightFindings := a.compileEquivalentFindingsContext(ctx, file, byRefDiagnostics)
 	findings = append(findings, compileFindings...)
+	if forms, ok := a.valueResolver.(semanticrefs.FormValueResolver); ok {
+		for _, hint := range forms.EnumSuggestions(ctx, file.IR) {
+			proc := sourceProcedure{Name: hint.Procedure}
+			finding := a.simpleFinding(file, proc, hint.Range.StartLine, "VB093", "warning", hint.Message(), "The property has a known enum type.", hint.Replacement)
+			finding.Column, finding.EndLine, finding.EndColumn = hint.Range.StartColumn, hint.Range.EndLine, hint.Range.EndColumn
+			findings = append(findings, finding)
+		}
+	}
 	finishStage(len(compileFindings)+len(filePreflightFindings), ctx.Err())
 	if err := ctx.Err(); err != nil {
 		return nil, nil, err

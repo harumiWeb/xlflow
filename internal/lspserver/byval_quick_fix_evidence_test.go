@@ -217,7 +217,7 @@ func TestByValActionRevalidationPreservesUnrelatedActions(t *testing.T) {
 		{Title: "Add Option Explicit", Kind: "quickfix", Diagnostics: []intel.Diagnostic{{Code: "VB001"}}},
 	}
 	projected := []protocol.CodeAction{{Title: "Pass parameter ByVal"}, {Title: "Add Option Explicit"}}
-	got := retainCurrentByValQuickFixActions(actions, projected, nil)
+	got := retainCurrentProjectQuickFixActions(actions, projected, nil)
 	if len(got) != 1 || got[0].Title != "Add Option Explicit" {
 		t.Fatalf("revalidated actions = %+v, want unrelated VB001 action retained", got)
 	}

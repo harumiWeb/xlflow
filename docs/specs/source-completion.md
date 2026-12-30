@@ -407,6 +407,18 @@ absence requirements, rule severity and normal startup defaults are unchanged.
 Existing independently justified assignment-target VB029 retains CLI UTF-8 and
 LSP UTF-16 token ranges. Positive recognition and absence proof remain distinct.
 
+VB093 is a separate spelling warning on lint, analyze and LSP. In the first
+assignment above it suggests `fmShowDropButtonWhenAlways`. It requires Option
+Explicit, a complete source project, current control facts, a direct
+`Me.control.property` value assignment, a bare identifier and one similar
+constant in the writable property's known MSForms enum. A single edit or a
+missing CamelCase word can qualify. A visible source binding of either name,
+a known value, multiple candidates, a computed receiver or a missing Designer
+withholds the suggestion. The warning covers the RHS identifier only, never
+changes resolution status, never blocks preflight and never edits code automatically. The optional LSP
+Quick Fix uses the current project-aware Full publication and changes that
+identifier only. It is excluded from Fix All.
+
 The artificial MIT project in `testdata/userform-normal-workflow` exercises this
 ordinary path. Windows/Linux regressions and Linux actual stdio checks are
 source/portable evidence only, not COM/VBE, production Windows LSP, corpus FP/FN

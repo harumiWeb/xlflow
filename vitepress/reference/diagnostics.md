@@ -96,6 +96,7 @@ Use [`xlflow rules`](../commands/rules) to inspect the same metadata from an ins
 | [`VB090`](#vb090)   | lint    | information | procedure-local | no      | Unused label                                                |
 | [`VB091`](#vb091)   | lint    | warning     | procedure-local | no      | Stop statement                                              |
 | [`VB092`](#vb092)   | lint    | information | procedure-local | no      | On Local Error syntax                                       |
+| [`VB093`](#vb093)   | lint    | warning     | project-wide    | yes     | Possible UserForm enum typo                                 |
 | [`VBA101`](#vba101) | analyze | warning     | procedure-local | yes     | Object assignment missing Set                               |
 | [`VBA102`](#vba102) | analyze | warning     | procedure-local | yes     | Object-returning call assignment missing Set                |
 | [`VBA103`](#vba103) | analyze | warning     | procedure-local | yes     | Object function return missing Set                          |
@@ -2119,6 +2120,28 @@ Use [`xlflow rules`](../commands/rules) to inspect the same metadata from an ins
 | Blocks source preflight     | no                      |
 | Real-time editor diagnostic | yes                     |
 | Fix available               | no                      |
+
+## VB093
+
+**Possible UserForm enum typo.** A bare value in a UserForm control assignment resembles exactly one known constant of the expected enum. Verify the spelling before replacing it.
+
+| Property                    | Value                    |
+| --------------------------- | ------------------------ |
+| Family                      | `lint`                   |
+| Category                    | `type-safety`            |
+| Evidence class              | `inference`              |
+| Compile-equivalent          | no                       |
+| Default severity            | `warning`                |
+| Supported severities        | `warning`                |
+| Surfaces                    | `lint`, `lsp`, `analyze` |
+| Scope                       | `project-wide`           |
+| Precision                   | `high`                   |
+| Enabled by default          | yes                      |
+| Configuration               | not configurable         |
+| Inline suppression          | no                       |
+| Blocks source preflight     | no                       |
+| Real-time editor diagnostic | yes                      |
+| Fix available               | yes                      |
 
 ## VBA101
 
