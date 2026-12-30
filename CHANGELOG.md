@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add six portable ChartObject layout, visibility and printing properties through
+  the unchanged object helper and existing Worksheet.ChartObjects.Item path;
+  actual UI, printing and runtime setter effects remain unverified.
+
 - Add ten portable Excel Range methods, including AutoFill, PasteSpecial and
   FindNext, and 28 related enum constants. Copy and ClearContents now expose
   their Variant returns. The offline object helper can prepare methods in batches.

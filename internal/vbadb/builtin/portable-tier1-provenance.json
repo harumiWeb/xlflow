@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "19389a447f79b182eadf26ccc653b0e30611ffd95c52942924eceb40baa49737",
+  "source_lock_sha256": "1df8607c1103c3d864fb522d0ac7b522a9747415db7d16ebc05379b86e24a433",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -2828,6 +2828,60 @@
       "selection": "constants-v1",
       "library": "Excel",
       "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Height.txt",
+      "source_path": "api/Excel.ChartObject.Height.md",
+      "source_sha256": "4abf8c026d5f32e9e8a8df778fa269133b6286e09ad5bcdff302ca4e2c83533a",
+      "sha256": "57eba0674abbb8574f83b536bce380abc71f01259bb3b682042c6464b9fd78be",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Left.txt",
+      "source_path": "api/Excel.ChartObject.Left.md",
+      "source_sha256": "5464f9dea76e61edc7fb1fd416b835f6243292e016944ab1fc71bf7f604c0be5",
+      "sha256": "c9f1b10b209a04e6b0b51a1ab7a6e1e670fdeab23d7127d8631582701c774144",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ChartObject.PrintObject.txt",
+      "source_path": "api/Excel.ChartObject.PrintObject.md",
+      "source_sha256": "c3f2f2b783442ac6b38c06cb935667d7eed1d2055c1528dc961ab737d5ba2237",
+      "sha256": "1fa67d0fa4859c5193d2bb965ac880d4778423bdd357546d1a564ffab57d523f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Top.txt",
+      "source_path": "api/Excel.ChartObject.Top.md",
+      "source_sha256": "41928b80a3a12a61a0610c2d0f3d5bf75ecbf4dd84f6b47f79c0600e863bb7b7",
+      "sha256": "3b438fbb1cbf3717025e2d192c29dba8142a0aba5cd80cd49f0755253112c5fd",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Visible.txt",
+      "source_path": "api/Excel.ChartObject.Visible.md",
+      "source_sha256": "02eca69937ca0bc664736816e9caef8147e6d0a2e8caef64c3aacf4cb623b8aa",
+      "sha256": "b7fdf25a7a8ce4fba1738f2cd6ad812bb5281d8de16c87105c5e7136014c9b99",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ChartObject.Width.txt",
+      "source_path": "api/Excel.ChartObject.Width.md",
+      "source_sha256": "53e0e33ac1e392c16885682f7beba9449fee6d0730f5c95a4c06cf4a99976015",
+      "sha256": "ab8bb9fd595d06ac18c400813ebcf3d82d3f245e3f067fba30cf1676c4609ec3",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -2892,9 +2946,9 @@
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "1dae2e6899af788e0eeb490102e343962cdb2c6688fe20f76f1b42ff840be45a",
-    "types": 38,
-    "members": 255,
+    "sha256": "836bea7812896ebb150a1a3a36d18c49e85f5a7cff5c74e54a2d84e11899cee5",
+    "types": 39,
+    "members": 261,
     "constants": 273
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -8744,6 +8798,60 @@
         "type": "Long",
         "value": "12",
         "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.ChartObject.Height.txt",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "member": {
+        "name": "Height",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.ChartObject.Left.txt",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "member": {
+        "name": "Left",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.ChartObject.PrintObject.txt",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "member": {
+        "name": "PrintObject",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.ChartObject.Top.txt",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "member": {
+        "name": "Top",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.ChartObject.Visible.txt",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "member": {
+        "name": "Visible",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.ChartObject.Width.txt",
+      "receiver": "Excel.ChartObject",
+      "member_kind": "properties",
+      "member": {
+        "name": "Width",
+        "return_type": "Double"
       }
     }
   ],

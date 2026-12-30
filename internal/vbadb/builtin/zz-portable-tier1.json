@@ -168,6 +168,39 @@
       ]
     },
     {
+      "name": "Excel.ChartObject",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Height",
+          "return_type": "Double"
+        },
+        {
+          "name": "Left",
+          "return_type": "Double"
+        },
+        {
+          "name": "PrintObject",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Top",
+          "return_type": "Double"
+        },
+        {
+          "name": "Visible",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "Width",
+          "return_type": "Double"
+        }
+      ]
+    },
+    {
       "name": "Excel.ListColumn",
       "library": "Excel",
       "kind": "class",

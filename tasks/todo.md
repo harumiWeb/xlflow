@@ -2542,3 +2542,19 @@ Independently reproduced12016 rejection versus aaf acceptance of same-type RW pl
 - [x] Verify both OS helper30/generator39/Go3, fresh archive LF702, actual stage/output OS bytes and determinism; respect each actual lock/provenance hash, record Windows timeout/results without performance claims.
 - [x] Compare same-input actual offline Linux CLI JSON and stdio old723fe46c/new six Double hovers/six completions, directapp3/wb.Application3 and scope/unknownVariant/localLeftVariant/oldReady-StartupPathRO-Interactive-Name-Version-PageSetup.LeftMargin controls.
 - [ ] Deliver normal hooks/commit/push/non-draft PR and English dedicated #1023 progress with full GET validation; stop for independent latest-whole/terminal CI. #1023 stays closed, parent strict negatives/KPI/UI/prose2 and actualUI/hostvalues/gettersetter/restore/persistence/security remain unverified.
+
+## Item452 ChartObject layout six
+
+- [x] Reprepared six source-backed ChartObject RW properties from current main with unchanged helper; preserved Chart/alias/collection/default metadata.
+- [x] Completed Windows helper remaining14 through normal unittest entry points; retained original bounded stop and private receiver-test correction history.
+- [x] Validated generated identity, fresh Git-LF702 pins and focused owning tests; retained same-content Go3 evidence and refreshed offline Linux CLI/actual stdio controls.
+- [x] Prepared scoped docs and reviewed candidate for normal-hook PR delivery.
+- [ ] Coordinator: independent latest-head whole review, terminal CI and latest-base regeneration of shared outputs before integration; ordinary merge authority remains separate.
+
+## PR1111 integration attempt 1 of 2
+
+- [x] Normally merge accepted main 7e9c5a9f, preserving C23 additions/SetRange improvement/four constants and A10 new Range methods/two improvements/28 constants with ChartObject six.
+- [x] Reprepare from latest main facts using its accepted helper; regenerate data/provenance/docs and actual committed-LF pins without ChartObject-specific helper/generator/Python changes.
+- [x] Verify current test counts, both groups plus Range controls, deterministic source stages, Go/profile and ordinary offline Linux CLI/actual stdio; keep obsolete and missing evidence distinct.
+- [ ] Prepare normal-hook non-force push and English PR body full GET validation.
+- [ ] Coordinator: independent latest-whole review, terminal CI and PR merge authority remain separate.

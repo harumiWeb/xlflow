@@ -560,3 +560,27 @@ getter/setter effects. Restore, persistence and security remain unverified.
 Helper/generator/Python tests, earlier batches and default/partial/profile/local
 authority remain unchanged; the optional quotation follow-up stays deferred.
 Authoring reuse has no measured productivity or KPI result.
+
+## ChartObject layout, visibility and printing metadata
+
+Use `--receiver Excel.ChartObject --property Double:Left,Top,Width,Height --property Boolean:Visible,PrintObject`
+with the pinned local upstream and prepare/review/generate/check/apply workflow
+above. These six new no-argument read/write properties use the unchanged helper.
+Fixed VBA-Docs `98410e36dbec545ad507cbca370a13c1b948b881` explicitly identifies
+Double geometry and Boolean visibility/printing properties; public PIA get/set
+signatures agree. Geometry values are points, not pixels. No numeric coercion,
+default values, argument simplification or new receiver edge is introduced.
+
+The existing Worksheet.ChartObjects -> ChartObjects.Item(Index As Variant) ->
+ChartObject path is reused. The curated ChartObject.Chart member, ChartObject
+alias, collection element type and default Item declaration remain intact.
+This supports portable VBA hover/completion while editing chart layout code on
+Linux. It does not implement Excel UI, apply layout, or guarantee visibility,
+printing, host values, getter/setter effects, restore, persistence or security.
+Productivity and broad corpus coverage remain unmeasured.
+
+Helper/generator/Python tests, earlier metadata, partial/profile/local authority
+and diagnostic codes remain unchanged. Existing read-only metadata can enable
+existing VB034 on resolvable matching-reference typed assignments; this batch
+adds only read/write flags. Hover/completion evidence is not assignment runtime
+proof. A miss in the partial catalog is still incomplete, not confirmed absent.
