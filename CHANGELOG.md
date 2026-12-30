@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add portable Excel Range signatures for AdvancedFilter, TextToColumns and
+  CopyFromRecordset, plus read-only CurrentRegion and 16 related constants.
+  SpecialCells now identifies its required Type argument as XlCellType.
+
 - Add ten portable Excel Range methods, including AutoFill, PasteSpecial and
   FindNext, and 28 related enum constants. Copy and ClearContents now expose
   their Variant returns. The offline object helper can prepare methods in batches.

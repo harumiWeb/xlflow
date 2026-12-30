@@ -1,3 +1,9 @@
+# Range data operations (#1045, #1049)
+
+- [x] Compare existing signatures and dependencies with pinned VBA-Docs and public PIA metadata. Select a coherent method batch with supported enums and record deferrals.
+- [x] Extend only reviewed object profiles and guards, regenerate Tier 1 from main, verify provenance and protected inputs.
+- [x] Check scoped metadata, local precedence, Linux CLI and stdio before and after, cross-platform generation and focused benchmarks. Prepare the evidence for independent review.
+
 # Worksheet protection5 approved catalog batch
 
 - [x] Confirm fresh main03543b99, #1023/open-PR state, pinned facts and read back the bounded English plan before edits.
