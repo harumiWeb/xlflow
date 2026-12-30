@@ -54,6 +54,7 @@ import (
 	"github.com/harumiWeb/xlflow/internal/vba/analysisstats"
 	"github.com/harumiWeb/xlflow/internal/vba/callgraph"
 	"github.com/harumiWeb/xlflow/internal/vba/calls"
+	"github.com/harumiWeb/xlflow/internal/vba/intel"
 	"github.com/harumiWeb/xlflow/internal/vba/sourceencoding"
 	"github.com/harumiWeb/xlflow/internal/vba/symbols"
 	"github.com/harumiWeb/xlflow/internal/vba/testdiscover"
@@ -8042,7 +8043,9 @@ func (a *app) lintCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			lintResult, err := a.linter(cfg, nil).RunResultContext(cmd.Context())
+			linter := a.linter(cfg, nil)
+			linter.PrepareArgumentChecks = intel.PrepareLintArgumentChecks
+			lintResult, err := linter.RunResultContext(cmd.Context())
 			if err != nil {
 				return a.writeFailure("lint", output.ExitEnvironment, "lint_failed", err)
 			}

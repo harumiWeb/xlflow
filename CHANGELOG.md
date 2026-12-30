@@ -4,6 +4,9 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Standalone `xlflow lint` now reports confirmed VB045 argument binding
+  errors, returning validation exit code 1.
+
 - Report VB045 for a missing required method argument when a bare call,
   a named argument or an empty position skips it on a statically typed
   local receiver.
