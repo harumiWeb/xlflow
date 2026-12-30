@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Report VB045 for a missing required method argument when a bare call,
+  a named argument or an empty position skips it on a statically typed
+  local receiver.
+
 - Add ten portable Excel Range methods, including AutoFill, PasteSpecial and
   FindNext, and 28 related enum constants. Copy and ClearContents now expose
   their Variant returns. The offline object helper can prepare methods in batches.
