@@ -1,0 +1,41 @@
+---
+title: WorksheetFunction.Rank method (Excel)
+keywords: vbaxl10.chm137159
+f1_keywords:
+- vbaxl10.chm137159
+api_name:
+- Excel.WorksheetFunction.Rank
+ms.assetid: e75cabc4-1d97-b8fd-4e7d-3b12ab6a53c5
+ms.date: 05/25/2019
+ms.localizationpriority: medium
+---
+
+
+# WorksheetFunction.Rank method (Excel)
+
+Returns the rank of a number in a list of numbers. The rank of a number is its size relative to other values in a list. If you were to sort the list, the rank of the number would be its position.
+
+> [!IMPORTANT]
+> This function has been replaced with one or more new functions that may provide improved accuracy and whose names better reflect their usage. This function is still available for compatibility with earlier versions of Excel. However, if backward compatibility is not required, you should consider using the new functions from now on, because they more accurately describe their functionality.
+>
+> For more information about the new functions, see the **[Rank_Eq](Excel.WorksheetFunction.Rank_Eq.md)** and **[Rank_Avg](Excel.WorksheetFunction.Rank_Avg.md)** methods.
+
+
+## Syntax
+
+_expression_.**Rank** (_Arg1_, _Arg2_, _Arg3_)
+
+_expression_ A variable that represents a **[WorksheetFunction](Excel.WorksheetFunction.md)** object.
+
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _Arg1_|Required| **Double**|Number - the number whose rank you want to find.|
+| _Arg2_|Required| **Range**|Ref - an array of, or a reference to, a list of numbers. Nonnumeric values in ref are ignored.|
+| _Arg3_|Optional| **Variant**|Order - a number specifying how to rank number.|
+
+## Return value
+
+**Double**

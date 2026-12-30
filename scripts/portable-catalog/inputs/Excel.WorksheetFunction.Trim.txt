@@ -1,0 +1,34 @@
+---
+title: WorksheetFunction.Trim method (Excel)
+keywords: vbaxl10.chm137126
+f1_keywords:
+- vbaxl10.chm137126
+api_name:
+- Excel.WorksheetFunction.Trim
+ms.assetid: 1e596960-90d8-87f8-9f1f-3a5c9e302e0c
+ms.date: 05/25/2019
+ms.localizationpriority: medium
+---
+
+
+# WorksheetFunction.Trim method (Excel)
+
+Removes all spaces from text except for single spaces between words. Use **Trim** on text that you have received from another application that may have irregular spacing.
+
+
+## Syntax
+
+_expression_.**Trim** (_Arg1_)
+
+_expression_ A variable that represents a **[WorksheetFunction](Excel.WorksheetFunction.md)** object.
+
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _Arg1_|Required| **String**|Text - the text from which you want spaces removed.|
+
+## Return value
+
+**String**
