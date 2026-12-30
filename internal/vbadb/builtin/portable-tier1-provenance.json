@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "de25be5d0a343fd7ffe27ea55057725bb51460d791568f7f558128f28d6e4ec6",
+  "source_lock_sha256": "d0a1cbbb87c819f405692c22c3e8e61712748a86c3e5ebced948accf9230f35f",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -2459,6 +2459,240 @@
       "selection": "signature-v1",
       "library": "Excel",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.SumIf.txt",
+      "source_path": "api/Excel.WorksheetFunction.SumIf.md",
+      "source_sha256": "2cd43e94a9b6e11cda0ad593abe341f4918cbccdbd1c26dde338d1f5de7da056",
+      "sha256": "9723baf210ec4e8baf4497529fb44f87197d2f1894018f7f3e1de59980e105b8",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.CountIf.txt",
+      "source_path": "api/Excel.WorksheetFunction.CountIf.md",
+      "source_sha256": "4a101ab5a89f189c95427f3319b57083fc832fa807b67c068db7dabfeb51d2a1",
+      "sha256": "14a1579cb9d78be76e841747248491029bbcea0ef48936196198f5c1a3b868c0",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.AverageIf.txt",
+      "source_path": "api/Excel.WorksheetFunction.AverageIf.md",
+      "source_sha256": "4e3a7bd95cec34bdfb0b794b17ebc3b9196bca40bc697b135f313818b608bcae",
+      "sha256": "614104954d10f59df3f5a0089944c4c809b23bfe95c9a9d817c945d8ed02b6f1",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.CountBlank.txt",
+      "source_path": "api/Excel.WorksheetFunction.CountBlank.md",
+      "source_sha256": "458a0fc469c05e2afe1250caa268b7457da20d3ddb26ed5d97049ef1c75c2f58",
+      "sha256": "0008b706b21fd5644f16d2a7ee52f3416693b7230433831e8242ef04e95e1e9f",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.Round.txt",
+      "source_path": "api/Excel.WorksheetFunction.Round.md",
+      "source_sha256": "702ec256d678421b72fe06e89fc7ced6bd9bb858c26a2e8324e54f5fac04faab",
+      "sha256": "09103ca41e381f95c80859ccd5ac17b33dfb41e6fcc135007d53fee60d8d10e7",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.RoundUp.txt",
+      "source_path": "api/Excel.WorksheetFunction.RoundUp.md",
+      "source_sha256": "5998c88819bbf5ea9ddd27d14c2b84932644ede2e67283fca4454e535e67c2b1",
+      "sha256": "e8ccfee260a3e9134c16ef1772c6e6db686eb038d9f5c5468a267bc80efa5e70",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.RoundDown.txt",
+      "source_path": "api/Excel.WorksheetFunction.RoundDown.md",
+      "source_sha256": "5c06c3005f6ede3b7f1d17ef9bd6e6aae4f6a7007e4f8b5900bf6547593c9cfd",
+      "sha256": "8d3b2c2074df7518728b21b525b6b21ec61c400324416a2aeac0c9ead47f01bb",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.Large.txt",
+      "source_path": "api/Excel.WorksheetFunction.Large.md",
+      "source_sha256": "fc63ac59e67de961995a16baf98838b1e0103b07073c9bae528aae79f33a5503",
+      "sha256": "c97dffc353474d0f6d5a89d6b56d4e6223f1af341d0805b14616991bab7bdead",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.Small.txt",
+      "source_path": "api/Excel.WorksheetFunction.Small.md",
+      "source_sha256": "1b09fe32ace069e0c98295b7ef9c8afe4680ef3383fcac05446ad6cd6df7b715",
+      "sha256": "29c838f079ce297e5c7a702437584cd3f4b9fb3d2548c413fa1deb65bed8c65d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.IfError.txt",
+      "source_path": "api/Excel.WorksheetFunction.IfError.md",
+      "source_sha256": "b06a013b6829f89ec181baa1d050b71797eabe00da38eabb06be98bed86a0bbe",
+      "sha256": "17d65166a963d058a875a3100d6362e26bd2b7cc346be33b585c34960981ad28",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.Rank.txt",
+      "source_path": "api/Excel.WorksheetFunction.Rank.md",
+      "source_sha256": "1136730e0d877fb0a6d315da650fefc928a4819d60286651da4a7cc31b92c103",
+      "sha256": "6f59dc3aaf1ed2fa39eaa254000500adac1bff683782367fd85923613ef1136b",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.Trim.txt",
+      "source_path": "api/Excel.WorksheetFunction.Trim.md",
+      "source_sha256": "8235edf9648150b8eb7bd1d4dfded6847b400b4e05e2e04fd6436cb2839ab3fe",
+      "sha256": "4a0b1eed27f96e4432fd9a0663ba4505cdd6e7a1a117cc7afc376b45e9f651b8",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.WorksheetFunction.Clean.txt",
+      "source_path": "api/Excel.WorksheetFunction.Clean.md",
+      "source_sha256": "3ff0246d8d3af9e352ac35127f6f857238a4aaf5f21b1b731675b7d660c840ce",
+      "sha256": "69ae4e325532579254605ca567ca24f54b199859829de687c724e52ecb0ba681",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ListObject.ShowAutoFilter.txt",
+      "source_path": "api/Excel.ListObject.ShowAutoFilter.md",
+      "source_sha256": "0295843a5777f7c58bf04bcfd25797ffd69257eed1ad847bc57a7c747834c5d5",
+      "sha256": "ec3ba89c1603aa6721a60411b33aa7d26b8d2075585fb977a0cc027b71e6ba3e",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ListObject.ShowTableStyleRowStripes.txt",
+      "source_path": "api/Excel.ListObject.ShowTableStyleRowStripes.md",
+      "source_sha256": "21169ef550ad0befe7e89e25b9ffe6d29177b6ac1ae8688455a3d10a326ee0a6",
+      "sha256": "d81ac95cd7c14a06c99b78427a5604c9a4c32499282d639ac8453daabb0d46d7",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.AutoFilter.FilterMode.txt",
+      "source_path": "api/Excel.AutoFilter.FilterMode.md",
+      "source_sha256": "a69858c1cb6cc72d35b142738f4e98cfb622a6612d6863bacd8655678e9796ef",
+      "sha256": "446db86b6ebc2581f39d66e7aa1593b1225af98e840c982b306c3800229093a1",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Sort.Header.txt",
+      "source_path": "api/Excel.Sort.Header.md",
+      "source_sha256": "f2d3ad45cb4071cb32fe6bb9fd791b4d718e0827bba4797941d8d472ddf2579e",
+      "sha256": "d5a16c57811719767fbbd7d1e1b208fd93938b19319c1fe890d213d5a0ededb9",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Sort.Orientation.txt",
+      "source_path": "api/Excel.Sort.Orientation.md",
+      "source_sha256": "a04b051ddc7b62c1acc1dcaf8442ea67acb4ed5203cb658fa1427b1a389dd03c",
+      "sha256": "d54e6b2236fb1378b660e9b0cc52db0683093685922528365c7e0f02d379f922",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Sort.SortMethod.txt",
+      "source_path": "api/Excel.Sort.SortMethod.md",
+      "source_sha256": "26beaf45191562e1f0701546683d119ccbea85a3700be174e01feb264ccab217",
+      "sha256": "c742d61dd07f5448ff1140c47fb8b4fc1eb8b4c02ef39f5a98eab8d650d8b851",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ListRow.Delete.txt",
+      "source_path": "api/Excel.ListRow.Delete.md",
+      "source_sha256": "d5974e8877922747b65985b0a06045b7c90d457a7b2b21405a3d1d8e05fe42a2",
+      "sha256": "079e43cd0ca96e93bfd6c566d6a86e3507152e0004b2acd51201abb4e1121b0b",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.ListColumn.Delete.txt",
+      "source_path": "api/Excel.ListColumn.Delete.md",
+      "source_sha256": "f6e8deaf10f99f30888fabec5eb235d3a00346664f02d31da1b225ccde43fd00",
+      "sha256": "15d8ddbd35aeeab14e9ef10fb1dcbb5024be2eb0924fd3ddddd766ecfcf65cbb",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.AutoFilter.ShowAllData.txt",
+      "source_path": "api/Excel.AutoFilter.ShowAllData.md",
+      "source_sha256": "56e9e87e7263d745828f008bafd5a8a91eb838699fb7ed0af4eed85f3c50e84d",
+      "sha256": "03e92f947516d1273054dd512840b0b2b304a48c4e5b8abba98139c70fa17980",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Worksheet.ShowAllData.txt",
+      "source_path": "api/Excel.Worksheet.ShowAllData.md",
+      "source_sha256": "9eb0445ce7f88a10bb1b1e01b30ef0dff2048772bd9928d8e549d28f23dd1d4f",
+      "sha256": "a9ba8b1ce88979f5659b6e0306cfbea3b136235bcba1b90ca867a7dbcca78ab1",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Sort.SetRange.txt",
+      "source_path": "api/Excel.Sort.SetRange.md",
+      "source_sha256": "94167696d3ea09d43d39ca1e44b6c9cf48508ef110a60032c440951c7e9c580d",
+      "sha256": "1ed834876f3fad2071ec00d746ecf7c3d746ec6726121fb8723781c4a9b96fd0",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.XlSortOrientation.txt",
+      "source_path": "api/Excel.XlSortOrientation.md",
+      "source_sha256": "3ddb3a81a5d556cd6e0b3ee993b3d1ce2434904c9dc714bd29d7114998bf1936",
+      "sha256": "dec72a4ac599982a8270f4cf664a91aea0c327fe147875f8aa31393d8f4631e3",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlSortMethod.txt",
+      "source_path": "api/Excel.XlSortMethod.md",
+      "source_sha256": "8a2b93d1cc8739266b641c1b602467e521aa236a26c5cd10f0926726a927333d",
+      "sha256": "ae1e4ab611075e26c20d55e93b19d652c9f15df08381ec950aae011c5dfc40d2",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
     }
   ],
   "licenses": [
@@ -2518,14 +2752,15 @@
     "Table-ten batch: Count source wording is Integer, with the reviewed Long correction explained separately; getter-only descriptions do not establish read-only access. Existing ListRows.Add and collection Item/default/element contracts are unchanged. No default argument values, passing modes, namespace completeness or new profiles are asserted.",
     "Curated Count correction: immutable VBA-Docs ListRows.Count/ListColumns.Count/ListObjects.Count inputs say Integer; the reviewed return_type Long is an explicit correction, not a claim that upstream says Long. Microsoft Excel PIA Count pages corroborate Int32. Task-owned VBA Variant observations on Excel 16.0 build 17932, VBA64: ListRows 1 and 32769, ListColumns 1 and 2, ListObjects 1 and 2 each returned VarType=3/TypeName=Long; CInt(1) control=2/Integer and CLng(1)=3/Long. Full injected source and procedure identity were verified before execution; scratch workbook and owned Excel exited. The initial stopped attempt duplicated pre-existing Option Explicit and produced no Count observations. This is bounded runtime value evidence, not native TypeLib extraction, ByRef compile proof, all-version coverage or a redistribution grant for Office metadata.",
     "Names creation batch: Add retains Excel.Name return and all eleven documented Optional Variant parameters. Conditional Name/NameLocal and RefersTo requirements, Nothing for missing references, Visible=True and MacroType=3 descriptive defaults are not new argument validation, literal defaults or non-null guarantees. Name.Visible is read/write Boolean. Existing Names.Item/default/element and Count corrections remain unchanged; no new library/profile or namespace authority is asserted.",
-    "AddShape factory: five required parameters retain Office.MsoAutoShapeType and four Single coordinates in source order, returning Excel.Shape. The qualified enum spelling is signature information, not a new enum TypeInfo, enum value-range validation or complete namespace. Existing Office enum constants remain separately reference-scoped. No passing modes, defaults, coordinate constraints, non-null or runtime creation guarantees are asserted."
+    "AddShape factory: five required parameters retain Office.MsoAutoShapeType and four Single coordinates in source order, returning Excel.Shape. The qualified enum spelling is signature information, not a new enum TypeInfo, enum value-range validation or complete namespace. Existing Office enum constants remain separately reference-scoped. No passing modes, defaults, coordinate constraints, non-null or runtime creation guarantees are asserted.",
+    "Worksheet functions and table operations: only explicitly documented parameter names, types and optionality are projected. Empty returns supply no result type. No passing mode, ParamArray, default value, runtime success, range eligibility or namespace completeness is inferred. Grouped multi-criteria signatures and conflicting ListRows.Add and ListObjects.Add surfaces are excluded."
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "dc5f4d957a208317ee85a7fd831658326b3bed86b9dbbb664bfff3f9000b7f9e",
-    "types": 35,
-    "members": 219,
-    "constants": 241
+    "sha256": "1e9a2ebaf6e16f14bc1d6c16dc7b6663e563f5dcb88d7e03cbf55bb9684810fe",
+    "types": 38,
+    "members": 243,
+    "constants": 245
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
   "facts": [
@@ -7485,6 +7720,406 @@
       "member": {
         "name": "Width",
         "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.SumIf.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "SumIf",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Excel.Range"
+          },
+          {
+            "name": "Arg2",
+            "type": "Variant"
+          },
+          {
+            "name": "Arg3",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.CountIf.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "CountIf",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Excel.Range"
+          },
+          {
+            "name": "Arg2",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.AverageIf.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "AverageIf",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Excel.Range"
+          },
+          {
+            "name": "Arg2",
+            "type": "Variant"
+          },
+          {
+            "name": "Arg3",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.CountBlank.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "CountBlank",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Excel.Range"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.Round.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "Round",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Double"
+          },
+          {
+            "name": "Arg2",
+            "type": "Double"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.RoundUp.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "RoundUp",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Double"
+          },
+          {
+            "name": "Arg2",
+            "type": "Double"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.RoundDown.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "RoundDown",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Double"
+          },
+          {
+            "name": "Arg2",
+            "type": "Double"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.Large.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "Large",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Variant"
+          },
+          {
+            "name": "Arg2",
+            "type": "Double"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.Small.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "Small",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Variant"
+          },
+          {
+            "name": "Arg2",
+            "type": "Double"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.IfError.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "IfError",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Variant"
+          },
+          {
+            "name": "Arg2",
+            "type": "Variant"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.Rank.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "Rank",
+        "return_type": "Double",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "Double"
+          },
+          {
+            "name": "Arg2",
+            "type": "Excel.Range"
+          },
+          {
+            "name": "Arg3",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.Trim.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "Trim",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "String"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.WorksheetFunction.Clean.txt",
+      "receiver": "Excel.WorksheetFunction",
+      "member_kind": "methods",
+      "member": {
+        "name": "Clean",
+        "return_type": "String",
+        "parameters": [
+          {
+            "name": "Arg1",
+            "type": "String"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.ListObject.ShowAutoFilter.txt",
+      "receiver": "Excel.ListObject",
+      "member_kind": "properties",
+      "member": {
+        "name": "ShowAutoFilter",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.ListObject.ShowTableStyleRowStripes.txt",
+      "receiver": "Excel.ListObject",
+      "member_kind": "properties",
+      "member": {
+        "name": "ShowTableStyleRowStripes",
+        "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.AutoFilter.FilterMode.txt",
+      "receiver": "Excel.AutoFilter",
+      "member_kind": "properties",
+      "member": {
+        "name": "FilterMode",
+        "return_type": "Boolean",
+        "read_only": true
+      }
+    },
+    {
+      "source": "inputs/Excel.Sort.Header.txt",
+      "receiver": "Excel.Sort",
+      "member_kind": "properties",
+      "member": {
+        "name": "Header",
+        "return_type": "Excel.XlYesNoGuess"
+      }
+    },
+    {
+      "source": "inputs/Excel.Sort.Orientation.txt",
+      "receiver": "Excel.Sort",
+      "member_kind": "properties",
+      "member": {
+        "name": "Orientation",
+        "return_type": "Excel.XlSortOrientation"
+      }
+    },
+    {
+      "source": "inputs/Excel.Sort.SortMethod.txt",
+      "receiver": "Excel.Sort",
+      "member_kind": "properties",
+      "member": {
+        "name": "SortMethod",
+        "return_type": "Excel.XlSortMethod"
+      }
+    },
+    {
+      "source": "inputs/Excel.ListRow.Delete.txt",
+      "receiver": "Excel.ListRow",
+      "member_kind": "methods",
+      "member": {
+        "name": "Delete",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/Excel.ListColumn.Delete.txt",
+      "receiver": "Excel.ListColumn",
+      "member_kind": "methods",
+      "member": {
+        "name": "Delete",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/Excel.AutoFilter.ShowAllData.txt",
+      "receiver": "Excel.AutoFilter",
+      "member_kind": "methods",
+      "member": {
+        "name": "ShowAllData",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/Excel.Worksheet.ShowAllData.txt",
+      "receiver": "Excel.Worksheet",
+      "member_kind": "methods",
+      "member": {
+        "name": "ShowAllData",
+        "return_type": ""
+      }
+    },
+    {
+      "source": "inputs/Excel.Sort.SetRange.txt",
+      "receiver": "Excel.Sort",
+      "member_kind": "methods",
+      "member": {
+        "name": "SetRange",
+        "return_type": "",
+        "parameters": [
+          {
+            "name": "Rng",
+            "type": "Excel.Range"
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSortOrientation.txt",
+      "constant": {
+        "name": "xlSortColumns",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlSortOrientation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSortOrientation.txt",
+      "constant": {
+        "name": "xlSortRows",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlSortOrientation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSortMethod.txt",
+      "constant": {
+        "name": "xlPinYin",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlSortMethod"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlSortMethod.txt",
+      "constant": {
+        "name": "xlStroke",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlSortMethod"
       }
     }
   ],

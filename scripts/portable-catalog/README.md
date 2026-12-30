@@ -1,5 +1,35 @@
 # Portable Tier 1 catalog generation
 
+## Worksheet functions, tables and sorting
+
+The Excel batch adds 23 member names and supplies the existing `Sort.SetRange`
+method's required `Rng As Excel.Range` parameter. The 13 WorksheetFunction
+methods are SumIf, CountIf, AverageIf, CountBlank, Round, RoundUp, RoundDown,
+Large, Small, IfError, Rank, Trim and Clean. These entries belong to
+`Excel.WorksheetFunction` only. Use the documented Arg1/Arg2/Arg3 names for
+named arguments. For example, both calls below use the same signature.
+
+```vb
+total = wf.SumIf(amounts, ">0")
+total = wf.SumIf(Arg1:=amounts, Arg2:=">0", Arg3:=prices)
+```
+
+The batch also covers ListObject filter visibility and row stripes, ListRow
+and ListColumn deletion, AutoFilter.FilterMode, ShowAllData on Worksheet and
+AutoFilter, and Sort.Header, Orientation and SortMethod. The last two use the
+new XlSortOrientation and XlSortMethod groups. SetRange applies to sheet
+ranges outside tables. An empty return field supplies no result type.
+
+The pinned VBA-Docs member pages supply the individual argument rows.
+The public PIA signatures provide a cross-check only. In particular, the
+[SumIfs table](https://github.com/MicrosoftDocs/VBA-Docs/blob/98410e36dbec545ad507cbca370a13c1b948b881/api/Excel.WorksheetFunction.SumIfs.md)
+groups arguments whose optionality differs in the
+[PIA signature](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.worksheetfunction.sumifs).
+SumIfs, CountIfs and AverageIfs remain outside this batch. ListRows.Add and
+ListObjects.Add retain their previous entries because VBA-Docs and the
+same-name PIA methods differ in arity. No passing modes, ParamArray contracts,
+default values or namespace completeness are inferred.
+
 ## Prepare an object batch
 
 `prepare_object.py` is a developer authoring helper, not a product provider.
