@@ -148,6 +148,26 @@
       ]
     },
     {
+      "name": "Excel.AutoFilter",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "FilterMode",
+          "return_type": "Boolean",
+          "read_only": true
+        }
+      ],
+      "methods": [
+        {
+          "name": "ShowAllData",
+          "return_type": ""
+        }
+      ]
+    },
+    {
       "name": "Excel.ChartObject",
       "library": "Excel",
       "kind": "class",
@@ -195,6 +215,12 @@
           "name": "Name",
           "return_type": "String"
         }
+      ],
+      "methods": [
+        {
+          "name": "Delete",
+          "return_type": ""
+        }
       ]
     },
     {
@@ -235,7 +261,15 @@
           "return_type": "String"
         },
         {
+          "name": "ShowAutoFilter",
+          "return_type": "Boolean"
+        },
+        {
           "name": "ShowHeaders",
+          "return_type": "Boolean"
+        },
+        {
+          "name": "ShowTableStyleRowStripes",
           "return_type": "Boolean"
         },
         {
@@ -267,6 +301,12 @@
         {
           "name": "Index",
           "return_type": "Long"
+        }
+      ],
+      "methods": [
+        {
+          "name": "Delete",
+          "return_type": ""
         }
       ]
     },
@@ -455,12 +495,80 @@
       "source": "xlflow",
       "methods": [
         {
+          "name": "AutoFill",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Destination",
+              "type": "Excel.Range"
+            },
+            {
+              "name": "Type",
+              "type": "Excel.XlAutoFillType",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "AutoFit",
+          "return_type": "Variant"
+        },
+        {
           "name": "Calculate",
           "return_type": "Variant"
         },
         {
           "name": "Clear",
           "return_type": "Variant"
+        },
+        {
+          "name": "ClearContents",
+          "return_type": "Variant"
+        },
+        {
+          "name": "ClearFormats",
+          "return_type": "Variant"
+        },
+        {
+          "name": "ClearNotes",
+          "return_type": "Variant"
+        },
+        {
+          "name": "ClearOutline",
+          "return_type": "Variant"
+        },
+        {
+          "name": "Copy",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Destination",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Cut",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Destination",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Delete",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Shift",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
         },
         {
           "name": "Find",
@@ -507,6 +615,59 @@
             },
             {
               "name": "SearchFormat",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "FindNext",
+          "return_type": "Excel.Range",
+          "parameters": [
+            {
+              "name": "After",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Insert",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Shift",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "CopyOrigin",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "PasteSpecial",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Paste",
+              "type": "Excel.XlPasteType",
+              "optional": true
+            },
+            {
+              "name": "Operation",
+              "type": "Excel.XlPasteSpecialOperation",
+              "optional": true
+            },
+            {
+              "name": "SkipBlanks",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Transpose",
               "type": "Variant",
               "optional": true
             }
@@ -630,6 +791,39 @@
             {
               "name": "Height",
               "type": "Single"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Excel.Sort",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "properties": [
+        {
+          "name": "Header",
+          "return_type": "Excel.XlYesNoGuess"
+        },
+        {
+          "name": "Orientation",
+          "return_type": "Excel.XlSortOrientation"
+        },
+        {
+          "name": "SortMethod",
+          "return_type": "Excel.XlSortMethod"
+        }
+      ],
+      "methods": [
+        {
+          "name": "SetRange",
+          "return_type": "",
+          "parameters": [
+            {
+              "name": "Rng",
+              "type": "Excel.Range"
             }
           ]
         }
@@ -827,6 +1021,206 @@
         {
           "name": "Visible",
           "return_type": "Excel.XlSheetVisibility"
+        }
+      ],
+      "methods": [
+        {
+          "name": "ShowAllData",
+          "return_type": ""
+        }
+      ]
+    },
+    {
+      "name": "Excel.WorksheetFunction",
+      "library": "Excel",
+      "kind": "class",
+      "confidence": "curated",
+      "source": "xlflow",
+      "methods": [
+        {
+          "name": "AverageIf",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Excel.Range"
+            },
+            {
+              "name": "Arg2",
+              "type": "Variant"
+            },
+            {
+              "name": "Arg3",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Clean",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "CountBlank",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Excel.Range"
+            }
+          ]
+        },
+        {
+          "name": "CountIf",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Excel.Range"
+            },
+            {
+              "name": "Arg2",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "IfError",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Variant"
+            },
+            {
+              "name": "Arg2",
+              "type": "Variant"
+            }
+          ]
+        },
+        {
+          "name": "Large",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Variant"
+            },
+            {
+              "name": "Arg2",
+              "type": "Double"
+            }
+          ]
+        },
+        {
+          "name": "Rank",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Double"
+            },
+            {
+              "name": "Arg2",
+              "type": "Excel.Range"
+            },
+            {
+              "name": "Arg3",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Round",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Double"
+            },
+            {
+              "name": "Arg2",
+              "type": "Double"
+            }
+          ]
+        },
+        {
+          "name": "RoundDown",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Double"
+            },
+            {
+              "name": "Arg2",
+              "type": "Double"
+            }
+          ]
+        },
+        {
+          "name": "RoundUp",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Double"
+            },
+            {
+              "name": "Arg2",
+              "type": "Double"
+            }
+          ]
+        },
+        {
+          "name": "Small",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Variant"
+            },
+            {
+              "name": "Arg2",
+              "type": "Double"
+            }
+          ]
+        },
+        {
+          "name": "SumIf",
+          "return_type": "Double",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "Excel.Range"
+            },
+            {
+              "name": "Arg2",
+              "type": "Variant"
+            },
+            {
+              "name": "Arg3",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Trim",
+          "return_type": "String",
+          "parameters": [
+            {
+              "name": "Arg1",
+              "type": "String"
+            }
+          ]
         }
       ]
     },
@@ -1495,6 +1889,102 @@
   ],
   "constants": [
     {
+      "name": "xlFillCopy",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillDays",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillDefault",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "0",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillMonths",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillSeries",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillValues",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillWeekdays",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFillYears",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlFlashFill",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlGrowthTrend",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "10",
+      "enum_group": "XlAutoFillType"
+    },
+    {
+      "name": "xlLinearTrend",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "9",
+      "enum_group": "XlAutoFillType"
+    },
+    {
       "name": "xlDiagonalDown",
       "library": "Excel",
       "kind": "enum",
@@ -1919,6 +2409,134 @@
       "enum_group": "XlListObjectSourceType"
     },
     {
+      "name": "xlPasteSpecialOperationAdd",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteSpecialOperationDivide",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "5",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteSpecialOperationMultiply",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteSpecialOperationNone",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4142",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteSpecialOperationSubtract",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "3",
+      "enum_group": "XlPasteSpecialOperation"
+    },
+    {
+      "name": "xlPasteAll",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4104",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteAllExceptBorders",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "7",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteAllMergingConditionalFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "14",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteAllUsingSourceTheme",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "13",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteColumnWidths",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "8",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteComments",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4144",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4122",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteFormulas",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4123",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteFormulasAndNumberFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteValidation",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "6",
+      "enum_group": "XlPasteType"
+    },
+    {
+      "name": "xlPasteValuesAndNumberFormats",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "12",
+      "enum_group": "XlPasteType"
+    },
+    {
       "name": "xlPrinter",
       "library": "Excel",
       "kind": "enum",
@@ -2117,6 +2735,38 @@
       "type": "Long",
       "value": "-1",
       "enum_group": "XlSheetVisibility"
+    },
+    {
+      "name": "xlPinYin",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlSortMethod"
+    },
+    {
+      "name": "xlStroke",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlSortMethod"
+    },
+    {
+      "name": "xlSortColumns",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlSortOrientation"
+    },
+    {
+      "name": "xlSortRows",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlSortOrientation"
     },
     {
       "name": "xlMaximized",

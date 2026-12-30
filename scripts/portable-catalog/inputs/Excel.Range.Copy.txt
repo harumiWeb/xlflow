@@ -1,0 +1,33 @@
+---
+title: Range.Copy method (Excel)
+keywords: vbaxl10.chm144104
+f1_keywords:
+- vbaxl10.chm144104
+api_name:
+- Excel.Range.Copy
+ms.assetid: ac5207ac-6be5-3c7e-2c61-67954a59e9df
+ms.date: 08/14/2019
+ms.localizationpriority: high
+---
+
+# Range.Copy method (Excel)
+
+Copies the range to the specified range or to the Clipboard.
+
+[!include[Add-ins note](~/includes/addinsnote.md)]
+
+## Syntax
+
+_expression_.**Copy** (_Destination_)
+
+_expression_ A variable that represents a **[Range](excel.range(object).md)** object.
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _Destination_|Optional| **Variant**|Specifies the new range to which the specified range will be copied. If this argument is omitted, Microsoft Excel copies the range to the Clipboard.|
+
+## Return value
+
+Variant

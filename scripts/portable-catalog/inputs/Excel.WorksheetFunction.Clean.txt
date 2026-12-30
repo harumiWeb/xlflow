@@ -1,0 +1,34 @@
+---
+title: WorksheetFunction.Clean method (Excel)
+keywords: vbaxl10.chm137136
+f1_keywords:
+- vbaxl10.chm137136
+api_name:
+- Excel.WorksheetFunction.Clean
+ms.assetid: ac5de21a-b087-ebd7-764b-1644475cd2a9
+ms.date: 05/22/2019
+ms.localizationpriority: medium
+---
+
+
+# WorksheetFunction.Clean method (Excel)
+
+Removes all nonprintable characters from text.
+
+
+## Syntax
+
+_expression_.**Clean** (_Arg1_)
+
+_expression_ A variable that represents a **[WorksheetFunction](Excel.WorksheetFunction.md)** object.
+
+
+## Parameters
+
+|Name|Required/Optional|Data type|Description|
+|:-----|:-----|:-----|:-----|
+| _Arg1_|Required| **String**|Any worksheet information from which you want to remove nonprintable characters.|
+
+## Return value
+
+**String**

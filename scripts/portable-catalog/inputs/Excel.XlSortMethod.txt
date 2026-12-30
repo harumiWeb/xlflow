@@ -1,0 +1,4 @@
+|Name|Value|
+|:-----|:-----|
+| **xlPinYin**|1|
+| **xlStroke**|2|

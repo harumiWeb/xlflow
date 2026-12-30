@@ -1,6 +1,76 @@
 # Portable Tier 1 catalog generation
 
-## Prepare an object batch
+## Worksheet functions, tables and sorting
+
+The Excel batch adds 23 member names and supplies the existing `Sort.SetRange`
+method's required `Rng As Excel.Range` parameter. The 13 WorksheetFunction
+methods are SumIf, CountIf, AverageIf, CountBlank, Round, RoundUp, RoundDown,
+Large, Small, IfError, Rank, Trim and Clean. These entries belong to
+`Excel.WorksheetFunction` only. Use the documented Arg1/Arg2/Arg3 names for
+named arguments. For example, both calls below use the same signature.
+
+```vb
+total = wf.SumIf(amounts, ">0")
+total = wf.SumIf(Arg1:=amounts, Arg2:=">0", Arg3:=prices)
+```
+
+The batch also covers ListObject filter visibility and row stripes, ListRow
+and ListColumn deletion, AutoFilter.FilterMode, ShowAllData on Worksheet and
+AutoFilter, and Sort.Header, Orientation and SortMethod. The last two use the
+new XlSortOrientation and XlSortMethod groups. SetRange applies to sheet
+ranges outside tables. An empty return field supplies no result type.
+
+The pinned VBA-Docs member pages supply the individual argument rows.
+The public PIA signatures provide a cross-check only. In particular, the
+[SumIfs table](https://github.com/MicrosoftDocs/VBA-Docs/blob/98410e36dbec545ad507cbca370a13c1b948b881/api/Excel.WorksheetFunction.SumIfs.md)
+groups arguments whose optionality differs in the
+[PIA signature](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.worksheetfunction.sumifs).
+SumIfs, CountIfs and AverageIfs remain outside this batch. ListRows.Add and
+ListObjects.Add retain their previous entries because VBA-Docs and the
+same-name PIA methods differ in arity. No passing modes, ParamArray contracts,
+default values or namespace completeness are inferred.
+
+## Prepare a method batch
+
+Use a local MicrosoftDocs/VBA-Docs checkout at
+`98410e36dbec545ad507cbca370a13c1b948b881`. The same stage, review, apply and
+offline generation steps below apply to methods. The following example prepares
+the Range batch from the preceding bundle. On a current bundle it verifies the
+same records and adds zero.
+
+```sh
+python scripts/portable-catalog/prepare_object.py --receiver Excel.Range --method Copy,Cut,PasteSpecial,AutoFill,FindNext,Insert,Delete --method AutoFit,ClearFormats,ClearOutline,ClearNotes,ClearContents --upstream-root /src/VBA-Docs --stage /tmp/review-range
+```
+
+Only reviewed receiver/method pairs are eligible. Check the pinned
+[Range VBA pages](https://github.com/MicrosoftDocs/VBA-Docs/tree/98410e36dbec545ad507cbca370a13c1b948b881/api)
+against the [public Excel PIA Range signatures](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.range?view=excel-pia)
+when extending the profiles. The PIA is a cross-check only. Selected VBA text,
+numeric facts, attribution and license inputs follow the Tier 1 policy below.
+The helper checks ownership, ordered syntax and table agreement, required and
+optional counts, supported types and an explicit return section. Missing tables
+are accepted only for reviewed zero-argument methods. Enum parameters bring
+their reviewed tables into the stage. Apply reconstructs records and checks
+upstream bytes before publication.
+
+Ten methods are new. Copy keeps its optional Destination and ClearContents
+keeps zero arguments, both gaining Variant returns. AutoFill requires Destination
+As Excel.Range and accepts optional Type. PasteSpecial accepts four optional
+arguments in order (Paste, Operation, SkipBlanks, Transpose). XlAutoFillType,
+XlPasteType and XlPasteSpecialOperation contribute 28 new constants and retain
+the existing xlPasteValues. Insert and Delete keep Variant shift arguments.
+FindNext accepts optional After and returns Excel.Range. Find stays unchanged,
+including its Variant SearchDirection. FindPrevious remains excluded because
+VBA-Docs names Before and the PIA names After.
+
+The catalog separates properties and methods. A return type supplies a
+value-bearing signature. A missing return cannot distinguish an unknown result
+from a Sub. ParamInfo supports ParamArray but these sources do not establish it.
+No passing mode, array shape or default value is inferred. Extending these facts
+requires separate evidence and consumer review. The batch changes no host
+behavior, absence proof, reference gating or generated DB precedence.
+
+## Prepare a property batch
 
 `prepare_object.py` is a developer authoring helper, not a product provider.
 It requires an already available local VBA-Docs checkout at this bundle's pinned
