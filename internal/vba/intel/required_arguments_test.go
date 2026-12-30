@@ -155,3 +155,51 @@ End Sub
 		}
 	}
 }
+
+func TestRequiredMethodStatementBoundaries(t *testing.T) {
+	a := newTestAnalyzer(t)
+	doc := Document{Path: "Main.bas", Source: `Option Explicit
+Sub Probe(ByRef r As Excel.Range, ByVal dst As Excel.Range, ByVal s As Excel.Sort)
+    r.Find After:=dst: r.Find What:="x"
+    r.Find What:="x": r.Find After:=dst
+    s.SetRange: s.SetRange
+    If True Then s.SetRange
+    If True Then Call r.Find(After:=dst)
+    Call r.Find(After:=dst): Call r.Find(After:=dst)
+    r.Find After:=r.Find(After:=dst)
+    r.Find What:="a:b": Call r.Find(After:=dst)
+    If True Then r.Find What:=dst Else r.Find After:=dst
+label1: s.SetRange
+    s.SetRange dst: s.SetRange
+    r.Find What:=#12:30:00 PM#: r.Find What:="x"
+    r.Find What:="x" ' : s.SetRange
+    Call r.Find("x", , 1): r.Find After:=dst, What:="x"
+    If True Then s.SetRange dst Else s.SetRange dst
+    r.Find What:=":= , :": r.Find What:="x"
+    Call r.Find(After:=dst): Call _
+        r.Find(After:=dst)
+    Dim t As Excel.Sort: t.SetRange
+End Sub
+`}
+	type span struct{ line, start, end int }
+	want := []span{
+		{2, 4, 21}, {3, 22, 39}, // Both orders of the invalid and valid calls.
+		{4, 4, 14}, {4, 16, 26}, {5, 17, 27},
+		{6, 22, 40}, {7, 9, 27}, {7, 34, 52}, // Explicit Call after Then and a colon.
+		{8, 18, 36}, {8, 4, 36}, // Both the inner and the outer call are missing What.
+		{9, 29, 47}, {10, 39, 56}, {11, 8, 18}, {12, 20, 30},
+		{18, 9, 27}, {19, 8, 26}, {20, 25, 35},
+	}
+	for _, all := range [][]Diagnostic{a.Diagnostics(doc), a.CompileEquivalentDiagnosticsContext(t.Context(), doc)} {
+		var got []span
+		for _, d := range diagnosticsByCode(all, "VB045") {
+			if d.Range.Start.Line != d.Range.End.Line {
+				t.Errorf("unexpected multiline range: %+v", d)
+			}
+			got = append(got, span{d.Range.Start.Line, d.Range.Start.Character, d.Range.End.Character})
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("got %v, want %v", got, want)
+		}
+	}
+}
