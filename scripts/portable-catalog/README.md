@@ -342,6 +342,25 @@ or persistence. Existing String properties and Variant Orientation/Zoom/Fit
 metadata, partial/profile/local authority and the deferred standalone-access
 quotation follow-up remain unchanged. Batch authoring reuse has no measured KPI.
 
+## Workbook shared-state and change-history batch
+
+Use `--receiver Excel.Workbook --property Boolean:KeepChangeHistory,HighlightChangesOnScreen,ListChangesOnNewSheet,ShowConflictHistory --readonly-property Boolean:MultiUserEditing`
+with the same pinned local upstream and stage workflow above. The five new
+no-argument Boolean properties have explicit fixed VBA access declarations and
+public PIA agreement: MultiUserEditing is read-only, and the other four are
+read/write. Existing Workbook and Application.ActiveWorkbook receivers are reused.
+These are shared-workbook/shared-list contracts, not general modern coauthoring.
+The source says ShowConflictHistory fails unless the workbook is open as a shared
+list and names MultiUserEditing as the state check. This batch does not add runtime
+validation, sharing, history generation or conflict resolution. Other methods and
+duration settings from source examples are excluded; examples are not imported.
+The RO flag enables existing VB034 for matching references and resolvable typed
+assignments; no new diagnostic code is added. Hover/completion observations do not
+measure assignment runtime or actual getter/setter execution. UI, restore,
+persistence and security effects remain unverified. Helper/generator, earlier
+batches, default/partial/profile/local authority and the optional quotation defer
+remain unchanged; productivity/KPI gains are unmeasured.
+
 ## Workbook calculation and link settings batch
 
 Use `--receiver Excel.Workbook --property Boolean:Date1904,PrecisionAsDisplayed,ForceFullCalculation,UpdateRemoteReferences,SaveLinkValues`
