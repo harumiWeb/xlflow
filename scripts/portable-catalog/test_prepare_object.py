@@ -780,6 +780,106 @@ class ObjectPreparation(unittest.TestCase):
                 self.double_rejection(intro, returns, readonly=True)
 
 
+    def range_sources(self):
+        records = [i for i in self.lock["inputs"] if
+                   (i.get("receiver") == "Excel.Range" and i.get("signature", {}).get("name") in author.METHODS["Excel.Range"])
+                   or i.get("enum_group") in author.ENUMS]
+        self.assertEqual(len(records), 15)
+        for item in records:
+            self.lock["inputs"].remove(item)
+            data = (self.bundle / item["path"]).read_bytes()
+            if item["kind"] == "constants":
+                # The selection omits the original heading and description column.
+                header = f"# {item['enum_group']} enumeration (Excel)\n"
+                data = header.encode() + data.replace(b"|Name|Value|", b"|Name|Value|Description|")
+            self.sources[item["source_path"]] = data
+        self.write_lock()
+
+    def range_prepare(self, *methods):
+        with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+            return author.prepare(self.bundle, self.root, "Excel.Range", [], self.stage, methods=methods)
+
+    def test_multi_method_reprepare_apply_and_enum_reuse(self):
+        self.range_sources()
+        before = self.snapshot()
+        noargs = "AutoFit,ClearContents,ClearFormats,ClearNotes,ClearOutline"
+        self.assertEqual(15, self.range_prepare("Copy,Cut,Delete,Insert", "FindNext,PasteSpecial,AutoFill", noargs))
+        self.assertEqual(15, self.range_prepare(noargs, "PasteSpecial,Copy,Insert,Delete,AutoFill,FindNext,Cut"))
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(15, self.apply())
+        after = self.snapshot()
+        self.assertEqual(0, self.range_prepare("AutoFill,PasteSpecial"))
+        self.assertEqual(0, self.apply())
+        self.assertEqual(after, self.snapshot())
+
+    def test_method_evidence_and_identity_rejections(self):
+        self.range_sources()
+        before = self.snapshot()
+        for names in ("FindPrevious", "Copy,Copy", "Cut,", "../Copy", "PasteSpecial,cut"):
+            with self.subTest(names=names), self.assertRaises(catalog.InvalidInput):
+                self.range_prepare(names)
+        path = "api/Excel.Range.AutoFill.md"
+        original = self.sources[path]
+        for old, new in [(b"Range.AutoFill method", b"Range.AutoFill property"),
+                         (b"(_Destination_, _Type_)", b"(_Type_, _Destination_)"),
+                         (b"excel.range(object)", b"excel.chart(object)"),
+                         (b"|Optional|", b"|Unknown|"), (b"_Type_", b"_Destination_"),
+                         (b"**Range**", b"**Range()**"),
+                         (b"Excel.XlAutoFillType.md", b"Excel.XlPasteType.md"),
+                         (b"## Return value", b"## Syntax"), (b"\nVariant\n", b"\nVariant\nRange\n")]:
+            self.assertIn(old, original)
+            self.sources[path] = original.replace(old, new)
+            with self.subTest(old=old), self.assertRaises(catalog.InvalidInput):
+                self.range_prepare("AutoFill")
+            self.assertFalse(self.stage.exists())
+        self.assertEqual(before, self.snapshot())
+
+    def test_method_cannot_drop_table_or_change_legacy_value(self):
+        self.range_sources()
+        path = "api/Excel.Range.Cut.md"
+        body = self.sources[path].replace(b" (_Destination_)", b"")
+        self.sources[path] = body.split(b"## Parameters")[0] + b"## Return value\n\nVariant\n"
+        with self.assertRaises(catalog.InvalidInput):
+            self.range_prepare("Cut")
+        enum_path = "api/Excel.XlPasteType.md"
+        self.sources[enum_path] = self.sources[enum_path].replace(b"-4163", b"-4164")
+        with self.assertRaisesRegex(catalog.InvalidInput, "xlPasteValues"):
+            self.range_prepare("PasteSpecial")
+        self.assertFalse(self.stage.exists())
+
+    def test_direct_apply_rechecks_method_and_enums_before_writes(self):
+        self.range_sources()
+        self.range_prepare("Cut,PasteSpecial")
+        original, _ = catalog.load_lock(self.stage)
+        before = self.snapshot()
+        with patch.dict(self.sources, {self.lock["licenses"][0]["source_path"]: b"changed"}):
+            with self.assertRaisesRegex(catalog.InvalidInput, "license"):
+                self.apply()
+        self.assertEqual(before, self.snapshot())
+        for mode in ("return", "mapping", "paramarray", "enum", "missing", "source"):
+            staged = copy.deepcopy(original)
+            method = staged["inputs"][-3]
+            sig = method["signature"]
+            if mode == "return":
+                sig["return_type"] = "Boolean"
+            elif mode == "mapping":
+                sig["type_map"]["XlPasteType"] = "Variant"
+            elif mode == "paramarray":
+                sig["parameters"] = [{"name": "args", "param_array": True}]
+            elif mode == "enum":
+                staged["inputs"][-1].pop("retain_legacy")
+            elif mode == "missing":
+                staged["inputs"].pop()
+            else:
+                path = self.stage / method["path"]
+                data = path.read_bytes().replace(b"|Optional|", b"|Required|")
+                path.write_bytes(data)
+                method["sha256"] = catalog.sha(data)
+            (self.stage / "sources.lock.json").write_bytes(catalog.encode(staged))
+            with self.subTest(mode=mode), self.assertRaises(catalog.InvalidInput):
+                self.apply()
+            self.assertEqual(before, self.snapshot())
+
     def test_explicit_groups_only(self):
         for groups in (["Variant:Name"], ["String:Name", "Single:name"], ["String:"], []):
             with self.assertRaises(catalog.InvalidInput):

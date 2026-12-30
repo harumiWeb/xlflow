@@ -1,0 +1,7 @@
+|Name|Value|
+|:-----|:-----|
+| **xlPasteSpecialOperationAdd**|2|
+| **xlPasteSpecialOperationDivide**|5|
+| **xlPasteSpecialOperationMultiply**|4|
+| **xlPasteSpecialOperationNone**|-4142|
+| **xlPasteSpecialOperationSubtract**|3|

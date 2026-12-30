@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "d0a1cbbb87c819f405692c22c3e8e61712748a86c3e5ebced948accf9230f35f",
+  "source_lock_sha256": "19389a447f79b182eadf26ccc653b0e30611ffd95c52942924eceb40baa49737",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -2693,6 +2693,141 @@
       "selection": "constants-v1",
       "library": "Excel",
       "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.Range.AutoFill.txt",
+      "source_path": "api/Excel.Range.AutoFill.md",
+      "source_sha256": "36a0f4aa75a370d3781c9c0193b71bf0e0528c1d432e4e7187b373e504ee619b",
+      "sha256": "10a5b662b6cb6b9b7051757525a224a02c0712e7b5e3fff64e941280f6ca4991",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.AutoFit.txt",
+      "source_path": "api/Excel.Range.AutoFit.md",
+      "source_sha256": "90c8d1580f1d5941591eea2612b2704e612bb2e2ae6cb0ccad9dc956cdad68eb",
+      "sha256": "10ca3cf78e83369d64d72af5c6769860c021838b52349675bf968280a9cc4570",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.ClearContents.txt",
+      "source_path": "api/Excel.Range.ClearContents.md",
+      "source_sha256": "673064d4f077f6cface253a5cfd8b58ce9f4aeb8023a12af693713a2e66c2635",
+      "sha256": "a22ab1d372a7d13cac41331af787ae61206de800d1f7eba8222a67ba6fc5312d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.ClearFormats.txt",
+      "source_path": "api/Excel.Range.ClearFormats.md",
+      "source_sha256": "e70f1c394f77a06a7968c958cbfa35985c059938f3cb1bad58670ade34a1213c",
+      "sha256": "43781135e2622879d1e5620756b91c20aae6ad514a8a4fdf05b1ea3184c10fe5",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.ClearNotes.txt",
+      "source_path": "api/Excel.Range.ClearNotes.md",
+      "source_sha256": "e22c2c729361ae4d2a13ce69357885270e23163e5d2089950f6f4f8caed24f30",
+      "sha256": "d604e0654c9254805457ab0a5bbbba40a3501931ae695cc79bbf746ee5a46ce8",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.ClearOutline.txt",
+      "source_path": "api/Excel.Range.ClearOutline.md",
+      "source_sha256": "f5db0027573ec6b41f0929be144e2c2d018f6f1c5c7ae4f205538ee5d3745ac0",
+      "sha256": "70077d120422cbb30b8d459c9d8288e3b2bd9f3f39ad52d26ac940d405777ef3",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.Copy.txt",
+      "source_path": "api/Excel.Range.Copy.md",
+      "source_sha256": "f85124179a1f52aa1114e039b6fe0209957868da69b5ec50234c335443a9c5fb",
+      "sha256": "1b7e74859504f3a3cf873c0fdf52528f4b6d6d0231aa53f2b43a55c8e0388801",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.Cut.txt",
+      "source_path": "api/Excel.Range.Cut.md",
+      "source_sha256": "ee32053422ea168c7d2cc79f236c7dce4797c4c86039bb102bc1441854b93ebd",
+      "sha256": "2fa1c119db05bb5b27bb60c96af00f19d074a90eab678c3a612cde1c649a9819",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.Delete.txt",
+      "source_path": "api/Excel.Range.Delete.md",
+      "source_sha256": "d6f691e0f4a92f25c9fcc68102e11cf1a74be70fbf1b4565080149a81497acad",
+      "sha256": "d6f691e0f4a92f25c9fcc68102e11cf1a74be70fbf1b4565080149a81497acad",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.FindNext.txt",
+      "source_path": "api/Excel.Range.FindNext.md",
+      "source_sha256": "46b851ea56080342cefa06194b2cc420b3283944ade0d7c212d4a9a828c3921a",
+      "sha256": "0723abb19d94baa8af0e47cabae5eee325eee1c2d58356abe2c3eadc00a723eb",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.Insert.txt",
+      "source_path": "api/Excel.Range.Insert.md",
+      "source_sha256": "f704c4113f330ee12b3393ec5b06536b4dbac6d80b5cd7a0f420c909396dd71e",
+      "sha256": "b30efd63132c4be2a8181041b32d9a07204e88a58f2a338a6f366ef8535a23b7",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.Range.PasteSpecial.txt",
+      "source_path": "api/Excel.Range.PasteSpecial.md",
+      "source_sha256": "4572cfbe5537f74a4a3f8af8c162f30af3f4db0efb3d9467627c9d5c2153746c",
+      "sha256": "8dd2bf0c85b8daa55d62646b01a834705b20cc1dff74b2c0e21fa09231d37da7",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.XlAutoFillType.txt",
+      "source_path": "api/Excel.XlAutoFillType.md",
+      "source_sha256": "bb66b8ebc61707ca360baf1ed77894a9b2b65223dd737016603c7d0d53d363b5",
+      "sha256": "d60cca25027bec95a354b54c6ae3cf9acc9b9a0206c22e808931799e84f96424",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlPasteSpecialOperation.txt",
+      "source_path": "api/Excel.XlPasteSpecialOperation.md",
+      "source_sha256": "cf049e00ca78597f00d4815681b13bdfd7ae56326dc576b0bde7440a4779a13e",
+      "sha256": "fa8d1f223fc9a4122344cd8f6b5815b2b73e6b74800121261afd7df763b90503",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
+    },
+    {
+      "path": "inputs/Excel.XlPasteType.txt",
+      "source_path": "api/Excel.XlPasteType.md",
+      "source_sha256": "bb8b91632255f1f27c0361970c138f16aea25e9c752ee734b95b469050297868",
+      "sha256": "c7d7ef74fc4d7381fb1e5da75361852c823b89fff657376a79eaa58a3588a716",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants"
     }
   ],
   "licenses": [
@@ -2757,10 +2892,10 @@
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "1e9a2ebaf6e16f14bc1d6c16dc7b6663e563f5dcb88d7e03cbf55bb9684810fe",
+    "sha256": "1dae2e6899af788e0eeb490102e343962cdb2c6688fe20f76f1b42ff840be45a",
     "types": 38,
-    "members": 243,
-    "constants": 245
+    "members": 255,
+    "constants": 273
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
   "facts": [
@@ -8121,6 +8256,495 @@
         "value": "2",
         "enum_group": "XlSortMethod"
       }
+    },
+    {
+      "source": "inputs/Excel.Range.AutoFill.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "AutoFill",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Destination",
+            "type": "Excel.Range"
+          },
+          {
+            "name": "Type",
+            "type": "Excel.XlAutoFillType",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.AutoFit.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "AutoFit",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.ClearContents.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "ClearContents",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.ClearFormats.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "ClearFormats",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.ClearNotes.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "ClearNotes",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.ClearOutline.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "ClearOutline",
+        "return_type": "Variant"
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.Copy.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "Copy",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Destination",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.Cut.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "Cut",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Destination",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.Delete.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "Delete",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Shift",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.FindNext.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "FindNext",
+        "return_type": "Excel.Range",
+        "parameters": [
+          {
+            "name": "After",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.Insert.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "Insert",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Shift",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "CopyOrigin",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.Range.PasteSpecial.txt",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "member": {
+        "name": "PasteSpecial",
+        "return_type": "Variant",
+        "parameters": [
+          {
+            "name": "Paste",
+            "type": "Excel.XlPasteType",
+            "optional": true
+          },
+          {
+            "name": "Operation",
+            "type": "Excel.XlPasteSpecialOperation",
+            "optional": true
+          },
+          {
+            "name": "SkipBlanks",
+            "type": "Variant",
+            "optional": true
+          },
+          {
+            "name": "Transpose",
+            "type": "Variant",
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillCopy",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "1",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillDays",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillDefault",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "0",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillFormats",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillMonths",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillSeries",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillValues",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillWeekdays",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFillYears",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlGrowthTrend",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "10",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlLinearTrend",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "9",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlAutoFillType.txt",
+      "constant": {
+        "name": "xlFlashFill",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "XlAutoFillType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteSpecialOperation.txt",
+      "constant": {
+        "name": "xlPasteSpecialOperationAdd",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "2",
+        "enum_group": "XlPasteSpecialOperation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteSpecialOperation.txt",
+      "constant": {
+        "name": "xlPasteSpecialOperationDivide",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "5",
+        "enum_group": "XlPasteSpecialOperation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteSpecialOperation.txt",
+      "constant": {
+        "name": "xlPasteSpecialOperationMultiply",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "4",
+        "enum_group": "XlPasteSpecialOperation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteSpecialOperation.txt",
+      "constant": {
+        "name": "xlPasteSpecialOperationNone",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4142",
+        "enum_group": "XlPasteSpecialOperation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteSpecialOperation.txt",
+      "constant": {
+        "name": "xlPasteSpecialOperationSubtract",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "3",
+        "enum_group": "XlPasteSpecialOperation"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteAll",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4104",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteAllExceptBorders",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "7",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteAllMergingConditionalFormats",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "14",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteAllUsingSourceTheme",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "13",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteColumnWidths",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "8",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteComments",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4144",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteFormats",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4122",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteFormulas",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4123",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteFormulasAndNumberFormats",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "11",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteValidation",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "6",
+        "enum_group": "XlPasteType"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteValuesAndNumberFormats",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "12",
+        "enum_group": "XlPasteType"
+      }
     }
   ],
   "retained_constants": [
@@ -8900,6 +9524,17 @@
         "type": "Long",
         "value": "2",
         "enum_group": "fmShowDropButtonWhen"
+      }
+    },
+    {
+      "source": "inputs/Excel.XlPasteType.txt",
+      "constant": {
+        "name": "xlPasteValues",
+        "library": "Excel",
+        "kind": "enum",
+        "type": "Long",
+        "value": "-4163",
+        "enum_group": "XlPasteType"
       }
     }
   ]
