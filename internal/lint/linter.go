@@ -60,9 +60,17 @@ type Result struct {
 	Warnings []map[string]any
 }
 
+// ArgumentCheck takes ownership of the parsed document for this file.
+type ArgumentCheck func(context.Context, string, []byte, *vbaast.ParsedDocument, procedureir.DocumentIR) []Issue
+
 type Linter struct {
-	RootDir string
-	Config  config.Config
+	// PrepareArgumentChecks connects standalone batch lint to the intel checker.
+	// Other consumers already run compile-equivalent diagnostics separately.
+	PrepareArgumentChecks func(string, config.Config, typedb.LoadResult, []symbols.FileResult) ArgumentCheck
+	argumentCheck         ArgumentCheck
+	projectSymbols        *symbols.Result
+	RootDir               string
+	Config                config.Config
 	// ModuleKind overrides path-based classification for a caller-owned
 	// document (for example, an editor buffer whose project metadata already
 	// identified it as a document module). Batch lint leaves this empty and
@@ -173,6 +181,13 @@ func (l Linter) RunResultContext(ctx context.Context) (Result, error) {
 	l.batchIRCache = nil
 	if l.PathFilter == nil {
 		l.batchIRCache = make(map[string]batchIRCacheEntry, len(files))
+		if l.PrepareArgumentChecks != nil {
+			l.projectSymbols, err = l.inspectProject(ctx)
+			if err != nil {
+				return Result{}, err
+			}
+			l.argumentCheck = l.PrepareArgumentChecks(l.RootDir, l.Config, references, l.projectSymbols.Files)
+		}
 	}
 	if l.ConstantValues == nil {
 		l.ConstantValues = l.projectConstantValuesContext(ctx, files)
@@ -387,8 +402,14 @@ func (l Linter) lintSourceContext(ctx context.Context, path string, source []byt
 	if err != nil {
 		return nil, err
 	}
-	defer doc.Close()
-	return l.lintParsedContext(ctx, doc, includeFilesystemRules)
+	issues, err := l.lintParsedContext(ctx, doc, includeFilesystemRules)
+	if err == nil && includeFilesystemRules && l.argumentCheck != nil {
+		if entry, ok := l.batchIRCache[filepath.Clean(path)]; ok {
+			return append(issues, l.argumentCheck(ctx, path, source, doc, entry.ir)...), nil
+		}
+	}
+	doc.Close()
+	return issues, err
 }
 
 func (l Linter) lintParsedContext(ctx context.Context, doc *vbaast.ParsedDocument, includeFilesystemRules bool) ([]Issue, error) {
@@ -2417,6 +2438,13 @@ afterVisibility:
 	}
 }
 
+func (l Linter) inspectProject(ctx context.Context) (*symbols.Result, error) {
+	if l.projectSymbols != nil {
+		return l.projectSymbols, nil
+	}
+	return symbols.InspectContext(ctx, symbols.Options{RootDir: l.RootDir, Config: l.Config, IncludePrivate: true})
+}
+
 func (l Linter) projectIssuesContext(ctx context.Context, files []string) ([]Issue, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -2430,7 +2458,7 @@ func (l Linter) projectIssuesContext(ctx context.Context, files []string) ([]Iss
 		// Resolution and scope rules consume the same canonical symbol index.
 		// Keep one extraction per project run so module identity and parse
 		// completeness cannot diverge between the two surfaces.
-		result, err = symbols.Inspect(symbols.Options{RootDir: l.RootDir, Config: l.Config, IncludePrivate: true, IncludeLabels: false})
+		result, err = l.inspectProject(ctx)
 		if err != nil {
 			return nil, err
 		}

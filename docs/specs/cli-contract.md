@@ -1589,7 +1589,11 @@ Core declaration, member-access, error-handling, Excel object, and procedure-sco
   uncertain mismatch with the resolved signature; it remains a warning
 - `VB045`: deterministic argument-count, duplicate-name, unknown-name, or
   named/positional binding error rejected by the VBE; it is an error and blocks
-  source preflight. Binding uses visible local/project declarations before
+  source preflight. Standalone `xlflow lint` uses the shared argument checker
+  and reports VB045 in `issues` with a one-based range, returning
+  `lint_failed` (exit 1) for confirmed errors. It uses the same project
+  reference selection as other lint checks and requires no generated manifest
+  for portable signatures. Binding uses visible local/project declarations before
   built-in signatures and fails closed for ambiguous or conditionally compiled
   call signatures. For an unqualified call, a callable declaration in the
   current module wins over a same-named Public procedure in another standard
