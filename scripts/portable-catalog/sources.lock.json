@@ -4612,6 +4612,126 @@
           "Read/write **Boolean**"
         ]
       }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.BottomMargin.txt",
+      "source_path": "api/Excel.PageSetup.BottomMargin.md",
+      "source_sha256": "31ff4c0292fce2e5788699ff63bee73184d6bd2c771c5c4ba03ec1c08f69e6c2",
+      "sha256": "3543b8a577048948a2ab6f601ad05f6b3b0b523ef205d3496b31313db1510677",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "BottomMargin",
+        "return_type": "Double",
+        "evidence": [
+          "# PageSetup.BottomMargin property (Excel)",
+          "_expression_.**BottomMargin**",
+          "Returns or sets the size of the bottom margin, in [points](../language/glossary/vbe-glossary.md#point). Read/write **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.FooterMargin.txt",
+      "source_path": "api/Excel.PageSetup.FooterMargin.md",
+      "source_sha256": "cb2f19c0fd810b3fa7bbd28031c3114d020475adde0903f73a4c3dfa79c4905f",
+      "sha256": "8fe4975a98681133301dd5508704c568abc4ca6c75897354d2065ce05b4b9e07",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "FooterMargin",
+        "return_type": "Double",
+        "evidence": [
+          "# PageSetup.FooterMargin property (Excel)",
+          "_expression_.**FooterMargin**",
+          "Returns or sets the distance from the bottom of the page to the footer, in [points](../language/glossary/vbe-glossary.md#point). Read/write **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.HeaderMargin.txt",
+      "source_path": "api/Excel.PageSetup.HeaderMargin.md",
+      "source_sha256": "ee6dc4378e37a0956cf818a546698f451375334dfef36c1674f9afaca3c23e43",
+      "sha256": "30f273f092e5a38d1c39d461d7a5dabfe90d39a91bdef0c20da7bba1eb57c5f7",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "HeaderMargin",
+        "return_type": "Double",
+        "evidence": [
+          "# PageSetup.HeaderMargin property (Excel)",
+          "_expression_.**HeaderMargin**",
+          "Returns or sets the distance from the top of the page to the header, in [points](../language/glossary/vbe-glossary.md#point). Read/write **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.LeftMargin.txt",
+      "source_path": "api/Excel.PageSetup.LeftMargin.md",
+      "source_sha256": "134b7c944c6220ebb839c6af9b40df4d8c1871fb602491f238972e2a8bcc198d",
+      "sha256": "b3ef5e47bc9423bcef9eb9522d11d8fa464c0833e4b37b6c1c94a19e7e344313",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "LeftMargin",
+        "return_type": "Double",
+        "evidence": [
+          "# PageSetup.LeftMargin property (Excel)",
+          "_expression_.**LeftMargin**",
+          "Returns or sets the size of the left margin, in [points](../language/glossary/vbe-glossary.md#point). Read/write **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.RightMargin.txt",
+      "source_path": "api/Excel.PageSetup.RightMargin.md",
+      "source_sha256": "0e9a35eed427181d2ed75b0126d2c24e9b955131f09aafa26a77307987e409a2",
+      "sha256": "350f67afff33349e1ffdf571d16cfbd4f4cd671d6c72f160f618229532680c3c",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "RightMargin",
+        "return_type": "Double",
+        "evidence": [
+          "# PageSetup.RightMargin property (Excel)",
+          "_expression_.**RightMargin**",
+          "Returns or sets the size of the right margin, in [points](../language/glossary/vbe-glossary.md#point). Read/write **Double**"
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.PageSetup.TopMargin.txt",
+      "source_path": "api/Excel.PageSetup.TopMargin.md",
+      "source_sha256": "5138acbe273401a33c4414aa66bf6b3028836f736f2909bd85fa6a67a4c6c447",
+      "sha256": "cec1ddb76fa13929b8bceff10818b62f803c2e9bf414baa14be5cb3e4c972c82",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "signature": {
+        "name": "TopMargin",
+        "return_type": "Double",
+        "evidence": [
+          "# PageSetup.TopMargin property (Excel)",
+          "_expression_.**TopMargin**",
+          "Returns or sets the size of the top margin, in [points](../language/glossary/vbe-glossary.md#point). Read/write **Double**"
+        ]
+      }
     }
   ],
   "selection_profiles": [

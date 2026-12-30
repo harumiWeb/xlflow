@@ -10,7 +10,7 @@
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "attribution": "Microsoft Corporation and contributors, Office VBA reference documentation. No endorsement is implied. Licensed under CC BY 4.0 without warranties. Code license and original ThirdPartyNotices retained separately.",
   "changes": "Selected API identifiers, values and reviewed signatures transformed into xlflow JSON; descriptions and code examples omitted from generated metadata. No endorsement implied.",
-  "source_lock_sha256": "62e8f2a3b62933de922f96903c47fdfbff195900a6deb384d491ba5ef6942c99",
+  "source_lock_sha256": "4bed63361646a2c4ba672d4a25ec8fa31d17973e61fdc1329068079325c6da9e",
   "inputs": [
     {
       "path": "inputs/calendar-constants.txt",
@@ -2351,6 +2351,60 @@
       "selection": "signature-v1",
       "library": "Excel",
       "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.BottomMargin.txt",
+      "source_path": "api/Excel.PageSetup.BottomMargin.md",
+      "source_sha256": "31ff4c0292fce2e5788699ff63bee73184d6bd2c771c5c4ba03ec1c08f69e6c2",
+      "sha256": "3543b8a577048948a2ab6f601ad05f6b3b0b523ef205d3496b31313db1510677",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.FooterMargin.txt",
+      "source_path": "api/Excel.PageSetup.FooterMargin.md",
+      "source_sha256": "cb2f19c0fd810b3fa7bbd28031c3114d020475adde0903f73a4c3dfa79c4905f",
+      "sha256": "8fe4975a98681133301dd5508704c568abc4ca6c75897354d2065ce05b4b9e07",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.HeaderMargin.txt",
+      "source_path": "api/Excel.PageSetup.HeaderMargin.md",
+      "source_sha256": "ee6dc4378e37a0956cf818a546698f451375334dfef36c1674f9afaca3c23e43",
+      "sha256": "30f273f092e5a38d1c39d461d7a5dabfe90d39a91bdef0c20da7bba1eb57c5f7",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.LeftMargin.txt",
+      "source_path": "api/Excel.PageSetup.LeftMargin.md",
+      "source_sha256": "134b7c944c6220ebb839c6af9b40df4d8c1871fb602491f238972e2a8bcc198d",
+      "sha256": "b3ef5e47bc9423bcef9eb9522d11d8fa464c0833e4b37b6c1c94a19e7e344313",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.RightMargin.txt",
+      "source_path": "api/Excel.PageSetup.RightMargin.md",
+      "source_sha256": "0e9a35eed427181d2ed75b0126d2c24e9b955131f09aafa26a77307987e409a2",
+      "sha256": "350f67afff33349e1ffdf571d16cfbd4f4cd671d6c72f160f618229532680c3c",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
+    },
+    {
+      "path": "inputs/Excel.PageSetup.TopMargin.txt",
+      "source_path": "api/Excel.PageSetup.TopMargin.md",
+      "source_sha256": "5138acbe273401a33c4414aa66bf6b3028836f736f2909bd85fa6a67a4c6c447",
+      "sha256": "cec1ddb76fa13929b8bceff10818b62f803c2e9bf414baa14be5cb3e4c972c82",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature"
     }
   ],
   "licenses": [
@@ -2414,9 +2468,9 @@
   ],
   "output": {
     "path": "zz-portable-tier1.json",
-    "sha256": "df7d341a26e2303146dfe3ea268cc0259a891f3079a1c0fbd91c4dacf8b0f41b",
+    "sha256": "e97c49091289bd4097b736e81eadd819f6d40e6e93828fc179b189b6a88c7132",
     "types": 35,
-    "members": 207,
+    "members": 213,
     "constants": 241
   },
   "legacy_provenance": "catalog-provenance.json (unchanged; pre-existing entries retain their original source contract)",
@@ -7267,6 +7321,60 @@
       "member": {
         "name": "ShowConflictHistory",
         "return_type": "Boolean"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.BottomMargin.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "BottomMargin",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.FooterMargin.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "FooterMargin",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.HeaderMargin.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "HeaderMargin",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.LeftMargin.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "LeftMargin",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.RightMargin.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "RightMargin",
+        "return_type": "Double"
+      }
+    },
+    {
+      "source": "inputs/Excel.PageSetup.TopMargin.txt",
+      "receiver": "Excel.PageSetup",
+      "member_kind": "properties",
+      "member": {
+        "name": "TopMargin",
+        "return_type": "Double"
       }
     }
   ],

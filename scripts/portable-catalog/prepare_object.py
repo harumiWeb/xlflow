@@ -40,8 +40,8 @@ def properties(groups):
     result = {}
     for group in groups:
         typ, separator, members = group.partition(":")
-        if not separator or typ not in ("Single", "String", "Boolean"):
-            raise catalog.InvalidInput("explicit Single/String/Boolean property group required")
+        if not separator or typ not in ("Single", "Double", "String", "Boolean"):
+            raise catalog.InvalidInput("explicit Single/Double/String/Boolean property group required")
         for member in members.split(","):
             if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", member):
                 raise catalog.InvalidInput("invalid explicit member name")
@@ -55,7 +55,7 @@ def properties(groups):
 
 
 def property_record(receiver, name, typ, selected, source_hash, read_only=False):
-    if typ not in ("Single", "String", "Boolean") or type(read_only) is not bool:
+    if typ not in ("Single", "Double", "String", "Boolean") or type(read_only) is not bool:
         raise catalog.InvalidInput("unsupported scalar property intent")
     short = receiver.split(".")[1]
     source = "api/" + receiver + "." + name + ".md"
@@ -71,7 +71,7 @@ def property_record(receiver, name, typ, selected, source_hash, read_only=False)
     if heading not in text or syntax_forms != [syntax] or "[" + short + "](" not in text:
         raise catalog.InvalidInput("property ownership/syntax missing: " + name)
     intro = text.split("## Syntax")[0].split(heading, 1)[1]
-    returns = re.search(r"## Return value\s+\*\*(Single|String|Boolean)\*\*", text)
+    returns = re.search(r"## Return value\s+\*\*(Single|Double|String|Boolean)\*\*", text)
     access = "Read-only" if read_only else "Read/write"
     evidence = re.search(r"(?:" + ("" if read_only else r"Returns or sets[^\n]*\*\*" + typ + r"\*\*|") + re.escape(access) + r" \*\*" + typ + r"\*\*)", intro)
     if evidence is None and (returns is None or returns[1] != typ):
@@ -179,7 +179,7 @@ def apply(bundle, stage, upstream):
     existing = {i["path"] for i in current["inputs"]}
     additions = [i for i in staged["inputs"] if i["path"] not in existing]
     for item in additions:
-        if item.get("kind") != "signature" or item.get("member_kind") != "properties" or item.get("signature", {}).get("return_type") not in ("Single", "String", "Boolean"):
+        if item.get("kind") != "signature" or item.get("member_kind") != "properties" or item.get("signature", {}).get("return_type") not in ("Single", "Double", "String", "Boolean"):
             raise catalog.InvalidInput("stage is not a scalar property addition")
         receiver = item.get("receiver", "")
         name = item["signature"]["name"]
