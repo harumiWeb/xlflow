@@ -30,6 +30,40 @@ ListObjects.Add retain their previous entries because VBA-Docs and the
 same-name PIA methods differ in arity. No passing modes, ParamArray contracts,
 default values or namespace completeness are inferred.
 
+## Range data operations
+
+Prepare the following batch against the same pinned VBA-Docs revision and
+license inputs as the method batch below.
+
+```sh
+python scripts/portable-catalog/prepare_object.py --receiver Excel.Range --readonly-property Excel.Range:CurrentRegion --method AdvancedFilter,SpecialCells --method TextToColumns,CopyFromRecordset --upstream-root /src/VBA-Docs --stage /tmp/review-range-data
+```
+
+The read-only Range return is limited to CurrentRegion. It lets a caller
+filter the contiguous region around a cell and select specific cells.
+
+```vb
+Set data = anchor.CurrentRegion
+data.AdvancedFilter Action:=xlFilterInPlace, Unique:=True
+Set visible = data.SpecialCells(Type:=xlCellTypeVisible)
+```
+
+Cross-check the selected VBA tables with the public Excel PIA signatures for
+[CurrentRegion](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.range.currentregion?view=excel-pia),
+[AdvancedFilter](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.range.advancedfilter?view=excel-pia),
+[SpecialCells](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.range.specialcells?view=excel-pia),
+[TextToColumns](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.range.texttocolumns?view=excel-pia)
+and [CopyFromRecordset](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.range.copyfromrecordset?view=excel-pia).
+CopyFromRecordset returns VBA Long. Its Data parameter stays Variant.
+TextToColumns has 14 optional arguments. FieldInfo and SpecialCells.Value
+remain Variant, without array shape or inferred defaults. The XlCellType,
+XlFilterAction, XlTextParsingType and XlTextQualifier tables add 16 constants
+and preserve xlCellTypeVisible (12). SpecialCells retains its Range return.
+
+Replace and AutoFilter differ in arity between the pinned VBA pages and
+the PIA. RemoveDuplicates has no explicit VBA return section and conflicting
+Columns optionality. Leave these signatures outside this batch.
+
 ## Prepare a method batch
 
 Use a local MicrosoftDocs/VBA-Docs checkout at

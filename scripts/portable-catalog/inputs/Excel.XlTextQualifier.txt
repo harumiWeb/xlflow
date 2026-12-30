@@ -1,0 +1,5 @@
+|Name|Value|
+|:-----|:-----|
+| **xlTextQualifierDoubleQuote**|1|
+| **xlTextQualifierNone**|-4142|
+| **xlTextQualifierSingleQuote**|2|

@@ -462,6 +462,31 @@
       "source": "xlflow",
       "methods": [
         {
+          "name": "AdvancedFilter",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Action",
+              "type": "Excel.XlFilterAction"
+            },
+            {
+              "name": "CriteriaRange",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "CopyToRange",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Unique",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
           "name": "AutoFill",
           "return_type": "Variant",
           "parameters": [
@@ -510,6 +535,26 @@
           "parameters": [
             {
               "name": "Destination",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "CopyFromRecordset",
+          "return_type": "Long",
+          "parameters": [
+            {
+              "name": "Data",
+              "type": "Variant"
+            },
+            {
+              "name": "MaxRows",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "MaxColumns",
               "type": "Variant",
               "optional": true
             }
@@ -639,6 +684,97 @@
               "optional": true
             }
           ]
+        },
+        {
+          "name": "SpecialCells",
+          "return_type": "Excel.Range",
+          "parameters": [
+            {
+              "name": "Type",
+              "type": "Excel.XlCellType"
+            },
+            {
+              "name": "Value",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "TextToColumns",
+          "return_type": "Variant",
+          "parameters": [
+            {
+              "name": "Destination",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "DataType",
+              "type": "Excel.XlTextParsingType",
+              "optional": true
+            },
+            {
+              "name": "TextQualifier",
+              "type": "Excel.XlTextQualifier",
+              "optional": true
+            },
+            {
+              "name": "ConsecutiveDelimiter",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Tab",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Semicolon",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Comma",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Space",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "Other",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "OtherChar",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "FieldInfo",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "DecimalSeparator",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "ThousandsSeparator",
+              "type": "Variant",
+              "optional": true
+            },
+            {
+              "name": "TrailingMinusNumbers",
+              "type": "Variant",
+              "optional": true
+            }
+          ]
         }
       ],
       "properties": [
@@ -650,6 +786,11 @@
         {
           "name": "Column",
           "return_type": "Long",
+          "read_only": true
+        },
+        {
+          "name": "CurrentRegion",
+          "return_type": "Excel.Range",
           "read_only": true
         },
         {
@@ -1976,6 +2117,78 @@
       "enum_group": "XlCalculation"
     },
     {
+      "name": "xlCellTypeAllFormatConditions",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4172",
+      "enum_group": "XlCellType"
+    },
+    {
+      "name": "xlCellTypeAllValidation",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4174",
+      "enum_group": "XlCellType"
+    },
+    {
+      "name": "xlCellTypeBlanks",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "4",
+      "enum_group": "XlCellType"
+    },
+    {
+      "name": "xlCellTypeComments",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4144",
+      "enum_group": "XlCellType"
+    },
+    {
+      "name": "xlCellTypeConstants",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlCellType"
+    },
+    {
+      "name": "xlCellTypeFormulas",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4123",
+      "enum_group": "XlCellType"
+    },
+    {
+      "name": "xlCellTypeLastCell",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "11",
+      "enum_group": "XlCellType"
+    },
+    {
+      "name": "xlCellTypeSameFormatConditions",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4173",
+      "enum_group": "XlCellType"
+    },
+    {
+      "name": "xlCellTypeSameValidation",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4175",
+      "enum_group": "XlCellType"
+    },
+    {
       "name": "xlConditionValueAutomaticMax",
       "library": "Excel",
       "kind": "enum",
@@ -2086,6 +2299,22 @@
       "type": "Long",
       "value": "1",
       "enum_group": "XlCorruptLoad"
+    },
+    {
+      "name": "xlFilterCopy",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlFilterAction"
+    },
+    {
+      "name": "xlFilterInPlace",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlFilterAction"
     },
     {
       "name": "xlBetween",
@@ -2734,6 +2963,46 @@
       "type": "Long",
       "value": "2",
       "enum_group": "XlSortOrientation"
+    },
+    {
+      "name": "xlDelimited",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlTextParsingType"
+    },
+    {
+      "name": "xlFixedWidth",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlTextParsingType"
+    },
+    {
+      "name": "xlTextQualifierDoubleQuote",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "1",
+      "enum_group": "XlTextQualifier"
+    },
+    {
+      "name": "xlTextQualifierNone",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "-4142",
+      "enum_group": "XlTextQualifier"
+    },
+    {
+      "name": "xlTextQualifierSingleQuote",
+      "library": "Excel",
+      "kind": "enum",
+      "type": "Long",
+      "value": "2",
+      "enum_group": "XlTextQualifier"
     },
     {
       "name": "xlMaximized",

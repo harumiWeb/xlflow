@@ -1,0 +1,4 @@
+|Name|Value|
+|:-----|:-----|
+| **xlFilterCopy**|2|
+| **xlFilterInPlace**|1|

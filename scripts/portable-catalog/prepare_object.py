@@ -40,7 +40,8 @@ def properties(groups):
     result = {}
     for group in groups:
         typ, separator, members = group.partition(":")
-        if not separator or typ not in ("Single", "Double", "String", "Boolean"):
+        if not separator or (typ not in ("Single", "Double", "String", "Boolean")
+                             and group != "Excel.Range:CurrentRegion"):
             raise catalog.InvalidInput("explicit Single/Double/String/Boolean property group required")
         for member in members.split(","):
             if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", member):
@@ -55,6 +56,25 @@ def properties(groups):
 
 
 def property_record(receiver, name, typ, selected, source_hash, read_only=False):
+    if (receiver, name, typ) == ("Excel.Range", "CurrentRegion", "Excel.Range") and read_only is True:
+        heading = "# Range.CurrentRegion property (Excel)"
+        declaration = ("Returns a **Range** object that represents the current region. "
+                       "The current region is a range bounded by any combination of blank rows and blank columns. Read-only.")
+        syntax = "_expression_.**CurrentRegion**"
+        owner = "_expression_ A variable that represents a **[Range](excel.range(object).md)** object."
+        text = selected.decode("utf-8")
+        metadata, _, body = text.partition(heading)
+        if ("api_name:\n- Excel.Range.CurrentRegion\n" not in metadata
+                or re.search(r"^# ", metadata, re.M)
+                or [line for line in body.splitlines() if line.strip()] != [
+                    declaration, "## Syntax", syntax, owner]):
+            raise catalog.InvalidInput("unconfirmed CurrentRegion property")
+        return {"path": "inputs/Excel.Range.CurrentRegion.txt", "source_path": "api/Excel.Range.CurrentRegion.md",
+                "source_sha256": source_hash, "sha256": catalog.sha(selected),
+                "selection": "signature-v1", "library": "Excel", "kind": "signature",
+                "receiver": receiver, "member_kind": "properties",
+                "signature": {"name": name, "return_type": typ, "read_only": True,
+                              "evidence": [heading, declaration, syntax, owner]}}
     if typ not in ("Single", "Double", "String", "Boolean") or type(read_only) is not bool:
         raise catalog.InvalidInput("unsupported scalar property intent")
     short = receiver.split(".")[1]
@@ -120,6 +140,7 @@ def property_record(receiver, name, typ, selected, source_hash, read_only=False)
 # sections are accepted only for independently confirmed zero-argument methods.
 METHODS = {
     "Excel.Range": {
+        "AdvancedFilter": ("Variant", 1, 3),
         "AutoFill": ("Variant", 1, 1),
         "AutoFit": ("Variant", 0, 0),
         "ClearContents": ("Variant", 0, 0),
@@ -127,14 +148,18 @@ METHODS = {
         "ClearNotes": ("Variant", 0, 0),
         "ClearOutline": ("Variant", 0, 0),
         "Copy": ("Variant", 0, 1),
+        "CopyFromRecordset": ("Long", 1, 2),
         "Cut": ("Variant", 0, 1),
         "Delete": ("Variant", 0, 1),
         "FindNext": ("Range", 0, 1),
         "Insert": ("Variant", 0, 2),
         "PasteSpecial": ("Variant", 0, 4),
+        "SpecialCells": ("Range", 1, 1),
+        "TextToColumns": ("Variant", 0, 14),
     },
 }
-ENUMS = {"XlAutoFillType", "XlPasteType", "XlPasteSpecialOperation"}
+ENUMS = {"XlAutoFillType", "XlPasteType", "XlPasteSpecialOperation",
+         "XlCellType", "XlFilterAction", "XlTextParsingType", "XlTextQualifier"}
 
 
 def method_record(receiver, name, selected, source_hash):
@@ -205,11 +230,13 @@ def enum_record(name, raw):
             "source_sha256": catalog.sha(raw), "sha256": catalog.sha(selected),
             "selection": "constants-v1", "library": "Excel", "kind": "constants",
             "prefix": "xl", "enum_group": name}
-    if name == "XlPasteType":
+    legacy = {"XlPasteType": ("xlPasteValues", "-4163"), "XlCellType": ("xlCellTypeVisible", "12")}
+    if name in legacy:
+        member, value = legacy[name]
         facts = catalog.constant_facts(item, selected.decode("utf-8"))
-        if [f["value"] for f in facts if f["name"] == "xlPasteValues"] != ["-4163"]:
-            raise catalog.InvalidInput("xlPasteValues differs from existing declaration")
-        item["retain_legacy"] = {"xlPasteValues": "Preserve the matching Excel.XlPasteType declaration in constants.json."}
+        if [f["value"] for f in facts if f["name"] == member] != [value]:
+            raise catalog.InvalidInput(member + " differs from existing declaration")
+        item["retain_legacy"] = {member: f"Preserve the matching Excel.{name} declaration in constants.json."}
     return item, selected
 
 

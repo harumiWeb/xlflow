@@ -5693,6 +5693,192 @@
       "retain_legacy": {
         "xlPasteValues": "Preserve the matching Excel.XlPasteType declaration in constants.json."
       }
+    },
+    {
+      "path": "inputs/Excel.Range.AdvancedFilter.txt",
+      "source_path": "api/Excel.Range.AdvancedFilter.md",
+      "source_sha256": "80fb15530bbd1c4f0e2ca616d83b1761c6d12c482653e57fd4d9f809dd1afa84",
+      "sha256": "6baf86b8ab61d166ca317a0f27d679c456f872af8563d4815ca226918b39e6af",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "signature": {
+        "name": "AdvancedFilter",
+        "return_type": "Variant",
+        "evidence": [
+          "# Range.AdvancedFilter method (Excel)",
+          "_expression_.**AdvancedFilter** (_Action_, _CriteriaRange_, _CopyToRange_, _Unique_)",
+          "**[Range](excel.range(object).md)** object.",
+          "## Return value\n\nVariant"
+        ],
+        "parameters_from_table": true,
+        "parameter_names": ["Action", "CriteriaRange", "CopyToRange", "Unique"],
+        "type_map": {
+          "XlFilterAction": "Excel.XlFilterAction"
+        }
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.CopyFromRecordset.txt",
+      "source_path": "api/Excel.Range.CopyFromRecordset.md",
+      "source_sha256": "8afa8e61729abc1e885cfcbe100bee84fa7ff43f84cf56922e367dd11f94169b",
+      "sha256": "fe98205ab1bfb71835cb997440de512a22c191ba0748b522074916a6150df9f3",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "signature": {
+        "name": "CopyFromRecordset",
+        "return_type": "Long",
+        "evidence": [
+          "# Range.CopyFromRecordset method (Excel)",
+          "_expression_.**CopyFromRecordset** (_Data_, _MaxRows_, _MaxColumns_)",
+          "**[Range](excel.range(object).md)** object.",
+          "## Return value\n\nLong"
+        ],
+        "parameters_from_table": true,
+        "parameter_names": ["Data", "MaxRows", "MaxColumns"]
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.CurrentRegion.txt",
+      "source_path": "api/Excel.Range.CurrentRegion.md",
+      "source_sha256": "af0a24896c6955e78f65570e054266142b4551e28de85ba7292c8403e9f44b46",
+      "sha256": "9254e7f440ff5ffe0b42c750d01ea4b3d7cc1bb50230478b6fb3e4d2dd926dc4",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "properties",
+      "signature": {
+        "name": "CurrentRegion",
+        "return_type": "Excel.Range",
+        "read_only": true,
+        "evidence": [
+          "# Range.CurrentRegion property (Excel)",
+          "Returns a **Range** object that represents the current region. The current region is a range bounded by any combination of blank rows and blank columns. Read-only.",
+          "_expression_.**CurrentRegion**",
+          "_expression_ A variable that represents a **[Range](excel.range(object).md)** object."
+        ]
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.SpecialCells.txt",
+      "source_path": "api/Excel.Range.SpecialCells.md",
+      "source_sha256": "8189545f74d0ba3dec70ef93991d0a8219041f5ff83eda612c208524a37af3c1",
+      "sha256": "ea3d81d5cbb6f1031c86591e62f6305e962f3700e41309893f785b695cb37a2d",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "signature": {
+        "name": "SpecialCells",
+        "return_type": "Excel.Range",
+        "evidence": [
+          "# Range.SpecialCells method (Excel)",
+          "_expression_.**SpecialCells** (_Type_, _Value_)",
+          "**[Range](excel.range(object).md)** object.",
+          "## Return value\n\nRange"
+        ],
+        "parameters_from_table": true,
+        "parameter_names": ["Type", "Value"],
+        "type_map": {
+          "XlCellType": "Excel.XlCellType"
+        }
+      }
+    },
+    {
+      "path": "inputs/Excel.Range.TextToColumns.txt",
+      "source_path": "api/Excel.Range.TextToColumns.md",
+      "source_sha256": "666b65c58bfddf8dde06bf088015ebd98ef0e29ad3325b58f1dfbeda21a57978",
+      "sha256": "779876153d48a899cfae050f2bd4c807075fc38fc3130c482108fe8389a7cb49",
+      "selection": "signature-v1",
+      "library": "Excel",
+      "kind": "signature",
+      "receiver": "Excel.Range",
+      "member_kind": "methods",
+      "signature": {
+        "name": "TextToColumns",
+        "return_type": "Variant",
+        "evidence": [
+          "# Range.TextToColumns method (Excel)",
+          "_expression_.**TextToColumns** (_Destination_, _DataType_, _TextQualifier_, _ConsecutiveDelimiter_, _Tab_, _Semicolon_, _Comma_, _Space_, _Other_, _OtherChar_, _FieldInfo_, _DecimalSeparator_, _ThousandsSeparator_, _TrailingMinusNumbers_)",
+          "**[Range](excel.range(object).md)** object.",
+          "## Return value\n\nVariant"
+        ],
+        "parameters_from_table": true,
+        "parameter_names": [
+          "Destination",
+          "DataType",
+          "TextQualifier",
+          "ConsecutiveDelimiter",
+          "Tab",
+          "Semicolon",
+          "Comma",
+          "Space",
+          "Other",
+          "OtherChar",
+          "FieldInfo",
+          "DecimalSeparator",
+          "ThousandsSeparator",
+          "TrailingMinusNumbers"
+        ],
+        "type_map": {
+          "XlTextParsingType": "Excel.XlTextParsingType",
+          "XlTextQualifier": "Excel.XlTextQualifier"
+        }
+      }
+    },
+    {
+      "path": "inputs/Excel.XlCellType.txt",
+      "source_path": "api/Excel.XlCellType.md",
+      "source_sha256": "a9a8f037806dbeb54c84af14db26b51c973d2efc09ebe1ecd002f3f85a7a8187",
+      "sha256": "acfe8bd7d24897a4f74552d1420266cadaa7b23550920647a6716a617fcc3e33",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants",
+      "prefix": "xl",
+      "enum_group": "XlCellType",
+      "retain_legacy": {
+        "xlCellTypeVisible": "Preserve the matching Excel.XlCellType declaration in constants.json."
+      }
+    },
+    {
+      "path": "inputs/Excel.XlFilterAction.txt",
+      "source_path": "api/Excel.XlFilterAction.md",
+      "source_sha256": "a6db11a21a03b66ed0492f941d7a40cbbfd3e02fdaeb8ce9dad73c5510cd2e4e",
+      "sha256": "e39bba7c2bbae3cec7b50512f4959e4fb074f909f38853f4ff9f30e38088d2f6",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants",
+      "prefix": "xl",
+      "enum_group": "XlFilterAction"
+    },
+    {
+      "path": "inputs/Excel.XlTextParsingType.txt",
+      "source_path": "api/Excel.XlTextParsingType.md",
+      "source_sha256": "6b3bfea58fe6ac420220490aea7f67dc661adeaa2876aa04047e0a933e630545",
+      "sha256": "e7290a6fe038dae77c97ea23c70e4ae57017d48dd10f53b2a9b3d02b4216aad9",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants",
+      "prefix": "xl",
+      "enum_group": "XlTextParsingType"
+    },
+    {
+      "path": "inputs/Excel.XlTextQualifier.txt",
+      "source_path": "api/Excel.XlTextQualifier.md",
+      "source_sha256": "48b02f5ed88c76c3dfe30dbbbe94f1abead80380c0ebf9e1ff346ee6298c0e51",
+      "sha256": "2ddef9b5c6ffe4ccd1e85590479433537d44f9a42e6fbf934f0ea9f0e6de69f4",
+      "selection": "constants-v1",
+      "library": "Excel",
+      "kind": "constants",
+      "prefix": "xl",
+      "enum_group": "XlTextQualifier"
     }
   ],
   "selection_profiles": [

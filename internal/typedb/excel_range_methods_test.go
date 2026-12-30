@@ -10,14 +10,14 @@ func TestRangeMethodLocalAuthority(t *testing.T) {
 	ref := PortableReferences()[1]
 	writeProjectMetadata(t, dir, ref, `{
 		"types":[{"name":"Excel.Range","library":"Excel","source":"typelib","confidence":"generated",
-			"methods":[{"name":"Copy","return_type":"Long"},{"name":"PasteSpecial","return_type":"String"}]}],
+			"methods":[{"name":"AdvancedFilter","return_type":"Boolean"},{"name":"Copy","return_type":"Long"},{"name":"PasteSpecial","return_type":"String"}]}],
 		"constants":[{"name":"xlPasteAll","library":"Excel","enum_group":"XlPasteType","value":"123"}]
 	}`, nil)
 	loaded, err := LoadForProject(dir, ReferenceInventory{References: []Reference{ref}, Complete: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, result := range map[string]string{"Copy": "Long", "PasteSpecial": "String"} {
+	for name, result := range map[string]string{"AdvancedFilter": "Boolean", "Copy": "Long", "PasteSpecial": "String"} {
 		m, ok := loaded.DB.ResolveMember("Excel.Range", name)
 		if !ok || m.ReturnType != result || len(m.Parameters) != 0 {
 			t.Errorf("lost local %s: %+v", name, m)
@@ -52,15 +52,19 @@ func TestExcelRangeMethodBatch(t *testing.T) {
 				t.Fatal("partial catalog must not prove absence")
 			}
 			for name, args := range map[string]string{
-				"Copy":         "?Destination:Variant",
-				"Cut":          "?Destination:Variant",
-				"Delete":       "?Shift:Variant",
-				"Insert":       "?Shift:Variant ?CopyOrigin:Variant",
-				"AutoFill":     "Destination:Excel.Range ?Type:Excel.XlAutoFillType",
-				"PasteSpecial": "?Paste:Excel.XlPasteType ?Operation:Excel.XlPasteSpecialOperation ?SkipBlanks:Variant ?Transpose:Variant",
-				"FindNext":     "?After:Variant",
-				"Find":         "What:Variant ?After:Variant ?LookIn:Variant ?LookAt:Variant ?SearchOrder:Variant ?SearchDirection:Variant ?MatchCase:Variant ?MatchByte:Variant ?SearchFormat:Variant",
-				"AutoFit":      "", "ClearFormats": "", "ClearContents": "", "ClearNotes": "", "ClearOutline": "",
+				"AdvancedFilter":    "Action:Excel.XlFilterAction ?CriteriaRange:Variant ?CopyToRange:Variant ?Unique:Variant",
+				"CopyFromRecordset": "Data:Variant ?MaxRows:Variant ?MaxColumns:Variant",
+				"SpecialCells":      "Type:Excel.XlCellType ?Value:Variant",
+				"TextToColumns":     "?Destination:Variant ?DataType:Excel.XlTextParsingType ?TextQualifier:Excel.XlTextQualifier ?ConsecutiveDelimiter:Variant ?Tab:Variant ?Semicolon:Variant ?Comma:Variant ?Space:Variant ?Other:Variant ?OtherChar:Variant ?FieldInfo:Variant ?DecimalSeparator:Variant ?ThousandsSeparator:Variant ?TrailingMinusNumbers:Variant",
+				"Copy":              "?Destination:Variant",
+				"Cut":               "?Destination:Variant",
+				"Delete":            "?Shift:Variant",
+				"Insert":            "?Shift:Variant ?CopyOrigin:Variant",
+				"AutoFill":          "Destination:Excel.Range ?Type:Excel.XlAutoFillType",
+				"PasteSpecial":      "?Paste:Excel.XlPasteType ?Operation:Excel.XlPasteSpecialOperation ?SkipBlanks:Variant ?Transpose:Variant",
+				"FindNext":          "?After:Variant",
+				"Find":              "What:Variant ?After:Variant ?LookIn:Variant ?LookAt:Variant ?SearchOrder:Variant ?SearchDirection:Variant ?MatchCase:Variant ?MatchByte:Variant ?SearchFormat:Variant",
+				"AutoFit":           "", "ClearFormats": "", "ClearContents": "", "ClearNotes": "", "ClearOutline": "",
 			} {
 				m, ok := loaded.DB.ResolveMember("Excel.Range", name)
 				if scope != "matching" {
@@ -70,7 +74,10 @@ func TestExcelRangeMethodBatch(t *testing.T) {
 					continue
 				}
 				result := "Variant"
-				if name == "FindNext" || name == "Find" {
+				switch name {
+				case "CopyFromRecordset":
+					result = "Long"
+				case "FindNext", "Find", "SpecialCells":
 					result = "Excel.Range"
 				}
 				var got []string
@@ -88,7 +95,13 @@ func TestExcelRangeMethodBatch(t *testing.T) {
 					t.Errorf("%s: %+v", name, m)
 				}
 			}
+			region, ok := loaded.DB.ResolveMember("Excel.Range", "CurrentRegion")
+			if ok != (scope == "matching") || ok && (region.ReturnType != "Excel.Range" || !region.ReadOnly || region.WriteOnly || len(region.Parameters) != 0) {
+				t.Errorf("CurrentRegion: %+v", region)
+			}
 			for name, want := range map[string]string{
+				"xlFilterCopy": "XlFilterAction/2", "xlCellTypeVisible": "XlCellType/12", "xlCellTypeBlanks": "XlCellType/4",
+				"xlDelimited": "XlTextParsingType/1", "xlTextQualifierNone": "XlTextQualifier/-4142",
 				"xlPasteAll": "XlPasteType/-4104", "xlPasteValues": "XlPasteType/-4163",
 				"xlPasteSpecialOperationAdd": "XlPasteSpecialOperation/2", "xlFillDefault": "XlAutoFillType/0",
 			} {

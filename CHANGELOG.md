@@ -4,6 +4,10 @@ All notable changes to xlflow will be documented in this file.
 
 ## Unreleased
 
+- Add portable Excel Range signatures for AdvancedFilter, TextToColumns and
+  CopyFromRecordset, plus read-only CurrentRegion and 16 related constants.
+  SpecialCells now identifies its required Type argument as XlCellType.
+
 - Report VB045 for a missing required method argument when a bare call,
   a named argument or an empty position skips it on a statically typed
   local receiver.

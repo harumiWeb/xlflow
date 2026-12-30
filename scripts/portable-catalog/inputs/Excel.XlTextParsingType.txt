@@ -1,0 +1,4 @@
+|Name|Value|
+|:-----|:-----|
+| **xlDelimited**|1|
+| **xlFixedWidth**|2|

@@ -783,8 +783,9 @@ class ObjectPreparation(unittest.TestCase):
     def range_sources(self):
         records = [i for i in self.lock["inputs"] if
                    (i.get("receiver") == "Excel.Range" and i.get("signature", {}).get("name") in author.METHODS["Excel.Range"])
+                   or i["path"] == "inputs/Excel.Range.CurrentRegion.txt"
                    or i.get("enum_group") in author.ENUMS]
-        self.assertEqual(len(records), 15)
+        self.assertEqual(len(records), 24)
         for item in records:
             self.lock["inputs"].remove(item)
             data = (self.bundle / item["path"]).read_bytes()
@@ -811,6 +812,43 @@ class ObjectPreparation(unittest.TestCase):
         self.assertEqual(0, self.range_prepare("AutoFill,PasteSpecial"))
         self.assertEqual(0, self.apply())
         self.assertEqual(after, self.snapshot())
+
+    def test_range_data_batch_and_read_only_chain(self):
+        self.range_sources()
+        before = self.snapshot()
+        methods = ["TextToColumns,AdvancedFilter", "SpecialCells,CopyFromRecordset"]
+        with patch.object(author, "source_bytes", side_effect=lambda root, revision, path: self.sources[path]):
+            for groups in (methods, list(reversed(methods))):
+                self.assertEqual(9, author.prepare(self.bundle, self.root, "Excel.Range", [], self.stage,
+                                                   ["Excel.Range:CurrentRegion"], groups))
+        self.assertEqual(before, self.snapshot())
+        staged, _ = catalog.load_lock(self.stage)
+        current = next(i for i in staged["inputs"] if i["path"].endswith(".CurrentRegion.txt"))
+        current["signature"].pop("read_only")
+        (self.stage / "sources.lock.json").write_bytes(catalog.encode(staged))
+        with self.assertRaises(catalog.InvalidInput):
+            self.apply()
+        self.assertEqual(before, self.snapshot())
+        current["signature"]["read_only"] = True
+        (self.stage / "sources.lock.json").write_bytes(catalog.encode(staged))
+        self.assertEqual(9, self.apply())
+        self.assertEqual(0, self.apply())
+
+    def test_range_data_rejects_changed_access_and_legacy_value(self):
+        self.range_sources()
+        source = self.sources["api/Excel.Range.CurrentRegion.md"]
+        for body in (source.replace(b"Read-only.", b"Read/write."), source.replace(b"**Range**", b"**Variant**"),
+                     source.replace(b"excel.range(object)", b"excel.areas(object)"), source + b"## Parameters"):
+            with self.assertRaises(catalog.InvalidInput):
+                author.property_record("Excel.Range", "CurrentRegion", "Excel.Range", body, catalog.sha(body), True)
+        for receiver, name in (("Excel.Areas", "CurrentRegion"), ("Excel.Range", "Other")):
+            with self.assertRaises(catalog.InvalidInput):
+                author.property_record(receiver, name, "Excel.Range", source, catalog.sha(source), True)
+        path = "api/Excel.XlCellType.md"
+        self.sources[path] = self.sources[path].replace(b"|12|", b"|13|")
+        with self.assertRaisesRegex(catalog.InvalidInput, "xlCellTypeVisible"):
+            self.range_prepare("SpecialCells")
+        self.assertFalse(self.stage.exists())
 
     def test_method_evidence_and_identity_rejections(self):
         self.range_sources()
